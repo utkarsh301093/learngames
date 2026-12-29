@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Catan</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the board game Catan. A hand-drawn island of hexes in a bright lagoon builds itself, then zooms in as dice roll, cards fly to hands, and roads and settlements go up. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Eight short chapters for 3 or 4 players, with building costs, dice odds and rules questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light;--table:#56c5c9;--deep:#3fb0b8;--ink:#152a33;--paper:#fff;--soft:#47606a;--go:#c33f16;--goh:#a53310;--sun:#ffd257}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Lilita One","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b3fa8;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#152a3318}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+.chaps::-webkit-scrollbar{display:none}
+.chaps button{font-size:14px;font-weight:600;display:grid;gap:5px;align-content:center;flex:1 0 62px}
+.chaps i{height:6px;border-radius:3px;background:#152a3338;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-17px 0 auto;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2218%22%3E%3Cpath d=%22M0 19V9Q10 1 20 9T40 9 60 9 80 9V19Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M0 9Q10 1 20 9T40 9 60 9 80 9%22 fill=%22none%22 stroke=%22%23152a33%22 stroke-width=%223%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(23px,6.3vw,35px);line-height:1.08;text-wrap:balance;max-width:26em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#a53310!important;font-weight:600}
+
+/* the island */
+#board{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#cam{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.now #cam,.now #cam *,.now .card,.now .die,.now .seat{transition:none!important;animation:none!important}
+.hex{transition:opacity .4s}.hex .face{transition:transform .45s cubic-bezier(.3,1.4,.5,1);transform-box:fill-box;transform-origin:center}
+.hex.off{opacity:0}.hex.off .face{transform:scale(.3)}
+.tok{transition:opacity .3s,transform .4s;}.tok.off{opacity:0;transform:translateY(-80px)}
+.hex .rim{opacity:0;transition:opacity .25s}.hex.lit .rim{opacity:1}
+.hex.dim{opacity:.42}
+.pc{transition:transform .65s cubic-bezier(.3,.85,.3,1),opacity .3s}
+.gone{opacity:0}
+.hit{position:absolute;transform:translate(-50%,-50%);z-index:700;border-radius:50%;min-height:0}
+.hit.open{border:3px dashed var(--ink);background:#ffffffb8}
+.hit.open:hover{background:#fff}
+.hit.hexa:hover{background:#ffffff55}
+.hit.ring::after{content:"";position:absolute;inset:0;border:6px solid var(--go);border-radius:inherit;animation:ring .9s infinite alternate;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff}
+@keyframes ring{to{inset:-7px;opacity:.55}}
+
+/* cards: drawn at 100x140 (resources) and 200x280 (development), then scaled */
+.card{position:absolute;left:0;top:0;transition:transform .6s cubic-bezier(.3,.85,.3,1),opacity .2s;pointer-events:none}
+.card.gone{transition:transform .6s cubic-bezier(.3,.85,.3,1),opacity .22s .38s}
+.rc{width:100px;height:140px;border-radius:11px;background:var(--c);border:4px solid var(--ink);display:grid;grid-template-rows:1fr 34px;overflow:hidden}
+.rc svg{width:84px;height:84px;margin:auto}.rc b{background:#fff;font-size:21px;line-height:34px;text-align:center}
+.dc{width:200px;height:280px;border-radius:16px;background:#fff;border:5px solid var(--ink);display:grid;grid-template-rows:46px 1fr 88px;overflow:hidden;text-align:center}
+.dc header{background:var(--c);color:#fff;font-size:24px;line-height:46px;white-space:nowrap}
+.dc svg{width:100%;height:100%;background:var(--b)}.dc footer{display:grid;place-items:center;padding:2px 9px;font-weight:700;font-size:17px;line-height:1.18}
+.seat{position:absolute;left:0;top:0;z-index:290;transition:opacity .4s;transform:translateX(-50%);display:flex;align-items:center;gap:5px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:2px 9px 2px 5px;font-weight:700;font-size:15px;white-space:nowrap}
+.seat svg{width:25px;height:25px;flex:none}.seat.turn{background:var(--ink);color:#fff}
+.seat em{font-style:normal;background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:5px;padding:0 5px;font-size:14px;line-height:21px}
+.die{position:absolute;left:0;top:0;width:44px;height:44px;z-index:500;transition:transform .6s cubic-bezier(.3,.85,.3,1),opacity .3s}
+.die svg{width:100%;display:block}.roll svg{animation:tumble .55s}
+@keyframes tumble{0%{transform:translate(0,-46px) rotate(-250deg)}60%{transform:translate(0,3px) rotate(20deg)}}
+@keyframes pop{from{transform:translate(-50%,0) scale(0)}}
+.tag{position:absolute;transform:translate(-50%,0);font-size:15px;font-weight:700;white-space:nowrap;z-index:720;background:var(--ink);color:#fff;border-radius:14px;padding:3px 12px}
+.tag.say{background:#fff;color:var(--ink);border:3px solid var(--ink)}
+.tag.big{font-size:22px;padding:7px 20px;border-radius:22px}
+.tag.pt{background:#fff;color:var(--ink);border:3px solid var(--ink)}
+.live .tag.new{animation:pop .3s}
+.pile{position:absolute;z-index:280;transform:translate(-50%,-50%);width:38px;height:52px;border:3px solid var(--ink);border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:700;box-shadow:3px 3px 0 var(--ink);background:conic-gradient(#e8734a 0 20%,#f6cd4a 0 40%,#b6dd6a 0 60%,#3d8a55 0 80%,#9aa3bd 0)}
+.pile.d{background:#7b4a9e;color:#fff}
+.pile span{color:var(--ink);position:absolute;top:100%;margin-top:4px;white-space:nowrap}
+.cost{position:absolute;left:50%;transform:translateX(-50%);z-index:710;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:5px 12px;display:flex;align-items:center;gap:5px;font-weight:700;white-space:nowrap}
+.cost svg,.costs svg{width:32px;height:32px;border-radius:7px;border:2px solid var(--ink);padding:2px;flex:none}
+.kit svg{border:0;padding:0;width:38px;height:38px;margin-left:8px}
+.costs{display:grid;gap:7px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px}
+#ui>.costs,.tally{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);z-index:710;width:min(350px,94%)}
+.costs>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-weight:700;line-height:1.15}.costs small{display:block;font-weight:400;font-size:14px}
+.costs span span{display:flex;gap:3px}
+.tally{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 16px;font-weight:700;font-size:18px}
+.tally div{display:flex;justify-content:space-between;padding:4px 0}.tally div:last-child{border-top:3px solid var(--ink);margin-top:4px;font-size:22px}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:10px 14px 26px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:470px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:16.500px;line-height:1.3}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+#hero{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:600}
+.home #hero{display:block}.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(38px,10.4vw,60px);line-height:1}
+.count{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--table);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:27px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(17px,4.5vw,21px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#a53310!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#d9f3f2}
+dialog::backdrop{background:#152a33b8}
+.guide{padding:18px;display:grid;gap:14px}.guide h2{font-size:29px;line-height:1.1}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:12px}
+.mini{width:134px;height:188px;position:relative;justify-self:center}.mini .dc{transform:scale(.67);transform-origin:0 0}
+.lands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.lands div{display:flex;align-items:center;gap:9px;line-height:1.2}.lands svg{width:44px;height:44px;flex:none;border:2px solid var(--ink);border-radius:9px;padding:3px}
+.odds{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;align-items:end;text-align:center;font-weight:700;max-width:520px}.odds i{display:block;background:var(--ink);border-radius:4px 4px 0 0}.odds .r i{background:var(--go)}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}.guide ul,.guide ol{margin:0;padding-left:1.3em}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:36px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){#cam,#cam *,.card,.die{transition-duration:.01s!important}.hit.ring::after,.roll svg,.tag{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Rules guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'In Catan, you settle an island. The first player to reach ten points, on their own turn, wins.',
+ goal2:'A settlement is worth one point, and a city is worth two. You’ll meet a few other ways to score later.',
+ isl:'To set up, build the island from nineteen hexes. For your first game, copy this beginner map. It’s in your rulebook too.',
+ isl2:'Each kind of land makes one resource. Forests make lumber, and hills make brick. Pastures make wool, fields make grain, and mountains make ore. The desert makes nothing.',
+ tok:'Put the number tokens on the hexes, as shown. The robber starts in the desert.',
+ pc:`Each player picks a color, and takes five settlements, four cities, and fifteen roads.${n===3?' With three players, leave red in the box.':''}`,
+ pc2:'Everyone puts two settlements and two roads on the spots marked for their color. In this lesson, you’re blue.',
+ sup:'Next to the board, make five piles of resource cards. This is the bank. Shuffle the development cards, face down. Then put out Longest Road, Largest Army, and the dice.',
+ star:'Now everyone takes their first cards. On the map, one settlement of each color has a star. Take one card for each hex that settlement touches. The other one doesn’t pay yet. For blue, that’s lumber, ore, and brick.',
+ spot:'In later games, you’ll choose your own spots. Look for numbers with lots of dots. Six and eight come up most often. Two and twelve, hardly ever.',
+ spot2:'Try to touch different resources, and leave yourself room to grow. Brick and lumber matter most at the start.',
+ ready:'Now set up your own board. Tap the button when you’re ready to go on.',
+ roll:'The oldest player starts. Every turn begins with a roll of both dice, and the total shows which hexes produce. This is a five.',
+ col:'A settlement touching one of those hexes gets one card from it. Blue touches both fives, so that’s one brick, and one wool.',
+ every:'Everyone collects, no matter who rolled. Sam has a settlement on that pasture, so Sam gets a wool too.',
+ cost:'After collecting, you can trade, and then build. This is what everything costs.',
+ road:'A road costs one brick and one lumber. It goes on an edge, and has to join your own road, settlement, or city.',
+ oth:'When you’re done, pass the dice to the left. Keep watching, because you collect on other players’ turns too.',
+ set:'A settlement costs one brick, one lumber, one wool, and one grain. It goes on a corner that one of your roads reaches.',
+ set2:'And the corners right next to it must all be empty, even of your own pieces. This is called the distance rule.',
+ city:'Let’s jump ahead a few rounds. For three ore and two grain, you can turn a settlement into a city. It’s worth two points, and collects two cards instead of one.',
+ oth2:'Play goes around the table again, and everyone collects.',
+ tr:'After you roll, you can trade with the other players. You want a brick. Sam will give you one, for one wool. Any swap is fine, if you both agree.',
+ tr2:'Every trade has to include the player whose turn it is. The others can’t trade with each other. And nobody can give cards away for free.',
+ bank:'You can always trade with the bank. Give it four cards that match, and take any one card you like.',
+ harb:'Harbors make that cheaper, if you have a settlement or city on one of their two corners. Some take any three matching cards. Others take two, but only of the resource they show.',
+ harb2:'So this new road is a good plan. It leads toward the wool harbor.',
+ oth3:'Another round goes by. On an eight, your city collects two lumber.',
+ sev:'You roll a seven. On a seven, nobody collects. Instead, anyone holding more than seven cards gives half of them back, rounded down. Mia has nine, so four go back.',
+ rob:'Then the player who rolled moves the robber to a different hex, and steals one random card from one player there.',
+ rob2:'Until the robber moves again, nobody gets cards from that hex.',
+ oth4:'One round later, you have enough for a development card.',
+ buy:'It costs one ore, one wool, and one grain. Take the top card, and keep it secret.',
+ buy2:'You can’t play a card on the turn you buy it. After that, you can play one each turn.',
+ kn:'Most of these cards are Knights. A Knight moves the robber, and steals a card. You can play it at any time in your turn, even before you roll.',
+ kn2:'Leave the Knights you’ve played face up in front of you. They’ll count later. Then roll the dice as usual.',
+ prog:'Road Building gives you two free roads. Year of Plenty gives you any two cards from the bank. For Monopoly, name one resource, and everyone hands you all they have of it.',
+ vp:'Victory Point cards are worth one point each. Keep them hidden until they bring you to ten. Then you can show them all at once, even one you just bought.',
+ lr:'Let’s jump to the end. Join five roads in a row, and you take Longest Road, for two points. Side branches don’t count. Anyone who builds a longer one takes the card from you.',
+ la:'Be the first to play three Knights, and you take Largest Army, for two more points. Anyone who plays more takes it.',
+ end:'Reach ten points on your own turn, and you win right away. Here, two settlements, two cities, and both bonus cards make ten.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askRoll:'The oldest player starts. Every turn begins with a roll of both dice. Tap the dice.',
+ yesRoll:'A five. So every hex with a five on it produces.',
+ askCol:'A settlement touching one of those hexes gets one card from it. You touch both fives. Tap each one to collect.',
+ yesCol:'That’s one brick, and one wool.',
+ noCol:'That hex has a different number. Look for the fives.',
+ askRoad:'A road costs one brick and one lumber. It goes on an edge, and has to join your own road, settlement, or city. Tap this edge to build.',
+ yesRoad:'Roads get you to new places to settle.',
+ askSet:'And the corners right next to it must all be empty, even of your own pieces. Which of these corners can you build on?',
+ yesSet:'Yes. That’s one more point, and two more hexes that pay you.',
+ noClose:'That’s too close. There’s already a settlement on the very next corner.',
+ noRoad:'None of your roads reaches that corner. Try another.',
+ noSetHint:'Follow your newest road to its far end.',
+ askTr:'After you roll, you can trade with the other players. You want a brick. Sam will give you one, for one wool. Tap a wool to agree.',
+ yesTr:'Any swap is fine, if you both agree.',
+ noTr:'Sam asked for wool. Tap a wool.',
+ askRob:'Then you move the robber to a different hex, and steal a card from one player there. Choose a hex that hurts Sam, but not you.',
+ yesRobA:'Good choice. That number comes up often. And you steal one random card from Sam.',
+ yesRobB:'That works, though sixes and eights hurt the most. And you steal one random card from Sam.',
+ noStay:'The robber can’t stay where it is. Pick a different hex.',
+ noOwn:'You’re allowed to, but you’d lose cards there as well. Try another.',
+ noSam:'You’re allowed to, but Sam has nothing on that hex. Try another.',
+ noRobHint:'Look for a hex that touches a white piece, and no blue one.',
+ askKn:'Most of these cards are Knights. A Knight moves the robber, and steals a card. You can play it at any time in your turn, even before you roll. Tap your Knight.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Turns','Build','Trade','Robber','Cards','Win'];
+const NAMES=['You','Sam','Mia','Leo'],INK='#152a33';
+const COL=[['#2c6fd6','#1b4a97'],['#ffffff','#c9d3d6'],['#f5942c','#bd6310'],['#dd3c37','#9a201d']]; // blue, white, orange, red
+
+/* ================= artwork (original) ================= */
+const L=`stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
+const at=(d,x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(${r})">${d}</g>`;
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+// each drawn around 0,0, about 40 wide
+const tree=`<path d="M-4 14h8v9h-8Z" fill="#7a4a2a" ${L}/><path d="M0-24Q14-8 9-7 20 6 13 7 22 16 0 16T-13 7Q-20 6-9-7-14-8 0-24Z" fill="#2f8052" ${L}/><path d="M2-15q7 8 3 9 8 9 3 10" stroke="#74bd7e" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const sheep=`<path d="M-9 10v10M8 10v10" ${L}/><path d="M-17 8q-8-6-1-12-1-10 9-9 6-8 14-1 11-1 10 9 7 7-2 12-7 6-15 2-8 5-15-1Z" fill="#fff" ${L}/><path d="M13-9q11-3 13 5 0 9-8 10-8-2-8-9Z" fill="${INK}"/><circle cx="20" cy="-2" r="2" fill="#fff"/>`;
+const wheat=`<path d="M0 22V-8M-9 22Q-8 6-13-4M9 22Q8 6 13-4" stroke="#96660f" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#ffd64a" ${L}><path d="M0-27q8 9 0 23-8-14 0-23ZM-15-20q9 6 4 20-10-9-4-20ZM15-20q-9 6-4 20 10-9 4-20Z"/></g><path d="M-10 11h20" stroke="#c33f16" stroke-width="6" stroke-linecap="round"/>`;
+const bricks=`<g fill="#d9603a" ${L}><path d="M-23 4h22v14h-22ZM1 4h22v14H1ZM-11-11h22V4h-22Z"/></g><path d="M-19 8h10M5 8h10M-7-7H3" stroke="#f7a582" stroke-width="3" stroke-linecap="round"/>`;
+const rock=`<path d="M-24 18-12-10-2-2 8-21 25 18Z" fill="#8a94b3" ${L}/><path d="M8-21 25 18H9L4 2Z" fill="#646e90"/><path d="M-24 18-12-10-2-2 8-21 25 18Z" fill="none" ${L}/><path d="M8-21l6 13-6 3-6-4Z" fill="#fff" ${L}/>`;
+const cactus=`<path d="M0 18V-14M0 4h-11v-9M0-1h11v-9" stroke="${INK}" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 18V-14M0 4h-11v-9M0-1h11v-9" stroke="#6da65a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const RES={ // name, land, land colour, picture, card tint
+ lumber:['Lumber','Forest','#7cc08a',tree,'#bfe3c0'],brick:['Brick','Hills','#eb9a6c',bricks,'#fbd3bb'],wool:['Wool','Pasture','#bfe06e',sheep,'#dcf0ab'],
+ grain:['Grain','Fields','#f8d467',wheat,'#fdeaae'],ore:['Ore','Mountains','#b6bed4',rock,'#dbe0ee'],desert:['Nothing','Desert','#f1dfae',cactus,'#f1dfae']};
+const rIc=t=>`<svg viewBox="-28 -30 56 56" style="background:${RES[t][4]}" aria-hidden="true">${RES[t][3]}</svg>`;
+const SCENE={lumber:at(tree,-42,-34,.95)+at(tree,42,-32,.95)+at(tree,0,-56,1.05)+at(tree,-54,16,.8)+at(tree,56,18,.8),
+ wool:at(sheep,-22,-44,1.05)+at(`<g transform="scale(-1 1)">${sheep}</g>`,36,-24,.95)+`<path d="M-62 12l4-10 4 10M50 34l4-10 4 10M-4-70l3-9 4 9" ${L} fill="none"/>`,
+ grain:[-52,-26,0,26,52].map((x,i)=>at(wheat,x,i%2?-32:-44,.85)).join('')+at(wheat,-60,18,.7)+at(wheat,60,18,.7),
+ brick:`<path d="M-74 4Q-40-62-8-14 26-78 74 6Z" fill="#cf6b3f" ${L}/>`+at(bricks,-32,-14,.8)+at(bricks,30,-18,.95),
+ ore:at(rock,-34,-22,1.35)+at(rock,30,-30,1.7),
+ desert:`<path d="M-76 14q36-30 70-8t80-10" fill="none" stroke="#cda95c" stroke-width="5" stroke-linecap="round"/><path d="M-50-28q20-16 40-4" fill="none" stroke="#cda95c" stroke-width="5" stroke-linecap="round"/>`+at(cactus,46,-34,1.1)};
+const pips=k=>k?6-Math.abs(7-k):0;
+const token=k=>`<circle r="31" fill="#fffaf0" ${L}/><text y="7" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="35" fill="${k===6||k===8?'#c02a12':INK}">${k}</text>${Array.from({length:pips(k)},(_,i)=>`<circle cx="${(i-(pips(k)-1)/2)*8}" cy="18" r="3" fill="${k===6||k===8?'#c02a12':INK}"/>`).join('')}`;
+const mark=(p,y)=>`<text y="${y}" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="19" fill="${p===0||p===3?'#fff':INK}">${NAMES[p][0]}</text>`;
+const house=p=>`<path d="M-21 20V-4L0-24 21-4V20Z" fill="${COL[p][0]}" ${L}/><path d="M9-15 21-4V20H11Z" fill="${COL[p][1]}"/><path d="M-21 20V-4L0-24 21-4V20Z" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${mark(p,13)}`;
+const city=p=>`<path d="M-32 24V-2H-4V-24L13-42 30-24V24Z" fill="${COL[p][0]}" ${L}/><path d="M20-34 30-24V24H20Z" fill="${COL[p][1]}"/><path d="M-32 24V-2H-4V-24L13-42 30-24V24ZM-4-2V24" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M9-22h8v9H9Z" fill="${INK}"/><path d="M-22 7h8v8h-8Z" fill="${INK}"/>${at(mark(p,0),13,14)}`;
+const robber=`<ellipse cy="36" rx="30" ry="9" fill="${INK}" opacity=".3"/><path d="M-27 36Q-28-2-13-14-18-46 0-48T13-14Q28-2 27 36Z" fill="#4d4660" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="M-27 36Q-28-2-13-14-18-46 0-48T13-14Q28-2 27 36Z" fill="#4d4660" ${L}/><path d="M-11-26q11-9 22 0 0 15-11 16T-11-26Z" fill="${INK}"/><circle cx="-4" cy="-23" r="2.600" fill="#ffd257"/><circle cx="5" cy="-23" r="2.600" fill="#ffd257"/><path d="M-14-6q14 10 28 0" stroke="#dd3c37" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=k=>`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#fff" ${L}/>${PIP[k].map(i=>`<circle cx="${13+i%3*11}" cy="${13+(i/3|0)*11}" r="4.600" fill="${INK}"/>`).join('')}</svg>`;
+const DEV={ // name, header colour, picture colour, what it does, picture
+ knight:['Knight','#7b4a9e','#dccbec','Move the robber. Steal 1 random card from a player there',`<path d="M50 14q24 2 24 30v26q-24 14-48 0V44q0-28 24-30Z" fill="#aab4c8" ${L}/><path d="M28 46h44v9H54v17h-8V55H28Z" fill="${INK}"/><path d="M50 15q-4-14 12-13 20 2 20 20-10-9-18-5" fill="#c33f16" ${L}/>`],
+ roads:['Road Building','#1f7f66','#c3e9d2','Place 2 roads for free',`<path d="M10 92 38 20h24l28 72Z" fill="#8f7a66" ${L}/><path d="M50 26v10M50 46v12M50 68v16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`],
+ plenty:['Year of Plenty','#1f7f66','#fbe6a8','Take any 2 resource cards from the bank',`<path d="M16 46h68l-9 42H25Z" fill="#b9773b" ${L}/><path d="M20 60h60M23 74h54" stroke="${INK}" stroke-width="3"/>${at(wheat,36,28,.95)}${at(sheep,64,32,.95)}<path d="M14 46h72" ${L} stroke-width="6"/>`],
+ mono:['Monopoly','#1f7f66','#f9cdb8','Name 1 resource. Everyone gives you all they have of it',`${at(bricks,22,26,.8)}${at(bricks,78,26,.8)}${at(bricks,50,74,1.35)}<path d="M24 40l10 14M76 40 66 54M50 24v26" ${L} stroke-width="5"/>`],
+ vp:['Victory Point','#b7660b','#ffe7a3','Worth 1 point. Keep it hidden until you win',`<path d="M50 10l12 25 27 4-20 19 5 27-24-13-24 13 5-27L11 39l27-4Z" fill="#ffc935" ${L}/><text x="50" y="61" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="27" fill="${INK}">1</text>`],
+ lr:['Longest Road','#c33f16','#c3e9d2','2 points. For 5 or more roads in a row',`<path d="M8 84 30 56 56 70 72 36 94 18" fill="none" stroke="${INK}" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 84 30 56 56 70 72 36 94 18" fill="none" stroke="#2c6fd6" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><g fill="#fff"><circle cx="30" cy="56" r="4"/><circle cx="56" cy="70" r="4"/><circle cx="72" cy="36" r="4"/></g>`],
+ la:['Largest Army','#c33f16','#dccbec','2 points. For the most Knights played, at least 3',[[-26,14],[26,14],[0,26]].map(([x,y])=>`<g transform="translate(${50+x} ${40+y}) scale(.5) translate(-50 -44)"><path d="M50 14q24 2 24 30v26q-24 14-48 0V44q0-28 24-30Z" fill="#aab4c8" ${L}/><path d="M28 46h44v9H54v17h-8V55H28Z" fill="${INK}"/><path d="M50 15q-4-14 12-13 20 2 20 20-10-9-18-5" fill="#c33f16" ${L}/></g>`).join('')]};
+const dev=k=>{const [n,c,b,s,a]=DEV[k];return `<header class="f">${n}</header><svg viewBox="0 0 100 100" style="background:${b}" aria-hidden="true">${a}</svg><footer>${s}</footer>`};
+const COST={road:['Road','Joins your own pieces',['brick','lumber']],set:['Settlement','1 point',['brick','lumber','wool','grain']],city:['City','2 points, replaces a settlement',['ore','ore','ore','grain','grain']],dev:['Development card','Drawn at random',['ore','wool','grain']]};
+const costTable=()=>`<div class="costs">${Object.values(COST).map(([n,s,r])=>`<div><span>${n}<small>${s}</small></span><span><span>${r.map(rIc).join('')}</span></span></div>`).join('')}</div>`;
+
+/* ================= the island =================
+   Hexes are numbered 0 to 18, row by row. Corners run clockwise from the top: 0 N, 1 NE, 2 SE, 3 S, 4 SW, 5 NW.
+   This is the rulebook's beginner layout. */
+const HEX=[['ore',10],['wool',2],['lumber',9],['grain',12],['brick',6],['wool',4],['brick',10],['grain',9],['lumber',11],['desert',0],['lumber',3],['ore',8],['lumber',8],['ore',3],['grain',4],['wool',5],['brick',5],['grain',6],['wool',11]];
+const HP=[3,4,5,4,3].flatMap((k,r)=>Array.from({length:k},(_,c)=>[(c-(k-1)/2)*173.2,(r-2)*150]));
+const CO=[[0,-100],[86.6,-50],[86.6,50],[0,100],[-86.6,50],[-86.6,-50]];
+const VX={},v=(h,c)=>`${Math.round(HP[h][0]+CO[c][0])},${Math.round(HP[h][1]+CO[c][1])}`;
+HEX.forEach((_,h)=>CO.forEach((o,c)=>{const k=v(h,c);(VX[k]||={x:HP[h][0]+o[0],y:HP[h][1]+o[1],hex:[],near:new Set()}).hex.push(h);VX[k].near.add(v(h,(c+1)%6)).add(v(h,(c+5)%6))}));
+const ed=(a,b)=>[a,b].sort().join('|');
+const HARB=[[0,5,0],[1,0,1,'grain'],[6,0,1,'ore'],[11,1,2],[15,2,3,'wool'],[17,2,3],[16,3,4],[12,4,5,'brick'],[3,4,5,'lumber']];
+// starting pieces: [starred settlement, its road's other end, second settlement, its road's other end]
+const START=[[v(12,2),v(16,1),v(14,2),v(14,1)],[v(4,4),v(8,5),v(10,2),v(10,1)],[v(13,2),v(14,3),v(5,1),v(5,0)],[v(7,2),v(8,3),v(0,2),v(4,1)]];
+// corners the lesson uses
+const [B1,A1,B2,B2N]=START[0],P1=v(16,2),HW=v(18,1),WH=v(15,2),FAR=v(14,0),C1=v(17,3),C2=v(17,2),C3=v(17,1);
+const OURS=[B1,B2,P1],SAMS=[START[1][0],START[1][2]];
+const NEWROAD=ed(A1,P1);
+// views: centre x, centre y, width, height
+const ALL=[0,0,1090,970],SOUTH=[0,240,640,480],EAST=[60,225,790,480],ROADS=[0,300,640,400];
+
+/* ================= the game =================
+   G is the game. Lessons change G; layout() moves every piece and card to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. Dice are fixed, so replaying gives the same table. */
+const TYPES=['brick','lumber','wool','grain','ore'];
+const svg=(tag,html,cls)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);e.innerHTML=html;if(cls)e.setAttribute('class',cls);return e};
+const pts=CO.map(o=>o.join(',')).join(' ');
+stage.innerHTML=`<svg id="board" aria-label="The island of Catan" role="img"><g id="cam">
+<circle r="620" fill="#7ad6d6"/><path d="M-560 60q30-22 60 0t60 0M430-330q30-22 60 0t60 0M-500-310q25-18 50 0t50 0M400 380q25-18 50 0t50 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".75"/>
+<g fill="#f7e3b0" stroke="${INK}" stroke-width="30" stroke-linejoin="round">${HP.map(([x,y])=>`<polygon points="${pts}" transform="translate(${x} ${y})"/>`).join('')}</g><g fill="#f7e3b0" stroke="#f7e3b0" stroke-width="22" stroke-linejoin="round">${HP.map(([x,y])=>`<polygon points="${pts}" transform="translate(${x} ${y})"/>`).join('')}</g>
+<g id="harbs"></g><g id="hexes"></g><g id="roads"></g><g id="bldgs"></g><g id="spots"></g><g id="rob" class="pc">${robber}</g></g></svg>
+<div id="seats"></div><div id="cards"></div><div id="dice"><div class="die"></div><div class="die"></div></div><div id="ui"></div><div id="hits"></div><div id="list" hidden></div>
+<svg id="hero" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M-300 352Q40 262 200 296T700 350V400H-300Z" fill="#bfe06e" ${L} stroke-width="5"/>
+<path d="M150 306 96 345M-60 345" stroke="${INK}" stroke-width="30"/>${at(house(0).replace(/<text.*<\/text>/,'')+`<path d="M-7 20V5q7-8 14 0v15Z" fill="${INK}"/>`,118,236,3.3)}
+<path d="M152 158q-10-16 4-26t0-28" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>${at(sheep,34,302,1.5)}${at(tree,8,262,2)}
+<g transform="translate(236 226) rotate(-12) scale(1.55)">${die(5).replace(/<\/?svg[^>]*>/g,'')}</g><g transform="translate(312 236) rotate(14) scale(1.45)">${die(3).replace(/<\/?svg[^>]*>/g,'')}</g></svg>`;
+const hexEl=HEX.map(([t,k],h)=>{const e=svg('g',`<g class="face"><polygon points="${pts}" transform="scale(.965)" fill="${RES[t][2]}" ${L}/>${SCENE[t]}</g><polygon class="rim" points="${pts}" transform="scale(.93)" fill="none" stroke="#fff" stroke-width="11"/>${k?`<g transform="translate(0 32)"><g class="tok">${token(k)}</g></g>`:''}`,'hex');e.setAttribute('transform',`translate(${HP[h]})`);$('#hexes').append(e);return e});
+$('#harbs').innerHTML=HARB.map(([h,a,b,t])=>{const [x,y]=HP[h],A=CO[a],B=CO[b],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,d=Math.hypot(mx,my),X=x+mx+mx/d*66,Y=y+my+my/d*66;
+ return `<path d="M${x+A[0]} ${y+A[1]} ${X} ${Y} ${x+B[0]} ${y+B[1]}" fill="none" stroke="${INK}" stroke-width="15" stroke-linejoin="round"/><path d="M${x+A[0]} ${y+A[1]} ${X} ${Y} ${x+B[0]} ${y+B[1]}" fill="none" stroke="#c98d50" stroke-width="8" stroke-dasharray="9 4"/><g transform="translate(${X} ${Y})"><circle r="37" fill="${t?RES[t][4]:'#fff'}" ${L}/>${t?at(RES[t][3],0,-9,.72):''}<text y="${t?27:10}" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="${t?21:29}" fill="${INK}">${t?'2:1':'3:1'}</text></g>`}).join('');
+const cards=TYPES.flatMap(t=>Array.from({length:19},()=>{const el=document.createElement('div');el.className='card rc gone';el.style.setProperty('--c',RES[t][4]);el.innerHTML=`<svg viewBox="-28 -30 56 56" aria-hidden="true">${RES[t][3]}</svg><b>${RES[t][0]}</b>`;$('#cards').append(el);return {t,el,loc:'bank'}}));
+const devs=['knight','roads','plenty','mono','vp','lr','la'].map(t=>{const el=document.createElement('div');el.className='card dc gone';el.style.setProperty('--c',DEV[t][1]);el.innerHTML=dev(t);$('#cards').append(el);return {t,el,loc:'deck'}});
+const D=t=>devs.find(d=>d.t===t);
+let G,hot=[];
+const fresh=()=>{cards.forEach(c=>{c.loc='bank'});devs.forEach(d=>d.loc='deck');G={hex:19,tok:19,rob:9,land:'',bld:{},roads:{},turn:-1,cam:ALL,glow:0,dice:null,rolls:0,play:false,seats:false,note:'',cost:'',spots:[],stars:false,tally:0,awards:[],say:null,knights:0,mine:0};for(let p=0;p<S.n;p++){V.place(p,0)();V.place(p,1)()}};
+const bad=m=>console.error('ILLEGAL MOVE',S.mode,S.i,m);
+const hand=p=>cards.filter(c=>c.loc===p);
+const grab=(p,t,k=1)=>{const h=cards.filter(c=>c.loc===p&&c.t===t).slice(0,k);if(h.length<k)bad(`${p} lacks ${k} ${t}`);return h};
+const pay=(p,k)=>{for(const t of COST[k][2])grab(p,t).forEach(c=>c.loc='bank')};
+const wins=(k,p)=>HEX.flatMap(([t,x],h)=>x===k&&h!==G.rob?Object.entries(G.bld).filter(([c,b])=>VX[c].hex.includes(h)&&(p===undefined||b.p===p)).flatMap(([,b])=>Array(b.city?2:1).fill([t,h,b.p])):[]);
+const canSettle=(c,p)=>!G.bld[c]&&![...VX[c].near].some(x=>G.bld[x])&&Object.entries(G.roads).some(([e,q])=>q===p&&e.split('|').includes(c));
+
+const V={ // verbs
+ look:c=>()=>{G.cam=c},
+ bare(){G.hex=0;G.tok=0;G.rob=-1;G.bld={};G.roads={};G.play=G.seats=false;G.mine=0;cards.forEach(c=>c.loc='bank')},
+ hexes:k=>()=>{G.hex=k},
+ tokens(){G.tok=19},robIn(){G.rob=9},
+ table(){G.seats=true;G.mine=1},
+ place:(p,j)=>()=>{const s=START[p];G.bld[s[j*2]]={p};G.roads[ed(s[j*2],s[j*2+1])]=p},
+ bank(){G.play=true},
+ show:(...t)=>()=>{devs.forEach(d=>{if(d.loc==='show')d.loc='deck'});t.forEach(k=>D(k).loc='show')},
+ hide(){devs.forEach(d=>{if(d.loc==='show')d.loc='deck'})},
+ stars(){G.stars=true},nostars(){G.stars=false},
+ firstOut(){for(let p=0;p<S.n;p++)for(const h of VX[START[p][0]].hex)grab('bank',HEX[h][0]).forEach(c=>Object.assign(c,{loc:'hex',h,to:p,k:p}))},
+ turn:p=>()=>{G.turn=p;G.glow=0;G.cost='';G.say=null;G.spots=[]},
+ roll:(a,b)=>()=>{G.dice=[a,b];G.glow=a+b;G.rolls++},
+ out:p=>()=>{wins(G.glow,p).forEach(([t,h,q],k)=>{if(p===undefined&&G.took===G.rolls&&!q)return;grab('bank',t).forEach(c=>Object.assign(c,{loc:'hex',h,to:q,k}))});if(p===0)G.took=G.rolls},
+ outHex:h=>()=>{G.took=G.rolls;const [t]=HEX[h];Object.entries(G.bld).filter(([c,b])=>!b.p&&VX[c].hex.includes(h)).forEach(()=>grab('bank',t).forEach(c=>Object.assign(c,{loc:'hex',h,to:0,k:0})))},
+ take(){cards.forEach(c=>{if(c.loc==='hex')c.loc=c.to})},
+ dark(){G.glow=0;G.land=''},
+ land:t=>()=>{G.land=t},
+ cost:k=>()=>{G.cost=k},
+ pay:(p,k)=>()=>pay(p,k),
+ road:(e,p=0)=>()=>{const [a,b]=e.split('|');if(G.roads[e]!==undefined||![a,b].some(c=>G.bld[c]?.p===p||[...VX[c].near].some(x=>G.roads[ed(c,x)]===p)))bad('road');G.roads[e]=p},
+ settle:c=>()=>{if(!canSettle(c,0))bad('settle');G.bld[c]={p:0}},
+ city:c=>()=>{if(G.bld[c]?.p||G.bld[c]?.city)bad('city');G.bld[c]={p:0,city:true}},
+ spots:(...a)=>()=>{G.spots=a},
+ later:(h,note)=>()=>{G.note=note||'';cards.forEach(c=>c.loc='bank');h.slice(0,S.n).forEach((x,p)=>Object.entries(x).forEach(([t,k])=>grab('bank',t,k).forEach(c=>c.loc=p)));G.glow=0;G.dice=null;G.cost='';G.turn=0},
+ note:t=>()=>{G.note=t},
+ mid:(p,o)=>()=>Object.entries(o).forEach(([t,k])=>grab(p,t,k).forEach(c=>Object.assign(c,{loc:'mid',p}))),
+ midTo:p=>()=>cards.forEach(c=>{if(c.loc==='mid')c.loc=p}),
+ give:(p,t,q,k=1)=>()=>grab(p,t,k).forEach(c=>c.loc=q),
+ say:(p,t)=>()=>{G.say=[p,t]},hush(){G.say=null},
+ rob:h=>()=>{if(h===G.rob)bad('robber stays');G.rob=h},
+ devTo:(t,z)=>()=>{D(t).loc=z},
+ knight(){D('knight').loc='show';G.knights++},
+ award:t=>()=>{G.awards.push(t)},
+ late(){ // near the end of the same game; the steps before it are described as such
+  G.bld={};G.roads={};for(let p=0;p<S.n;p++){V.place(p,0)();V.place(p,1)()}
+  for(const c of [B1,B2])G.bld[c].city=true;G.bld[P1]={p:0};G.bld[WH]={p:0};
+  for(const e of [NEWROAD,ed(B2,HW),ed(HW,WH),ed(P1,C1),ed(C1,C2)])G.roads[e]=0;
+  devs.forEach(d=>d.loc='deck');G.knights=2;V.later([{brick:1,lumber:1,wool:1},{grain:2,ore:1},{brick:2,wool:1},{lumber:2}],'Near the end of the game')()},
+ tally:k=>()=>{G.tally=k}
+};
+const points=()=>Object.values(G.bld).reduce((s,b)=>s+(b.p?0:b.city?2:1),0)+2*G.awards.length;
+const seq=(t,gap,fns)=>fns.map((f,i)=>[t+i*gap,f]);
+// the other players' turns: roll, everyone collects, pass the dice; then the dice come back to you
+const GAP=1800; // the first round is slower, to be followed
+const others=(t,rolls,gap=GAP)=>[...rolls.slice(0,S.n-1).flatMap((r,i)=>{const s=t+i*gap;return[[s,V.turn(i+1)],[s+gap*.17,V.roll(...r)],[s+gap*.42,V.out()],[s+gap*.7,V.take]]}),[t+(S.n-1)*gap,V.turn(0)]];
+const after=()=>(S.n-1)*GAP;
+const mine=(t,a,b)=>[[t,V.roll(a,b)],[t+700,V.out()],[t+1400,V.take]];
+const HANDS=[{ore:3,grain:2,wool:4},{brick:2,lumber:1,grain:1},{ore:2,wool:1,lumber:1,grain:1},{grain:1}];
+const on=(h,cs)=>cs.some(c=>VX[c].hex.includes(h)),samOnly=h=>on(h,SAMS)&&!on(h,OURS);
+const robTo=()=>S.esc??11;
+
+let live=false; // false while silently replaying
+const pcs={}; // piece elements on the island, by key
+let K={k:1,x:0,y:0}; // screen = board * k + offset
+const scr=(x,y)=>[x*K.k+K.x,y*K.k+K.y];
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const home=S.view==='home',cw=Math.min(W*.155,H*.135,76),ch=cw*1.4,full=G.mine||hand(0).length,top=G.seats?48:14,handY=H-24-ch/2,bot=full?ch+66:26;
+ // camera
+ const [cx,cy,vw,vh]=home?[-60,40,W>700?1250:820,700]:G.cam,ah=H-top-bot;
+ K.k=home?W/vw:Math.min(W/vw,ah/vh);if(home)K.k=Math.max(K.k,H/900);K.x=W/2-cx*K.k;K.y=(home?H*.36:top+ah/2)-cy*K.k;
+ $('#cam').style.transform=`translate(${K.x}px,${K.y}px) scale(${K.k})`;
+ // hexes
+ hexEl.forEach((e,h)=>{e.classList.toggle('off',h>=G.hex);e.querySelector('.tok')?.classList.toggle('off',h>=G.tok);const on=G.land?HEX[h][0]===G.land:G.glow&&HEX[h][1]===G.glow;e.classList.toggle('lit',!!on&&(!!G.land||h!==G.rob));e.classList.toggle('dim',(!!G.land||!!G.glow&&G.glow!==7)&&!on)});
+ $('#harbs').style.opacity=G.hex?1:0;
+ // robber, roads, buildings: each travels from its owner's side of the table
+ const sx=p=>(p-.5)*W/(S.n-1),from=p=>{const [x,y]=p?[sx(p),24]:[W*.3,H];return `translate(${(x-K.x)/K.k}px,${(y-K.y)/K.k}px)`};
+ const r=$('#rob');r.classList.toggle('gone',G.rob<0);const R=G.rob<0?[0,0]:HP[G.rob];r.style.transform=`translate(${R[0]+(G.rob===9||G.rob<0?0:30)}px,${R[1]+14}px)`;
+ const want={};
+ for(const [e,p] of Object.entries(G.roads)){const [a,b]=e.split('|').map(c=>VX[c]),dx=b.x-a.x,dy=b.y-a.y,x=(a.x+b.x)/2,y=(a.y+b.y)/2,q=`x1="${-dx*.27}" y1="${-dy*.27}" x2="${dx*.27}" y2="${dy*.27}" stroke-linecap="round"`;want['r'+e]=[p,x,y,`<line ${q} stroke="${INK}" stroke-width="25"/><line ${q} stroke="${COL[p][0]}" stroke-width="15"/>`,'#roads']}
+ for(const [c,b] of Object.entries(G.bld))want[(b.city?'c':'s')+c]=[b.p,VX[c].x,VX[c].y,(b.city?city:house)(b.p),'#bldgs'];
+ for(const k in pcs)if(!want[k]){const {el,p}=pcs[k];delete pcs[k];el.classList.add('gone');el.style.transform=from(p);live?setTimeout(()=>el.remove(),500):el.remove()}
+ for(const k in want){const [p,x,y,h,g]=want[k];if(!pcs[k]){const el=svg('g',h,'pc');el.style.transform=live?from(p):`translate(${x}px,${y}px)`;$(g).append(el);if(live)void el.getBoundingClientRect();pcs[k]={el,p}}pcs[k].el.style.transform=`translate(${x}px,${y}px)`}
+ $('#spots').innerHTML=(G.stars?START.slice(0,S.n).map(s=>`<path transform="translate(${VX[s[0]].x} ${VX[s[0]].y-46}) scale(.42) translate(-50 -50)" d="M50 10l12 25 27 4-20 19 5 27-24-13-24 13 5-27L11 39l27-4Z" fill="#ffd257" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`).join(''):'')+G.spots.map(([c,m])=>{const {x,y}=VX[c];return `<g transform="translate(${x} ${y})">${m==='no'?`<circle r="21" fill="#fff" stroke="#b3260f" stroke-width="5"/><path d="M-9-9 9 9M9-9-9 9" stroke="#b3260f" stroke-width="7" stroke-linecap="round"/>`:m==='yes'?`<circle r="21" fill="#fff" stroke="#1d6b3c" stroke-width="5"/><path d="M-10 0l7 8L10-8" fill="none" stroke="#1d6b3c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`:`<circle r="25" fill="#ffd257" fill-opacity=".85" stroke="${INK}" stroke-width="5"/>`}</g>`}).join('');
+ // seats
+ $('#seats').innerHTML=home||!G.seats?'':NAMES.slice(1,S.n).map((nm,i)=>{const p=i+1,k=hand(p).length;return `<div class="seat${G.turn===p?' turn':''}" style="left:${sx(p)}px;top:3px"><svg viewBox="-26 -28 52 52" aria-hidden="true">${house(p).replace(/<text.*<\/text>/,'')}</svg>${nm}${G.play?`<em aria-label="${k} cards">${k}</em>`:''}</div>`}).join('');
+ // resource cards
+ const put=(c,x,y,w,z,on,b=100)=>{const e=c.el,h=b*1.4,go=`translate(${x-b/2}px,${y-h/2}px) scale(${w/b})`;
+  if(on&&live&&e.classList.contains('gone')&&(c.loc==='hex'||c.loc==='mid')){e.style.transition='none';e.style.transform=`translate(${x-b/2}px,${y-h/2}px) scale(${w/b*.3})`;void e.offsetWidth;e.style.transition=''}
+  e.style.transform=go;e.style.zIndex=z;e.classList.toggle('gone',!on)};
+ const pileX=W-34,pileY=H-24-ch-44,held=hand(0).sort((a,b)=>TYPES.indexOf(a.t)-TYPES.indexOf(b.t)),dk=devs.filter(d=>d.loc===0),m=held.length+dk.length,gap=Math.min(cw*1.06,(W-24-cw)/Math.max(m-1,1)),hx=i=>W/2+(i-(m-1)/2)*gap;
+ const mids=cards.filter(c=>c.loc==='mid');
+ for(const c of cards){
+  if(home){put(c,W/2,H,10,1,0);continue}
+  if(c.loc==='bank')put(c,pileX,pileY,cw*.5,250,0);
+  else if(c.loc==='hex'){const [x,y]=scr(...HP[c.h]),pal=cards.filter(o=>o.loc==='hex'&&o.h===c.h),i=pal.indexOf(c);put(c,x+(i-(pal.length-1)/2)*cw*.5,y,cw*.8,600+i,1)}
+  else if(c.loc==='mid'){const i=mids.indexOf(c),x=c.p?Math.min(Math.max(sx(c.p),mids.length*cw*.45+6),W-mids.length*cw*.45-6):W/2;put(c,x+(i-(mids.length-1)/2)*cw*.85,c.p?top+cw*.9+34:handY-ch*1.2,cw*.92,640+i,1)}
+  else if(c.loc===0){const i=held.indexOf(c);put(c,hx(i),handY-(hot.includes('card:'+c.t)?8:0),cw,300+i,1)}
+  else put(c,sx(c.loc),22,cw*.4,250,0)}
+ const shown=devs.filter(d=>d.loc==='show'),sw=Math.min((W-30)/Math.max(shown.length,1)-8,H*.34,shown.length>1?170:190);
+ devs.forEach(d=>{if(d.loc==='show')put(d,W/2+(shown.indexOf(d)-(shown.length-1)/2)*(sw+8),(top+H-bot)/2,sw,900,1,200);else if(d.loc===0)put(d,hx(held.length+dk.indexOf(d)),handY,cw,340,1,200);else put(d,d.loc==='deck'?W-84:W*.2,d.loc==='deck'?pileY:handY,cw*.5,250,0,200)});
+ // dice sit with whoever's turn it is
+ const dy=G.turn>0?66:pileY,dx=G.turn>0?Math.min(Math.max(sx(G.turn),54),W-54):56,dd=[...document.querySelectorAll('.die')];
+ dd.forEach((e,i)=>{const on=!home&&G.dice;e.style.opacity=on?1:0;e.style.transform=`translate(${dx-46+i*48}px,${dy-22}px)`;const face=(G.dice||[1,1])[i];if(e.dataset.n!==`${G.rolls}:${face}`){e.dataset.n=`${G.rolls}:${face}`;e.innerHTML=die(face);e.classList.remove('roll');if(live&&on){void e.offsetWidth;e.classList.add('roll')}}});
+ if(home){$('#ui').innerHTML=$('#hits').innerHTML='';return}
+ if(G.dice&&G.glow)tags.push([`Rolled ${G.glow}`,dx,dy+25,'']);
+ if(G.mine)tags.push([`Your points: ${points()}`,W/2,H-24-ch-31,'pt']);
+ if(G.note)tags.push([G.note,W/2,top+(H-top-bot)*.42,'big']);
+ if(G.say)tags.push([G.say[1],Math.min(Math.max(sx(G.say[0]),105),W-105),42,'say']);
+ const pile=G.play&&!G.stars?`<div class="pile" style="left:${pileX}px;top:${pileY}px"><span>Bank</span></div><div class="pile d" style="left:${W-84}px;top:${pileY}px">?<span>Cards</span></div>`:'';
+ const pic=(a,k)=>`<svg viewBox="-36 -44 72 72" aria-hidden="true">${a}</svg>${k}`,cost=G.cost==='all'?costTable():G.cost==='kit'?`<div class="cost kit" style="top:${top+2}px">${pic(at(house(0),0,-6,1.3),'× 5')}${pic(at(city(0),0,2,.85),'× 4')}${pic(`<g transform="rotate(-30)"><rect x="-26" y="-14" width="52" height="14" rx="7" fill="${COL[0][0]}" ${L}/></g>`,'× 15')}</div>`:G.cost?`<div class="cost" style="top:${G.turn>0||G.say?84:top+2}px">${COST[G.cost][0]}: ${COST[G.cost][2].map(rIc).join('')}</div>`:'';
+ const T=[['2 settlements',2],['2 cities',4],['Longest Road',2],['Largest Army',2]],tally=G.tally?`<div class="tally">${T.slice(0,G.tally).map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('')}${G.tally>4?'<div><span>Total</span><span>10 points</span></div>':''}</div>`:'';
+ $('#ui').innerHTML=pile+cost+tally+tags.map(([t,x,y,k])=>`<div class="tag ${k}" style="left:${x}px;top:${y}px">${t}</div>`).join('');
+ // what can be tapped
+ $('#hits').innerHTML=hot.map(k=>{const [a,b]=[k.slice(0,k.indexOf(':')),k.slice(k.indexOf(':')+1)],open=!!F[S.i]?.opts;let x,y,w=48,h,n,cl=open?'open':'ring',rad='50%';
+  if(a==='dice'){x=dx;y=dy;w=112;h=60;n='Roll the dice';rad='18px'}
+  if(a==='hex'){[x,y]=scr(...HP[b]);w=Math.max(44,160*K.k);n=`${RES[HEX[b][0]][1]}${HEX[b][1]?', number '+HEX[b][1]:''}`;if(open)cl='hexa'}
+  if(a==='v'){[x,y]=scr(VX[b].x,VX[b].y);w=44;n='Corner '+'ABCD'[hot.indexOf(k)]}
+  if(a==='e'){const [p,q]=b.split('|').map(c=>VX[c]);[x,y]=scr((p.x+q.x)/2,(p.y+q.y)/2);w=58;n='Build a road here'}
+  if(a==='card'){const l=held.map((c,i)=>c.t===b?i:-1).filter(i=>i>=0);x=(hx(l[0])+hx(l.at(-1)))/2;y=handY-8;w=(l.length-1)*gap+cw;h=ch;n=RES[b][0];rad='10px';if(open)cl=''}
+  if(a==='dev'){x=hx(held.length);y=handY;w=cw+4;h=ch+4;n=DEV[b][0];rad='10px'}
+  return `<button class="hit ${cl}" data-hit="${k}" aria-label="${n}" style="left:${x}px;top:${y}px;width:${w}px;height:${h||w}px;border-radius:${rad}"></button>`}).join('');
+}
+const still=fn=>{const was=live;live=false;stage.classList.add('now');fn();live=false;layout();void stage.offsetWidth;live=was||S.view==='learn';requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= shared moves =================
+   The same example game runs under Text, Play along and Auto. */
+const M={
+ setup:t=>[[t,V.bare],[t,V.look(ALL)]],
+ hexes:(t,gap)=>Array.from({length:19},(_,i)=>[t+i*gap,V.hexes(i+1)]),
+ pieces:(t,gap)=>[[t,V.table],...Array.from({length:S.n*2},(_,i)=>[t+400+i*gap,V.place(i%S.n,i/S.n|0)])],
+ first:t=>[[t,V.stars],[t+1600,V.firstOut],[t+3600,V.take],[t+4200,V.nostars]],
+ road:t=>[[t,V.cost('road')],[t+350,V.pay(0,'road')],[t+950,V.road(NEWROAD)],[t+1700,V.cost('')]],
+ settle:t=>[[t,V.spots()],[t,V.cost('set')],[t+350,V.pay(0,'set')],[t+950,V.settle(P1)],[t+1900,V.cost('')]],
+ trade:t=>[[t,V.mid(1,{brick:1})],[t+800,()=>{V.give(0,'wool',1)();V.midTo(0)()}],[t+1500,V.hush]],
+ rob:t=>[[t,()=>V.rob(robTo())()],[t+900,V.mid(1,{ore:1})],[t+2100,V.midTo(0)]],
+ knight:t=>[[t,V.knight],[t+1300,V.rob(5)],[t+1500,V.devTo('knight','played')],[t+2200,V.mid(2,{wool:1})],[t+3200,V.midTo(0)]],
+ knightRoll:t=>[[t,V.roll(4,6)],[t+650,V.out()],[t+1300,V.take]], // after the Knight, the turn goes on
+ round1:t=>[...others(t,[[2,6],[1,3],[4,6]],2300)],
+ round2:t=>[...others(t,[[5,6],[1,3],[1,1]])],
+ round3:t=>[...others(t,[[4,5],[2,6],[1,1]])],
+ round4:t=>[...others(t,[[5,6],[4,6],[1,1]])],
+ round5:t=>[...others(t,[[6,6],[4,6],[1,1]])]
+};
+const PICK=[P1,A1,B2N,FAR]; // one legal corner, two that are too close, one that no road reaches
+const setOpts=k=>k==='v:'+FAR?'noRoad':'noClose';
+const robOK=()=>HEX.map((_,h)=>h).filter(samOnly).map(h=>'hex:'+h);
+const robOpts=k=>{const h=+k.slice(4);return h===9?'noStay':on(h,OURS)?'noOwn':'noSam'};
+const ALLHEX=HEX.map((_,h)=>'hex:'+h);
+const NO={noCol:'That hex has a different number. Look for the 5s.',noClose:'Too close. The next corner already has a settlement.',noRoad:'None of your roads reaches that corner.',noSetHint:'Follow your newest road to its far end.',noTr:'Sam asked for wool.',noStay:'The robber has to move to a different hex.',noOwn:'You’re allowed to, but you’d lose cards there as well.',noSam:'You’re allowed to, but Sam has nothing on that hex.',noRobHint:'Look for a hex that touches a white piece, and no blue one.'};
+const strong=()=>[4,11].includes(robTo());
+
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const n=S.n;return[
+{c:0,t:'goal',h:'Be first to 10 points',p:'A settlement is 1 point and a city is 2. You can only win on your own turn.',on:[[300,V.look(SOUTH)]],btn:'Set up the game'},
+{c:1,t:'island',h:'Build the island from 19 hexes',p:'Copy this beginner map for your first game. It’s in your rulebook too.',on:[...M.setup(0),...M.hexes(500,90)]},
+{c:1,t:'lands',h:'Each kind of land makes one resource',p:'Forest: lumber. Hills: brick. Pasture: wool. Fields: grain. Mountains: ore.',on:[[0,V.look([0,-150,640,480])]]},
+{c:1,t:'tokens',h:'Add the number tokens, and put the robber in the desert',on:[[0,V.look(ALL)],[500,V.tokens],[1100,V.robIn]]},
+{c:1,t:'pieces',h:'Pick a color: 5 settlements, 4 cities, 15 roads',p:`Put 2 settlements and 2 roads on your color’s spots. You’re blue.${n===3?' With 3 players, leave out red.':''}`,on:M.pieces(100,250)},
+{c:1,t:'supplies',h:'Sort the resource cards into 5 piles, the bank',p:'Beside it: shuffled development cards, Longest Road, Largest Army and the dice.',on:[[300,V.bank],[1000,V.show('lr','la')]]},
+{c:1,t:'start',h:'Take 1 card for each hex around your starred settlement',p:'Blue gets lumber, ore and brick. The other settlement doesn’t pay yet.',on:[[0,V.hide],...M.first(300)]},
+{c:1,t:'spots',h:'A good spot has numbers with lots of dots',p:'6 and 8 come up most, 2 and 12 least. In later games you’ll choose your own spots.',on:[[0,V.look(SOUTH)]]},
+{c:1,t:'room',h:'Touch different resources, and leave room to grow',p:'Brick and lumber matter most at the start.',btn:'Take a turn'},
+{c:2,t:'roll',h:'Start every turn by rolling both dice',p:'The oldest player goes first. The total shows which hexes produce.',on:[[0,V.look(EAST)],[0,V.turn(0)],[0,()=>{G.dice=[1,1]}]],tap:'dice:',todo:'Tap the dice',tl:[[0,V.roll(2,3)],[1500,()=>{}]]},
+{c:2,t:'collect',h:'A 5! Take a card from each 5 you touch',p:'1 card for each settlement on the hex.',tap:['hex:15','hex:16'],opts:ALLHEX,no:()=>'noCol',hint:'noCol',each:k=>[[0,V.outHex(+k.slice(4))],[800,V.take]],todo:'Tap both hexes',tl:[[300,()=>{}]]},
+{c:2,t:'everyone',h:'Everyone collects, no matter who rolled',p:'Sam’s white settlement touches that pasture, so Sam gets a wool too.',on:[[500,V.out()],[1500,V.take]]},
+{c:3,t:'cost',h:'After collecting, you can trade, then build',p:'This is what everything costs. You can look it up at any time.',on:[[0,V.dark],[200,V.cost('all')]]},
+{c:3,t:'road',h:'Build a road for 1 brick and 1 lumber',p:'It goes on an edge, joined to your own road, settlement or city.',on:[[0,V.cost('road')],[0,V.look(SOUTH)]],tap:'e:'+NEWROAD,todo:'Tap the edge',tl:M.road(0)},
+{c:3,t:'others',h:'Then pass the dice to the left',p:'You collect on other players’ turns too.',on:[[0,V.look(EAST)],...M.round1(500)]},
+{c:3,t:'settle',h:'You roll a 9, which pays you nothing. Time to build',p:'A settlement costs brick, lumber, wool and grain. It goes on a corner your road reaches.',on:[...mine(200,4,5),[2200,V.cost('set')],[2200,V.look(SOUTH)]]},
+{c:3,t:'distance',h:'All the corners next to it must be empty too. Where can you build?',p:'This is the distance rule. Your own pieces count.',on:[[0,V.dark],[0,V.cost('')]],tap:'v:'+P1,opts:PICK.map(c=>'v:'+c),no:setOpts,hint:'noSetHint',todo:'Tap a corner',tl:M.settle(0)},
+{c:3,t:'city',h:'A city costs 3 ore and 2 grain, and replaces a settlement',p:'It’s worth 2 points and collects 2 cards instead of 1.',on:[[0,V.later(HANDS,'A few rounds later')],[1700,V.note('')],[1700,V.cost('city')],[2500,V.pay(0,'city')],[3200,V.city(B1)],[4300,V.cost('')]],btn:'Next turn'},
+{c:4,t:'trade',h:'You want a brick. Sam will swap one for a wool',p:'On your turn, trade with anyone, for anything you both agree on.',on:[[0,V.look(EAST)],...M.round2(200),...mine(after()+500,2,4),[after()+2700,V.dark],[after()+2700,V.say(1,'Brick for a wool?')]],tap:'card:wool',opts:['card:wool','card:grain'],no:()=>'noTr',hint:'noTr',todo:'Tap a card to give Sam',tl:M.trade(0)},
+{c:4,t:'rules',h:'Only the player whose turn it is can trade',p:'The others can’t trade with each other, and nobody can give cards away for free.'},
+{c:4,t:'bank',h:'Or give the bank 4 matching cards for any 1 card',p:'Here, 4 wool for 1 lumber.',on:[[500,V.mid(0,{wool:4})],[1500,()=>{cards.forEach(c=>{if(c.loc==='mid')c.loc='bank'})}],[2000,()=>grab('bank','lumber').forEach(c=>c.loc=0)]]},
+{c:4,t:'harbor',h:'Harbors give you a better price',p:'Settle on 1 of its 2 corners. 3:1 takes any 3 matching cards. 2:1 takes only the resource shown.',on:[[0,V.look([330,250,420,330])],[600,V.spots([HW],[WH])]]},
+{c:4,t:'plan',h:'So build a road toward the wool harbor',p:'Then 2 wool will get you any card.',on:[[300,V.cost('road')],[700,V.pay(0,'road')],[1300,V.road(ed(B2,HW))],[2200,V.cost('')]],btn:'Next turn'},
+{c:5,t:'seven',h:'On a 7, nobody collects, and big hands lose half',p:'Hold more than 7 cards? Give back half, rounded down. Mia has 9, so 4 go back.',on:[[0,V.spots()],[0,V.look(EAST)],...M.round3(200),[after()+500,V.roll(3,4)],[after()+1600,V.mid(2,{grain:2,wool:1,lumber:1})],[after()+3000,()=>{cards.forEach(c=>{if(c.loc==='mid')c.loc='bank'})}]]},
+{c:5,t:'robber',h:'You rolled the 7, so you move the robber and steal a card',p:'You steal from one player on that hex. Choose a hex that hurts Sam, but not you.',on:[[0,V.look(ALL)]],tap:robOK(),opts:ALLHEX,no:robOpts,hint:'noRobHint',any:true,todo:'Tap a hex',tl:M.rob(0)},
+{c:5,t:'block',h:'Nobody gets cards from that hex until the robber moves',p:strong()?'Good choice. That number comes up often.':'6s and 8s usually hurt the most, because they come up often.',btn:'Next turn'},
+{c:6,t:'buy',h:'Buy a development card for 1 ore, 1 wool and 1 grain',p:'Take the top one and keep it secret. You can’t play it this turn.',on:[[0,V.look(EAST)],...M.round4(200),...mine(after()+500,4,5),[after()+2500,V.dark],[after()+2500,V.cost('dev')],[after()+3000,V.pay(0,'dev')],[after()+3600,V.devTo('knight','show')],[after()+5200,V.devTo('knight',0)],[after()+5200,V.cost('')]],btn:'Next turn'},
+{c:6,t:'knight',h:'A Knight moves the robber and steals a card',p:'Play it at any time in your turn, even before you roll. You can play 1 card a turn.',on:[...M.round5(200)],tap:'dev:knight',todo:'Tap your Knight',tl:[...M.knight(0),...M.knightRoll(4300)]},
+{c:6,t:'progress',h:'Other cards give you free roads or resources',p:'Do what the card says, then put it back in the box.',on:[[200,V.show('roads','plenty','mono')]]},
+{c:6,t:'vp',h:'Victory Point cards are worth 1 point each',p:'Hide them until they bring you to 10. Then show them all, even one you just bought.',on:[[0,V.show('vp')]],btn:'How to win'},
+{c:7,t:'longest',h:'5 roads in a row take Longest Road, for 2 points',p:'Side branches don’t count. Anyone with a longer road takes it from you.',on:[[0,V.hide],[0,V.look(ROADS)],[0,V.late],[1700,V.note('')],[2000,V.cost('road')],[2300,V.pay(0,'road')],[2900,V.road(ed(C2,C3))],[3700,V.cost('')],[3700,V.award('lr')],[3700,V.show('lr')],[5600,V.hide]]},
+{c:7,t:'army',h:'First to 3 played Knights takes Largest Army, for 2 points',p:'Anyone who has played more takes it from you.',on:[[200,V.knight],[1600,V.show('la')],[1600,V.award('la')],[3600,V.hide]]},
+{c:7,t:'end',h:'10 points on your turn, and you win right away',on:[[0,V.look(ALL)],...seq(500,600,[1,2,3,4,5].map(V.tally))],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Like a short video: every phrase is acted out as it is spoken. Times are ms into the line.
+   Auto never asks for a move; its one stop is for the table to set up its own board.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const AUDIO=()=>{const H=S.hands,or=(play,auto)=>H?play:auto,Z=after();return[
+{c:0,t:'goal',s:'goal'},
+{c:0,t:'goal',s:'goal2',a:[[0,V.look(SOUTH)],[300,V.spots([B1])],[3000,V.spots()]]},
+{c:1,t:'island',s:'isl',a:[...M.setup(0),...M.hexes(700,130)]},
+{c:1,t:'lands',s:'isl2',a:[[0,V.look([0,-150,640,480])],...[[2300,'lumber'],[3600,'brick'],[4900,'wool'],[6200,'grain'],[7300,'ore'],[8800,'desert']].map(([t,k])=>[t,V.land(k)])]},
+{c:1,t:'tokens',s:'tok',a:[[0,V.dark],[0,V.look(ALL)],[700,V.tokens],[2900,V.robIn]]},
+{c:1,t:'pieces',s:'pc',a:[[1700,V.cost('kit')]]},
+{c:1,t:'pieces',s:'pc2',a:[[0,V.cost('')],...M.pieces(300,350)]},
+{c:1,t:'supplies',s:'sup',a:[[1300,V.bank],[7600,V.show('lr','la')]]},
+{c:1,t:'start',s:'star',a:[[0,V.hide],[3100,V.stars],[11200,V.firstOut],[12400,V.take],[12900,V.nostars]]},
+{c:1,t:'spots',s:'spot',a:[[0,V.look(SOUTH)]]},
+{c:1,t:'room',s:'spot2',a:[]},
+{c:1,t:'room',s:'ready',wait:'Our board is ready'},
+...or([
+{c:2,t:'roll',s:'askRoll',a:[[0,V.look(EAST)],[0,V.turn(0)],[3000,()=>{G.dice=[1,1]}]],tap:'dice:',todo:'Tap the dice',r:'yesRoll',tl:[[0,V.roll(2,3)]]},
+{c:2,t:'collect',s:'askCol',tap:['hex:15','hex:16'],opts:ALLHEX,no:()=>'noCol',hint:'noCol',each:k=>[[0,V.outHex(+k.slice(4))],[800,V.take]],todo:'Tap both hexes',r:'yesCol',tl:[]}
+],[
+{c:2,t:'roll',s:'roll',a:[[0,V.look(EAST)],[0,V.turn(0)],[4300,V.roll(2,3)]]},
+{c:2,t:'collect',s:'col',a:[[5300,V.out(0)],[6700,V.take]]}
+]),
+{c:2,t:'everyone',s:'every',a:[[5000,V.out()],[6000,V.take]]},
+{c:3,t:'cost',s:'cost',a:[[0,V.dark],[1200,V.cost('all')]]},
+or({c:3,t:'road',s:'askRoad',a:[[0,V.cost('road')],[2500,V.look(SOUTH)]],tap:'e:'+NEWROAD,todo:'Tap the edge',r:'yesRoad',tl:M.road(0)},
+{c:3,t:'road',s:'road',a:[[0,V.look(SOUTH)],[200,V.cost('road')],[1000,V.pay(0,'road')],[2600,V.road(NEWROAD)],[6400,V.cost('')]]}),
+{c:3,t:'others',s:'oth',a:[[0,V.look(EAST)],...M.round1(1000)]},
+{c:3,t:'settle',s:'set',a:[...mine(0,4,5),[200,V.cost('set')],[2200,V.look(SOUTH)],...or([],[[2200,V.dark],[4300,V.spots([P1])]])]},
+or({c:3,t:'distance',s:'askSet',a:[[0,V.dark],[0,V.cost('')]],tap:'v:'+P1,opts:PICK.map(c=>'v:'+c),no:setOpts,hint:'noSetHint',todo:'Tap a corner',r:'yesSet',tl:M.settle(0)},
+{c:3,t:'distance',s:'set2',a:[[300,V.spots([P1,'yes'],[A1,'no'],[B2N,'no'])],...M.settle(4300)]}),
+{c:3,t:'city',s:'city',a:[[0,V.later(HANDS,'A few rounds later')],[1800,V.note('')],[1800,V.cost('city')],[3500,V.pay(0,'city')],[4300,V.city(B1)],[8700,V.cost('')]]},
+{c:4,t:'trade',s:'oth2',a:[[0,V.look(EAST)],...M.round2(200),...mine(Z+300,2,4),[Z+2500,V.dark]]},
+or({c:4,t:'trade',s:'askTr',a:[[4500,V.say(1,'Brick for a wool?')]],tap:'card:wool',opts:['card:wool','card:grain'],no:()=>'noTr',hint:'noTr',todo:'Tap a card to give Sam',r:'yesTr',tl:M.trade(0)},
+{c:4,t:'trade',s:'tr',a:[[4500,V.say(1,'Brick for a wool?')],...M.trade(5300)]}),
+{c:4,t:'rules',s:'tr2',a:[]},
+{c:4,t:'bank',s:'bank',a:[[2100,V.mid(0,{wool:4})],[3500,()=>{cards.forEach(c=>{if(c.loc==='mid')c.loc='bank'})}],[4200,()=>grab('bank','lumber').forEach(c=>c.loc=0)]]},
+{c:4,t:'harbor',s:'harb',a:[[0,V.look([330,250,420,330])],[3000,V.spots([HW],[WH])],[4900,V.look(ALL)],[4900,V.spots()],[7100,V.look([330,250,420,330])]]},
+{c:4,t:'plan',s:'harb2',a:[[0,V.look(EAST)],[100,V.cost('road')],[400,V.pay(0,'road')],[1000,V.road(ed(B2,HW))],[3000,V.cost('')]]},
+{c:5,t:'seven',s:'oth3',a:[[0,V.look(EAST)],...M.round3(200)]},
+{c:5,t:'seven',s:'sev',a:[[0,V.roll(3,4)],[9300,V.mid(2,{grain:2,wool:1,lumber:1})],[10600,()=>{cards.forEach(c=>{if(c.loc==='mid')c.loc='bank'})}]]},
+or({c:5,t:'robber',s:'askRob',a:[[0,V.look(ALL)]],tap:robOK(),opts:ALLHEX,no:robOpts,hint:'noRobHint',any:true,todo:'Tap a hex',r:strong()?'yesRobA':'yesRobB',tl:M.rob(0)},
+{c:5,t:'robber',s:'rob',a:[[0,V.look(ALL)],...M.rob(2100)]}),
+{c:5,t:'block',s:'rob2',a:[]},
+{c:6,t:'buy',s:'oth4',a:[[0,V.look(EAST)],...M.round4(200),...mine(Z+300,4,5),[Z+2300,V.dark]]},
+{c:6,t:'buy',s:'buy',a:[[0,V.cost('dev')],[1200,V.pay(0,'dev')],[3000,V.devTo('knight','show')],[4700,V.devTo('knight',0)],[4700,V.cost('')]]},
+{c:6,t:'buy',s:'buy2',a:M.round5(2400)},
+or({c:6,t:'knight',s:'askKn',tap:'dev:knight',todo:'Tap your Knight',r:'kn2',tl:[...M.knight(0),...M.knightRoll(4300)]},
+{c:6,t:'knight',s:'kn',a:M.knight(1900)}),
+...or([],[{c:6,t:'knight',s:'kn2',a:M.knightRoll(4300)}]),
+{c:6,t:'progress',s:'prog',a:[[0,V.show('roads')],[2200,V.show('plenty')],[5300,V.show('mono')]]},
+{c:6,t:'vp',s:'vp',a:[[0,V.show('vp')]]},
+{c:7,t:'longest',s:'lr',a:[[0,V.hide],[0,V.look(ROADS)],[0,V.late],[1300,V.note('')],[1300,V.cost('road')],[1600,V.pay(0,'road')],[2200,V.road(ed(C2,C3))],[3200,V.cost('')],[3200,V.show('lr')],[3200,V.award('lr')],[6500,V.hide]]},
+{c:7,t:'army',s:'la',a:[[600,V.knight],[2200,V.show('la')],[2200,V.award('la')],[5600,V.hide]]},
+{c:7,t:'end',s:'end',a:[[0,V.look(ALL)],[4200,V.tally(1)],[5300,V.tally(2)],[6100,V.tally(4)],[7300,V.tally(5)]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[],got=[]; // current flow, and what has been tapped in a step that needs several taps
+const tapsOf=b=>[].concat(b.tap||[]);
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i)){all((S.mode==='audio'?b.a:b.on)||[]);if(b.each)tapsOf(b).forEach(k=>all(b.each(k)));all(b.tl||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];got=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  layout();panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[],b.tap&&(()=>offer(b)));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  $('#cap').textContent=SAY(S.n)[b.s];playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();layout();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.tap){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a choice (opts) shows no hint of the answer
+function offer(b){hot=(b.opts||tapsOf(b)).filter(k=>!got.includes(k));layout();if(S.mode==='text'&&$('.todo'))$('.todo').textContent=b.todo}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];if(b.r)$('#cap').textContent=SAY(S.n)[b.r];controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the pieces where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();go(S.i+1,{jump:jump||timers.size>0||hot.length>0})}
+let misses=0;
+function tapped(k){
+ if(S.view!=='learn'||!hot.includes(k))return;let b=F[S.i];const aud=S.mode==='audio',line=aud?$('#cap'):$('#panel p');
+ if(!tapsOf(b).includes(k)){const w=misses++?b.hint:b.no(k);if(!aud){line.textContent=NO[w];line.className='wrong';return}
+  halt();line.textContent=SAY(S.n)[w];line.className='wrong';return speak(SAY(S.n)[w],()=>{})}
+ line.className='';if(!aud)line.textContent=b.p||'';
+ if(b.any){S.esc=+k.slice(4);F=flow();b=F[S.i]}
+ if(b.each){halt();got.push(k);const more=tapsOf(b).filter(x=>!got.includes(x)).length;
+  if(more){offer(b);if(aud)line.textContent=SAY(S.n)[b.s];return act(b.each(k))}
+  hot=[];all(tapsOf(b).filter(x=>x!==k).length?[[0,V.take]]:[]);b={...b,tl:[...b.each(k),...b.tl]}}
+ if(aud)return moved(b);
+ hot=[];$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Frame and 19 hexes, laid out like the beginner map','Number tokens on the hexes, robber in the desert',`Each player: 5 settlements, 4 cities, 15 roads${S.n===3?' (no red)':''}`,'2 settlements and 2 roads on your color’s spots','5 piles of resource cards, and the shuffled development cards','Longest Road, Largest Army and the dice','Your first cards: 1 for each hex around your starred settlement'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];$('#list').hidden=true;document.body.className='home';still(()=>{fresh();G.mine=0});header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Catan</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the 2015 base game</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',BOOK='<path d="M24 12Q14 6 5 9v28q9-3 19 3 10-6 19-3V9q-9-3-19 3v28"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button>`;return}
+ const at=F[S.i].c,x=$('.chaps')?.scrollLeft||0;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`;
+ const n=$('.chaps'),c=n.children[at];n.scrollLeft=x;n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.tap?`<div class="todo">${b.on?.length?'Watch':b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return} // Play along: waiting for the learner's move
+ c.innerHTML=waiting?`<button class="go" data-next>${b.wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button>${back}<button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button>${fwd.replace('Skip this','Next')}<button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Rules guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Roll, trade, build, pass the dice. Keep this open for costs and questions as you play.</p>':''}
+ <h2>Your turn</h2><ol><li>Roll both dice. Everyone collects.</li><li>Trade with players or the bank.</li><li>Build, or buy development cards, as much as you can pay for.</li><li>Pass the dice to the left.</li></ol><p>You can also play 1 development card at any time in your turn.</p>
+ <h2>What things cost</h2>${costTable()}
+ <h2>What each land makes</h2><div class="lands">${[...TYPES,'desert'].map(t=>`<div>${rIc(t)}<span><b>${RES[t][1]}</b><br>${RES[t][0]}</span></div>`).join('')}</div>
+ <h2>How often each number comes up</h2><p>Out of 36 rolls, on average. A 7 is the most common, and brings the robber.</p><div class="odds">${Array.from({length:11},(_,i)=>i+2).map(k=>{const w=6-Math.abs(7-k);return `<div class="${k===6||k===8?'r':''}">${w}<i style="height:${w*11}px"></i>${k}</div>`}).join('')}</div>
+ <h2>Cards</h2><div class="cards">${Object.keys(DEV).map(t=>`<div class="mini"><div class="dc" style="--c:${DEV[t][1]}">${dev(t)}</div></div>`).join('')}</div>
+ <h2>Harbors</h2><p>With a settlement or city on one of a harbor’s two corners, 3:1 swaps any 3 matching cards for any 1 card. 2:1 swaps 2 of the resource shown for any 1 card. Without a harbor, the bank takes 4 matching cards.</p>
+ <h2>Choosing your own starting spots</h2><p>Try this once you know the game. Roll to see who starts. In turn, clockwise, everyone places 1 settlement with 1 road beside it. Then go round again in reverse order, so the last player places twice in a row. Your second settlement gives you your first cards. The distance rule applies from the start, and the first player to place takes the first turn.</p>
+ <h2>Questions that come up</h2><dl>${[
+ ['I have exactly 7 cards when a 7 is rolled. Do I give any back?','No. Only players with 8 or more do. Development cards don’t count.'],
+ ['Can I build a settlement touching another player’s road?','Yes, if one of your own roads reaches that corner and the corners next to it are empty.'],
+ ['Can my road pass another player’s settlement?','No. You can’t continue through a corner that has someone else’s settlement or city on it.'],
+ ['Can someone break my Longest Road?','Yes, by building a settlement on an empty corner along it. If you’re then tied for the longest, you keep the card.'],
+ ['Can the robber go back to the desert?','Yes. It only has to move to a different hex.'],
+ ['Does a Knight make people give back cards?','No. That only happens when a 7 is rolled.'],
+ ['What if the bank runs out of a resource?','If it can’t pay everyone who should collect it, nobody gets that resource this turn. If only one player should collect, they take what’s left.'],
+ ['What if I run out of settlements?','You have 5. Turn one into a city, and that settlement piece comes back to you to build again.'],
+ ['I reached 10 points on someone else’s turn. Did I win?','Not yet. You win when your own turn comes, unless someone gets there first.'],
+ ['Can I play a Victory Point card on the turn I buy it?','Yes, if it takes you to 10 points. You can show several at once.'],
+ ['Can I trade again after building?','For a first game, trade first and then build. Once you know the game, you can mix them in any order.'],
+ ['Can I trade development cards?','No, only resource cards.'],
+ ['Where can I put Road Building’s free roads?','Anywhere you could normally build a road.'],
+ ['I steal from someone with no cards. What do I get?','Nothing. Pick someone who has cards if you can.'],
+ ['Do I have to say how many cards I have?','Yes, if someone asks. You don’t have to say which ones.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.hit)tapped(d.hit);
+ else if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);S.esc=undefined;go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t;setWay(d.mode);go(flow().findIndex(x=>x.t===t))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));still(()=>fresh())}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

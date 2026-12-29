@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Monopoly</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the classic Monopoly board game. A hand-drawn board on a red table turns to face you as tokens move, title deeds and money change hands, and houses go up. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Nine short chapters for 2 to 6 players, with rents, prices, and the real rules on Free Parking, auctions, jail and mortgages. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#e8574a;--ink:#1d1512;--paper:#fff;--soft:#5b4c48;--go:#0c6b3f;--goh:#08522f;--mint:#d3ebd9;--sun:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:Anton,Impact,"Arial Narrow",system-ui,sans-serif;font-weight:400;font-synthesis:none;letter-spacing:.012em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b3fa8;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#1d151218}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+.chaps::-webkit-scrollbar{display:none}
+.chaps button{font-size:14px;font-weight:600;display:grid;gap:5px;align-content:center;flex:1 0 58px}
+.chaps i{height:6px;border-radius:3px;background:#1d151240;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:12px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+/* the edge of the table is the strip of property colors that runs round the board */
+#panel::before{content:"";position:absolute;inset:-17px 0 auto;height:20px;border-block:3px solid var(--ink);background:linear-gradient(90deg,#8a5535 0 12.5%,#a9dcf2 0 25%,#d6489a 0 37.5%,#f39a2d 0 50%,#d92f2b 0 62.5%,#ffe03d 0 75%,#1f9a55 0 87.5%,#2459b8 0);pointer-events:none}
+#panel h2{font-size:clamp(23px,6.3vw,34px);line-height:1.14;text-wrap:balance;max-width:26em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b02318!important;font-weight:600}
+
+/* the board */
+#board{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#cam,.tk>g{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.now #cam,.now #cam *,.now .deed,.now .die{transition:none!important;animation:none!important}
+.tk{transition:transform .26s ease-in-out,opacity .3s}.tk.far{transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .3s}
+.gone{opacity:0}
+.bl{transform-box:fill-box;transform-origin:50% 100%}.live .bl.new{animation:rise .45s cubic-bezier(.3,1.5,.5,1)}@keyframes rise{from{transform:translateY(-90px);opacity:0}}
+.sp .glow{opacity:0;transition:opacity .25s}.sp.lit .glow{opacity:1}.dimmed .sp:not(.lit){opacity:.45}.sp{transition:opacity .3s}
+#decks{transition:opacity .4s}
+.hit{position:absolute;transform:translate(-50%,-50%);z-index:700;min-height:0}
+.hit.open:hover{background:#ffffff66}
+.hit.ring::after{content:"";position:absolute;inset:0;border:6px solid var(--go);border-radius:inherit;animation:ring .9s infinite alternate;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff}
+@keyframes ring{to{inset:-7px;opacity:.55}}
+
+/* title deeds: drawn at 120x156, then scaled */
+.deed{position:absolute;left:0;top:0;width:120px;height:156px;transform-origin:0 0;border-radius:11px;background:#fff;border:5px solid var(--ink);overflow:hidden;text-align:center;transition:transform .65s cubic-bezier(.3,.85,.3,1),opacity .25s;pointer-events:none;display:grid;grid-template-rows:30px 1fr 34px}
+.deed i{background:var(--c);border-bottom:4px solid var(--ink)}.deed b{align-self:center;font:400 19px/1.15 Anton,Impact,"Arial Narrow",sans-serif;padding:0 2px}.deed span{font-weight:700;font-size:20px}
+.deed svg{width:52px;height:46px;margin:3px auto 0}.deed.pic{grid-template-rows:52px 1fr 32px}.deed.pic i{display:none}
+.deed.m{background:#d9d0cd}.deed.m i{background:#d9d0cd}.deed.m span{font-size:17px;color:#b02318}
+.seat{position:absolute;top:4px;z-index:290;transform:translateX(-50%);display:flex;align-items:center;gap:5px;background:#fff;border:3px solid var(--ink);border-radius:15px;padding:3px 8px 3px 4px;font-weight:700;font-size:14px;line-height:1.15;white-space:nowrap;text-align:left}
+.seat svg{width:30px;height:30px;flex:none}.seat.turn{background:var(--ink);color:#fff}.seat.dead{opacity:.55}
+.six .seat{gap:2px;padding:3px 3px 3px 1px;font-size:12px;border-width:2px;border-radius:11px}.six .seat svg{width:24px;height:24px}
+.me{position:absolute;left:50%;z-index:295;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:2px 15px 2px 4px;font-weight:700;font-size:19px;white-space:nowrap}
+.me svg{width:34px;height:34px}.me.turn{background:var(--ink);color:#fff}
+.bank{position:absolute;z-index:280;transform:translate(-50%,-50%);font-weight:700;font-size:13px;line-height:1;text-align:center}.bank{background:#fff;border:3px solid var(--ink);border-radius:13px;padding:1px 6px 5px}.bank svg{width:36px;height:30px;display:block;margin:auto}
+.die{position:absolute;left:0;top:0;width:50px;height:50px;z-index:500;transition:opacity .25s}
+.die svg{width:100%;display:block}.roll svg{animation:tumble .55s}
+@keyframes tumble{0%{transform:translate(0,-60px) rotate(-250deg)}60%{transform:translate(0,3px) rotate(20deg)}}
+.tag{position:absolute;transform:translate(-50%,-50%);font-size:15px;font-weight:700;white-space:nowrap;z-index:720;background:var(--ink);color:#fff;border-radius:14px;padding:3px 12px}
+.tag.say{background:#fff;color:var(--ink);border:3px solid var(--ink)}
+.tag.big{font-size:22px;padding:7px 20px;border-radius:22px}
+.fly{position:absolute;left:0;top:0;z-index:800;background:#8fcf9f;border:3px solid var(--ink);border-radius:7px;padding:3px 11px;font-weight:700;font-size:17px;box-shadow:4px 4px 0 var(--ink);pointer-events:none}
+/* things laid on the middle of the board */
+#pop{position:absolute;z-index:710;left:50%;transform-origin:50% 0}
+.box{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 15px;font-weight:700;width:max-content;max-width:344px;line-height:1.25}
+.big-deed{padding:0;overflow:hidden;width:236px;text-align:center}.big-deed header{background:var(--c);color:var(--t);border-bottom:3px solid var(--ink);font-size:20px;padding:5px 8px}
+.rows{padding:5px 14px 8px;font-weight:600;font-size:15.500px}.rows div{display:flex;justify-content:space-between;gap:14px;padding:1px 5px;border-radius:6px}.rows .on{background:var(--sun);font-weight:700}
+.rows hr{border:0;border-top:2px solid var(--ink);margin:4px 0}
+.notes{display:grid;grid-template-columns:repeat(4,auto);gap:8px 10px;justify-items:center;font-size:15px}.notes>div{display:grid;justify-items:center;gap:2px}
+.bill{border:3px solid var(--ink);border-radius:5px;background:var(--c);width:64px;line-height:31px;text-align:center;font-size:16px}
+.bids{display:grid;gap:5px;width:236px}.bids h3{font-size:20px;font-weight:400}.bids div{display:flex;align-items:center;gap:8px;border-radius:10px;padding:1px 8px 1px 2px}.bids div svg{width:28px;height:28px}.bids div b{margin-left:auto;font-size:18px}.bids .top{background:var(--sun)}
+.draw{background:var(--c);width:270px;text-align:center;display:grid;gap:4px;justify-items:center;font-size:17px;padding:12px}.draw svg{width:62px;height:56px}.draw .f{font-size:22px;line-height:1.2}
+.list{display:grid;gap:6px;font-size:16.500px}.list div{display:grid;grid-template-columns:34px 1fr;gap:9px;align-items:center;text-align:left}.list svg{width:34px;height:32px}
+.sum div{display:flex;justify-content:space-between;gap:26px;padding:2px 0}.sum div:last-child{border-top:3px solid var(--ink);color:#b02318}
+.pick{display:grid;gap:9px;width:264px}
+.pick button{background:#fff;border:3px solid var(--ink);border-radius:16px;min-height:52px;font-weight:700;font-size:18px}.pick button:hover{background:var(--sun)}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:10px 14px 26px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:9px;max-width:470px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:16.500px;line-height:1.3;font-weight:600}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+#hero{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:600}
+.home #hero{display:block}.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(38px,10.6vw,60px);line-height:1.08}
+.count{display:flex;gap:7px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--mint);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:26px;line-height:1.2;display:block}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{flex:none;min-height:3.9em;display:grid;place-items:center;font-size:clamp(17px,4.5vw,21px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#b02318!important}
+.ctl{gap:16px;flex:none}.audio #panel{height:236px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#e4f4e8}
+dialog::backdrop{background:#1d1512b8}
+.guide{padding:18px;display:grid;gap:14px}.guide h2{font-size:28px;line-height:1.15}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}.guide ul,.guide ol{margin:0;padding-left:1.3em}
+.spaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 18px}.spaces div{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;line-height:1.3}.spaces svg{width:46px;height:42px}
+.wide{overflow-x:auto;border:3px solid var(--ink);border-radius:14px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:15px;white-space:nowrap}th,td{padding:5px 9px;text-align:right;border-top:1px solid #1d151230}th{font-weight:700;border-top:0}td:first-child,th:first-child{text-align:left;border-left:16px solid var(--c,#fff);font-weight:600;position:sticky;left:0;background:#fff}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.audio #panel{height:212px}.home h1{font-size:36px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){#cam,#cam *,.deed,.die{transition-duration:.01s!important}.hit.ring::after,.roll svg,.bl{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Rules guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'In Monopoly, you buy property, and charge rent to anyone who lands on it. If you can’t pay what you owe, you’re out. The last player left wins.',
+ board:'To set up, put the board in the middle of the table. Shuffle the Chance cards, and the Community Chest cards, and lay both decks face down on the board.',
+ bank:'Choose one person to be the banker. The banker looks after the money, the houses and hotels, and the title deeds. Those are the cards that show who owns what. The banker can play too, but has to keep the bank’s money separate.',
+ money:'The banker gives everyone fifteen hundred dollars. These are the bills to use. If your box says something different, follow your box.',
+ token:'Everyone picks a token, and puts it on GO. In this lesson, you’re the top hat.',
+ first:'To see who starts, everyone rolls both dice. The highest total goes first, and play passes to the left.',
+ ready:'Now set up your own game. Tap the button when you’re ready to go on.',
+ roll:'On your turn, roll both dice, and move that many spaces, clockwise. That’s six, so you land on Oriental Avenue.',
+ buy:'Nobody owns it yet, so you can buy it. Pay the bank the price on the space, and take the title deed. You can do this from your very first turn.',
+ pass:'That’s the end of your turn, so pass the dice to the left. Sam rolls an eight, and lands on Vermont Avenue. But Sam doesn’t want to buy it.',
+ auc:'Then the banker has to auction it. Lots of people skip this, but it’s in the rules. Anyone can bid, in any order, even Sam. Bids start at ten dollars, and go up by at least one.',
+ won:'Sam bids seventy, and you bid eighty. Nobody goes higher, so you pay the bank eighty dollars, and take the title deed.',
+ oth:'Then the other players take their turns, in the same way.',
+ set:'On your next turn, you buy Connecticut Avenue. Now you own all three light blue streets. That’s called a color set.',
+ set2:'The title deed shows the rent. For Connecticut, it’s eight dollars. Own the whole color set, and that doubles to sixteen. You can also start building houses, which raises it much more.',
+ samrr:'Sam buys Pennsylvania Railroad.',
+ rent:'Your turn again. You roll two threes, and land on Sam’s railroad. When someone else owns the space, you owe them rent. Here, that’s twenty five dollars, so you pay Sam.',
+ rent2:'Owners have to ask for their rent. If they forget until the next player rolls, you don’t have to pay.',
+ rails:'With two railroads, the rent is fifty. With three, a hundred. With all four, two hundred. For a utility, roll the dice. The rent is four times that roll, or ten times if the owner has both.',
+ dbl:'You rolled doubles, so you get another turn. But if you roll doubles three times in one turn, don’t make the third move. Go straight to jail.',
+ park:'This time, you land on Free Parking. Nothing happens here. You may know it as a place to win money, but that’s not in the rules. Fees and taxes go to the bank.',
+ cards:'Sam lands on Chance. On Chance, or Community Chest, take the top card, and do what it says. Then put it at the bottom of the deck.',
+ pgo:'This one sends Sam to GO. When you pass GO, or land on it, collect two hundred dollars from the bank. It’s the same amount either way.',
+ tax:'On a tax space, just pay the bank the amount shown.',
+ house:'Because you own a color set, you can build houses. You don’t have to wait for your turn. Here, they cost fifty dollars each. You put one on Oriental, and one on Vermont.',
+ even:'But you have to build evenly. No street can have a second house until every street in the set has one. So the third one goes on Connecticut.',
+ even2:'Now each street has one. On Vermont, the rent has gone from twelve dollars, to thirty.',
+ jail:'You roll a ten, and land on Go To Jail. Move straight there. You don’t collect two hundred dollars, and your turn is over.',
+ injail:'You can still collect rent in jail. Sam lands on Vermont, and pays you thirty dollars. You can also bid, build, mortgage, and trade.',
+ visit:'If you land on this space on a normal move, you’re just visiting. Nothing happens.',
+ out:'On your next turn, there are three ways to get out. Pay fifty dollars, and roll. Use a Get Out of Jail Free card, if you have one, and roll. Or try to roll doubles.',
+ out2:'If you do roll doubles, move that far, but don’t roll again. You get three turns to try. If you miss on the third, pay the fifty dollars, and use that roll to move.',
+ pay50:'This time, you pay. Then you roll, and move as usual.',
+ keep:'You land on Community Chest, and draw Get Out of Jail Free. Keep this card until you use it, or sell it to another player.',
+ trade:'You can make deals with other players at any time. Trade property, cash, or Get Out of Jail Free cards. Here, Sam sells you the railroad, for two hundred and fifty dollars.',
+ limits:'Trading is often the only way to finish a color set. But you can’t lend money, or promise anyone free rent. And you can’t trade a street while there are buildings on its color set.',
+ hotel:'Let’s jump ahead. When every street in the set has four houses, you can buy a hotel for one of them. Here, that’s fifty dollars more, and the four houses on that street go back to the bank. The rent on Connecticut is now six hundred dollars.',
+ supply:'The bank only has thirty two houses, and twelve hotels. When those run out, you have to wait until someone sells some back. The bank pays half of what they cost, and you have to sell evenly too.',
+ owe:'You land on Sam’s Kentucky Avenue. With two houses, the rent is two hundred and fifty dollars. But you only have two hundred.',
+ mort:'You can sell buildings, or mortgage a property. That means turning its title deed face down, and collecting the amount on the back. If its color set has buildings, you have to sell those first. So you mortgage the railroad.',
+ mort2:'The bank pays you one hundred dollars, and now you can pay Sam.',
+ repay:'You can’t collect rent on a mortgaged property. To turn it back over, pay the bank what you got, plus ten percent. For this railroad, that’s one hundred and ten dollars.',
+ broke:'Now it’s near the end, and only you and Sam are left. Sam lands on your hotel, and owes you six hundred dollars.',
+ broke2:'Sam sells every house, and mortgages every street. But that only makes five hundred and eighty five. So Sam is bankrupt, and out of the game.',
+ gone:'Everything Sam has left goes to you. If you go bankrupt owing the bank, your property goes back to the bank, and gets auctioned.',
+ end:'The last player left is the winner. Here, that’s you.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askRoll:'On your turn, roll both dice, and move that many spaces, clockwise. Tap the dice.',
+ yesRoll:'That’s six, so you land on Oriental Avenue.',
+ askBuy:'Nobody owns it yet, so you can buy it from the bank, for one hundred dollars. If you don’t, the banker auctions it to everyone. What will you do?',
+ yesBuy:'You pay the bank, and take the title deed. Now anyone who lands here owes you rent.',
+ yesAuc:'That’s allowed, and you can bid too. This time, you win it for a hundred. But someone else could have taken it.',
+ askRent:'Your turn again. You roll two threes, and land on Sam’s railroad. When someone else owns the space, you owe them rent. Here, that’s twenty five dollars. Tap your money to pay Sam.',
+ askEven:'But you have to build evenly. No street can have a second house until every street in the set has one. So where can your third house go?',
+ noEven:'That street already has a house. One of the others doesn’t.',
+ noEvenHint:'Look for the light blue street with no house on it.',
+ askMort:'You can sell buildings, or mortgage a property. That means turning its title deed face down, and collecting the amount on the back. But if its color set has buildings, you have to sell those first. Which of these can you mortgage right now?',
+ noMort:'There are buildings on that color set. You’d have to sell them first.',
+ noMortHint:'Look for the one that isn’t light blue.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Buy','Rent','Build','Jail','Trade','Hotels','Debt'];
+const NAMES=['You','Sam','Mia','Leo','Zoe','Max'],INK='#1d1512';
+
+/* ================= artwork (original) ================= */
+const L=`stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
+const at=(d,x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(${r})">${d}</g>`;
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const pic=d=>`<svg viewBox="-28 -25 56 50" aria-hidden="true">${d}</svg>`;
+// everything below is drawn around 0,0, about 40 wide
+const TOK=[ // disc colour, token
+ ['#ffffff',`<path d="M-10 9-12-13h24L10 9Z" fill="${INK}" ${L}/><path d="M-10.500 1h21" stroke="#e8574a" stroke-width="5"/><path d="M-17 9q17 6 34 0" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>`],
+ ['#8fd0ff',`<path d="M-14 3Q-6 7-3-2-9-14 2-16 13-16 12-5 18 3 12 11 2 18-8 13-15 10-14 3Z" fill="#ffd22e" ${L}/><path d="M11-10l9 3-9 3Z" fill="#f0761f" ${L} stroke-width="2"/><circle cx="4" cy="-9" r="2.200" fill="${INK}"/>`],
+ ['#ffc9d8',`<path d="M-18 7V0L-8-2-3-9H7L9-2l9 2v7Z" fill="#d8362c" ${L}/><circle cx="-9" cy="8" r="5.500" fill="${INK}" stroke="#fff" stroke-width="2"/><circle cx="10" cy="8" r="5.500" fill="${INK}" stroke="#fff" stroke-width="2"/>`],
+ ['#d9f08a',`<path d="M-13-14-5-9H5l8-5V3Q12 14 0 14T-13 3Z" fill="#8a6fc4" ${L}/><circle cx="-5" cy="-1" r="2.300" fill="${INK}"/><circle cx="5" cy="-1" r="2.300" fill="${INK}"/><path d="M-3 6l3 2 3-2" ${L} stroke-width="2.500" fill="none"/>`],
+ ['#ffdf8c',`<path d="M-9-10Q0-18 9-10L13 12h-26Z" fill="#b8c1cc" ${L}/><path d="M-13 12h26" ${L} stroke-width="6"/><g fill="${INK}"><circle cx="-4" cy="-6" r="1.700"/><circle cx="4" cy="-6" r="1.700"/><circle cx="-6" cy="1" r="1.700"/><circle cy="1" r="1.700"/><circle cx="6" cy="1" r="1.700"/></g>`],
+ ['#c9b6f2',`<path d="M-11 12Q-14-15 0-16T11 12Z" fill="${INK}" ${L}/><path d="M-6 12Q-8-6 0-6T6 12Z" fill="#fff"/><circle cx="-4" cy="-9" r="1.900" fill="#fff"/><circle cx="4" cy="-9" r="1.900" fill="#fff"/><path d="M-3-6h6L0-2Z" fill="#ffb21f"/>`]];
+const disc=p=>`<circle r="24" fill="${INK}"/><circle r="21" fill="${TOK[p][0]}"/>${TOK[p][1]}`;
+const tokIc=p=>`<svg viewBox="-25 -25 50 50" aria-hidden="true">${disc(p)}</svg>`;
+const house=`<path d="M-11 11V-2L0-12 11-2V11Z" fill="#17a354" ${L}/><path d="M-3 11V3h6v8Z" fill="${INK}"/>`;
+const hotel=`<path d="M-20 12V-6L-14-15h28L20-6V12Z" fill="#e3342a" ${L}/><path d="M-13-2h5M-2-2h5M9-2h5M-4 12V5h8v7" stroke="#fff" stroke-width="4" fill="none"/>`;
+const PIC={
+ rr:`<path d="M-18 8V-12H-4V-4H12q8 0 8 12Z" fill="${INK}" ${L}/><path d="M6-4v-9h7v9" fill="${INK}" ${L}/><path d="M-14-8h6v6h-6Z" fill="#fff"/><g fill="#fff" ${L}><circle cx="-11" cy="12" r="6"/><circle cx="4" cy="12" r="6"/><circle cx="17" cy="13" r="4"/></g>`,
+ elec:`<path d="M-7 8Q-15 1-13-8T0-19 13-8 7 8Z" fill="#ffd84a" ${L}/><path d="M-6 8h12v9H-6Z" fill="#c9c2bd" ${L}/><path d="M-4-5l4 5 4-5" ${L} fill="none"/>`,
+ water:`<path d="M-20-6H4q12 0 12 13H6Q6 3 2 3h-22Z" fill="#c9d3da" ${L}/><path d="M-9-6v-7M-16-13H-2" ${L} stroke-width="5"/><path d="M11 11q5 7 0 9-6-2 0-9Z" fill="#3aa0e8" ${L} stroke-width="2"/>`,
+ chance:`<path d="M-9-9Q-8-19 2-18T11-8Q11-2 1 2V6" stroke="${INK}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M-9-9Q-8-19 2-18T11-8Q11-2 1 2V6" stroke="#f3822a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="1" cy="17" r="6" fill="#f3822a" ${L}/>`,
+ chest:`<path d="M-20-3Q-20-15-8-15H8Q20-15 20-3Z" fill="#3b8fd0" ${L}/><path d="M-20-3h40v18h-40Z" fill="#5aaee8" ${L}/><path d="M-5-7H5V4H-5Z" fill="#ffd84a" ${L}/>`,
+ tax:`<path d="M-15-19h30v38l-7-5-8 5-8-5-7 5Z" fill="#fff" ${L}/><path d="M-8-10H8M-8-3H8" ${L}/><text y="13" text-anchor="middle" font-size="15" font-weight="700" font-family="Figtree,sans-serif" fill="#b02318">$</text>`,
+ lux:`<circle cy="6" r="13" fill="none" stroke="${INK}" stroke-width="10"/><circle cy="6" r="13" fill="none" stroke="#ffd84a" stroke-width="4.500"/><path d="M-9-17H9L13-11 0 0-13-11Z" fill="#a9e6f7" ${L}/>`,
+ go:`<path d="M24 0H-8V11L-25-3-8-17V-6H24Z" fill="#e3342a" ${L}/>`,
+ jail:`<rect x="-20" y="-18" width="40" height="36" rx="4" fill="#f7a24a" ${L}/><path d="M-10-18v36M0-18v36M10-18v36" ${L} stroke-width="5"/>`,
+ park:`<path d="M-22 9V-1L-12-4-6-14H8l8 10 6 3V9Z" fill="#3b8fd0" ${L}/><path d="M-6-4-2-10H5L9-4Z" fill="#fff"/><circle cx="-12" cy="10" r="6" fill="#fff" ${L}/><circle cx="12" cy="10" r="6" fill="#fff" ${L}/>`,
+ police:`<path d="M-14 0Q-20-14 0-18 20-14 14 0Z" fill="#2459b8" ${L}/><path d="M-17 1q17 7 34 0" ${L} stroke-width="6" fill="none"/><path d="M-11 5v5q0 9 11 9T11 10V5" fill="#f3c19b" ${L}/><circle cy="-9" r="4" fill="#ffd84a" ${L} stroke-width="2"/>`,
+ bank:`<path d="M-24-6 0-21 24-6Z" fill="#ffd84a" ${L}/><path d="M-16-3v15M-5-3v15M5-3v15M16-3v15" stroke="${INK}" stroke-width="6"/><path d="M-24 16h48" ${L} stroke-width="7"/>`,
+ cash:`<rect x="-22" y="-13" width="44" height="26" rx="4" fill="#8fcf9f" ${L}/><circle r="7" fill="#fff" ${L}/>`,
+ deed:`<rect x="-15" y="-20" width="30" height="40" rx="4" fill="#fff" ${L}/><path d="M-15-10h30v-6q0-4-4-4h-22q-4 0-4 4Z" fill="#a9dcf2" ${L}/><path d="M-8-1H8M-8 7H8" ${L}/>`,
+ hammer:`<path d="M-4 0 18 18" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M-4 0 18 18" stroke="#c98b50" stroke-width="4" stroke-linecap="round"/><path d="M-22-4-6-20 6-8-10 8Z" fill="#8a5535" ${L}/>`,
+ no:`<circle r="18" fill="#fff" stroke="#b02318" stroke-width="6"/><path d="M-12-12 12 12" stroke="#b02318" stroke-width="6"/>`,
+ house:at(house,0,1,1.5),hotel:at(hotel,0,2,1.05)};
+const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=k=>`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#fff" ${L}/>${PIP[k].map(i=>`<circle cx="${13+i%3*11}" cy="${13+(i/3|0)*11}" r="4.600" fill="${INK}"/>`).join('')}</svg>`;
+
+/* ================= the board =================
+   40 spaces, counted clockwise from GO (0). Each side of the board is drawn as if it were the bottom one, then turned:
+   side 0 is 0 to 10, side 1 is 10 to 20, and so on. The camera turns the side it looks at to face you. */
+const SET={ // name, colour, text on it, house price
+ brown:['Brown','#8a5535','#fff',50],light:['Light blue','#a9dcf2',INK,50],pink:['Pink','#d6489a','#fff',100],orange:['Orange','#f39a2d',INK,100],red:['Red','#d92f2b','#fff',150],yellow:['Yellow','#ffe03d',INK,150],green:['Green','#1f9a55','#fff',200],dark:['Dark blue','#2459b8','#fff',200]};
+const SP=[]; // street: {n:name, s:set, c:price, r:[rent, 1 to 4 houses, hotel]}
+const st=(i,n,s,c,...r)=>{SP[i]={n,s,c,r}},ot=(i,n,k,c)=>{SP[i]={n,k,c}};
+st(1,'Mediterranean Avenue','brown',60,2,10,30,90,160,250);st(3,'Baltic Avenue','brown',60,4,20,60,180,320,450);
+st(6,'Oriental Avenue','light',100,6,30,90,270,400,550);st(8,'Vermont Avenue','light',100,6,30,90,270,400,550);st(9,'Connecticut Avenue','light',120,8,40,100,300,450,600);
+st(11,'St. Charles Place','pink',140,10,50,150,450,625,750);st(13,'States Avenue','pink',140,10,50,150,450,625,750);st(14,'Virginia Avenue','pink',160,12,60,180,500,700,900);
+st(16,'St. James Place','orange',180,14,70,200,550,750,950);st(18,'Tennessee Avenue','orange',180,14,70,200,550,750,950);st(19,'New York Avenue','orange',200,16,80,220,600,800,1000);
+st(21,'Kentucky Avenue','red',220,18,90,250,700,875,1050);st(23,'Indiana Avenue','red',220,18,90,250,700,875,1050);st(24,'Illinois Avenue','red',240,20,100,300,750,925,1100);
+st(26,'Atlantic Avenue','yellow',260,22,110,330,800,975,1150);st(27,'Ventnor Avenue','yellow',260,22,110,330,800,975,1150);st(29,'Marvin Gardens','yellow',280,24,120,360,850,1025,1200);
+st(31,'Pacific Avenue','green',300,26,130,390,900,1100,1275);st(32,'North Carolina Avenue','green',300,26,130,390,900,1100,1275);st(34,'Pennsylvania Avenue','green',320,28,150,450,1000,1200,1400);
+st(37,'Park Place','dark',350,35,175,500,1100,1300,1500);st(39,'Boardwalk','dark',400,50,200,600,1400,1700,2000);
+ot(5,'Reading Railroad','rr',200);ot(15,'Pennsylvania Railroad','rr',200);ot(25,'B&amp;O Railroad','rr',200);ot(35,'Short Line','rr',200);
+ot(12,'Electric Company','elec',150);ot(28,'Water Works','water',150);ot(4,'Income Tax','tax',200);ot(38,'Luxury Tax','lux',100);
+[7,22,36].forEach(i=>ot(i,'Chance','chance'));[2,17,33].forEach(i=>ot(i,'Community Chest','chest'));
+ot(0,'GO','go');ot(10,'Jail','jail');ot(20,'Free Parking','park');ot(30,'Go to Jail','police');
+const RAILS=[5,15,25,35],BLUES=[6,8,9],REDS=[21,23,24],prop=i=>SP[i].r||['rr','elec','water'].includes(SP[i].k);
+const setOf=s=>SP.map((q,i)=>q.s===s?i:-1).filter(i=>i>=0);
+const short=i=>SP[i].n.replace(/ (Avenue|Place|Gardens|Railroad|Company|Works)$/,''),usd=v=>'$'+v.toLocaleString('en-US');
+const sx0=i=>i%10?500-100*(i%10):530; // where a space is along its own side
+const rot=([x,y],d)=>{const a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]};
+const words=(n,x,y,big=17)=>{const w=n.split(' '),z=Math.min(big,178/Math.max(...w.map(t=>t.length)));return w.map((t,i)=>`<text x="${x}" y="${y+i*19}" text-anchor="middle" font-size="${z}" class="bt">${t}</text>`).join('')};
+function space(i){const q=SP[i],x=sx0(i)-45,side=i/10|0;let d;
+ if(i%10)d=`<rect x="${x-50}" y="405" width="100" height="160" fill="#eef8f0" ${L}/>`+(q.s?`<rect x="${x-50}" y="405" width="100" height="36" fill="${SET[q.s][1]}" ${L}/>${words(q.n,x,463)}`:words(q.n,x,q.k==='tax'||q.k==='lux'?433:431)+at(PIC[q.k],x,q.k==='chance'?488:496,1.15))+(q.c?`<text x="${x}" y="556" text-anchor="middle" font-size="16" class="bt">${q.k==='tax'||q.k==='lux'?'Pay ':''}$${q.c}</text>`:'');
+ else{d=`<rect x="405" y="405" width="160" height="160" fill="${i===10?'#eef8f0':'#fff'}" ${L}/>`;const c=(a,b,s)=>at(`<g transform="rotate(-45)">${at(PIC[q.k],0,a,s)}<text y="${b}" text-anchor="middle" font-size="24" class="bt">${q.n}</text></g>`,485,485);
+  d+=i===0?at(`<g transform="rotate(-45)"><text y="4" text-anchor="middle" font-size="66" class="bt">GO</text><text y="-62" text-anchor="middle" font-size="15" class="bt">Collect $200</text>${at(PIC.go,0,34,1.500)}</g>`,488,488):i===10?`<rect x="405" y="405" width="108" height="108" fill="#f7a24a" ${L}/>${at(`<g transform="rotate(-45)"><path d="M-27-20v40M-9-20v40M9-20v40M27-20v40" ${L} stroke-width="5"/><text y="-30" text-anchor="middle" font-size="19" class="bt">In</text><text y="47" text-anchor="middle" font-size="19" class="bt">Jail</text></g>`,459,459)}<text x="459" y="547" text-anchor="middle" font-size="21" class="bt">Visiting</text><text transform="translate(547 459) rotate(-90)" text-anchor="middle" font-size="21" class="bt">Just</text>`:c(-10,44,1.900)}
+ return `<g class="sp" data-sp="${i}" transform="rotate(${side*90}) translate(45 45)">${d}<rect class="glow" x="${i%10?x-47:409}" y="409" width="${i%10?94:152}" height="152" fill="none" stroke="#ffd84a" stroke-width="9"/></g>`}
+const pile=(p,c,n,r)=>`<g transform="translate(${p}) rotate(${r})"><rect x="-84" y="-52" width="168" height="104" rx="10" fill="${INK}" transform="translate(7 8)"/><rect x="-84" y="-52" width="168" height="104" rx="10" fill="${c}" ${L} stroke-width="5"/>${at(PIC[n==='Chance'?'chance':'chest'],0,-14,1.300)}<text y="40" text-anchor="middle" font-size="21" class="bt">${n}</text></g>`;
+const svg=(tag,html,cls)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);e.innerHTML=html;if(cls)e.setAttribute('class',cls);return e};
+stage.innerHTML=`<svg id="board" aria-label="The Monopoly board" role="img"><style>.bt{font-family:Anton,Impact,"Arial Narrow",sans-serif;fill:${INK};letter-spacing:.02em}</style><g id="cam">
+<rect x="-630" y="-630" width="1260" height="1260" rx="22" fill="${INK}"/><rect x="-617" y="-617" width="1234" height="1234" rx="12" fill="#d3ebd9"/>
+<g fill="none" stroke="#a9d2b5" stroke-width="7" stroke-linejoin="round"><path d="M-150 60V-40h70V-90l35-30 35 30V60M-10-20h80V60M150 60V-10l-40-35-40 35M-190 60h380"/></g>
+<g id="decks">${pile([-215,-215],'#a5d4f5','Community Chest',-45)}${pile([215,215],'#ffc58f','Chance',-45)}</g>
+<g id="sps">${SP.map((_,i)=>space(i)).join('')}</g><g id="own"></g><g id="bl"></g><g id="toks"></g></g></svg>
+<div id="seats"></div><div id="deeds"></div><div id="dice"><div class="die"></div><div class="die"></div></div><div id="ui"></div><div id="pop"></div><div id="hits"></div><div id="list" hidden></div>
+<svg id="hero" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<g transform="translate(142 186) rotate(-7) scale(1)"><path d="M-70 78-80-112Q0-138 80-112L70 78Z" fill="#3a2f2b" ${L} stroke-width="6"/><path d="M42-121 80-112 70 78 40 84Z" fill="${INK}"/><ellipse cy="-114" rx="80" ry="19" fill="#57473f" ${L} stroke-width="6"/><path d="M-73 28Q0 54 73 28L70 78Q0 100-70 78Z" fill="#ffd84a" ${L} stroke-width="6"/><path d="M-122 84Q0 136 122 84 136 62 112 68 62 98 0 98T-112 68Q-136 62-122 84Z" fill="#3a2f2b" ${L} stroke-width="6"/><path d="M-52-84-46 8" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/></g>
+${[at(hotel,328,205,3),at(house,282,268,2.700)].join('').replaceAll('stroke-width="3"','stroke-width="2"')}<g transform="translate(262 72) rotate(-12) scale(1.35)">${die(5).replace(/<\/?svg[^>]*>/g,'')}</g><g transform="translate(330 92) rotate(14) scale(1.2)">${die(3).replace(/<\/?svg[^>]*>/g,'')}</g></svg>`;
+const spEl=[...document.querySelectorAll('.sp')];
+const tkEl=NAMES.map((_,p)=>{const e=svg('g',`<g>${at(disc(p),0,0,1.100)}</g>`,'tk');$('#toks').prepend(e);return e}); // you are drawn last, on top
+const DEEDS=[...SP.map((_,i)=>i).filter(prop),'free'];
+const deedEl=Object.fromEntries(DEEDS.map(i=>{const e=document.createElement('div');e.className='deed gone';$('#deeds').append(e);return[i,e]}));
+
+/* ================= the game =================
+   G is the game. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. Dice are fixed, so replaying gives the same table. */
+let G,hot=[],fx=[];
+const WHOLE={s:0,all:1};
+const fresh=()=>{G={on:{},pos:Array(S.n).fill(0),jailed:-1,cash:Array(S.n).fill(0),own:{},h:{},mort:{},free:-1,out:[],turn:-1,cam:WHOLE,dice:null,rolls:0,pop:'',row:-1,bids:[],lit:[],dim:false,note:'',say:null}};
+const bad=m=>console.error('ILLEGAL MOVE',way(),S.i,m);
+const free=(a,b,html)=>{if(live)fx.push([a,b,html])};
+const move=(a,b,v)=>{if(a!=='bank'){if(G.cash[a]<v)bad(`${NAMES[a]} can’t pay ${v}`);G.cash[a]-=v}if(b!=='bank')G.cash[b]+=v;free(a,b,usd(v))};
+const rent=i=>{const q=SP[i],h=G.h[i]||0,p=G.own[i];if(q.k==='rr')return 25*2**(RAILS.filter(r=>G.own[r]===p).length-1);return h?q.r[h]:q.r[0]*(setOf(q.s).every(x=>G.own[x]===p)?2:1)};
+const V={ // verbs
+ look:(s,x,w=430)=>()=>{G.cam={s,x,w}},whole(){G.cam=WHOLE},
+ bare(){const c=G.cam;fresh();G.cam=c},
+ show:k=>()=>{G.on[k]=1},
+ money(){G.on.money=1;G.cash.fill(1500)},
+ tok:k=>()=>{G.on.tok=k},
+ turn:p=>()=>{G.turn=p;G.say=null;G.lit=[];G.dim=false;G.pop=''},
+ ready(){G.dice=[1,1]},
+ roll:(a,b)=>()=>{G.dice=[a,b];G.rolls++;G.pop=''},
+ step:p=>()=>{const d=(G.pos[p]+1)%40,s=(d+39)%40/10|0;G.pos[p]=d;G.cam={s,x:d%10?sx0(d):-530,w:430};if(!d)move('bank',p,200)},
+ jump:(p,d)=>()=>{G.pos[p]=d},
+ buy:(p,i,v=SP[i].c)=>()=>{if(G.own[i]!==undefined||G.pos[p]!==i&&!G.bids.length)bad('buy '+i);move(p,'bank',v);G.own[i]=p;G.bids=[];if(p)free('bank',p,short(i))},
+ auction:i=>()=>{G.pop='bids:'+i;G.bids=[];G.say=null},
+ bid:(p,v)=>()=>{const t=G.bids.at(-1);if(v<10||t&&v<=t[1]||v>G.cash[p])bad('bid');G.bids.push([p,v])},
+ pay:(a,b,v)=>()=>move(a,b,v),
+ rent:(a,i)=>()=>{if(G.pos[a]!==i||G.mort[i]||G.own[i]===a)bad('rent');move(a,G.own[i],rent(i))},
+ pop:(k,row=-1)=>()=>{G.pop=k;G.row=row},row:r=>()=>{G.row=r},hide(){G.pop='';G.row=-1},
+ lit:(...a)=>()=>{G.lit=a;G.dim=a.length>0},
+ say:(p,t)=>()=>{G.say=[p,t]},hush(){G.say=null},
+ note:t=>()=>{G.note=t},
+ card:k=>()=>{G.pop='card:'+k},
+ keep(){G.pop='';G.free=0},
+ toGo:p=>()=>{G.pop='';G.pos[p]=0;move('bank',p,200)},
+ jail:p=>()=>{G.pos[p]=10;G.jailed=p},
+ freed(){G.jailed=-1},
+ house:i=>()=>{const q=SP[i],set=setOf(q.s),h=G.h[i]||0,p=G.own[i];if(p===undefined||!set.every(x=>G.own[x]===p&&!G.mort[x]&&(G.h[x]||0)>=h)||h>3)bad('house '+i);move(p,'bank',SET[q.s][3]);G.h[i]=h+1},
+ hotel:i=>()=>{const q=SP[i];if(G.h[i]!==4||!setOf(q.s).every(x=>G.h[x]>=4))bad('hotel');move(G.own[i],'bank',SET[q.s][3]);G.h[i]=5},
+ sell:i=>()=>{const q=SP[i];if(!G.h[i]||setOf(q.s).some(x=>(G.h[x]||0)>G.h[i]))bad('sell');G.h[i]--;move('bank',G.own[i],SET[q.s][3]/2)},
+ mort:i=>()=>{const q=SP[i];if(G.mort[i]||q.s&&setOf(q.s).some(x=>G.h[x]))bad('mortgage '+i);G.mort[i]=1;move('bank',G.own[i],q.c/2)},
+ deal:(i,a,b,v)=>()=>{if(G.own[i]!==a)bad('deal');move(b,a,v);G.own[i]=b;G.say=null},
+ demo(){G.on={decks:1,money:1,tok:9};G.cash.fill(600);for(const i of BLUES){G.own[i]=0;G.h[i]=1}G.pos=G.pos.map((_,p)=>p===1?4:p?20+p:24);G.turn=1;G.cam={s:0,x:0,w:430}},
+ late(){for(const i of BLUES)G.h[i]=4;for(const i of REDS){G.own[i]=1;G.h[i]=2}G.pos[0]=14;G.cash[0]=250;G.cash[1]=900;G.turn=0;G.dice=null;G.pop='';G.say=null;G.note='Later in the game'},
+ near(){G.out=NAMES.slice(2,S.n).map((_,i)=>i+2);for(const i in G.own)if(G.own[i]>1)delete G.own[i];G.mort={};for(const i of BLUES)G.h[i]=4;G.h[9]=5;for(const i of REDS)G.h[i]=1;G.pos[1]=4;G.pos[0]=20;G.cash=G.cash.map((_,p)=>p?p===1?20:0:900);G.dice=null;G.turn=1;G.pop='';G.note='Near the end of the game'},
+ bust(){G.out.push(1)},
+ inherit(){move(1,0,G.cash[1]);for(const i in G.own)if(G.own[i]===1)G.own[i]=0}
+};
+
+/* ================= shared moves =================
+   The same example game runs under Text, Play along and Auto. */
+const GAP=270,walk=(t,p,n)=>Array.from({length:n},(_,i)=>[t+i*GAP,V.step(p)]);
+const go1=(t,p,a,b)=>[[t,V.roll(a,b)],...walk(t+850,p,a+b)],took=k=>850+k*GAP; // roll and move; took: how long that takes
+const OTH=[[[1,4],[5,6],[1,2],[4,6]],[[3,4],[1,2],[2,5],[1,2]],[[2,5],[1,3],[2,4],[3,4]],[[3,5],[3,4],[1,3],[2,4]]];
+// the other players' turns, seen from above: roll, move, and buy whatever is for sale
+const others=(t,r)=>S.n<3?[]:[[t,V.whole],...OTH[r].slice(0,S.n-2).flatMap(([a,b],i)=>{const p=i+2,s=t+500+i*1150;return[[s,V.turn(p)],[s+50,V.roll(a,b)],[s+500,()=>V.jump(p,(G.pos[p]+a+b)%40)()],[s+950,()=>{const d=G.pos[p];if(prop(d)&&G.own[d]===undefined)V.buy(p,d)()}]]})];
+const OW=()=>S.n<3?0:500+(S.n-2)*1150;
+const LB=V.look(0,-250,430),JAILV=V.look(1,445,430);
+const M={
+ goal:t=>[[0,V.demo],...walk(t,1,5),[t+2000,V.rent(1,9)]],
+ toks:t=>[[t,V.show('tok')],...Array.from({length:S.n},(_,i)=>[t+i*260,V.tok(i+1)])],
+ deal:t=>[[t,V.auction(6)],[t+700,V.bid(1,10)],[t+1500,V.bid(0,50)],[t+2300,V.bid(1,90)],[t+3100,V.bid(0,100)],[t+4500,V.buy(0,6,100)],[t+4500,V.hide]],
+ buy1:t=>S.esc==='auc'?M.deal(t):[[t,V.buy(0,6)]],
+ sam1:t=>[[t,V.turn(1)],...go1(t+300,1,3,5)],
+ bids:t=>[[t,V.auction(8)],[t+900,V.bid(0,10)],[t+1700,V.bid(1,40)],[t+2500,V.bid(0,60)]],
+ conn:t=>[[t,V.turn(0)],...go1(t+300,0,1,2),[t+300+took(3)+500,V.buy(0,9)],[t+300+took(3)+1300,V.lit(...BLUES)]],
+ rr:t=>[[t,V.turn(1)],...go1(t+300,1,3,4),[t+300+took(7)+400,V.buy(1,15)],...others(t+300+took(7)+1500,1)],
+ owe1:t=>[[t,V.turn(0)],...go1(t+300,0,3,3)],
+ park:t=>[...go1(t,0,2,3),[t+took(5)+200,V.lit(20)]],
+ chance:t=>[[t,V.turn(1)],...go1(t+300,1,3,4)],
+ tax:t=>[[t,V.whole],[t,V.lit(4,38)],...(S.n>2?[[t+3300,V.lit()],...others(t+3300,2)]:[])],
+ toJail:t=>[[t,V.turn(0)],...go1(t+300,0,4,6)],
+ inJail:t=>[[t,V.turn(1)],...go1(t+300,1,3,5)],
+ leave:t=>[[t,V.hide],[t,V.pay(0,'bank',50)],[t+900,V.freed],...go1(t+1300,0,3,4)],
+ ruin:t=>[...REDS.map((i,k)=>[t+k*500,V.sell(i)]),...REDS.map((i,k)=>[t+1900+k*500,V.mort(i)])]
+};
+const NO={noEven:'That street already has a house. One of the others doesn’t.',noEvenHint:'Look for the light blue street with no house on it.',noMort:'There are buildings on that color set. You’d have to sell them first.',noMortHint:'Look for the one that isn’t light blue.'};
+const PICKBUY={tap:['buy:buy','buy:auc'],opts:['buy:buy','buy:auc'],any:true,todo:'Choose one'};
+const PICKEVEN={tap:'sp:9',opts:BLUES.map(i=>'sp:'+i),no:()=>'noEven',hint:'noEvenHint',todo:'Tap a street'};
+const PICKMORT={tap:'deed:15',opts:[...BLUES,15].map(i=>'deed:'+i),no:()=>'noMort',hint:'noMortHint',todo:'Tap one of your title deeds'};
+
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const n=S.n,auc=S.esc==='auc';return[
+{c:0,t:'goal',h:'Be the last player with money',p:'Buy property and charge rent to anyone who lands on it. If you can’t pay what you owe, you’re out.',on:M.goal(700),btn:'Set up the game'},
+{c:1,t:'board',h:'Shuffle the Chance and Community Chest cards',p:'Put the board in the middle, with both decks on it, face down.',on:[[0,V.bare],[0,V.whole],[600,V.show('decks')]]},
+{c:1,t:'bank',h:'Choose a Banker to look after the Bank',p:'The Banker can play too, but keeps the Bank’s money separate from their own.',on:[[200,V.show('bank')],[500,V.pop('bank')]]},
+{c:1,t:'money',h:'Give each player $1,500',p:'Some boxes use a different mix of bills. The total is the same.',on:[[0,V.pop('money')],[500,V.money]]},
+{c:1,t:'token',h:'Everyone picks a token and puts it on GO',p:'In this lesson, you’re the top hat.',on:[[0,V.hide],[0,V.look(0,345)],...M.toks(700)]},
+{c:1,t:'first',h:'The highest roll of both dice goes first',p:'Then play passes to the left.',on:[[0,V.whole],[200,V.pop('first')],[1200,V.turn(0)],[1200,V.pop('first')]],btn:'Take a turn'},
+{c:2,t:'roll',h:'Roll both dice and move that many spaces',p:'Always move clockwise.',on:[[0,V.hide],[0,V.look(0,345)],[0,V.ready]],tap:'dice:',todo:'Tap the dice',tl:[...go1(0,0,2,4)]},
+{c:2,t:'buy',h:'Nobody owns Oriental Avenue. Buy it, or auction it?',p:'It costs $100 from the Bank. If you don’t buy it, the Banker auctions it to everyone.',...PICKBUY,tl:M.buy1(0)},
+{c:2,t:'buy',h:auc?'You win the auction, for $100':'Pay the Bank, and take the title deed',p:auc?'That’s allowed, and you can bid too. But someone else could have taken it.':'Now anyone who lands here owes you rent. You can buy from your very first turn.'},
+{c:2,t:'pass',h:'Pass the dice to the left',p:'Sam lands on Vermont Avenue, but doesn’t want to buy it.',on:[...M.sam1(0),[took(8)+600,V.say(1,'No, thanks')]]},
+{c:2,t:'auction',h:'If you don’t buy it, the Banker must auction it',p:'Anyone can bid in any order, even Sam. Start at $10 and go up by at least $1.',on:M.bids(300)},
+{c:2,t:'won',h:'The highest bidder pays the Bank',p:'You get Vermont Avenue for $80. If nobody bids, it stays with the Bank.',on:[[200,V.bid(1,70)],[1000,V.bid(0,80)],[2400,V.buy(0,8,80)],[2400,V.hide]]},
+...(n>2?[{c:2,t:'others',h:'Then the other players take their turns',p:'They roll, move and buy in the same way.',on:others(0,0)}]:[]),
+{c:3,t:'set',h:'Own every street of one color, and you have a color set',p:'You buy Connecticut Avenue, so you have all 3 light blue streets.',on:M.conn(200)},
+{c:3,t:'deed',h:'The title deed shows the rent',p:'A color set doubles it, and lets you build houses to raise it much more.',on:[[0,V.lit()],[200,V.pop('deed:9',0)],[1600,V.row(1)]]},
+{c:3,t:'samrr',h:'Sam buys Pennsylvania Railroad',on:M.rr(0)},
+{c:3,t:'rent',h:'When someone else owns the space, pay them rent',p:'Sam’s railroad costs you $25.',on:M.owe1(0),tap:'cash:',todo:'Tap your money to pay Sam',tl:[[0,V.rent(0,15)],[900,()=>{}]]},
+{c:3,t:'ask',h:'Owners have to ask for their rent',p:'If they forget until the next player rolls, you don’t have to pay.'},
+{c:3,t:'rails',h:'Railroads and utilities work differently',p:'For a utility, roll the dice to find the rent.',on:[[0,V.whole],[0,V.lit(...RAILS,12,28)],[300,V.pop('rails')]]},
+{c:3,t:'doubles',h:'You rolled doubles, so take another turn',p:'But if you roll doubles 3 times in one turn, go straight to Jail without moving.',on:[[0,V.hide],[0,V.lit()],[0,V.look(1,0)]]},
+{c:3,t:'parking',h:'Free Parking: nothing happens',p:'Winning money here isn’t in the rules. Fees and taxes go to the Bank.',on:M.park(200)},
+{c:3,t:'cards',h:'Chance or Community Chest: take the top card',p:'Do what it says, then put it at the bottom of the deck.',on:[...M.chance(0),[took(7)+700,V.card('go')]]},
+{c:3,t:'pgo',h:'Collect $200 when you pass GO or land on it',p:'It’s the same amount either way.',on:[[600,V.look(0,345)],[1000,V.toGo(1)]]},
+{c:3,t:'tax',h:'On a tax space, pay the Bank the amount shown',on:M.tax(0)},
+{c:4,t:'house',h:'With a color set, you can build houses',p:'You don’t have to wait for your turn. Here, they cost $50 each.',on:[[0,V.turn(-1)],[0,LB],[900,V.house(6)],[1700,V.house(8)]]},
+{c:4,t:'even',h:'You have to build evenly. Where can your third house go?',p:'No street gets a second house until every street in the set has one.',...PICKEVEN,tl:[[0,V.house(9)],[700,()=>{}]]},
+{c:4,t:'raise',h:'Each house raises the rent',p:'Vermont’s has gone from $12 to $30.',on:[[200,V.pop('deed:8',2)]]},
+{c:5,t:'jail',h:'Go to Jail: move straight there',p:'You don’t collect $200, and your turn is over.',on:[...M.toJail(0),[took(10)+900,V.jail(0)],[took(10)+900,JAILV]]},
+{c:5,t:'injail',h:'You still collect rent in Jail',p:'Sam pays you $30. You can also bid, build, mortgage and trade.',on:[...M.inJail(0),[took(8)+700,V.rent(1,8)]]},
+{c:5,t:'visit',h:'If you land here on a normal move, you’re just visiting',p:'Nothing happens.',on:[[0,JAILV],...others(2600,3)]},
+{c:5,t:'out',h:'There are 3 ways out of Jail',p:'Choose one at the start of your next turn.',on:[[0,V.turn(0)],[0,JAILV],[200,V.pop('out')]]},
+{c:5,t:'out2',h:'If you roll doubles to get out, you don’t roll again',p:'You get 3 turns to try. If you miss on the third, pay $50 and use that roll to move.',on:[[0,V.pop('out',2)]]},
+{c:5,t:'pay50',h:'This time, you pay $50, then roll and move',on:M.leave(200)},
+{c:5,t:'keep',h:'You draw Get Out of Jail Free. Keep it',p:'Hold it until you use it, or sell it to another player.',on:[[200,V.card('free')],[2300,V.keep]]},
+{c:6,t:'trade',h:'Trade with other players at any time',p:'Property, cash or Get Out of Jail Free cards. Sam sells you the railroad for $250.',on:[[0,V.look(1,0)],[400,V.say(1,'$250, and it’s yours')],[2000,V.deal(15,1,0,250)]]},
+{c:6,t:'limits',h:'Some deals aren’t allowed',p:'Trading is often the only way to finish a color set.',on:[[0,V.pop('limits')]]},
+{c:7,t:'hotel',h:'After 4 houses on every street, you can buy a hotel',p:'Pay $50 more, and give back that street’s 4 houses. The rent is now $600.',on:[[0,V.late],[0,LB],[1900,V.note('')],[2300,V.hotel(9)],[3300,V.pop('deed:9',6)]]},
+{c:7,t:'supply',h:'The Bank can run out of houses and hotels',p:'Then you wait until someone sells some back. Sell evenly, for half price.',on:[[0,V.pop('sup')]]},
+{c:8,t:'owe',h:'You owe Sam $250, but you only have $200',p:'Kentucky Avenue has 2 houses.',on:[[0,V.hide],...go1(200,0,3,4),[200+took(7)+300,V.pop('deed:21',3)]]},
+{c:8,t:'mortgage',h:'Raise money. Which property can you mortgage now?',p:'The Bank pays you to turn a deed face down. If its color set has buildings, sell those first.',...PICKMORT,tl:[[0,V.mort(15)],[900,()=>{}]]},
+{c:8,t:'mortpay',h:'The Bank pays you $100 for the railroad',p:'Now you can pay Sam. You could also have sold some houses.',on:[[700,V.hide],[700,V.rent(0,21)]]},
+{c:8,t:'repay',h:'You can’t collect rent on mortgaged property',p:'To turn the deed back over, pay what you got plus 10%.',on:[[200,V.pop('repay')]]},
+{c:8,t:'broke',h:'Sam lands on your hotel, and owes you $600',p:'Now only you and Sam are left.',on:[[0,V.hide],[0,V.near],[0,V.look(0,100)],[1800,V.note('')],...go1(2000,1,2,3),[2000+took(5)+300,V.pop('deed:9',6)]]},
+{c:8,t:'broke2',h:'Sam sells and mortgages everything, but still can’t pay',p:'That makes Sam bankrupt, and out of the game.',on:[[0,V.hide],[0,V.look(2,250)],...M.ruin(700),[4600,V.pop('sum')],[4600,V.bust]]},
+{c:8,t:'gone',h:'You get everything Sam has left',p:'If you go bankrupt owing the Bank, your property goes back to it and is auctioned.',on:[[600,V.hide],[600,V.inherit]]},
+{c:8,t:'end',h:'The last player left wins',on:[[0,V.turn(0)],[0,V.whole],[400,V.note('You win!')]],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Like a short video: every phrase is acted out as it is spoken. T(line, words) is roughly when those words are heard, in ms.
+   Auto never asks for a move; its one stop is for the table to set up its own board.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const span=s=>s.length*52+(s.match(/[,.!?]/g)||[]).length*260;
+const T=(k,w)=>{const s=SAY(S.n)[k],i=s.indexOf(w);if(i<0)console.error('NO SUCH WORDS',k,w);return Math.round(span(s.slice(0,Math.max(i,0))))};
+const AUDIO=()=>{const H=S.hands,or=(play,auto)=>H?play:auto,n=S.n;return[
+{c:0,t:'goal',s:'goal',a:M.goal(1200)},
+{c:1,t:'board',s:'board',a:[[0,V.bare],[0,V.whole],[T('board','Shuffle'),V.show('decks')]]},
+{c:1,t:'bank',s:'bank',a:[[600,V.show('bank')],[T('bank','looks after'),V.pop('bank')]]},
+{c:1,t:'money',s:'money',a:[[0,V.hide],[700,V.money],[1500,V.pop('money')]]},
+{c:1,t:'token',s:'token',a:[[0,V.hide],[0,V.look(0,345)],...M.toks(T('token','puts it'))]},
+{c:1,t:'first',s:'first',a:[[0,V.whole],[T('first','everyone'),V.pop('first')],[T('first','goes first'),V.turn(0)],[T('first','goes first'),V.pop('first')]]},
+{c:1,t:'first',s:'ready',wait:'Our board is ready'},
+or({c:2,t:'roll',s:'askRoll',a:[[0,V.hide],[0,V.look(0,345)],[0,V.ready]],tap:'dice:',todo:'Tap the dice',r:'yesRoll',tl:go1(0,0,2,4)},
+{c:2,t:'roll',s:'roll',a:[[0,V.hide],[0,V.look(0,345)],[0,V.ready],...go1(T('roll','That’s')-700,0,2,4)]}),
+or({c:2,t:'buy',s:'askBuy',...PICKBUY,r:S.esc==='auc'?'yesAuc':'yesBuy',tl:M.buy1(S.esc==='auc'?0:300)},
+{c:2,t:'buy',s:'buy',a:[[T('buy','Pay'),V.buy(0,6)]]}),
+{c:2,t:'pass',s:'pass',a:[...M.sam1(T('pass','so pass')),[T('pass','doesn’t want'),V.say(1,'No, thanks')]]},
+{c:2,t:'auction',s:'auc',a:[[T('auc','has to'),V.auction(8)],[T('auc','ten dollars'),V.bid(0,10)],[T('auc','go up'),V.bid(1,40)],[T('auc','at least'),V.bid(0,60)]]},
+{c:2,t:'won',s:'won',a:[[300,V.bid(1,70)],[T('won','you bid'),V.bid(0,80)],[T('won','you pay'),V.buy(0,8,80)],[T('won','you pay'),V.hide]]},
+...(n>2?[{c:2,t:'others',s:'oth',a:others(200,0)}]:[]),
+{c:3,t:'set',s:'set',a:M.conn(100)},
+{c:3,t:'deed',s:'set2',a:[[0,V.lit()],[200,V.pop('deed:9')],[T('set2','For Conn'),V.row(0)],[T('set2','Own the'),V.row(1)],[T('set2','which raises'),V.row(2)]]},
+{c:3,t:'samrr',s:'samrr',a:M.rr(0)},
+or({c:3,t:'rent',s:'askRent',a:M.owe1(500),tap:'cash:',todo:'Tap your money to pay Sam',r:'rent2',tl:[[0,V.rent(0,15)]]},
+{c:3,t:'rent',s:'rent',a:[...M.owe1(500),[T('rent','so you pay'),V.rent(0,15)]]}),
+...or([],[{c:3,t:'ask',s:'rent2'}]),
+{c:3,t:'rails',s:'rails',a:[[0,V.whole],[0,V.lit(...RAILS)],[300,V.pop('rails')],[T('rails','For a'),V.lit(12,28)]]},
+{c:3,t:'doubles',s:'dbl',a:[[0,V.hide],[0,V.lit()],[0,V.look(1,0)]]},
+{c:3,t:'parking',s:'park',a:M.park(0)},
+{c:3,t:'cards',s:'cards',a:[...M.chance(0),[Math.max(T('cards','take the'),took(7)+500),V.card('go')]]},
+{c:3,t:'pgo',s:'pgo',a:[[T('pgo','to GO'),V.look(0,345)],[T('pgo','When you'),V.toGo(1)]]},
+{c:3,t:'tax',s:'tax',a:M.tax(0)},
+{c:4,t:'house',s:'house',a:[[0,V.turn(-1)],[0,LB],[T('house','Here,'),V.pop('deed:8',7)],[T('house','You put')-500,V.hide],[T('house','You put')+300,V.house(6)],[T('house','and one'),V.house(8)]]},
+or({c:4,t:'even',s:'askEven',...PICKEVEN,r:'even2',tl:[[0,V.house(9)],[T('even2','On Vermont'),V.pop('deed:8',2)]]},
+{c:4,t:'even',s:'even',a:[[T('even','So the'),V.house(9)]]}),
+...or([],[{c:4,t:'raise',s:'even2',a:[[T('even2','On Vermont'),V.pop('deed:8',2)]]}]),
+{c:5,t:'jail',s:'jail',a:[...M.toJail(0),[Math.max(T('jail','Move'),took(10)+600),V.jail(0)],[Math.max(T('jail','Move'),took(10)+600),JAILV]]},
+{c:5,t:'injail',s:'injail',a:[...M.inJail(0),[Math.max(T('injail','and pays'),took(8)+600),V.rent(1,8)]]},
+{c:5,t:'visit',s:'visit',a:[[0,JAILV],...others(4600,3)]},
+{c:5,t:'out',s:'out',a:[[0,V.turn(0)],[0,JAILV],[T('out','there are'),V.pop('out')],[T('out','Pay'),V.row(0)],[T('out','Use'),V.row(1)],[T('out','Or try'),V.row(2)]]},
+{c:5,t:'out2',s:'out2',a:[[0,V.pop('out',2)]]},
+{c:5,t:'pay50',s:'pay50',a:M.leave(400)},
+{c:5,t:'keep',s:'keep',a:[[T('keep','and draw'),V.card('free')],[T('keep','until'),V.keep]]},
+{c:6,t:'trade',s:'trade',a:[[0,V.look(1,0)],[T('trade','Here,'),V.say(1,'$250, and it’s yours')],[T('trade','for two'),V.deal(15,1,0,250)]]},
+{c:6,t:'limits',s:'limits',a:[[T('limits','But you'),V.pop('limits')],[T('limits','lend'),V.row(0)],[T('limits','or promise'),V.row(1)],[T('limits','And you'),V.row(2)]]},
+{c:7,t:'hotel',s:'hotel',a:[[0,V.late],[0,LB],[T('hotel','When every'),V.note('')],[T('hotel','fifty'),V.hotel(9)],[T('hotel','The rent'),V.pop('deed:9',6)]]},
+{c:7,t:'supply',s:'supply',a:[[0,V.pop('sup')]]},
+{c:8,t:'owe',s:'owe',a:[[0,V.hide],...go1(0,0,3,4),[Math.max(T('owe','With two'),took(7)+300),V.pop('deed:21',3)]]},
+or({c:8,t:'mortgage',s:'askMort',a:[[T('askMort','Which')-300,V.hide]],...PICKMORT,r:'mort2',tl:[[0,V.mort(15)],[T('mort2','and now'),V.rent(0,21)]]},
+{c:8,t:'mortgage',s:'mort',a:[[T('mort','So you')-300,V.hide],[T('mort','mortgage the'),V.mort(15)]]}),
+...or([],[{c:8,t:'mortpay',s:'mort2',a:[[T('mort2','and now'),V.rent(0,21)]]}]),
+{c:8,t:'repay',s:'repay',a:[[T('repay','To turn'),V.pop('repay')]]},
+{c:8,t:'broke',s:'broke',a:[[0,V.hide],[0,V.near],[0,V.look(0,100)],[2300,V.note('')],...go1(T('broke','Sam lands')-1500,1,2,3),[Math.max(T('broke','and owes'),T('broke','Sam lands')-1500+took(5)+300),V.pop('deed:9',6)]]},
+{c:8,t:'broke2',s:'broke2',a:[[0,V.hide],[0,V.look(2,250)],...M.ruin(500),[T('broke2','But that'),V.pop('sum')],[T('broke2','So Sam'),V.bust]]},
+{c:8,t:'gone',s:'gone',a:[[300,V.hide],[300,V.inherit]]},
+{c:8,t:'end',s:'end',a:[[0,V.turn(0)],[0,V.whole],[T('end','Here'),V.note('You win!')]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule. In Play along, three replies cover a topic of their own.
+const JOIN={ask:'rent',raise:'even',mortpay:'mortgage'};
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= drawing it ================= */
+let live=false; // false while silently replaying
+let had=new Set(); // buildings already on the board
+const DEEDROWS=i=>{const q=SP[i],r=q.r;return[['Rent',r[0]],['Rent with color set',r[0]*2],...[1,2,3,4].map(k=>[`With ${k} house${k>1?'s':''}`,r[k]]),['With a hotel',r[5]],['Each house costs',SET[q.s][3]]]};
+const deedCard=(i,row)=>{const q=SP[i],[,c,t]=SET[q.s];return `<div class="box big-deed" style="--c:${c};--t:${t}"><header class="f">${q.n}</header><div class="rows">${DEEDROWS(i).map(([a,b],k)=>`${k===7?'<hr>':''}<div class="${k===row?'on':''}"><span>${a}</span><span>${usd(b)}</span></div>`).join('')}</div></div>`};
+const BILLS=[[500,2,'#f6b26b'],[100,2,'#f4d3b0'],[50,3,'#c3a8dc'],[20,4,'#a9d8b0'],[10,4,'#8fcbe8'],[5,5,'#f3b9cb'],[1,5,'#ffffff']];
+const FIRST=[9,6,5,8,4,7];
+const li=(a,b)=>`<div>${pic(PIC[a])}<span>${b}</span></div>`;
+const POP={
+ bank:()=>`<div class="box list">${li('cash','The Bank’s money')}${li('house','Houses and hotels')}${li('deed','Title deeds')}${li('hammer','Auctions')}</div>`,
+ money:()=>`<div class="box notes">${BILLS.map(([v,k,c])=>`<div><span class="bill" style="--c:${c}">$${v}</span>× ${k}</div>`).join('')}<div style="align-self:center;line-height:1.2">Total<br>$1,500</div></div>`,
+ first:()=>`<div class="box bids">${NAMES.slice(0,S.n).map((p,i)=>`<div class="${G.turn===0&&!i?'top':''}">${tokIc(i)}${p}<b>${FIRST[i]}</b></div>`).join('')}</div>`,
+ deed:i=>deedCard(+i,G.row),
+ bids:i=>`<div class="box bids"><h3 class="f">Auction: ${SP[i].n}</h3>${G.bids.length?G.bids.slice(-3).map(([p,v],k,a)=>`<div class="${k===a.length-1?'top':''}">${tokIc(p)}${NAMES[p]}<b>${usd(v)}</b></div>`).join(''):'<div style="padding-left:8px">Bids start at $10</div>'}</div>`,
+ rails:()=>`<div class="box rows" style="font-size:17px"><b>If the railroad owner</b>${[['Has 1',25],['Has 2',50],['Has 3',100],['Has all 4',200]].map(([a,b])=>`<div><span>${a}</span><span>$${b}</span></div>`).join('')}<hr><b>If the utility owner</b><div><span>Has 1</span><span>4 × dice</span></div><div><span>Has both</span><span>10 × dice</span></div></div>`,
+ card:k=>k==='go'?`<div class="box draw" style="--c:#ffc58f">${pic(PIC.chance)}<span class="f">Go straight to GO</span>Collect $200</div>`:`<div class="box draw" style="--c:#a5d4f5">${pic(PIC.jail)}<span class="f">Get Out of Jail Free</span>Keep this card until you use it or sell it</div>`,
+ out:()=>`<div class="box list">${[['cash','Pay $50, then roll'],['jail','Use a Get Out of Jail Free card, then roll'],['dice','Roll doubles']].map(([a,b],k)=>`<div style="${k===G.row?'background:var(--sun);':''}border-radius:9px;padding:3px 5px">${a==='dice'?die(3):pic(PIC[a])}<span>${b}</span></div>`).join('')}</div>`,
+ limits:()=>`<div class="box list">${['No lending money','No promises of free rent','No trading a street while its color set has buildings'].map((b,k)=>`<div style="${k<=G.row||S.mode==='text'?'':'opacity:.25'}">${pic(PIC.no)}<span>${b}</span></div>`).join('')}</div>`,
+ sup:()=>`<div class="box list">${li('house','32 houses in the box')}${li('hotel','12 hotels in the box')}${li('cash','Sell back for half price')}</div>`,
+ repay:()=>`<div class="box sum" style="min-width:236px"><div><span>You got</span><span>$100</span></div><div><span>10% more</span><span>$10</span></div><div><span>You pay back</span><span>$110</span></div></div>`,
+ sum:()=>`<div class="box sum" style="min-width:264px"><div><span>Sam’s cash</span><span>$20</span></div><div><span>3 houses, half price</span><span>$225</span></div><div><span>3 mortgages</span><span>$340</span></div><div><span>Total</span><span>$585 of $600</span></div></div>`,
+ pick:()=>`<div class="pick"><button data-hit="buy:buy">Buy it for $100</button><button data-hit="buy:auc">Let the Banker auction it</button></div>`
+};
+let K={k:1,x:0,y:0,a:0}; // screen = board, turned by a, times k, plus offset
+const scr=p=>{const [x,y]=rot(p,K.a);return[x*K.k+K.x,y*K.k+K.y]};
+const spot=(i,dx=0,y=565)=>rot([sx0(i)+dx,y],(i/10|0)*90);
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const home=S.view==='home',seats=!home&&G.on.money,top=seats?56:10;
+ const mine=home?[]:[...DEEDS.filter(i=>G.own[i]===0),...(G.free===0?['free']:[])],dw=Math.min(W*.16,H*.13,64),dh=dw*1.3,bot=!seats?30:mine.length?dh+68:74;
+ // camera: the whole board, or one side turned to face you
+ const c=G.cam,a=home?-14:-90*c.s,base=H-bot,ah=base-top;
+ if(home){K={k:Math.max(W/760,H/900),a,x:W/2,y:H*.3}}
+ else if(c.all)K={k:Math.min((W-6)/1265,(ah-4)/1265),a,x:W/2,y:top+ah/2};
+ else{const k=Math.min(W/c.w,ah*.5/165);const half=W/2/k,lim=Math.max(0,645-half);K={k,a,x:W/2-Math.min(Math.max(c.x,-lim),lim)*k,y:base-653*k}}
+ $('#cam').style.transform=`translate(${K.x}px,${K.y}px) scale(${K.k}) rotate(${a}deg)`;
+ $('#decks').style.opacity=home||G.on.decks?1:0;
+ spEl.forEach((e,i)=>e.classList.toggle('lit',G.lit.includes(i)));$('#sps').classList.toggle('dimmed',G.dim);
+ // tokens stand on their space, side by side
+ tkEl.forEach((e,p)=>{const on=p<S.n&&!home&&(G.on.tok||0)>p&&!G.out.includes(p),i=G.pos[p]||0,jl=G.jailed===p,here=G.pos.map((x,q)=>x===i&&(G.jailed===q)===jl&&(G.on.tok||0)>q&&!G.out.includes(q)?q:-1).filter(q=>q>=0),k=Math.max(0,here.indexOf(p)),m=here.length;
+  let q;if(jl)q=rot([504,504],90);else if(i===10)q=rot([585-k*50,585],90);else if(i%10===0){const col=Math.min(3,m);q=rot([530+(k%3-(col-1)/2)*50,(m>3?507:535)+(k/3|0)*52],(i/10|0)*90)}else q=spot(i,(k-(m-1)/2)*Math.min(44,60/Math.max(m-1,1)));
+  const was=e._q;e._q=q;e.classList.toggle('far',!!was&&Math.hypot(q[0]-was[0],q[1]-was[1])>170);
+  e.classList.toggle('gone',!on);e.style.transform=on||!live?`translate(${q[0]}px,${q[1]}px)`:e.style.transform;e.firstChild.style.transform=`rotate(${-a}deg) scale(${c.all?1.45:1})`});
+ // who owns what, and buildings
+ $('#own').innerHTML=home?'':Object.entries(G.own).map(([i,p])=>`<g transform="rotate(${(i/10|0)*90}) translate(${sx0(+i)} 628) scale(.92)" opacity="${G.mort[i]?.45:1}">${disc(p)}</g>`).join('');
+ const now=new Set();let bl='';for(const [i,h] of Object.entries(home?{}:G.h)){const x=sx0(+i),put=(k,d,X)=>{now.add(k);bl+=`<g transform="rotate(${(i/10|0)*90}) translate(${X} 466)"><g class="bl${had.has(k)?'':' new'}">${d}</g></g>`};if(h===5)put(i+'H',hotel,x);else for(let j=0;j<h;j++)put(i+'_'+j,house,x-34.500+j*23)}
+ $('#bl').innerHTML=bl;had=now;stage.classList.toggle('live',live);
+ // the other players sit across the top, you sit at the bottom
+ const px=p=>S.n===2?W*.3:W*(p-.5)/(S.n-1),bankAt=[S.n===2&&W<700?W-40:W-34,S.n===2?30:top+34];if(c.all&&W<700&&S.n>2){bankAt[0]=W/2+450*K.k-28;bankAt[1]=K.y-450*K.k+30}
+ stage.classList.toggle('six',S.n>4&&W<600);
+ $('#seats').innerHTML=!seats?'':NAMES.slice(1,S.n).map((nm,i)=>{const p=i+1;return `<div class="seat${G.turn===p?' turn':''}${G.out.includes(p)?' dead':''}" style="left:${px(p)}px">${tokIc(p)}<span>${nm}<br>${G.out.includes(p)?'Out':S.n>4&&W<600?'$'+G.cash[p]:usd(G.cash[p])}</span></div>`}).join('')+`<div class="me${G.turn===0?' turn':''}" id="me" style="top:${base+30}px">${tokIc(0)}You: ${usd(G.cash[0])}</div>`;
+ // your title deeds
+ const m=mine.length,gap=Math.min(dw+7,(W-20-dw)/Math.max(m-1,1)),dx=i=>W/2+(mine.indexOf(i)-(m-1)/2)*gap,dy=base+54+dh/2;
+ for(const i of DEEDS){const e=deedEl[i],o=i==='free'?G.free:G.own[i],on=!home&&o===0,q=SP[i],mt=G.mort[i];
+  const key=i+(mt?'m':'');if(e._k!==key){e._k=key;e.className=`deed${on?'':' gone'}${mt?' m':''}${q?.s?'':' pic'}`;if(q?.s)e.style.setProperty('--c',SET[q.s][1]);e.innerHTML=i==='free'?`${pic(PIC.jail)}<b>Get Out of Jail Free</b><span></span>`:`${q.s?'<i></i>':pic(PIC[q.k])}<b>${q.n}</b><span>${mt?'Mortgaged':usd(q.c)}</span>`}
+  const [x,y]=on?[dx(i),dy]:o>0?[px(o),28]:bankAt,z=(on?dw:dw*.5)/120;e.style.transform=`translate(${x-60*z}px,${y-78*z}px) scale(${z})`;e.style.zIndex=300+DEEDS.indexOf(i);e.classList.toggle('gone',!on)}
+ if(home){$('#ui').innerHTML=$('#hits').innerHTML=$('#pop').innerHTML='';document.querySelectorAll('.die').forEach(e=>e.style.opacity=0);fx=[];return}
+ // the open middle of the board, above the row of spaces, is where things are laid out
+ const rowTop=c.all?base:base-206*K.k,midY=(top+rowTop)/2,kind=hot.some(k=>k.startsWith('buy:'))&&!G.pop?'pick':G.pop;
+ const [pk,pa]=kind.split(':'),P=$('#pop'),html=pk?POP[pk](pa):'';if(P._h!==html){P._h=html;P.innerHTML=html}
+ if(html){const w=P.offsetWidth,h=P.offsetHeight,room=c.all?ah*.8:rowTop-top-10,z=pk==='rails'?Math.min(1.25,890*K.k/h,890*K.k/w):Math.min(1.25,(W-20)/w,Math.max(room,Math.min(h*.92,ah-24))/h); // the rent table leaves the lit spaces in view
+  const y=c.all?top+(ah-h*z)/2:Math.max(top+5,top+5+(room-h*z)/2);P.style.transform=`translateX(-50%) scale(${z})`;P.style.top=y+'px'}
+ const dd=[...document.querySelectorAll('.die')];
+ dd.forEach((e,i)=>{const on=G.dice&&!kind&&!G.note&&!G.say;e.style.opacity=on?1:0;e.style.transform=`translate(${W/2-54+i*58}px,${midY-34}px)`;const face=(G.dice||[1,1])[i];if(e.dataset.n!==`${G.rolls}:${face}`){e.dataset.n=`${G.rolls}:${face}`;e.innerHTML=die(face);e.classList.remove('roll');if(live&&on){void e.offsetWidth;e.classList.add('roll')}}});
+ if(G.dice&&G.rolls&&!kind&&!G.note&&!G.say)tags.push([`Rolled ${G.dice[0]+G.dice[1]}`,W/2,midY+36,'']);
+ if(G.note)tags.push([G.note,W/2,midY,'big']);
+ if(G.say)tags.push([G.say[1],Math.min(Math.max(px(G.say[0]),105),W-105),top+19,'say']);
+ $('#ui').innerHTML=(G.on.bank?`<div class="bank" style="left:${bankAt[0]}px;top:${bankAt[1]}px">${pic(PIC.bank)}Bank</div>`:'')+tags.map(([t,x,y,k])=>`<div class="tag ${k}" style="left:${x}px;top:${y}px">${t}</div>`).join('');
+ // money and title deeds changing hands
+ const seat=p=>p==='bank'?bankAt:p?[px(p),30]:[W/2,base+30];
+ for(const [f,t,h] of fx.splice(0)){if(matchMedia('(prefers-reduced-motion:reduce)').matches)continue;const e=document.createElement('div');e.className='fly';e.innerHTML=h;stage.append(e);const w=e.offsetWidth/2,g=([x,y])=>`translate(${Math.min(Math.max(x,w+4),W-w-8)-w}px,${y-16}px)`,A=g(seat(f)),B=g(seat(t));e.animate([{transform:A+' scale(.6)',opacity:0},{transform:A,opacity:1,offset:.15},{transform:B,opacity:1,offset:.88},{transform:B+' scale(.6)',opacity:0}],{duration:1000,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>e.remove()}
+ // what can be tapped
+ $('#hits').innerHTML=hot.filter(k=>!k.startsWith('buy:')).map(k=>{const [t,b]=k.split(':'),open=!!F[S.i]?.opts;let x,y,w,h,n,r=14;
+  if(t==='dice'){x=W/2;y=midY-9;w=126;h=66;n='Roll the dice'}
+  if(t==='cash'){const e=$('#me');x=W/2;y=base+30;w=e.offsetWidth+4;h=48;n='Pay Sam $25';r=24}
+  if(t==='sp'){[x,y]=scr(rot([sx0(+b),530],(b/10|0)*90));w=100*K.k;h=160*K.k;n=SP[b].n;r=4}
+  if(t==='deed'){x=dx(+b);y=dy;w=dw+4;h=dh+4;n=SP[b].n;r=9}
+  return `<button class="hit ${open?'open':'ring'}" data-hit="${k}" aria-label="${n}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${r}px"></button>`}).join('');
+}
+const still=fn=>{const was=live;live=false;fx=[];stage.classList.add('now');fn();live=false;layout();void stage.offsetWidth;live=was||S.view==='learn';requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[],got=[]; // current flow, and what has been tapped in a step that needs several taps
+const tapsOf=b=>[].concat(b.tap||[]);
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i)){all((S.mode==='audio'?b.a:b.on)||[]);if(b.each)tapsOf(b).forEach(k=>all(b.each(k)));all(b.tl||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];got=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  layout();panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[],b.tap&&(()=>offer(b)));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  $('#cap').textContent=SAY(S.n)[b.s];playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();fit();layout();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.tap){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+// a long caption shrinks until the controls fit under it
+const fit=()=>{const e=$('#cap'),p=$('#panel');if(!e||!e.style)return;e.style.fontSize='';for(let z=parseFloat(getComputedStyle(e).fontSize);z>13&&p.scrollHeight>p.clientHeight;)e.style.fontSize=(z-=.5)+'px'};
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a choice (opts) shows no hint of the answer
+function offer(b){hot=(b.opts||tapsOf(b)).filter(k=>!got.includes(k));layout();if(S.mode==='text'&&$('.todo'))$('.todo').textContent=b.todo}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];if(b.r)$('#cap').textContent=SAY(S.n)[b.r];controls();fit();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the pieces where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();go(S.i+1,{jump:jump||timers.size>0||hot.length>0})}
+let misses=0;
+function tapped(k){
+ if(S.view!=='learn'||!hot.includes(k))return;let b=F[S.i];const aud=S.mode==='audio',line=aud?$('#cap'):$('#panel p');
+ if(!tapsOf(b).includes(k)){const w=misses++?b.hint:b.no(k);if(!aud){line.textContent=NO[w];line.className='wrong';return}
+  halt();line.textContent=SAY(S.n)[w];line.className='wrong';fit();return speak(SAY(S.n)[w],()=>{})}
+ line.className='';if(!aud)line.textContent=b.p||'';
+ if(b.any){S.esc=k.slice(4);F=flow();b=F[S.i]}
+ if(b.each){halt();got.push(k);const more=tapsOf(b).filter(x=>!got.includes(x)).length;
+  if(more){offer(b);if(aud)line.textContent=SAY(S.n)[b.s];return act(b.each(k))}
+  hot=[];b={...b,tl:[...b.each(k),...b.tl]}}
+ if(aud)return moved(b);
+ hot=[];$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Board in the middle of the table','Chance and Community Chest shuffled, face down on the board','A Banker, with the money, houses, hotels and title deeds','$1,500 for each player','Each player’s token on GO','Both dice by the board','The highest roll starts'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Monopoly</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the classic board game</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4,5,6].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',BOOK='<path d="M24 12Q14 6 5 9v28q9-3 19 3 10-6 19-3V9q-9-3-19 3v28"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button>`;return}
+ const at=F[S.i].c,x=$('.chaps')?.scrollLeft||0;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`;
+ const n=$('.chaps'),c=n.children[at];n.scrollLeft=x;n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.tap?`<div class="todo">${b.on?.length?'Watch':b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return} // Play along: waiting for the learner's move
+ c.innerHTML=waiting?`<button class="go" data-next>${b.wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button>${back}<button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button>${fwd.replace('Skip this','Next')}<button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Rules guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Roll, move, do what the space says, pass the dice. Keep this open for prices and questions as you play.</p>':''}
+ <h2>Your turn</h2><ol><li>Roll both dice and move clockwise.</li><li>Do what the space says.</li><li>If you rolled doubles, take another turn. On your third doubles in one turn, go straight to Jail instead of moving.</li><li>Pass the dice to the left.</li></ol><p>At any time, even when it isn’t your turn, you can build, trade or mortgage.</p>
+ <h2>What each space does</h2><div class="spaces">${[['deed','Street, railroad or utility nobody owns','Buy it, or the Banker auctions it.'],['cash','Property someone else owns','Pay rent, if they ask for it before the next player rolls. Mortgaged property has no rent.'],['go','GO','Collect $200 when you pass it or land on it.'],['chance','Chance','Take the top card, do what it says, and put it at the bottom of the deck.'],['chest','Community Chest','The same as Chance, with its own deck.'],['tax','Income Tax','Pay the Bank the amount shown.'],['lux','Luxury Tax','Pay the Bank the amount shown.'],['jail','Jail, Just Visiting','Nothing happens if you land here on a normal move.'],['police','Go to Jail','Move straight to Jail. No $200, and your turn is over.'],['park','Free Parking','Nothing happens.']].map(([k,a,b])=>`<div>${pic(PIC[k])}<span><b>${a}</b><br>${b}</span></div>`).join('')}</div>
+ <h2>House rules that aren’t in the rules</h2><p>Many families play these. They make the game longer, or change it.</p><ul><li>Winning money on Free Parking</li><li>Leaving a property unsold, with no auction</li><li>Going round the board once before you can buy</li><li>Collecting $400 for landing on GO</li><li>Losing your rent while you’re in Jail</li><li>Lending money, or trading away rent</li></ul>
+ <h2>Prices and rents</h2><p>The rent on a street doubles when its owner has the whole color set and it has no buildings. A hotel costs the same as a house, plus the 4 houses you give back.</p><div class="wide"><table><tr>${['Street','Price','Rent','1 house','2','3','4','Hotel','House cost'].map(x=>`<th>${x}</th>`).join('')}</tr>${SP.map(q=>q.s?`<tr style="--c:${SET[q.s][1]}"><td>${q.n}</td><td>$${q.c}</td>${q.r.map(v=>`<td>${v}</td>`).join('')}<td>$${SET[q.s][3]}</td></tr>`:'').join('')}</table></div>
+ <div class="spaces"><div>${pic(PIC.rr)}<span><b>Railroads, $200 each</b><br>Rent is $25 if the owner has 1, $50 for 2, $100 for 3 and $200 for all 4.</span></div><div>${pic(PIC.elec)}<span><b>Utilities, $150 each</b><br>Roll the dice. Rent is 4 times the roll, or 10 times if the owner has both.</span></div></div>
+ <h2>Building</h2><ul><li>You need every street in the color set, with none of them mortgaged.</li><li>Build evenly: no street gets its next house until every street in the set has caught up.</li><li>After 4 houses on every street, pay for a hotel and give back that street’s 4 houses. One hotel a street, and nothing after that.</li><li>Sell buildings to the Bank for half price, at any time, evenly across the set. A hotel turns back into 4 houses.</li></ul>
+ <h2>Getting out of Jail</h2><ul><li>Pay $50 at the start of your turn, then roll and move.</li><li>Use a Get Out of Jail Free card at the start of your turn, then roll and move.</li><li>Roll doubles, and move that far. You don’t roll again. You have 3 turns to try. If the third one misses, pay $50 and move by that roll.</li></ul>
+ <h2>Mortgages and going broke</h2><ul><li>Sell all the buildings on the color set first. Then turn the deed face down, and the Bank pays you the mortgage value on the back. It’s half the price of the property.</li><li>To turn it back over, pay the amount printed on the deed, which is the mortgage plus 10%.</li><li>If you still can’t pay, you’re bankrupt. If you owe a player, they get what you have left. If you owe the Bank, your property goes back to it, mortgages are canceled, and each one is auctioned.</li></ul>
+ <h2>Questions that come up</h2><dl>${[
+ ['Can the player who didn’t want to buy bid in the auction?','Yes. Anyone can bid, in any order.'],
+ ['What if nobody bids?','The property stays with the Bank. The next player to land there can buy it.'],
+ ['Can I collect rent while I’m in Jail?','Yes. You can also bid, build, mortgage and trade.'],
+ ['I paid to leave Jail, then rolled doubles. Do I roll again?','You roll and move as normal, so yes. You only miss the extra roll when doubles are what got you out.'],
+ ['Can I build when it isn’t my turn?','Yes, as soon as you have a color set. You don’t have to wait.'],
+ ['One street in my set is mortgaged. What about the others?','The others still charge double rent. But you can’t build on the set until that mortgage is paid off.'],
+ ['Can I trade a mortgaged property?','Yes, at any price you agree. In the newest rules, the new owner can pay off the mortgage now or later. In some boxes, a new owner who waits has to pay the Bank 10% straight away.'],
+ ['Can I sell my houses to another player?','No, only to the Bank, for half price.'],
+ ['Two of us want the last house. Who gets it?','The Banker auctions it. Bids start at $10.'],
+ ['Can I buy a hotel if the Bank has run out?','No. Wait until someone gives one back.'],
+ ['Do I collect $200 on the way to Jail?','No. You go straight there.'],
+ ['How do we make the game shorter?','Play without house rules, and auction everything that isn’t bought. You could also agree a finish time before you start, and the richest player wins. That one is a house rule in the newest box.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>
+ <h2>Is your box different?</h2><p>This guide follows the 2025 US rules. Other boxes may use different bills, street names or prices, and some print the money sign as a crossed M. UK boards have stations instead of railroads. Follow your own box where it differs.</p></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.hit)tapped(d.hit);
+ else if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);S.esc=undefined;go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t;setWay(d.mode);const f=flow(),j=f.findIndex(x=>x.t===t);go(j<0?f.findIndex(x=>x.t===JOIN[t]):j)}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));still(fresh)}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>{fit();still(()=>{})}).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

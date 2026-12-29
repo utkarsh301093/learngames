@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn The Chameleon</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for The Chameleon, the hidden-role word game. On a lime green checked table, cards are dealt, dice roll, players say a word and point at who they suspect as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. For 3 to 8 players, with a piece guide. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light;--table:#9be15d;--check:#8dd64f;--ink:#10201d;--paper:#fff;--soft:#40554f;--go:#0b5fa5;--blue:#0b5fa5;--sun:#ffe14d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:repeating-conic-gradient(var(--check) 0 25%,var(--table) 0 50%) 0 0/56px 56px;color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Lilita One","Arial Rounded MT Bold","Avenir Next Condensed",system-ui,sans-serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#10201d14}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#10201d30;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:#073f70}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-20px 0 auto;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22168%22 height=%2221%22%3E%3Cpath d=%22M-2 23V16H14V9H28V16H42V2H56V9H70V16H98V9H112V2H126V16H140V9H154V16H170V23Z%22 fill=%22%23fff%22 stroke=%22%2310201d%22 stroke-width=%223%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(23px,6.2vw,36px);line-height:1.04;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:#084a82}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* role cards, topic cards: drawn at a fixed size and scaled */
+.card{position:absolute;left:0;top:0;width:360px;height:220px;margin:-110px 0 0 -180px;transition:transform .6s cubic-bezier(.3,.85,.3,1),opacity .35s;perspective:1400px;border-radius:20px;pointer-events:none}
+.card.topic{height:250px;margin-top:-125px}
+.now *,.now .card{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 5px var(--ink)}
+.bk{transform:rotateY(180deg);background:var(--c);border:14px solid #fff;display:grid;place-items:center}.bk svg{width:100%;height:100%}
+.fr{background:#fff}
+.code .fr{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:34px repeat(8,1fr);padding:6px 6px 8px;font-weight:700;font-size:16.500px;line-height:1}
+.code .fr>*{display:flex;align-items:center;justify-content:center;gap:4px;border-radius:7px}
+.code .fr>b svg{width:27px;height:27px}
+.code i{font-style:normal;width:21px;height:21px;display:grid;place-items:center;color:#fff;font-size:13px;background:var(--blue);clip-path:polygon(50% -6%,106% 50%,50% 106%,-6% 50%)}
+.path1 .col{background:var(--sun);border-radius:0}.path1 b.col{border-radius:7px 7px 0 0}
+.path2 .cell{background:var(--ink);color:#fff;border-radius:7px;transform:scale(1.22)}
+.cham .fr{display:grid;place-items:center;align-content:center;font-size:42px;line-height:1;text-align:center;color:#07584a;background:#fff}.cham .fr svg{width:150px;height:112px;margin-bottom:4px}
+.topic .fr{display:grid;grid-template-columns:24px repeat(4,1fr);grid-template-rows:36px 20px repeat(4,1fr);padding:4px 10px 10px 6px;font-weight:600;font-size:15.500px;line-height:1;text-align:center}
+.topic h3{grid-column:1/-1;font-size:29px;line-height:36px;font-weight:400}
+.topic .fr>*{display:grid;place-items:center}.topic .ax{font-weight:700;color:#087a66;font-size:18px}
+.topic .sq{border-radius:6px;padding:2px;min-height:0;cursor:default}.topic .sq.t{background:#c9efe2}
+.topic .bk{border-width:10px}
+.hot.topic,.card.hot{pointer-events:auto}
+.hot.topic .sq{cursor:pointer;box-shadow:inset 0 0 0 2px #10201d}.hot.topic .sq:hover{background:var(--sun)}
+.topic .sq.hit{background:var(--sun);box-shadow:inset 0 0 0 4px var(--ink);font-weight:700}
+.die{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;transition:transform .9s cubic-bezier(.2,.9,.3,1),opacity .35s;padding:0;min-height:0;pointer-events:none}.die svg{width:100%;height:100%;display:block;overflow:visible}
+.die.hot,.opt.hot,.seat.hot,.card.role.hot{cursor:pointer;pointer-events:auto}
+.role.hot::after,.pick .die.hot::after{content:"";position:absolute;inset:-14px;border:10px solid var(--go);border-radius:30px;animation:ring 1.1s infinite alternate}.pick .die.hot::after{inset:-7px;border-width:4px;border-radius:16px}
+@keyframes ring{to{opacity:.3;inset:-18px}}@keyframes pop{from{transform:scale(0)}}
+.seat{position:absolute;left:0;top:0;transition:transform .6s,opacity .4s;text-align:center;font-weight:700;font-size:15px;pointer-events:none;border-radius:16px;min-height:0}
+.seat .nm{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px 0 2px;border-radius:14px}.seat .nm svg{width:24px;height:24px;flex:none}
+.seat.turn .nm{background:var(--ink);color:#fff}
+.seat.hot{box-shadow:0 0 0 3px var(--ink);background:#ffffff70}.seat.hot:hover{background:var(--sun)}
+.say{position:absolute;left:50%;transform:translateX(-50%);background:#fff;border:2.500px solid var(--ink);border-radius:13px;padding:2px 8px;white-space:nowrap;font-size:14px;line-height:19px}
+.say::before{content:"";position:absolute;left:50%;top:-7px;width:9px;height:9px;margin-left:-6px;background:#fff;border:solid var(--ink);border-width:2.500px 0 0 2.500px;transform:rotate(45deg)}
+.nar .say{font-size:12.500px;padding:2px 4px}.nar .nm{font-size:14px;padding-right:5px}
+.live .say.new{animation:say .35s}@keyframes say{from{transform:translateX(-50%) scale(0)}}
+.pillt{position:absolute;white-space:nowrap;border-radius:12px;border:2px solid var(--ink);font-size:13px;line-height:18px;padding:0 7px;font-weight:700;background:var(--sun);color:var(--ink)}
+.pillt.pt{background:var(--go);color:#fff}
+.hand{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;transition:transform .65s cubic-bezier(.3,.85,.3,1),opacity .3s;pointer-events:none}
+.opt{position:absolute;left:0;top:0;background:#fff;border:3px solid var(--ink);border-radius:16px;font-weight:700;font-size:18px;line-height:1.1;transition:transform .5s,opacity .3s;pointer-events:none;color:var(--ink)}
+.opt small{display:block;font-size:13px;font-weight:600}.opt.bad{background:#ffd9d2}.opt.good{background:var(--sun)}.opt.hot:hover{background:var(--sun)}
+.tag{position:absolute;transform:translate(-50%,0);font-size:14px;font-weight:700;white-space:nowrap;z-index:700}
+.tag.n{background:var(--ink);color:#fff;border-radius:14px;padding:3px 12px;font-size:15px}.tag.g{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:5px 14px;font-size:20px;z-index:960}.tag.g s{display:inline-block;margin:0 7px;text-decoration-thickness:3px;text-decoration-color:#d2281e}
+.live .tag.g{animation:none}
+.view{position:absolute;left:14px;top:3px;font-size:14px;line-height:24px;font-weight:700;background:var(--ink);color:#fff;border-radius:13px;padding:0 11px;z-index:700;white-space:nowrap}
+.veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:900}.dim .veil{opacity:.8}
+#board{position:absolute;z-index:500;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px 14px;align-items:center;font-size:15px;line-height:1.2;font-weight:600;transition:opacity .3s}
+#board>b{text-align:center;font-size:22px}#board .hd2{font-size:13px;font-weight:700;text-align:center;line-height:1.1}
+#board .on{background:var(--sun);border-radius:8px;box-shadow:0 0 0 4px var(--sun)}#board .off{visibility:hidden}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+.host{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:5}.home .host{display:block}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+.blend{animation:blend 7s infinite ease-in-out}@keyframes blend{0%,30%{opacity:1}55%,80%{opacity:.12}100%{opacity:1}}
+.look{animation:look 7s infinite steps(1)}@keyframes look{0%{transform:none}35%{transform:translate(-9px,3px)}60%{transform:translate(5px,8px)}85%{transform:translate(7px,-6px)}}
+h1{font-size:clamp(33px,9vw,56px);line-height:1}
+.count{display:flex;gap:5px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--table);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:26px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+#cap.wrong{color:#b32011!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#084a82}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:var(--table)}
+dialog::backdrop{background:#10201db8}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:34px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}.piece{display:grid;gap:8px;align-content:start}.piece p{font-size:16px}
+.mini{position:relative;height:150px}.mini .card{position:static;margin:0;width:240px;height:150px;transition:none}.mini .fr{width:360px;height:220px;inset:auto;left:3px;top:3px;transform:scale(.62);transform-origin:0 0}.mini .topic .fr{height:250px;transform:scale(.56)}.mini.dd{display:flex;gap:18px;align-items:center;height:80px}.mini.dd svg{width:64px;height:64px;overflow:visible}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+#panel #cap.long{font-size:16px;line-height:1.25}
+@media(min-width:800px){#panel #cap.long{font-size:19px}}
+.guide table{border-collapse:collapse;width:100%;background:#fff;border:3px solid var(--ink)}.guide th,.guide td{padding:7px 9px;text-align:center;border-top:2px solid var(--ink)}.guide tr:first-child th{border-top:0;font-size:14px;line-height:1.15}.guide td:first-child{text-align:left}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:176px;gap:4px;padding-top:6px}#panel h2{font-size:22px}#panel p{line-height:1.25;font-size:16px}#panel #cap.long{font-size:15px}.home h1{font-size:33px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}.modes .f{font-size:23px}.modes button{padding:7px 10px;font-size:14px}.count button{height:44px}#panel #cap{min-height:3.7em;font-size:17px;line-height:1.22}.ctl .play{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){.card,.in,.seat,.hand,.die,.opt{transition-duration:.01s}.role.hot::after,.pick .die.hot::after,.live .say.new,.blend,.look{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Piece guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const w=['zero','one','two','three','four','five','six','seven','eight'];return{
+ goal:'In The Chameleon, everybody knows a secret word, except for one player. That player is the Chameleon.',
+ goal2:'Everyone else tries to catch the Chameleon, without giving the word away. The Chameleon tries to blend in, and work out the word.',
+ set1:`To set up, take the blue Chameleon Card, and ${w[n-1]} blue Code Cards. That’s one card for each player, so somebody will always be the Chameleon.`,
+ set2:n===8?'Put the green cards aside. You’ll use them in the next round.':'Put the spare blue cards aside, and all the green ones too. You’ll use the green ones in the next round.',
+ set3:'Now count out your own cards, and leave them in a face down pile. Don’t deal them until this lesson is over. Tap the button when you’re ready to go on.',
+ set4:'Shuffle the cards, and deal one to each player, face down.',
+ look:'Look at your card, but don’t show anyone. This one is a Code Card, so you’re not the Chameleon.',
+ topic:'Anyone can be the first dealer. The dealer turns over a Topic Card, where everybody can see it.',
+ roll:'Then the dealer rolls both dice. Here, that’s four on the yellow one, and three on the blue one.',
+ code:'To find the secret word, look at your Code Card. The yellow number is the column. The blue number is the row. That gives you a square on the Topic Card.',
+ word:'So yellow four, blue three, gives C two. Find C two on the Topic Card, and the secret word is Campfire. Don’t say it out loud.',
+ nocode:'The Chameleon sees the same dice, and the same topic, but there are no codes on their card. So they pretend to look something up.',
+ clue:'Next, each player says one word that fits the secret word. The dealer goes first.',
+ clue2:'Flames is too obvious. The Chameleon would know the word. Outdoors is too vague. It fits everything here, so people would suspect you. Warm is about right.',
+ others:'Then everyone else says a word, clockwise around the table. That includes the Chameleon. You’re allowed to repeat a word that somebody already said.',
+ flip:`With ${n===7?'seven':'eight'} players, the dealer now turns the Topic Card face down, to make things harder for the Chameleon.`,
+ debate:'Wait until everyone has said a word. Then talk it over for a few minutes. Whose word didn’t seem to fit?',
+ vote:'Then everyone votes, by pointing at the player they suspect. Mia said Zip, which doesn’t really fit Campfire. So most people point at Mia.',
+ tie:'If two players tie, the dealer decides between them.',
+ reveal:'The player with the most votes turns over their card. If it’s a Code Card, you got it wrong, and the Chameleon escapes. But this time, it is the Chameleon.',
+ guess:n===3?'It’s not over yet. With three players, a Chameleon who gets caught has two guesses at the secret word, so don’t say it yet. Mia guesses Sleeping bag, and then Tent. Both are wrong.':'It’s not over yet. A Chameleon who gets caught has one guess at the secret word, so don’t say it yet. Mia guesses Sleeping bag. That’s wrong.',
+ score:'If you keep score, a Chameleon who escapes gets two points. If they’re caught, but guess the word, they get one. And if they guess wrong, everyone else gets two.',
+ next:'The Chameleon deals the next round. Switch to the green cards, deal one each, and turn over a new Topic Card.',
+ bluff:'This time, you’re the Chameleon. You can’t look up the word, so listen to what the others say, and pick a word that could fit.',
+ bluff2:'Mia said Colourful. That could be a balloon, a ribbon, or a gift. You could say Paper, which fits a few squares too.',
+ escape:'This time, most people point at Sam, who turns over a Code Card. So you’ve escaped. Show everyone your card, and take two points.',
+ end:'If you’re keeping score, the first player to get five points wins. Now you can deal your own cards. Keep yours secret.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askLook:'Look at your card, but don’t show anyone. Tap your card.',
+ yesLook:'This one is a Code Card, so you’re not the Chameleon.',
+ askRoll:'This time, you’re the dealer, so you roll both dice. Tap the dice.',
+ yesRoll:'That’s four on the yellow one, and three on the blue one.',
+ askWord:'So which word is it? Tap it on the Topic Card.',
+ yesWord:'Yes. Yellow four, blue three, gives C two, which is Campfire. Don’t say it out loud.',
+ noSwap:'That’s yellow three, and blue four. Yellow is the column, and blue is the row. Try again.',
+ noSkip:'Don’t use the dice on the Topic Card. First, look them up on your Code Card. Try again.',
+ noWord:'Not that one. On your Code Card, yellow is the column, and blue is the row. Try again.',
+ hintWord:'On your Code Card, yellow four and blue three meet at C two. Now find C two on the Topic Card.',
+ askClue:'If your word is too obvious, the Chameleon will work it out. If it’s too vague, people will suspect you. Tap a good word for Campfire.',
+ yesClue:'Good. That fits Campfire, but it could fit a sleeping bag too.',
+ noFlames:'Flames only fits Campfire, so the Chameleon would know the word. Try another.',
+ noOutdoors:'Outdoors fits every word here, so people would think you’re the Chameleon. Try another.',
+ hintClue:'Look for a word that fits Campfire, and maybe one or two other squares.',
+ askVote:'Then everyone votes, by pointing at the player they suspect. Remember, the word is Campfire. Who do you think is the Chameleon? Tap them.',
+ yesVote:'Zip fits a tent, or a sleeping bag, but not really a campfire. Most people point at Mia.',
+ noVote:'Their word does fit Campfire. And if most people point at the wrong player, the Chameleon escapes. Try someone else.',
+ hintVote:'Look for a word that fits a tent, but not a campfire.',
+ askBluff:'Mia said Colourful. Now it’s your turn. Tap a word that could fit.',
+ yesBluff:'That fits a few squares, so it’s hard to tell that you’re bluffing.',
+ noIcing:'Icing only fits Cake. If the word is anything else, you’ve given yourself away. Try another.',
+ noHappy:'Happy fits every word here, so it sounds like you don’t know the word. Try another.',
+ hintBluff:'Look for a word that fits two or three squares.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false,clue:'Warm',bluff:'Paper'};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Clues','Vote','Bluff'];
+const NAMES=['You','Sam','Mia','Leo','Ana','Max','Zoe','Kai'];
+
+/* ================= the example game (original topics and codes) ================= */
+const TOPICS=[['Camping trip','Tent River Torch Owl Guitar Bear Campfire Backpack Rain Stars Boots Kettle Sleeping_bag Canoe Mosquito Map'],['Birthday party','Cake Candles Balloon Gift Music Dancing Clown Magic Invitation Party_hat Games Photo Pizza Crown Ribbon Juice']].map(([n,w])=>({n,w:w.split(' ').map(x=>x.replace('_',' '))}));
+const SQ=i=>'ABCD'[i%4]+(1+(i>>2)); // square 6 is C2
+const CODES={b:7,g:4}; // each set has its own table: 6 columns (yellow) by 8 rows (blue)
+for(const k in CODES){const a=[...Array(48).keys()].map(i=>(i*CODES[k]+(i/16|0)*5+(k==='g'?9:0)*(i%3+1))%16);
+ if(k==='b')for(const [y,b,sq] of [[4,3,6],[3,4,1]]){const at=(b-1)*6+y-1,from=a.findIndex((x,i)=>x===sq&&i!==20&&i!==15);[a[at],a[from]]=[a[from],a[at]]}
+ CODES[k]=a}
+// what each player says, by seat. Seat 2 (Mia) is the Chameleon in round 1; you are in round 2.
+const SAID=[[null,'Evening','Zip','Relax','Night','Ground','Dark','Comfort'],[null,'Heavy','Colourful','Surprise','Hide','Shake','Tape','Open']];
+const CLUES=['Warm','Flames','Outdoors','Cosy'],BLUFFS=['Icing','Paper','Shiny','Happy'];
+
+/* ================= artwork (original) ================= */
+const K='#10201d';
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+// the chameleon, side on: curled tail, saw-tooth back, turret eye
+const lizard=(home='')=>`<g stroke="${K}" stroke-linecap="round" stroke-linejoin="round">
+<path d="M88 208Q30 196 32 246q4 42 44 38 32-6 24-36-10-22-32-10-14 12 0 22" fill="none" stroke-width="35"/><path d="M88 208Q30 196 32 246q4 42 44 38 32-6 24-36-10-22-32-10-14 12 0 22" fill="none" stroke="#12a58a" stroke-width="23"/>
+<path d="M150 226l-14 52M262 222l22 56" stroke-width="34"/><path d="M150 226l-14 52M262 222l22 56" stroke="#0b8570" stroke-width="22"/>
+<path d="M70 214 76 176l12 6 6-26 14 8 10-26 15 11 14-22 14 14 18-18 11 17 21-12 6 18 24-6-30 60Z" fill="#ffe14d" stroke-width="6"/>
+<path d="M66 214Q92 132 178 128q48-4 74 14 -4-44 22-78 10-9 16 3l36 52q42 22 36 60-8 34-58 36-14 34-62 36-104 10-176-37Z" fill="#12a58a" stroke-width="7"/>
+<path d="M92 222q70 24 146 14 40-8 54-24-60 2-92-8-54-2-108 18Z" fill="#8fe3c0" stroke="none"/>
+<path d="M126 152l-14 60M158 140l-10 72M192 138l-4 64M224 144l0 52" stroke="#0b7565" stroke-width="10" fill="none"/>
+${home}
+<path d="M276 84l26 46" stroke="#0b7565" stroke-width="9"/><path d="M300 186q32 6 56-10" fill="none" stroke-width="6"/><circle cx="350" cy="148" r="3" fill="${K}"/>
+<circle cx="306" cy="146" r="29" fill="#ffe14d" stroke-width="6"/><circle cx="306" cy="146" r="16" fill="#fff" stroke-width="4"/><g class="look"><circle cx="310" cy="146" r="7" fill="${K}" stroke="none"/></g>
+<path d="M184 232l-8 48M296 214l34 58" stroke-width="37"/><path d="M184 232l-8 48M296 214l34 58" stroke="#12a58a" stroke-width="24"/>
+${[[124,280],[168,284],[276,282],[326,278]].map(([x,y])=>`<path d="M${x-9} ${y}v16M${x+9} ${y}v16" stroke-width="25"/><path d="M${x-9} ${y}v16M${x+9} ${y}v16" stroke="#0b8570" stroke-width="14"/>`).join('')}</g>`;
+const chamArt=`<svg viewBox="4 50 370 258" aria-hidden="true">${lizard()}</svg>`;
+const HOST=`<svg class="host" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><pattern id="ck" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#a6e96c"/><path d="M0 0h30v30H0ZM30 30h30v30H30Z" fill="#83d14b"/></pattern></defs>
+<g transform="translate(8 22)">${lizard(`<g class="fade" stroke="none"><path d="M66 214Q92 132 178 128q30-2 52 6l-20 100q-74 0-144-20Z" fill="url(#ck)" opacity=".92"/></g>`)}</g></svg>`;
+const pips=(k,x=0,y=0,r=5.5)=>({1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]}[k]).map(([a,b])=>`<circle cx="${30+a*13}" cy="${30+b*13}" r="${r}" fill="${K}"/>`).join('');
+const d6=k=>`<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="4" y="4" width="52" height="52" rx="11" fill="#ffd92e" stroke="${K}" stroke-width="4"/>${pips(k)}</svg>`;
+const d8=k=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30-1 59 19v24L30 62 1 43V19Z" fill="#0b5fa5" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M30-1 8 42h44Z" fill="#2f86cf" stroke="${K}" stroke-width="2.500" stroke-linejoin="round"/><text x="30" y="38" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="25" fill="#fff">${k}</text></svg>`;
+const SHIRT=['#ffe14d','#ff8a5c','#b99cf0','#5cc3f2','#ff9fc0','#ffd0a0','#f3f3ee','#f26d6d'],SKIN=['#f3c49c','#8a5836','#f6d2b0','#c98f62','#e8b083','#6b432b','#f3c49c','#b87a4e'],HAIR=['#3a2418','#17110f','#b5432a','#17110f','#5b371f','#17110f','#e5b84a','#2b2b33'];
+const CUT=['M12 24Q10 6 24 7q15 0 12 17-3-9-12-9t-12 9Z','M12 21Q11 7 24 7t12 14q-12-6-24 0Z','M9 34Q6 5 24 6q18-1 15 28l-5-2q1-14-7-17-12 1-13 18Z','M12 22q-3-8 3-11 2-6 9-4 7-3 9 3 6 3 3 12-4-7-12-7t-12 7Z','M24 1a6 6 0 0 1 4 10q9 2 8 13-4-8-12-8t-12 8q-1-11 8-13a6 6 0 0 1 4-10Z','M13 18Q13 8 24 8t11 10Z','M10 30Q7 6 24 7t14 23q-4-12-8-14-10 4-16 1-2 6-4 13Z','M12 22 10 10l7 2 3-7 6 5 7-4 1 7 5 2-3 7q-12-6-24 0Z'];
+const face=p=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="${SHIRT[p]}" stroke="${K}" stroke-width="3"/><path d="M13 22a11 12 0 0 0 22 0q0-10-11-10t-11 10Z" fill="${SKIN[p]}"/><path d="${CUT[p]}" fill="${HAIR[p]}"/><circle cx="20" cy="24" r="1.900" fill="${K}"/><circle cx="28" cy="24" r="1.900" fill="${K}"/><path d="M20 30q4 3 8 0" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/></svg>`;
+const handArt=p=>`<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="${K}" stroke-width="3" stroke-linejoin="round"><path d="M13 35h23v11H13Z" fill="${SHIRT[p]}"/><path d="M20 22V6q0-4 4-4t4 4v14l7 2q4 1 3 6l-2 8H15l-5-10q1-5 6-2l4 3Z" fill="${SKIN[p]}"/></g></svg>`;
+const backOf=(c,d)=>`<svg viewBox="0 0 120 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Array.from({length:60},(_,i)=>{const x=i%10*12,y=(i/10|0)*12;return (i%10+(i/10|0))%2?'':`<path d="${d}" transform="translate(${x} ${y})"/>`}).join('').replace(/^/,`<g fill="${c}">`)}</g><circle cx="60" cy="35" r="17" fill="#ffe14d" stroke="${K}" stroke-width="3"/><circle cx="60" cy="35" r="9" fill="#fff" stroke="${K}" stroke-width="2.500"/><circle cx="63" cy="35" r="4" fill="${K}"/></svg>`;
+const BACK={b:backOf('#0b5fa5','M0 0h12v12H0Z'),g:backOf('#0a7a54','M6 0l6 6-6 6-6-6Z'),t:backOf('#e8bd1c','M6 1a5 5 0 1 0 .1 0Z')};
+const codeFront=s=>`<div class="fr">${[1,2,3,4,5,6].map(y=>`<b class="${y===4?'col':''}">${d6(y)}</b>`).join('')}${CODES[s].map((q,i)=>`<span class="${i%6===3?'col':''}${i===15?' cell':''}"><i>${1+(i/6|0)}</i>${SQ(q)}</span>`).join('')}</div>`;
+const chamFront=`<div class="fr f">${chamArt}<div>You are the Chameleon</div></div>`;
+const topicFront=k=>`<div class="fr"><h3 class="f">${TOPICS[k].n}</h3><span></span>${[...'ABCD'].map(x=>`<span class="ax">${x}</span>`).join('')}${TOPICS[k].w.map((w,i)=>(i%4?'':`<span class="ax">${1+(i>>2)}</span>`)+`<div class="sq${(i+(i>>2))%2?'':' t'}" data-tap="sq:${SQ(i)}">${w}</div>`).join('')}</div>`;
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+stage.innerHTML=HOST+'<div id="cards"></div><div class="veil"></div><div id="tags"></div><div id="board"></div><div id="fx" hidden></div><div id="list" hidden></div>';
+const mk=(tag,cls,html,tap)=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;if(tap)el.dataset.tap=tap;$('#cards').append(el);return el};
+const cards=['b','g'].flatMap(s=>Array.from({length:8},(_,i)=>({s,cham:!i,i,el:mk('div',`card role ${i?'code':'cham'}`,`<div class="in">${i?codeFront(s):chamFront}<div class="bk" style="--c:${s==='b'?'#2f86cf':'#17a06b'}">${BACK[s]}</div></div>`)})));
+const topics=[0,1].map(k=>mk('div','card topic',`<div class="in">${topicFront(k)}<div class="bk" style="--c:#ffd92e">${BACK.t}</div></div>`));
+const seats=NAMES.map((n,p)=>mk('div','seat','',`p:${p}`));
+const hands=NAMES.map((n,p)=>mk('div','hand',handArt(p)));
+const dice=[mk('div','die','','dice'),mk('div','die','','dice')];
+const opts=[0,1,2,3].map(()=>mk('button','opt',''));
+const cardsOf=s=>cards.filter(c=>c.s===s);
+let G,hot=[];
+const fresh=()=>{G={row:null,pile:[],hold:[],up:{},topic:-1,open:false,dice:null,spin:0,focus:'',path:0,said:{},opts:null,mark:{},votes:{},dealer:-1,turn:-1,pts:{},big:-1,guess:[],board:-1,win:-1,view:'',word:false}};
+// deal the set so that player `who` gets the Chameleon Card
+const holdFor=(s,who)=>{const c=cardsOf(s);let k=1;return Array.from({length:S.n},(_,p)=>p===who?c[0]:c[k++])};
+const after=p=>Array.from({length:S.n-1},(_,i)=>(p+1+i)%S.n); // everyone after p, clockwise
+const LINE2=()=>[2,...after(2)]; // round 2: Mia starts
+const BEFORE=()=>LINE2().slice(0,LINE2().indexOf(0)),LATER=()=>LINE2().slice(LINE2().indexOf(0)+1);
+const V={ // verbs
+ example(){G.hold=holdFor('b',1);G.hold.forEach((c,p)=>G.up[p]=1);G.view='Every card shown, just to explain'},
+ know(){for(let p=0;p<S.n;p++)G.said[p]=p===1?'?':'Pizza'},
+ spot(){G.votes=Object.fromEntries([...Array(S.n).keys()].filter(p=>p!==1).map(p=>[p,1]))},
+ clear(){Object.assign(G,{hold:[],up:{},said:{},votes:{},view:''})},
+ row(){V.clear();G.row={}},spare(){G.row={gone:1}},
+ gather(){const s=G.row?'b':'g';G.row=null;G.pile=holdFor(s,s==='b'?2:0)},
+ deal:p=>()=>{const c=G.pile[p];G.hold[p]=c;G.pile[p]=null},
+ look(){G.up[0]=1;G.view='Your view'},
+ dealer:p=>()=>{G.dealer=p},
+ topic:k=>()=>{G.topic=k;G.open=false},open(){G.open=true},shut(){G.open=false},
+ dice(){G.dice=[1,8]},roll:(a,b)=>()=>{G.dice=[a,b];G.spin++},
+ focus:k=>()=>{G.focus=k;G.view=k==='cham'?'The Chameleon’s view':'Your view'},
+ path:k=>()=>{G.path=k},word(){G.word=true},
+ turn:p=>()=>{G.turn=p},
+ opts:o=>()=>{G.opts=o;G.mark={};G.focus='say';G.turn=0},mark:(w,t,k)=>()=>{G.mark={...G.mark,[w]:[t,k]}},
+ say:(p,r,w)=>()=>{if(!p){G.opts=null;G.focus='';G.path=0}G.said[p]=w||SAID[r][p];G.turn=p},
+ vote:(p,q)=>()=>{G.votes[p]=q},hands(){G.votes={}},
+ big:p=>()=>{G.big=p},flip:p=>()=>{G.up[p]=1},guess:w=>()=>{G.guess.push(w)},
+ board:k=>()=>{G.big=-1;G.guess=[];G.said={};G.board=k;G.votes={};G.turn=-1},
+ pts:o=>()=>{G.pts=o},
+ round2(){Object.assign(G,{hold:[],up:{},said:{},votes:{},board:-1,big:-1,guess:[],topic:-1,open:false,word:false,path:0,dealer:2,turn:-1,dice:null,view:'',focus:''});G.pile=holdFor('g',0)},
+ win:p=>()=>{G.win=p;G.votes={};G.big=-1}
+};
+const VOTE1=()=>[...Array(S.n).keys()].slice(1).map(p=>[p,p===2?1:2]),VOTE2=()=>[...Array(S.n).keys()].slice(1).map(p=>[p,p===1?2:1]);
+const TIE=()=>Object.fromEntries([...Array(S.n).keys()].map(p=>[p,S.n===3?[2,0,1][p]:p===1?2:p===2?1:p===0?2:p===3?1:p%2?2:1]).filter(([p])=>S.n%2===0||S.n===3||p!==S.n-1));
+const each=(t,gap,list,fn)=>list.map((x,i)=>[t+i*gap,fn(x)]);
+const dealAll=(t,gap)=>each(t,gap,[...after(0),0],V.deal);
+const PTS1=()=>Object.fromEntries(after(2).map(p=>[p,2])),PTS2=()=>({...PTS1(),0:4});
+
+let live=false; // false while silently replaying
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const o=S.n-1,cx=W/2,home=S.view==='home',two=o>5,cols=two?4:o,wide=Math.min(W,900);
+ const put=(e,x,y,s,z,up,op=1,r=0)=>{e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e.style.zIndex=z;e.style.opacity=op;if(up!==undefined)e.classList.toggle('up',!!up)};
+ const cw=Math.min(wide/cols-12,H*(two?.115:.15)/.61,two?112:140),tight=two&&G.focus==='say',ch=tight?0:cw*.61,rowH=26+ch+30,top=30;
+ // seats: you at the bottom, the others clockwise from your left
+ const order=two?{top:[2,3,4,5],low:o===6?[1,0,0,6]:[1,0,7,6]}:null,seat=p=>{ // centre of a player's card
+  if(!p)return[cx,H-24-mh/2];
+  const at=(i,k)=>(W-wide)/2+wide*(i+.5)/k;
+  if(!two)return[at(p-1,o),top+26+ch/2];
+  const i=order.top.indexOf(p);return i>=0?[at(i,4),top+26+ch/2]:[at(o===7&&p===7?1.6:order.low.indexOf(p),4),top+rowH+4+26+ch/2]};
+ const mw=Math.min(W*.31,H*.2/.61,170),mh=mw*.61,rows=top+rowH*(two?2:1)+(two?4:0),bottom=mh+24+30;
+ const F=G.focus,big=F==='code'||F==='cham',saying=F==='say',bare=saying&&!Object.keys(G.said).length,side=W>=760;
+ const seatsOn=!home&&!big&&!bare&&!G.row&&(G.hold.length||G.pile.length||S.i>0);
+ // the big middle area
+ const mt=bare?36:rows+6,mb=saying?H-24-(side?62:112):H-bottom-4,ts=Math.min((W-20)/360,(mb-mt)/252,1.5);
+ const tiny=!saying&&(mb-mt)<90; // short phone, many players: the topic moves down beside your card
+ let T=tiny?[(cx-mw/2)/2,H-24-mh/2,Math.min((cx-mw/2-16)/360,(mh+20)/250)]:[cx,(mt+mb)/2,ts],C=null;
+ if(big){const t0=56,av=H-t0-26;if(side){const s=Math.min((W-60)/740,av/252,1.5);C=[cx-190*s,t0+av/2,s];T=[cx+190*s,t0+av/2,s]}else{const s=Math.min((W-20)/360,(av-12)/470,1.3);C=[cx,t0+110*s,s];T=[cx,t0+220*s+12+125*s,s]}}
+ topics.forEach((e,k)=>{const on=!home&&G.topic===k&&G.board<0;put(e,T[0],T[1],on?T[2]:T[2]*.8,120,G.open,on?1:0);e.classList.toggle('hot',hot.some(h=>h.startsWith('sq')))});
+ topics[0].querySelectorAll('.sq').forEach(q=>q.classList.toggle('hit',(G.path>2||G.word)&&F!=='cham'&&q.dataset.tap==='sq:C2'));
+ // role cards
+ cards.forEach(c=>{const e=c.el,p=G.hold.indexOf(c),i=G.pile.indexOf(c);let hit=false;
+  e.classList.toggle('path1',c.s==='b'&&G.path>0);e.classList.toggle('path2',c.s==='b'&&G.path>1);
+  if(home)put(e,cx,H*1.4,.2,1,0,0);
+  else if(F==='cham'&&c.s==='g'&&c.cham&&!G.hold.includes(c))put(e,...C,300,1);
+  else if(big&&p===0&&F==='code')put(e,...C,300,1);
+  else if(p>=0){const [x,y]=seat(p),w=p?cw:mw;hit=!p&&hot.includes('card');
+   if(G.big===p)put(e,cx,H*.46,Math.min((W-50)/360,(H-150)/220,1.15),950,G.up[p]);
+   else put(e,x,y,w/360,hit?600:200+p,G.up[p],seatsOn&&!tight&&!(saying&&!p)?1:0)}
+  else if(i>=0)put(e,cx+(i-G.pile.length/2)*1.5,T[1]-i*1.5,Math.min(.5,cw*1.5/360),160+i,0);
+  else if(G.row){const k=S.n,gone=G.row.gone,room=H-(gone?60:150),sc=Math.min((W-40)/360,room/330,1)*.62,step=(room-20-220*sc)/k;
+   if(c.s==='b'&&c.i<k)put(e,cx+(c.i-(k-1)/2)*Math.min(14,W*.02),44+110*sc+step*c.i,sc,c.cham?220:200-c.i,1); // the cards in this game
+   else{const b=c.s==='b',i=b?c.i-k:c.i,x=b?W*.28:k<8?W*.72:cx;put(e,gone?(b?-260:W+260):x,H-56-i*2,.26,40+i,0,gone?0:1)}} // the rest
+  else put(e,c.s==='b'?-260:W+260,H*.5,.3,1,0,0);
+  e.classList.toggle('hot',hit);if(hit){e.dataset.tap='card';a11y(e,'Your card')}else{delete e.dataset.tap;a11y(e)}});
+ // seats, with what each player said
+ const count={};Object.values(G.votes).forEach(q=>count[q]=(count[q]||0)+1);
+ seats.forEach((e,p)=>{const on=seatsOn&&p<S.n&&!(saying&&!p),[x,y]=seat(p),w=p?Math.min(cw+10,wide/cols-2):mw,h=p?rowH:mh+28,y0=y-(p?ch:mh)/2-26;
+  e.style.cssText=`width:${w}px;height:${h}px;transform:translate(${x-w/2}px,${y0}px);opacity:${on?1:0};z-index:${hot.includes('p:'+p)?640:p?190:195}`;
+  e.classList.toggle('turn',G.turn===p||G.win===p);const h2=hot.includes('p:'+p);e.classList.toggle('hot',h2);
+  const said=G.said[p],old=e.dataset.said||'';e.dataset.said=said||'';
+  const c0=p?ch:mh;let html=`<span class="nm">${face(p)}${NAMES[p]}</span>`;
+  if(G.dealer===p&&!tight)tags.push(`<div class="pillt" style="left:${x}px;top:${y+c0/2-13}px;transform:translateX(-50%);z-index:420;opacity:${on&&G.big!==p?1:0}">Dealer</div>`);
+  if(on&&!tight&&G.pts[p])tags.push(`<div class="pillt pt" style="left:${x}px;top:${y-9}px;transform:translateX(-50%);z-index:420">${G.win===p?'Wins with '+G.pts[p]:G.pts[p]+' points'}</div>`);
+  if(on&&count[p]&&G.board<0&&G.view!==EX)tags.push(`<div class="pillt pt" style="left:${x}px;top:${two&&p?y-ch/2-7:y-9}px;transform:translateX(-50%);z-index:660">${count[p]} vote${count[p]>1?'s':''}</div>`);
+  if(said)html+=`<span class="say${said!==old?' new':''}" style="${p?`top:${26+ch+8}px`:tiny?`top:0;left:auto;right:${mw/2+42}px;transform:none`:`top:${26+mh/2-12}px;left:auto;right:${mw+12}px;transform:none`}">${said}</span>`;
+  if(e.dataset.html!==html){e.innerHTML=html;e.dataset.html=html}
+  e.classList.toggle('me',!p);e.classList.toggle('nar',p&&wide/cols<88);a11y(e,h2&&`${NAMES[p]}, said ${said}`)});
+ // pointing hands gather around the player they accuse
+ const by={};for(const p in G.votes)(by[G.votes[p]]||=[]).push(+p);
+ hands.forEach((e,p)=>{const q=G.votes[p],[x0,y0]=seat(Math.min(p,S.n-1));
+  if(q===undefined||p>=S.n||!seatsOn)return put(e,x0,y0,.3,640,undefined,0);
+  const l=by[q].sort((a,b)=>seat(a)[0]-seat(b)[0]||a-b),k=l.length,i=l.indexOf(p),[x,y]=seat(q),R=Math.max((q?rowH:mh)*.62+14,k*13),span=Math.min(130,(k-1)*(k>4?26:36));
+  if(two&&q)return put(e,x+(i-(k-1)/2)*Math.min(15,(cw-14)/k),y+ch*.2,.58,650+i,undefined,1,(i-(k-1)/2)*-7); // two rows: no room around a card, so point on it
+  const d=q?1:-1,A=(90+(k>1?span/2-span*i/(k-1):0))*Math.PI/180;
+  const yy=q?y+16:y;put(e,Math.max(18,Math.min(W-18,x+Math.cos(A)*R)),yy+d*Math.sin(A)*R,.86,650,undefined,1,q?90-A*180/Math.PI===0?0:-(90-A*180/Math.PI):180-(A*180/Math.PI-90))});
+ // dice
+ const dOn=G.dice&&!home&&!G.row&&G.board<0;dice.forEach((e,i)=>{const v=G.dice?.[i]||1;if(e.dataset.v!=v){e.dataset.v=v;e.innerHTML=i?d8(v):d6(v)}
+  const [x,y,s]=big?[side?cx+(i?25:-25):W-(i?28:74),28,.72]:[cx+mw/2+Math.min((cx-mw/2)*(i?.72:.3),i?100:42),H-24-mh/2,Math.min(.8,(cx-mw/2)*.4/60)];
+  const h=hot.includes('dice');put(e,x,y,h?s*1.15:s,h?640:130,undefined,dOn&&!saying?1:0,G.spin*(i?-360:360));e.classList.toggle('hot',h);a11y(e,h&&!i&&'Roll the dice')});
+ // words to choose from
+ opts.forEach((e,i)=>{const w=G.opts?.[i],on=saying&&w,oc=side?4:2,ow=Math.min((Math.min(W,860)-28-(oc-1)*8)/oc,230),x=cx+((i%oc)-(oc-1)/2)*(ow+8)-ow/2,y=H-24-(side?56:108)+(i/oc|0)*56;
+  e.style.cssText=`width:${ow}px;height:50px;min-height:0;transform:translate(${x}px,${on?y:H+20}px);opacity:${on?1:0};z-index:645`;
+  const m=G.mark[w];if(w){e.innerHTML=w+(m?`<small>${m[0]}</small>`:'');e.dataset.tap='say:'+w}e.classList.toggle('bad',m?.[1]==='bad');e.classList.toggle('good',m?.[1]==='good');const h=on&&hot.includes('say:'+w);e.classList.toggle('hot',!!h);e.disabled=!h});
+ topics.forEach(t=>t.querySelectorAll('.sq').forEach(q=>a11y(q,hot.includes(q.dataset.tap)&&q.textContent)));
+ // labels
+ if(!home&&G.view&&(!G.row)&&G.board<0)tags.push(`<div class="view">${G.view}${G.word&&G.topic===0&&F!=='cham'?'. Secret word: Campfire':''}</div>`);
+ if(G.row){tags.push(`<div class="tag n" style="left:${cx}px;top:8px">${S.n} cards for ${S.n} players</div>`);if(!G.row.gone)[['Spare blue cards',W*.28,S.n<8],['Green cards',S.n<8?W*.72:cx,1]].forEach(([t,x,on])=>on&&tags.push(`<div class="tag" style="left:${x}px;top:${H-124}px">${t}</div>`))}
+ if(G.guess.length)tags.push(`<div class="tag g" style="left:${cx}px;top:${H*.46+Math.min((W-50)/360,(H-150)/220,1.15)*110+12}px">${G.guess.map(x=>`<s>${x}</s>`).join('')}</div>`);
+ stage.classList.toggle('dim',G.big>=0);
+ $('#tags').innerHTML=home?'':tags.join('');
+ const bd=$('#board'),bw=Math.min(W-28,470);bd.style.cssText=`left:${cx-bw/2}px;width:${bw}px;top:${(rows-30+H-bottom)/2}px;transform:translateY(-50%);opacity:${G.board>=0&&!home?1:0};pointer-events:none`;
+ if(G.board>=0)bd.innerHTML=`<span></span><span class="hd2">Chameleon</span><span class="hd2">Everyone<br>else</span>`+[['Escapes',2,0],['Caught, but guesses the word',1,0],['Caught, and guesses wrong',0,2]].map(([t,a,b],i)=>{const c=i>=G.board?'off':i===2&&G.board===4?'on':'';return `<span class="${c}">${t}</span><b class="${c}">${a}</b><b class="${c}">${b}</b>`}).join('');
+}
+const EX='Every card shown, just to explain';
+const a11y=(e,l)=>{if(l){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',l)}else{e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}};
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= TEXT: you play the round =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const FLIP=()=>S.n>6;
+const sqKey=id=>id==='sq:B1'?'noSwap':id==='sq:D3'?'noSkip':'noWord';
+const ALLSQ=TOPICS[0].w.map((_,i)=>'sq:'+SQ(i));
+// the four real choices are the same in Text and Play along
+const PICK={
+ word:{hot:()=>ALLSQ,ok:['sq:C2'],also:sqKey,hint:'hintWord',help:V.path(2),todo:'Tap your secret word'},
+ clue:{hot:()=>CLUES.map(x=>'say:'+x),ok:['say:Warm','say:Cosy'],also:id=>'no'+id.slice(4),hint:'hintClue',miss:id=>V.mark(id.slice(4),id==='say:Flames'?'Too obvious':'Too vague','bad')(),save:'clue',todo:'Tap a word to say'},
+ vote:{hot:()=>after(0).map(p=>'p:'+p),ok:['p:2'],also:()=>'noVote',hint:'hintVote',todo:'Tap a player'},
+ bluff:{hot:()=>BLUFFS.map(x=>'say:'+x),ok:['say:Paper','say:Shiny'],also:id=>'no'+id.slice(4),hint:'hintBluff',miss:id=>V.mark(id.slice(4),id==='say:Icing'?'Only fits Cake':'Too vague','bad')(),save:'bluff',todo:'Tap a word to say'}
+};
+const heard=(t,gap)=>each(t,gap,BEFORE(),p=>V.say(p,1)),rest=(t,gap)=>[...each(t,gap,LATER(),p=>V.say(p,1)),...(FLIP()?[[t+gap*LATER().length+200,V.shut]]:[])];
+const reveal=(p,t)=>[[t,V.big(p)],[t+900,V.flip(p)]];
+const voteAll=(t,gap,v)=>v.map(([p,q],i)=>[t+i*gap,V.vote(p,q)]);
+V.tie=()=>{G.votes=TIE()};V.untie=()=>{G.votes=Object.fromEntries([[0,2],...VOTE1()]);G.turn=0};
+const pl=(k,w)=>`${k} ${w}${k===1?'':'s'}`;
+const TEXT=()=>{const n=S.n;return[
+{c:0,t:'goal',h:'One player doesn’t know the secret word',p:'That’s the Chameleon. In this example, it’s Sam.',on:[[0,V.example],[500,V.know]]},
+{c:0,t:'goal2',h:'Catch the Chameleon without giving the word away',p:'The Chameleon tries to blend in, and work out the word.',on:[[300,V.spot]],btn:'Set up the game'},
+{c:1,t:'cards',h:`Take the blue Chameleon Card and ${n-1} blue Code Cards`,p:'That’s one card each, so somebody will always be the Chameleon.',on:[[0,V.row]]},
+{c:1,t:'spare',h:n===8?'Put the green cards aside':'Put the spare blue cards and all the green ones aside',p:'You’ll use the green ones in the next round.',on:[[300,V.spare]]},
+{c:1,t:'deal ready',h:'Shuffle, and deal 1 to each player, face down',p:'Wait until this lesson is over to deal your real cards.',on:[[0,V.gather],...dealAll(700,110)]},
+{c:1,t:'look',h:'Look at your card, but don’t show anyone',tap:'card',todo:'Tap your card',tl:[[0,V.big(0)],[500,V.look],[1500,()=>{}]]},
+{c:1,t:'look',h:'You have a Code Card, so you’re not the Chameleon',p:'Somebody else is.'},
+{c:1,t:'topic',h:'The dealer turns over a Topic Card for everyone to see',p:'Anyone can be the first dealer. This time, it’s you.',on:[[0,V.big(-1)],[300,V.dealer(0)],[500,V.topic(0)],[1100,V.open]],btn:'Play a round'},
+{c:2,t:'roll',h:'The dealer rolls both dice',on:[[0,V.dice]],tap:'dice',todo:'Tap the dice',tl:[[0,V.roll(4,3)],[1500,()=>{}]]},
+{c:2,t:'word code',h:'Look up the dice on your Code Card',p:'Yellow is the column, blue is the row. That gives you a square on the Topic Card.',on:[[0,V.focus('code')]],...PICK.word,tl:[[0,V.path(3)],[0,V.word]]},
+{c:2,t:'word',h:'Yes, C2. The secret word is Campfire',p:'Don’t say it out loud.'},
+{c:2,t:'nocode',h:'The Chameleon’s card has no codes',p:'They see the dice and the topic, but not the word. So they pretend to look something up.',on:[[0,V.focus('cham')]],out:[[0,V.focus('')]]},
+{c:2,t:'clue clue2',h:'The dealer goes first. Say one word that fits Campfire',p:'Too obvious helps the Chameleon. Too vague makes you look like one.',on:[[0,V.opts(CLUES)]],...PICK.clue,tl:[[0,V.say(0,0,S.clue)],[900,()=>{}]]},
+{c:2,t:'others',h:'Then the others each say a word, clockwise',p:'The Chameleon too. You can repeat a word somebody already said.',on:each(500,900,after(0),p=>V.say(p,0))},
+...(FLIP()?[{c:2,t:'flip',h:'Now turn the Topic Card face down',p:'Only with 7 or 8 players. It makes things harder for the Chameleon.',on:[[300,V.shut]]}]:[]),
+{c:3,t:'debate',h:'Once everyone has said a word, talk it over',p:'Take a few minutes. Whose word didn’t seem to fit?',on:[[0,V.turn(-1)]]},
+{c:3,t:'vote',h:'Vote by pointing. Who do you think is the Chameleon?',p:'Remember, the secret word is Campfire.',...PICK.vote,tl:[[0,V.vote(0,2)],...voteAll(400,150,VOTE1())]},
+{c:3,t:'vote',h:'Zip fits a tent, but not really a campfire',p:'Most people point at Mia.'},
+{c:3,t:'tie',h:'If two players tie, the dealer decides between them',on:[[500,V.tie]],out:[[0,V.untie]]},
+{c:3,t:'reveal',h:'The player with the most votes turns over their card',p:'If it’s a Code Card, you got it wrong, and the Chameleon escapes.',on:reveal(2,900)},
+{c:3,t:'guess',h:n===3?'Caught! But they get two guesses at the secret word':'Caught! But they get one guess at the secret word',p:n===3?'That’s only with 3 players. Don’t say the word until they’ve guessed.':'Don’t say the word until they’ve guessed.',on:[[1200,V.guess('Sleeping bag')],...(n===3?[[2200,V.guess('Tent')]]:[])]},
+{c:3,t:'score',h:'Keep score if you like',p:'Mia was caught and guessed wrong, so everyone else gets 2 points.',on:[[0,V.board(3)],[900,V.board(4)],[900,V.pts(PTS1())]],btn:'Next round'},
+{c:4,t:'next',h:'The Chameleon deals the next round',p:'Switch to the green cards, and turn over a new Topic Card.',on:[[0,V.round2],...dealAll(700,110),[800+n*110,V.topic(1)],[1500+n*110,V.open],[1900+n*110,V.dice],[2100+n*110,V.roll(2,7)]]},
+{c:4,t:'bluff',h:'This time, you’re the Chameleon',p:'You can’t look up the word, so listen to what the others say.',on:[[0,V.big(0)],[500,V.look],[2300,V.big(-1)],...heard(2600,800)]},
+{c:4,t:'bluff2',h:'It’s your turn. What could the word be?',p:'Mia said Colourful. Pick a word that could fit.',on:[[0,V.opts(BLUFFS)]],...PICK.bluff,tl:[[0,V.say(0,1,S.bluff)],...rest(800,700)]},
+{c:4,t:'escape',h:'They picked Sam, so you’ve escaped',p:'Show your card and take 2 points. You deal the next round.',on:[[0,V.turn(-1)],[200,V.vote(0,1)],...voteAll(350,150,VOTE2()),...reveal(1,1900),[4300,V.big(0)],[6000,V.big(-1)],[6000,V.hands],[6100,V.pts(PTS2())]]},
+{c:4,t:'end',h:'The first player to 5 points wins',p:'Now deal your own cards, and keep yours secret.',on:[[500,V.pts(PTS3())],[600,V.win(0)]],btn:'Finish'}
+]};
+const PTS3=()=>({...Object.fromEntries(after(2).map(p=>[p,4])),0:6});
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken: at(line, phrase) is when that phrase starts, in ms.
+   Auto never asks for a move; its one stop is for the table to count out its own cards.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for a tap, then the move (tl) runs under the reply (r). */
+const at=(k,p,add=0)=>{const s=SAY(S.n)[k],i=s.indexOf(p);if(i<0)throw Error(`"${p}" is not in ${k}`);
+ const b=s.slice(0,i),m=re=>(b.match(re)||[]).length;return Math.max(0,b.length*PACE.ch+m(/,/g)*PACE.comma+m(/[.?]/g)*PACE.stop)+add};
+const PACE={ch:48,comma:320,stop:310}; // measured from the recorded clips
+const AUDIO=()=>{const n=S.n,H=S.hands,or=(play,auto)=>H?play:auto;return[
+{c:0,t:'goal',s:'goal',a:[[0,V.example],[at('goal','everybody'),V.know]]},
+{c:0,t:'goal2',s:'goal2',a:[[at('goal2','tries to catch'),V.spot],[at('goal2','The Chameleon tries'),V.hands]]},
+{c:1,t:'cards',s:'set1',a:[[0,V.row]]},
+{c:1,t:'spare',s:'set2',a:[[at('set2','aside'),V.spare]]},
+{c:1,t:'ready',s:'set3',wait:'Our cards are ready'},
+{c:1,t:'deal',s:'set4',a:[[0,V.gather],...dealAll(at('set4','deal one'),130)]},
+...or([
+{c:1,t:'look',s:'askLook',tap:'card',todo:'Tap your card',r:'yesLook',tl:[[0,V.big(0)],[500,V.look]]}
+],[
+{c:1,t:'look',s:'look',a:[[200,V.big(0)],[900,V.look]]}
+]),
+{c:1,t:'topic',s:'topic',a:[[0,V.big(-1)],[at('topic','first dealer'),V.dealer(0)],[at('topic','turns over'),V.topic(0)],[at('topic','turns over',600),V.open]]},
+...or([
+{c:2,t:'roll',s:'askRoll',a:[[0,V.dice]],tap:'dice',todo:'Tap the dice',r:'yesRoll',tl:[[0,V.roll(4,3)]]},
+{c:2,t:'code',s:'code',a:[[at('code','look at'),V.focus('code')],[at('code','The yellow'),V.path(1)],[at('code','That gives'),V.path(0)]]},
+{c:2,t:'word',s:'askWord',...PICK.word,r:'yesWord',tl:[[0,V.path(3)],[at('yesWord','Campfire'),V.word]]}
+],[
+{c:2,t:'roll',s:'roll',a:[[0,V.dice],[at('roll','rolls'),V.roll(4,3)]]},
+{c:2,t:'code',s:'code',a:[[at('code','look at'),V.focus('code')],[at('code','The yellow'),V.path(1)],[at('code','The blue'),V.path(2)]]},
+{c:2,t:'word',s:'word',a:[[at('word','Find C two'),V.path(3)],[at('word','Campfire'),V.word]]}
+]),
+{c:2,t:'nocode',s:'nocode',a:[[0,V.focus('cham')]]},
+{c:2,t:'clue',s:'clue',a:[[0,V.focus('')],[at('clue','The dealer'),V.turn(0)]]},
+...or([
+{c:2,t:'clue2',s:'askClue',a:[[0,V.opts(CLUES)]],...PICK.clue,r:'yesClue',tl:[[0,V.say(0,0,S.clue)]]}
+],[
+{c:2,t:'clue2',s:'clue2',a:[[0,V.opts(CLUES)],[at('clue2','too obvious'),V.mark('Flames','Too obvious','bad')],[at('clue2','too vague'),V.mark('Outdoors','Too vague','bad')],[at('clue2','Warm is'),V.mark('Warm','About right','good')],[at('clue2','about right',1300),V.say(0,0,'Warm')]]}
+]),
+{c:2,t:'others',s:'others',a:each(at('others','everyone'),n>5?800:1100,after(0),p=>V.say(p,0))},
+...(FLIP()?[{c:2,t:'flip',s:'flip',a:[[at('flip','turns'),V.shut]]}]:[]),
+{c:3,t:'debate',s:'debate',a:[[0,V.turn(-1)]]},
+...or([
+{c:3,t:'vote',s:'askVote',...PICK.vote,r:'yesVote',tl:[[0,V.vote(0,2)],...voteAll(at('yesVote','Most'),130,VOTE1())]}
+],[
+{c:3,t:'vote',s:'vote',a:[[at('vote','Mia said'),V.turn(2)],[at('vote','So most'),V.vote(0,2)],...voteAll(at('vote','So most',130),130,VOTE1())]}
+]),
+{c:3,t:'tie',s:'tie',a:[[200,V.tie],[at('tie','decides'),V.untie]]},
+{c:3,t:'reveal',s:'reveal',a:[[at('reveal','turns over'),V.big(2)],[at('reveal','it is the'),V.flip(2)]]},
+{c:3,t:'guess',s:'guess',a:[[at('guess','Sleeping'),V.guess('Sleeping bag')],...(n===3?[[at('guess','Tent'),V.guess('Tent')]]:[])]},
+{c:3,t:'score',s:'score',a:[[0,V.board(0)],[at('score','a Chameleon'),V.board(1)],[at('score','If they’re'),V.board(2)],[at('score','And if'),V.board(3)],[at('score','everyone else'),V.board(4)],[at('score','everyone else'),V.pts(PTS1())]]},
+{c:4,t:'next',s:'next',a:[[0,V.round2],...dealAll(at('next','deal one'),110),[at('next','turn over'),V.topic(1)],[at('next','turn over',600),V.open],[at('next','new Topic'),V.dice],[at('next','new Topic',300),V.roll(2,7)]]},
+{c:4,t:'bluff',s:'bluff',a:[[0,V.big(0)],[500,V.look],[at('bluff','listen'),V.big(-1)],...heard(at('bluff','listen',300),n>5?800:1000)]},
+...or([
+{c:4,t:'bluff2',s:'askBluff',a:[[0,V.opts(BLUFFS)]],...PICK.bluff,r:'yesBluff',tl:[[0,V.say(0,1,S.bluff)],...rest(900,700)]}
+],[
+{c:4,t:'bluff2',s:'bluff2',a:[[0,V.opts(BLUFFS)],[at('bluff2','Paper'),V.mark('Paper','Fits a few','good')],[at('bluff2','too',600),V.say(0,1,'Paper')],...rest(at('bluff2','too',1500),700)]}
+]),
+{c:4,t:'escape',s:'escape',a:[[0,V.turn(-1)],[at('escape','point'),V.vote(0,1)],...voteAll(at('escape','point',100),110,VOTE2()),[at('escape','who turns'),V.big(1)],[at('escape','a Code'),V.flip(1)],[at('escape','Show'),V.big(0)],[at('escape','take two'),V.big(-1)],[at('escape','take two'),V.hands],[at('escape','two points'),V.pts(PTS2())]]},
+{c:4,t:'end',s:'end',a:[[at('end','first player'),V.pts(PTS3())],[at('end','wins'),V.win(0)]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+const cap=t=>{const e=$("#cap");e.textContent=t;e.classList.toggle("long",t.length>130)}; // long lines get smaller captions
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[]);all(b.out||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;stage.classList.remove('pick');stage.classList.add('live');$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(b.todo)later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  cap(SAY(S.n)[b.s]);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.todo){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (hot) lights up every option, so it doesn't give the answer away
+function offer(b){hot=b.hot?b.hot():[b.tap];stage.classList.toggle('pick',!b.hot);layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];stage.classList.remove('pick');if(b.r)cap(SAY(S.n)[b.r]);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){const b=F[S.i];if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0;if(S.mode==='text'&&b.out&&!jump){all(b.out);layout()}
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function tapped(id){
+ if(S.view!=='learn'||!hot.includes(id))return;let b=F[S.i];const aud=S.mode==='audio';
+ if(b.ok&&!b.ok.includes(id)){ // a wrong pick: say why, then a clearer hint the second time
+  const again=misses++>0,w=SAY(S.n)[again?b.hint:b.also(id)],e=aud?$('#cap'):$('#panel p');
+  if(aud)halt();b.miss?.(id);if(again)b.help?.();layout();e.className='wrong';
+  if(!aud){e.textContent=w.replace(/ Try (again|another|someone else)\.$/,'').replace(/C two/g,'C2').replace(/three/g,'3').replace(/four/g,'4');return}
+  cap(w);return speak(w,()=>{})}
+ if(b.save){S[b.save]=id.slice(4);F=flow();b=F[S.i]}
+ if(aud){$('#cap').className='';return moved(b)}
+ hot=[];stage.classList.remove('pick');$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){
+ const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Find the blue Chameleon Card',`Add ${S.n-1} blue Code Cards, so you have ${S.n} cards for ${S.n} players`,S.n===8?'Put the green cards aside':'Put the spare blue cards and all the green ones aside','Leave your cards in a face-down pile. Don’t deal them yet'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];stage.classList.remove('pick');$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn The Chameleon</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide. If your rule sheet differs, follow the sheet</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[3,4,5,6,7,8].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Piece guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Piece guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.todo?`<div class="todo">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const mini=h=>`<div class="mini">${h}</div>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Piece guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Shuffle your cards, deal one each, and don’t let anyone see yours. Keep this open if you need to look something up.</p>':''}
+ <div class="pieces">${[
+ [mini(`<div class="card code">${codeFront('b')}</div>`),'Code Card','Everyone has one, except the Chameleon. It turns the two dice into a square on the Topic Card. All the Code Cards in one colour are the same.'],
+ [mini(`<div class="card cham">${chamFront}</div>`),'Chameleon Card','One in each colour. It has no codes, so you don’t know the word. Pretend that you do.'],
+ [mini(`<div class="card topic">${topicFront(0)}</div>`),'Topic Card','16 words. One of them is the secret word. Turn over a new card each round.'],
+ [`<div class="mini dd">${d6(4)}${d8(3)}</div>`,'Dice','The yellow die has 6 sides and picks the column on your Code Card. The blue die has 8 sides and picks the row.']
+ ].map(([m,t,d])=>`<div class="piece">${m}<h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+ <h2>Points for each round</h2><table><tr><th></th><th>Chameleon</th><th>Everyone else</th></tr><tr><td>The Chameleon escapes</td><td>2</td><td>0</td></tr><tr><td>Caught, but guesses the word</td><td>1</td><td>0</td></tr><tr><td>Caught, and guesses wrong</td><td>0</td><td>2</td></tr></table>
+ <h2>Questions that come up</h2><dl>${[
+ ['Nobody turned out to be the Chameleon','There were too many cards in the shuffle. Use the Chameleon Card, and one fewer Code Card than the number of players.'],
+ ['Can I say a word somebody already said?','Yes.'],
+ ['Can we argue between words?','Not yet. Wait until everyone has said a word.'],
+ ['It’s a tie','The dealer for that round decides between the tied players. You don’t vote again.'],
+ ['We picked the wrong player','The Chameleon escapes and gets 2 points. They don’t have to guess the word.'],
+ ['How many guesses does a caught Chameleon get?','One. With 3 players, they get two.'],
+ ['What changes with 7 or 8 players?','After the last word, the dealer turns the Topic Card face down.'],
+ ['Who deals next?','The Chameleon from the last round. Switch to the other colour cards each time.'],
+ ['Two players reach 5 points together','The rule sheet doesn’t say. We suggest playing one more round.'],
+ ['Is there a blank card and a pen in the box?','They’re for making your own topic. Some boxes may not have them.'],
+ ['Our rule sheet says something different','Follow the sheet in your box.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const tap=e.target.closest('[data-tap]');if(tap)return tapped(tap.dataset.tap);
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('[role=button][data-tap]');if(t&&/^(Enter| )$/.test(e.key)){e.preventDefault();tapped(t.dataset.tap)}});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

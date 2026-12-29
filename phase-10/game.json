@@ -1,0 +1,10 @@
+{
+  "name": "Phase 10",
+  "aka": [],
+  "hook": "Be first to complete ten sets and runs, in order.",
+  "players": [2,3,4,5,6],
+  "minutes": 60,
+  "level": 1,
+  "kinds": ["Cards","Family"],
+  "added": "2026-12-23"
+}

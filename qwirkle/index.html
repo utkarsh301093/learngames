@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Qwirkle</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the tile game Qwirkle. Black wooden blocks with bright shapes leave a cloth bag and build crossing lines on the table as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Covers 2 to 4 players, scoring, trading, a tile guide and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#b3225d;--ink:#17141c;--paper:#fff;--soft:#5a4f5c;--go:#1f5fd6;--goh:#174bab;--sun:#ffd22e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cg%20fill%3D%22%23a81d56%22%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2236%22%20r%3D%2217%22/%3E%3Cpath%20d%3D%22M124%2020l22%2022-22%2022-22-22Z%22/%3E%3Crect%20x%3D%2218%22%20y%3D%22108%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%224%22/%3E%3Cpath%20d%3D%22M126%20100q4%2022%2026%2026-22%204-26%2026-4-22-26-26%2022-4%2026-26Z%22/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Lilita One","Arial Black","Avenir Next",system-ui,sans-serif;font-weight:400}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{color:#fff;width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#ffffff26}.ico svg{width:25px}
+.seg{color:var(--ink);display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#ffffff40;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--sun);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:var(--sun)}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel h2{font-size:clamp(19px,5.2vw,30px);line-height:1.14;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.pick #veil{opacity:.66}.dim #veil{opacity:.9}
+@keyframes pop{from{transform:translate(-50%,0) scale(0)}}
+.tag{color:#fff;position:absolute;transform:translate(-50%,0);font-size:14px;line-height:1.25;font-weight:700;white-space:nowrap;z-index:700;pointer-events:none;text-align:center}
+.tag.l{transform:translate(-100%,-50%);text-align:right}.tag.r{transform:translate(0,-50%);text-align:left}
+.tag.n{background:var(--ink);color:#fff;border-radius:14px;padding:3px 10px;z-index:960}
+.tag.b{background:var(--go);color:#fff;border:3px solid var(--ink);font-size:17px;border-radius:16px;padding:2px 11px;z-index:850;animation:pop .35s}
+.tag.big{font-size:28px;font-weight:900;padding:4px 20px;border-radius:24px}
+.tag svg{width:58px;display:block}
+.tag.good{background:var(--sun);color:var(--ink)}
+#sheet{position:absolute;left:50%;transform:translateX(-50%);top:18%;width:min(94%,560px);background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:6px 10px;z-index:910;animation:rise .35s}#sheet.tight{padding:6px 4px}
+@keyframes rise{from{transform:translate(-50%,40px);opacity:0}}
+#list{color:#fff;position:absolute;inset:0;z-index:970;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:700;display:grid;place-items:center}
+.home #top{position:relative;z-index:3}.home #app{overflow:hidden}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(30px,9vw,54px);line-height:1.05}
+.count{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-weight:600}
+.count span{flex-basis:100%}.count button{width:40px;border-radius:14px;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--sun);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:24px;line-height:1.1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--ink)}td:first-child{font-weight:700;vertical-align:top}
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.long#cap{font-size:clamp(16px,4.2vw,20px);line-height:1.25}
+.longer#cap{font-size:clamp(15px,4vw,19px);line-height:1.22}
+.wrong#cap{color:#b32011!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#2d0a1ae0}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:26px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:204px;gap:5px}.home h1{font-size:28px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+#top{position:relative;z-index:3}
+.chaps{grid-template-columns:repeat(6,auto)}
+.chaps{grid-template-columns:repeat(6,auto)}
+#panel::before{content:"";position:absolute;inset:-14px 0 auto;height:14px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);background:linear-gradient(90deg,#f0393d 0 16.6%,#ff8a1c 0 33.3%,#ffd22e 0 50%,#46c24a 0 66.6%,#3b9bff 0 83.3%,#a765ea 0);pointer-events:none}
+/* tiles: drawn at 100x100 and scaled */
+.tile{position:absolute;left:0;top:0;width:100px;height:100px;transition:transform .55s cubic-bezier(.3,.85,.3,1),opacity .35s;border-radius:15px;perspective:600px}
+.now .tile,.now .seat,.now .in,.now #bag,.now .spot{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;width:100px;height:100px;border-radius:15px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--ink);box-shadow:0 0 0 2px #6d6275}
+.bk{transform:rotateY(180deg);background:linear-gradient(135deg,#3a3341,#17141c)}
+.fr{display:block}
+.tile.new .fr{box-shadow:0 0 0 7px var(--sun)}
+.tile.lit .fr{box-shadow:0 0 0 7px #fff}
+.tile.bad .fr{box-shadow:0 0 0 9px #ff5a4d}
+.hot{cursor:pointer}
+.tile.hot::after,#bag.hot::after{content:"";position:absolute;inset:-7px;border:9px solid var(--go);border-radius:20px;box-shadow:0 0 0 4px #fff;animation:ring 1.1s infinite alternate}
+.quiet .tile.hot::after{display:none}.quiet .tile.hot:hover .fr{box-shadow:0 0 0 7px #fff}
+@keyframes ring{to{opacity:.35}}
+#mat{position:absolute;border:3px solid var(--ink);border-radius:16px;background:#7f153f;z-index:1}
+#bag{position:absolute;z-index:861;min-height:0;transition:opacity .3s}#bag svg{width:100%;height:100%;display:block;overflow:visible}
+#bag.hot::after{border-width:5px;inset:-4px;border-radius:14px;box-shadow:0 0 0 2px #fff}
+#bag.shake{animation:shake .35s 5 alternate}@keyframes shake{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.spot{position:absolute;border:4px dashed #fff;border-radius:12px;background:#ffffff24;z-index:12;min-height:0}.spot.hot:hover{background:#ffffff66}
+.seat{position:absolute;left:0;top:0;transition:opacity .4s;width:130px;margin-left:-65px;font-weight:700;font-size:15px;line-height:20px;z-index:15;text-align:center;color:#fff;white-space:nowrap}
+.seat b{font-size:18px}.seat.on{color:var(--sun)}.seat.on::before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid var(--sun);border-right:0;margin-right:4px}
+.seat.me{text-align:left}
+.tag.no{background:#c4200f;color:#fff;border-radius:14px;padding:3px 10px;z-index:960}
+.tag.pt{background:var(--sun);color:var(--ink);border:3px solid var(--ink);font-size:18px;border-radius:14px;padding:1px 10px;z-index:300;animation:pop .35s}
+.tag.cnt{z-index:862;font-size:13px}.pick .tag.cnt{color:#fff}
+.chips{flex:1;display:flex;gap:10px;justify-content:center}.chips button{width:64px;min-height:54px;border:3px solid var(--ink);border-radius:16px;background:var(--sun);font-size:22px;font-weight:700}.chips button:hover{filter:brightness(.94)}
+#sheet table{font-size:17px}#sheet td,#sheet th{padding:5px 6px;text-align:center;border:0}#sheet td:first-child,#sheet th:first-child{text-align:left}#sheet tr+tr td{border-top:1px solid #0002}#sheet .top td{background:var(--sun);font-weight:700}
+.exs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.mini{display:flex;gap:4px;margin:3px 3px 8px}.mini .fr{position:static;flex:none;width:44px;height:44px;border-radius:7px;box-shadow:none}.bad .mini{position:relative;width:max-content}.bad .mini::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;border-top:5px solid #c4200f;transform:rotate(-12deg)}
+.all{display:grid;grid-template-columns:auto repeat(6,minmax(0,46px));gap:4px;align-items:center;font-size:12px;font-weight:700;text-align:center;overflow-x:auto}.all .fr{position:static;width:100%;height:auto;border-radius:14%;box-shadow:none}.all span:nth-child(7n+1){text-align:left;font-size:14px;padding-right:6px}
+@media(prefers-reduced-motion:reduce){.tile,.in,.seat{transition-duration:.01s}.hot::after,#bag.shake{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Tile guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const total=[,,177,120,103][n];return{
+goal:'In Qwirkle, you build lines of matching tiles. Lines score points, and the most points at the end wins.',
+tiles:'There are six shapes, in six colors. The bag holds three of every tile.',
+color:'A line can be all one color, with every shape different.',
+shape:'Or it can be all one shape, with every color different. Nothing repeats in a line, so it can never be longer than six tiles.',
+bag:'Put all the tiles in the bag, and mix them up. Choose someone to keep score on paper. There’s no board, so leave plenty of space in the middle.',
+hand:'Everyone draws six tiles, and keeps them hidden from the others.',
+ready:'Get your own game to this point, then carry on.',
+start:`To see who goes first, find the most tiles in your hand that could make one line. You have four greens, but two are the same, so that’s three. ${n===2?'Sam':'Everyone else'} has two, so you start. If it’s a tie, the oldest of those players goes first.`,
+open:'The first player has to play that set. Your three greens make a line, and each tile is worth a point, so you score three.',
+draw:'Then draw from the bag until you have six tiles again. That ends your turn, and play goes clockwise.',
+next:'Sam adds a red circle and a yellow circle, under your green circle. Now there’s a line of three circles, so Sam scores three.',
+several:'You can play one tile, or several. If you play several, they must all share one color, or all share one shape. And they all go in one line, not two. That line has to join the tiles on the table.',
+pick:'It’s your turn. You can’t add your green circle to the line of circles, because there’s already a green one in it. But the blue circle fits. You score the whole line, not just the tile you added. That’s four points.',
+apart:'Sam plays a blue clover to the left of your blue circle, and a blue diamond to the right. They don’t touch each other, but they’re in one line with no gaps, so that’s allowed. Sam scores three.',
+spot:'A tile has to fit every line it joins. Your yellow diamond can’t go here, because it doesn’t match the blue clover below. But it can go on the other side. Across, it makes a line of yellow. Down, it makes a line of diamonds.',
+cross:'When a tile is part of two lines, you score both. That’s two points across, and two points down, so four.',
+five:'Sam adds an orange circle, and scores five. But be careful. A line of five is easy for the next player to finish.',
+qwirkle:'You have a purple circle, the only color missing. Six tiles in a line is a Qwirkle. That’s six points, plus a bonus of six, so you score twelve.',
+swap:'On your turn, you can trade tiles instead of playing. Sam puts three aside, draws three new ones from the bag, then mixes the old ones back in. That’s the whole turn, for no points. If you can’t play anything, you have to trade.',
+rest:'Keep taking turns. Once the bag is empty, play on without drawing.',
+last:'You play your last tile. The first player to run out of tiles ends the game right away, and gets six extra points. Tiles the others still hold don’t count.',
+score:`Then compare scores. You have ${total}, the most, so you win. If it’s a tie, you share the win.`,
+/* Play along: ask, then reply */
+askOpen:'The first player has to play that set. Tap one of your three different greens, to play them all.',
+yesOpen:'They make a line of three tiles. Each tile is worth a point, so you score three.',
+askDraw:'To end your turn, draw back up to six tiles. Tap the bag.',
+yesDraw:'You played three, so you draw three. Then play goes clockwise.',
+askPick:'It’s your turn. Which of your tiles can go at the bottom of the circles?',
+noRepeat:'There’s already a green circle in this line, and nothing can repeat.',
+noYellow:'It matches the yellow tile above, but this line is all circles.',
+noShape:'This is a line of circles, so it needs another circle.',
+hintPick:'Look for a circle, in a color that isn’t in the line yet.',
+yesPick:'Blue isn’t in this line yet, so it fits. You score the whole line, not just the tile you added. That’s four points.',
+askSpot:'A tile has to fit every line it joins. Which of these three spots can your yellow diamond go in?',
+noClover:'It matches the yellow circle, but it would also touch the blue clover below. Those two don’t match.',
+noBlue:'It matches the blue diamond, but the rest of that line is blue.',
+hintSpot:'It has to fit every line it joins, across and down.',
+yesSpot:'Yes. Across, it makes a line of yellow. Down, it makes a line of diamonds.',
+askCross:'That one tile is now part of two lines. How many points do you score?',
+noTwo:'That’s just one of the lines. You score both.',
+noThree:'The yellow diamond is in both lines, so count it twice.',
+hintCross:'It’s two tiles across, and two tiles down.',
+yesCross:'Yes. Two points across, and two points down, makes four.',
+askQwirkle:'You have a purple circle, the only color missing. Tap it, to finish the line.',
+yesQwirkle:'Six tiles in a line is a Qwirkle. That’s six points, plus a bonus of six, so you score twelve.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Placing','Scoring','Trading','End'];
+const NAMES=['You','Sam','Mia','Leo'];
+
+/* ================= the example game =================
+   Tiles are color then shape: R O Y G B P, and o circle, s square, d diamond, c clover, b starburst, x cross.
+   deck is the order tiles leave the bag (six each to start). turns are taken in order, starting with you:
+   tile and place (column,row), or a trade. Made by make-game.mjs; check.mjs replays them. */
+const GAMES={
+2:{deck:'GsGoGxGoBoYdRoYoBcBdObRxRbOcPsOoRsOsOcYoPoBdGxPcPxOcYbOxPxYsBsPdRxBsGxGoBbGbPbPcBxYxRsOsGdOxRcBdPbRdPdGsOdYcPsRdOxPsPdGdObBcOdGbGcGcYcRbPbOsYcOoYbGcBsPcGdYoGbRcRxBcBoYdObYxRcRdGsOdYsYxYdRsRbBoPoRoBxBxBbPxPoYsOoBbRoYb',
+ turns:'Gs0,0 Go1,0 Gx2,0/Ro1,1 Yo1,2/Bo1,3/Bc0,3 Bd2,3/Yd2,2/Oo1,4/Po1,5/swap Ob Rx Rs/Go0,1 Gx0,-1/Oc0,4 Pc0,5/Os-1,4 Ps-1,5/Ys3,2 Yo3,1/Ox-2,4 Oc-2,3/Px2,5 Rx2,6/Yb4,2 Rb4,3/Gb0,-2 Bb1,-2/Pd3,5 Pb4,5/Bs-1,6 Bx-2,6 Bd-3,6/Rs-1,7 Os0,7 Bs-2,7/Ox2,7 Px3,7 Yx4,7/Gx5,7 Go5,6/Gd-1,0 Gs-1,-1/Pc3,8 Yc4,8/Od-2,2 Ox-3,2 Oc-4,2/Ps3,9 Pb2,9 Pd1,9/Pd2,10 Gd1,10 Rd0,10/Gc-2,0 Gb-3,0/Bc-4,6 Rc-4,7 Yc-4,8 Gc-4,5/Od0,8 Rd1,8/Ob4,4 Rb5,4 Yb6,4/Os-5,2 Ps-5,3 Bs-5,4/Gb-2,-1 Gc-3,-1/Pc-5,7 Rc-5,8 Bc-5,9/Yc-5,10 Yo-4,10 Yd-6,10/Pb5,3 Ob6,3/Gs-2,-2 Gd-3,-2/Yx-3,10 Rx-3,9/Rs-5,1 Rd-6,1/Bd-1,10 Bo-1,9/Po-6,3 Bo-6,4 Ro-6,5 Oo-6,6/Rc-4,1/Ys-5,0 Yd-6,0/Yx2,-1 Bx3,-1/Px4,-1 Po4,0/Ob-3,4 Oo-3,3/Rx5,-1 Ro5,0 Rs5,1/Rb5,-2 Yb6,-2/Od-6,-1/Ys6,1/Bb-2,8/Bx6,7'},
+3:{deck:'GsGoGxGoBoYdRoYoBcBdObRxPxOxRsBsYcBbRbOcPsOoYsYxBdYxYdPcBsOsPoPoRoGcPdYcPcGdOcPxBoObOdYcBsBdPdRoRbGbBxGsRsBoRxPbOoObYbRcRbYsGcYoOoGoRcOsGbRcPdRxYsGdOdGcRdGdPoYxRdPcGbRdPsRsGxOxYbGsBcYbPsOdOcBxPbBcYoBbOsOxGxBxYdPxPbBb',
+ turns:'Gs0,0 Go1,0 Gx2,0/Ro1,1 Yo1,2/Px2,-1 Ox2,-2/Bo1,3/Bc0,3 Bd2,3/Rs0,-1 Bs0,-2/Yd2,2/Oo1,4/Yx2,-3/Po1,5/swap Ob Rx Ys/Bb-1,3 Bs-1,4 Bd-1,2/Gc3,0 Go3,1/Pd-2,2 Pc-2,1 Po-2,0/Os0,-3 Oc-1,-3/Ob-2,-3 Rb-2,-4/Yd-3,2 Yc-3,1/Gd-4,2 Bd-4,3 Pd-4,4/Ro0,5 Bo-1,5/Bx3,3 Bs4,3/Gs4,1 Rs4,2/Yx3,-2 Rx3,-3/Od-3,-3 Ob-3,-4 Oo-3,-5/Bo-4,-5 Ro-4,-6/Ps0,-4 Ys0,-5/Pc1,-4 Yc1,-5 Gc1,-6/Yb2,-5 Yc2,-6/Gb5,1 Rb5,2 Pb5,0/Yo-5,-5 Oo-5,-6/Go-6,-5 Gd-6,-4/Rd-5,2 Od-6,2/Gd6,1 Gb6,0/Yx3,4 Ys4,4/Oc1,-7 Pc0,-7 Gc-1,-7/Ps-2,-1 Pd-3,-1 Po-4,-1/Px4,-2 Gx4,-3/Ox5,-3 Os5,-4/Rd-4,5 Rx-5,5 Rc-6,5/Rd-3,4 Rs-3,5/Pb-5,-1 Rb-5,0 Yb-5,-2 Gb-5,-3/Bc-2,-7 Bb-2,-6/Ox3,5 Os4,5 Oc5,5 Od6,5/Gx6,-1 Gs6,-2/Pb-4,-2 Bb-6,-2/Rc3,-6 Rx3,-7/Bx4,-7 Px5,-7/Bc4,-6/Ob5,-5/Yd-5,3/Yb6,-5 Yo6,-6/Ys6,-4/Bx4,-1'},
+4:{deck:'GsGoGxGoBoYdRoYoBcBdObRxPxOxRsBsYcBbPsPdRdGcYbOxRbOcPsOoBdYxBsGdYbOxYdRbPbBoOsPxPoPcPdPcGbRdBxBoRxOoGsBxGbRbGoBbYoGbRoYbBdYxPoBsBbObPcRcPxPbOcBcGcRoRcPsOdRdYsOdYsRxGxOoRsRsGdYsRcGcPbYoYxOsYdYcGxGdGsPdPoOcBxBcObOsYcOd',
+ turns:'Gs0,0 Go1,0 Gx2,0/Ro1,1 Yo1,2/Px2,-1 Ox2,-2/Ps3,-1 Pd4,-1/Bo1,3/Bc0,3 Bd2,3/Rs0,-1 Bs0,-2/Rd4,-2 Gd4,-3/Yd2,2/Oo1,4/Yx2,-3/Os0,-3/Po1,5/swap Ob Rx Bd/Bb-1,3 Bs-1,4 Bo-1,5/Gc-1,0 Pc-1,1/Rb5,-2 Gb5,-3/Yd4,0 Rd5,0/Pd6,0 Pb6,1/Bx-1,6 Px-2,6 Ox-3,6/Ox-2,7 Oc-3,7/Bx-2,8 Bb-1,8 Bo0,8/Ro0,5 Rx0,6/Yx-2,9 Yb-1,9/Go2,5 Po2,6/Rb5,1 Ob7,1 Bb8,1/Yc-2,1 Rc-2,2/Pb7,2 Gb8,2 Yb9,2/Bc1,8 Gc1,9/Ro2,7 Rc1,7/Rd3,7 Od3,8/Yb8,3 Ys9,3/Rx6,-2 Gx6,-3/Yo3,5 Oo4,5/Rs7,-2 Gs7,-3/Rc-3,1 Oc-3,2/Go8,-3 Gc9,-3/Ps-1,-2 Rs-1,-3/Gb2,9 Gd3,9/Yc0,2/Gs-2,-2 Ps-2,-3/Yx3,4 Yo4,4/Os7,-1 Oo8,-1 Oc9,-1/Bd-2,4 Bc-3,4/Ob8,4 Rb8,5 Pb8,6/Po4,3 Pc5,3 Pd6,3/Rx9,5 Px9,6 Bx9,7/Ys-3,-2/Bs-3,-3 Os-3,-1/Pc7,6 Yc7,7/Yd6,7 Bd6,8/Ys3,2/Gd6,9'}};
+/* end of game */
+const COLOR={R:'red',O:'orange',Y:'yellow',G:'green',B:'blue',P:'purple'},SHAPE={o:'circle',s:'square',d:'diamond',c:'clover',b:'starburst',x:'cross'};
+const kind=c=>c.slice(0,2),nameOf=c=>{const s=`${COLOR[c[0]]} ${SHAPE[c[1]]}`;return s[0].toUpperCase()+s.slice(1)};
+const deckFor=n=>{const seen={};return GAMES[n].deck.match(/../g).map(k=>k+"'".repeat((seen[k]=(seen[k]??-1)+1)))}; // Go, Go', Go'' are the three green circles
+const TURNS=()=>GAMES[S.n].turns.split('/');
+
+/* ================= the tiles (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const HUE={R:'#f0393d',O:'#ff8a1c',Y:'#ffd92e',G:'#46c24a',B:'#3b9bff',P:'#b077f0'};
+const star=(k,R,r)=>Array.from({length:k*2},(_,i)=>{const a=Math.PI*i/k,q=i%2?r:R;return `${(50+q*Math.sin(a)).toFixed(1)} ${(50-q*Math.cos(a)).toFixed(1)}`}).join(' ');
+const DRAW={o:'<circle cx="50" cy="50" r="35"/>',s:'<rect x="19" y="19" width="62" height="62" rx="4"/>',d:'<path d="M50 10 90 50 50 90 10 50Z"/>',c:'<circle cx="50" cy="29" r="19"/><circle cx="50" cy="71" r="19"/><circle cx="29" cy="50" r="19"/><circle cx="71" cy="50" r="19"/><rect x="38" y="38" width="24" height="24"/>',b:`<polygon points="${star(8,41,20)}"/>`,x:'<path d="M15 15Q50 38 85 15Q62 50 85 85Q50 62 15 85Q38 50 15 15Z"/>'};
+const MARK={R:'s',O:'o',Y:'b',G:'c',B:'d',P:'x'}; // a small mark for each color, so nobody has to rely on color
+const front=c=>`<svg class="fr" viewBox="0 0 100 100" aria-hidden="true"><g fill="${HUE[c[0]]}">${DRAW[c[1]]}</g><g fill="#17141c" transform="translate(50 50) scale(.2) translate(-50 -50)">${DRAW[MARK[c[0]]]}</g></svg>`;
+const BAG='<svg viewBox="0 0 80 90" aria-hidden="true"><g stroke="#17141c" stroke-width="4" stroke-linejoin="round"><path d="M27 24C8 38 3 58 8 74q3 11 14 11h36q11 0 14-11c5-16 0-36-19-50Z" fill="#f4ead6"/><path d="M27 24 18 8q8 5 11-1 6 6 11 0 5 6 11 0 3 6 11 1l-9 16Z" fill="#f4ead6"/><path d="M25 24h30" stroke="#f0393d" stroke-width="7" stroke-linecap="round"/></g><g transform="translate(24 40) scale(.32)" fill="#3b9bff">'+DRAW.x+'</g></svg>';
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every tile to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+stage.innerHTML='<div id="mat"></div><div id="cards"></div><button id="bag" hidden></button><div id="tags"></div><div id="sheet" hidden></div><div id="veil"></div><div id="list" hidden></div>';
+const mk=spare=>{const el=document.createElement('div');el.className='tile';el.innerHTML='<div class="in"><div class="bk"></div></div>';$('#cards').append(el);const c={el,code:'',f:null,spare};if(!spare){el.onclick=()=>tapped(c);el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();tapped(c)}}}return c};
+const T=Object.fromEntries([...'ROYGBP'].flatMap(c=>[...'osdcbx'].flatMap(s=>['',"'","''"].map(q=>c+s+q))).map(id=>{const c=mk();c.code=id;return [id,c]})),spare=Array.from({length:40},()=>mk(true)); // spare: only for examples
+$('#bag').innerHTML=BAG;$('#bag').onclick=()=>tapped('bag');
+const spots=[0,1,2].map(i=>{const el=document.createElement('button');el.className='spot';el.onclick=()=>tapped('s'+i);$('#cards').append(el);return el});
+const seats=NAMES.map(()=>{const el=document.createElement('div');el.className='seat';$('#cards').append(el);return el});
+const face=c=>{if(c.f===c.code)return;c.f=c.code;const i=c.el.firstChild;i.querySelector('.fr')?.remove();i.insertAdjacentHTML('beforeend',front(c.code))}; // drawn only when a tile first turns face up
+let G,hot=[];
+const fresh=()=>{G={bag:deckFor(S.n),hand:[[],[],[],[]],grid:[],pts:[0,0,0,0],owed:0,on:false,turn:-1,last:[],lit:[],pop:null,sum:[],spots:[],try:null,aside:[],sets:false,shake:false,demo:null,bonus:false,sheet:false}};
+const find=(x,y)=>G.grid.find(t=>t.x===x&&t.y===y);
+const run1=(x,y,dx,dy)=>{while(find(x-dx,y-dy)){x-=dx;y-=dy}const a=[];for(let t;t=find(x,y);x+=dx,y+=dy)a.push(t);return a};
+const linesOf=ids=>{const seen=new Set(),out=[];for(const id of ids){const t=G.grid.find(t=>t.c===id);for(const d of [[1,0],[0,1]]){const l=run1(t.x,t.y,...d),k=l[0].c+d;if(l.length>1&&!seen.has(k)){seen.add(k);out.push(l)}}}return out};
+const worth=l=>l.length===6?12:l.length;
+const quietly=()=>{G.last=[];G.lit=[];G.pop=null;G.sum=[];G.spots=[];G.try=null;G.sets=false};
+const V={ // verbs
+ demo:(c,r,t,l=[])=>()=>{G.demo={c,r,t,l}},
+ undemo(){G.demo=null},
+ on(){G.demo=null;G.on=true},shake(){G.shake=true},unshake(){G.shake=false},
+ deal:p=>()=>{G.hand[p].push(G.bag.shift())},
+ sets(){G.sets=true;G.lit=G.hand[0].slice(0,3)},
+ play:(k,o={})=>()=>{const p=k%S.n;quietly();G.turn=p;
+  for(const m of TURNS()[k].split(' ')){const [x,y]=m.slice(2).split(',').map(Number),c=G.hand[p].find(c=>kind(c)===m.slice(0,2));if(!c||find(x,y))return console.error('ILLEGAL MOVE',k,m);G.hand[p]=G.hand[p].filter(z=>z!==c);G.grid.push({c,x,y});G.last.push(c)}
+  const s=linesOf(G.last).reduce((a,l)=>a+worth(l),0);if(o.hold){G.owed=s;return}
+  G.pts[p]+=s;if(!o.fast)G.pop=o.pop||'+'+s},
+ draw:(p=0)=>()=>{while(G.hand[p].length<6&&G.bag.length)G.hand[p].push(G.bag.shift())},
+ turn:(k,fast)=>()=>{V.play(k,{fast})();V.draw(k%S.n)()},
+ lit(){G.lit=linesOf(G.last).flat().map(t=>t.c)},
+ spots:a=>()=>{quietly();G.turn=0;G.spots=a},
+ try:(x,y,bad,k)=>()=>{const c=G.hand[0].find(c=>kind(c)===k);G.try={c,x,y,bad}},
+ untry(){G.try=null},
+ pay(){G.pts[0]+=G.owed;G.owed=0;G.pop=null;G.sum=[[3,2,'2 across',1],[2,3.62,'2 down']]},
+ aside:k=>()=>{const p=k%S.n;quietly();G.turn=p;G.aside=G.hand[p].splice(0,3)},
+ asideDraw:k=>()=>{V.draw(k%S.n)()},
+ asideBack(){G.bag.push(...G.aside);G.aside=[]},
+ bonus(){G.pts[0]+=6;G.bonus=true;G.pop='+6 for finishing'},
+ sheet(){quietly();G.turn=-1;G.sheet=true}
+};
+const dealAll=(t,ms)=>Array.from({length:6*S.n},(_,k)=>[t+k*ms/(6*S.n),V.deal(Math.floor(k/6))]);
+const from=(tl,...ts)=>tl.map(([t,f],i)=>[ts[i]??t,f]); // the same moves, at other times
+const w=s=>s.split(' '),row=(s,x,y,d=0)=>w(s).map((c,i)=>d?[c,x,y+i]:[c,x+i,y]);
+const SPOTS=[[0,2],[3,3],[2,2]];
+// Every move of the example game. Text and Audio both use these, so their tables always match.
+const M=()=>{const n=S.n,rest=TURNS().length-3-3*n,
+ rivals=(r,t,gap=900)=>Array.from({length:n-2},(_,i)=>[t+i*gap,V.turn(r*n+2+i)]);
+return{
+ rivals,rest,
+ goal:[[0,V.demo(5,4,row('Rc Rd Rs',.5,.5))],[1700,V.demo(5,4,row('Rc Rd Rs',.5,.5),[[4.1,1,'3 points','pt',1]])],[2500,V.demo(5,4,[...row('Rc Rd Rs',.5,.5),...row('Ys Ps Bs',2.5,1.5,1)].slice(0,5),[[4.1,1,'3 points','pt',1]])],[3000,V.demo(5,4,[...row('Rc Rd Rs',.5,.5),...row('Ys Ps',2.5,1.5,1)],[[4.1,1,'3 points','pt',1],[3,3.6,'3 points','pt']])]],
+ tiles:[[0,V.demo(6,7.4,[...'ROYGBP'].flatMap((c,y)=>[...'osdcbx'].map((s,x)=>[c+s,x,y])))],[2600,V.demo(6,7.4,[...'ROYGBP'].flatMap((c,y)=>[...'osdcbx'].map((s,x)=>[c+s,x,y])),[[3,6.15,'3 of every tile'],[3,6.85,'The small mark shows the color too']])]],
+ color:[[0,V.demo(6,3,row('Yc Yd Yo Ys',1,.6),[[3,1.75,'All yellow, all different shapes']])]],
+ shape:[[0,V.demo(6,5,[...row('Yc Yd Yo Ys',1,.4),...row('Rd Bd Gd',1.5,2)],[[3,1.45,'All yellow, all different shapes'],[3,3.05,'All diamonds, all different colors']])],[3500,V.demo(6,6.6,[...row('Yc Yd Yo Ys',1,.4),...row('Rd Bd Gd',1.5,2),...row('Ro Bo Ro',1.5,3.6)],[[3,1.45,'All yellow, all different shapes'],[3,3.05,'All diamonds, all different colors'],[3,4.65,'Red circle twice: not allowed','no']])]],
+ bag:[[0,V.on],[200,V.shake],[2400,V.unshake]],
+ hand:dealAll(200,2400),
+ start:[[0,V.sets]],
+ open:[[0,V.play(0)]],
+ draw:[[0,V.draw()]],
+ next:[[0,V.play(1)],[1300,V.draw(1)]],
+ several:[[0,V.demo(6,3.4,[['Os',1.5,1],['Od',2.5,1,1],['Oc',3.5,1,1]],[[3,2.15,'Two new tiles, one line']])],[2400,V.demo(6,6,[['Os',1.5,.4],['Od',2.5,.4,1],['Oc',3.5,.4,1],['Os',2,2.6],['Od',3,2.6,1],['Oc',2,3.6,1]],[[3,1.52,'Two new tiles, one line'],[3,4.75,'Two lines: not allowed','no']])],[5200,V.undemo],...rivals(0,5700)],
+ pick:[[0,V.play(n)],[500,V.lit],[1700,V.draw()]],
+ apart:[[0,V.play(n+1)],[1300,V.draw(1)],...rivals(1,2200)],
+ spots1:[[0,V.spots([[1,3]])]],spots3:[[0,V.spots(SPOTS)]],
+ spot:[[0,V.play(2*n,{hold:true})],[400,V.lit]],
+ cross:[[0,V.pay],[1500,V.draw()]],
+ five:[[0,V.play(2*n+1)],[1300,V.draw(1)],...rivals(2,2200)],
+ qwirkle:[[0,V.play(3*n,{pop:'6 + 6 = 12'})],[500,V.lit],[1900,V.draw()]],
+ swap:[[0,V.aside(3*n+1)],[1300,V.asideDraw(3*n+1)],[2500,V.asideBack]],
+ all:Array.from({length:rest},(_,i)=>[200+i*150,V.turn(3*n+2+i,true)]),
+ last:[[0,V.play(TURNS().length-1)],[1700,V.bonus]],
+ score:[[0,V.sheet]]
+}};
+
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!(W>0))return;
+ const n=S.n,quiet=stage.classList.contains('quiet'),used=new Set(),home=S.view==='home',D=home?null:G.demo,on=G.on&&!home;
+ stage.classList.toggle('dim',!!(on&&(D||G.sheet)));
+ const put=(c,x,y,s,z,up,o={})=>{const e=c.el,h=hot.includes(c);used.add(c);if(up)face(c);e.style.transform=`translate(${x-50}px,${y-50}px) rotate(${o.r||0}deg) scale(${s/100})`;e.style.zIndex=h&&!quiet?860+z%30:z;e.style.opacity=o.op??1;
+  e.classList.toggle('up',!!up);e.classList.toggle('hot',h);e.classList.toggle('bad',!!o.bad);e.classList.toggle('lit',!!o.lit);e.classList.toggle('new',!!o.new&&!o.lit);
+  if(h){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',nameOf(c.code))}else['tabindex','role','aria-label'].forEach(a=>e.removeAttribute(a))};
+ const tag=(x,y,t,c='n')=>tags.push(`<div class="tag ${c}" style="left:${x}px;top:${y}px">${t}</div>`);
+
+ // examples drawn large, and the first-screen picture
+ if(home){const s=Math.min(W/5.9,H/5,130),r=-8*Math.PI/180;
+  ['Ro0,1 Rd1,1 Rb2,1 Rc3,1 Yb2,0 Gb2,2 Bb2,3 Bx3,3 Bd4,3 Pd4,2 Oo0,2 Po0,3'].join(' ').split(' ').forEach((m,i)=>{const [x,y]=m.slice(2).split(',').map(Number),a=(x-2)*s,b=(y-1.5)*s;spare[i].code=m.slice(0,2);put(spare[i],W/2+a*Math.cos(r)-b*Math.sin(r),H/2+4+a*Math.sin(r)+b*Math.cos(r),s*.95,20,true,{r:-8})})}
+ if(D){const s=Math.min((W-24)/D.c,(H-24)/D.r,92),x0=W/2-D.c*s/2,y0=H/2-D.r*s/2-6;
+  D.t.forEach(([c,x,y,add],i)=>{const q=spare[i];q.code=c;put(q,x0+(x+.5)*s,y0+(y+.5)*s,s*.93,900+(add||0),true,{new:add})});
+  D.l.forEach(([x,y,t,c='n',side])=>tag(x0+x*s,y0+y*s,t,(side?'r ':'')+(c==='pt'?'pt':c)));}
+ spare.forEach((c,i)=>{if(!used.has(c)){c.el.style.opacity=0;c.el.style.zIndex=1;if(!home)c.el.style.transform=`translate(${W/2-50}px,${H+40}px) scale(.5)`}});
+
+ // your tiles and the bag along the bottom, the others along the top
+ const big=W>=700,rt=Math.min(big?64:47,(W-100)/6.55,H*.14),gap=rt*.1,mw=6*rt+5*gap+20,bw=Math.min(big?80:58,rt*1.4),mx=Math.max(8,(W-mw-bw-14)/2),my=H-22-rt-16;
+ const mat=$('#mat');mat.style.cssText=`left:${mx}px;top:${my}px;width:${mw}px;height:${rt+16}px;opacity:${on?1:0}`;
+ const bx=mx+mw+12+bw/2,by=my+(rt+16)/2-16,bag=$('#bag');bag.hidden=!on;bag.style.cssText=`left:${bx-bw/2}px;top:${by-bw*.56}px;width:${bw}px;height:${bw*1.12}px;opacity:${G.bag.length?1:.55};z-index:${hot.includes('bag')?861:4}`;
+ bag.classList.toggle('hot',hot.includes('bag'));bag.classList.toggle('shake',G.shake);bag.disabled=!hot.includes('bag');bag.setAttribute('aria-label',`Bag, ${G.bag.length} tiles left`);
+ if(on&&!D&&!G.sheet)tag(bx,by+bw*.5,G.bag.length?`${G.bag.length} left`:'Empty','cnt');
+ const sx=p=>W*(p-.5)/(n-1);
+ seats.forEach((e,p)=>{const show=on&&p<n&&!D;e.style.opacity=show?1:0;e.className=`seat${G.turn===p?' on':''}${p?'':' me'}`;
+  e.innerHTML=G.sets?`${NAMES[p]}: <b>${p?2:3}</b> in a line`:`${NAMES[p]} <b>${G.pts[p]}</b>`;
+  e.style.transform=p?`translate(${sx(p)}px,6px)`:`translate(${mx+69}px,${my-23}px)`});
+ const back=big?17:12;
+ G.hand.forEach((h,p)=>h.forEach((c,i)=>{if(p)return put(T[c],sx(p)+(i-2.5)*(back+3),6+20+4+back/2,back,14,false,{op:on?1:0});
+  if(G.try?.c===c)return;put(T[c],mx+10+rt/2+i*(rt+gap),my+8+rt/2,rt,20+i,true,{op:!on?0:G.sets&&i===3?.45:1,lit:G.lit.includes(c)})}));
+ G.aside.forEach((c,i)=>put(T[c],W/2+(i-1)*(rt+6),my-54-rt/2,rt*.9,400,false));
+ if(G.aside.length)tag(W/2,my-50,'Set aside');
+
+ // the tiles on the table: the view always fits all of them
+ const cells=[...G.grid.map(t=>[t.x,t.y]),...G.spots,[0,0],[2,1]],xs=cells.map(c=>c[0]),ys=cells.map(c=>c[1]),x0=Math.min(...xs),y0=Math.min(...ys),cols=Math.max(...xs)-x0+1,rows=Math.max(...ys)-y0+1;
+ const top=6+20+back+14,ah=my-28-top-(G.aside.length?rt+36:0),cs=Math.min((W-16)/(cols+.3),ah/(rows+.45),big?72:56),ox=W/2-cols*cs/2,oy=top+ah/2-rows*cs/2;
+ const px=x=>ox+(x-x0+.5)*cs,py=y=>oy+(y-y0+.5)*cs;
+ G.grid.forEach(t=>put(T[t.c],px(t.x),py(t.y),cs*.95,30+(G.last.includes(t.c)?20:0),true,{op:on?1:0,lit:G.lit.includes(t.c),new:G.last.includes(t.c)}));
+ if(G.try)put(T[G.try.c],px(G.try.x),py(G.try.y),cs*.95,60,true,{bad:G.try.bad});
+ spots.forEach((e,i)=>{const s=G.spots[i];e.hidden=!s||!on;if(!s)return;const h=hot.includes('s'+i);e.style.cssText=`left:${px(s[0])-cs*.46}px;top:${py(s[1])-cs*.46}px;width:${cs*.92}px;height:${cs*.92}px`;e.classList.toggle('hot',h);e.disabled=!h;e.setAttribute('aria-label',`Spot: ${['left of the yellow circle','right of the blue diamond','right of the yellow circle'][i]}`)});
+ if(on&&!D&&!G.sheet){
+  if(G.pop&&G.last.length){const t=G.grid.filter(t=>G.last.includes(t.c)).sort((a,b)=>a.y-b.y||a.x-b.x).at(-1);const wide=G.pop.length>4,x=wide?Math.min(W-78,Math.max(78,px(t.x))):px(t.x);tag(x,Math.min(my-34,py(t.y)+cs*.42),G.pop,'pt')}
+  G.sum.forEach(([x,y,t,side])=>tag(side?px(x)-cs*.4:px(x),side?py(y):py(y)-cs*.05,t,(side?'r ':'')+'pt'));
+ }
+ if(G.sheet&&on){const o=NAMES.slice(0,n).map((m,p)=>[m,G.pts[p],p]).sort((a,b)=>b[1]-a[1]);
+  $('#sheet').innerHTML=`<table><tbody><tr><th>Player</th><th>Lines</th><th>First out</th><th>Total</th></tr>${o.map(([m,t,p])=>`<tr${p===o[0][2]?' class="top"':''}><td>${m}</td><td>${p?t:t-6}</td><td>${p?'':'+6'}</td><td>${t}</td></tr>`).join('')}</tbody></table>`}
+ $('#sheet').hidden=!(G.sheet&&on);
+ G.bag.forEach((c,i)=>put(T[c],bx,by-bw*.3,rt*.5,3,false,{op:0}));
+ $('#tags').innerHTML=tags.join('');
+}
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+const PACE=[49,322]; // ms for each letter, and for each pause: how fast the recorded voice speaks
+// Why a pick is wrong. Nothing means it's right.
+const whyPick=c=>c.code[1]==='o'?(c.code[0]==='G'?'repeat':''):kind(c.code)==='Yd'?'yellow':'shape';
+const whySpot=s=>['clover','blue',''][s[1]];
+const whyCross=s=>({n2:'two',n3:'three',n4:''})[s];
+
+/* ================= TEXT: you play the tiles =================
+   on: runs when the step opens. tap: what can be tapped. tl: runs after the right tap. also/hint: replies to wrong ones. */
+const TEXT=()=>{const m=M(),two=S.n===2;return[
+{c:0,t:'goal',h:'Build lines of matching tiles. Most points wins.',p:'Every line you make or add to scores points.',on:m.goal},
+{c:0,t:'tiles',h:'Six shapes in six colors',p:'There are 3 of every tile, 108 in all.',on:m.tiles},
+{c:0,t:'color',h:'A line can be all one color',p:'Then every shape in it has to be different.',on:m.color},
+{c:0,t:'shape',h:'Or all one shape',p:'Then every color is different. Nothing repeats, so a line never has more than 6 tiles.',on:m.shape},
+{c:1,t:'bag',h:'Put all the tiles in the bag and mix them',p:'Choose someone to keep score on paper. There’s no board, so leave space in the middle.',on:m.bag},
+{c:1,t:'hand',h:'Everyone draws 6 tiles',p:'Keep yours hidden from the others.',on:m.hand},
+{c:1,t:'ready',h:'Get your own game to this point',p:'Or keep going, and set it up afterwards.',on:[]},
+{c:1,t:'start',h:'Who has the most tiles that could make one line?',p:`They go first. Repeats don’t count, so your four greens make three. ${two?'Sam has':'The others have'} two, so you start. Oldest breaks a tie.`,on:m.start},
+{c:2,t:'open',h:'Play your set of greens to start the game',p:'The first player has to play their whole set.',on:[],tap:['Gs','Go','Gx'],todo:'Tap a different green',tl:m.open},
+{c:2,t:'draw',h:'3 tiles, 3 points. Now draw back up to 6.',p:'That ends your turn. Play goes clockwise.',on:[],tap:'bag',todo:'Tap the bag',tl:m.draw},
+{c:2,t:'next',h:'Sam adds two circles under yours',p:'That makes a line of 3 circles, so Sam scores 3.',on:from(m.next,300,1600)},
+{c:2,t:'several',h:'Play one tile, or several in one line',p:'Several must all share one color, or all share one shape. The line has to join the tiles on the table.',on:m.several.slice(0,2),btn:'Next',out:m.several.slice(2)},
+{c:2,t:'pick',h:'Which of your tiles can go at the bottom of the circles?',p:'',on:m.spots1,tap:'hand',why:whyPick,todo:'Tap one of your tiles',also:{repeat:'There’s already a green circle in this line, and nothing can repeat.',yellow:'It matches the yellow tile above, but this line is all circles.',shape:'This is a line of circles, so it needs another circle.'},hint:'Look for a circle, in a color that isn’t in the line yet.',tl:m.pick},
+{c:2,t:'pick',h:'You score the whole line: 4 points',p:'Tiles that were already there count too.',on:[]},
+{c:2,t:'apart',h:'Tiles you play together don’t have to touch',p:'Sam’s two blue tiles are in one line with no gaps, so that’s allowed.',on:[[400,m.apart[0][1]],...m.apart.slice(1)]},
+{c:2,t:'spot',h:'Which spot can your yellow diamond go in?',p:'A tile has to fit every line it joins.',on:m.spots3,tap:'spots',why:whySpot,todo:'Tap a spot',also:{clover:'It matches the yellow circle, but not the blue clover below.',blue:'It matches the blue diamond, but the rest of that line is blue.'},hint:'It has to fit every line it joins, across and down.',tl:m.spot},
+{c:3,t:'cross',h:'Your tile is in two lines. How many points?',p:'Across, a line of yellow. Down, a line of diamonds.',on:[],tap:'chips',why:whyCross,todo:'',also:{two:'That’s just one of the lines. You score both.',three:'The yellow diamond is in both lines, so count it twice.'},hint:'It’s two tiles across, and two tiles down.',tl:m.cross},
+{c:3,t:'cross',h:'2 across and 2 down makes 4',p:'A tile in two lines scores in both.',on:[]},
+{c:3,t:'five',h:'Sam makes a line of 5, for 5 points',p:'Be careful: that’s easy for the next player to finish.',on:[[400,m.five[0][1]],...m.five.slice(1)]},
+{c:3,t:'qwirkle',h:'Finish the line with your purple circle',p:'It’s the only color missing.',on:[],tap:['Po'],todo:'Tap your purple circle',tl:m.qwirkle},
+{c:3,t:'qwirkle',h:'6 in a line is a Qwirkle: 12 points',p:'6 for the line, plus a bonus of 6.',on:[]},
+{c:4,t:'swap',h:'You can trade tiles instead of playing',p:'Set some aside, draw that many, then mix the old ones in. No points. If you can’t play, you have to trade.',on:from(m.swap,400,1700,2900)},
+{c:5,t:'rest',h:'Keep taking turns until the bag is empty',p:'Then play on without drawing.',on:m.all},
+{c:5,t:'last',h:'First to run out ends the game',p:'They get 6 extra points. Tiles the others still hold don’t count.',on:from(m.last,500,2300)},
+{c:5,t:'score',h:`You have ${SAY(S.n).score.match(/\d+/)[0]} points, so you win`,p:'Most points wins. If it’s a tie, you share the win.',on:m.score,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. Times are ms into the line; at() finds when a phrase is said.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const at=(k,phrase)=>{const s=SAY(S.n)[k],i=s.indexOf(phrase);if(i<0)throw new Error(`"${phrase}" is not in ${k}`);const b=s.slice(0,i);return Math.round(PACE[0]*b.length+PACE[1]*(b.match(/[,.!?:]/g)||[]).length)};
+const AUDIO=()=>{const m=M(),or=(play,auto)=>S.hands?play:auto;return[
+{c:0,t:'goal',s:'goal',a:from(m.goal,0,at('goal','Lines score'),at('goal','Lines score')+500,at('goal','Lines score')+1000)},
+{c:0,t:'tiles',s:'tiles',a:from(m.tiles,0,at('tiles','three of'))},
+{c:0,t:'color',s:'color',a:m.color},
+{c:0,t:'shape',s:'shape',a:from(m.shape,0,at('shape','Nothing'))},
+{c:1,t:'bag',s:'bag',a:m.bag},
+{c:1,t:'hand',s:'hand',a:m.hand},
+{c:1,t:'ready',s:'ready',wait:'We’re ready'},
+{c:1,t:'start',s:'start',a:from(m.start,at('start','You have four'))},
+...or([
+{c:2,t:'open',s:'askOpen',tap:['Gs','Go','Gx'],todo:'Tap a different green',r:'yesOpen',tl:m.open},
+{c:2,t:'draw',s:'askDraw',tap:'bag',todo:'Tap the bag',r:'yesDraw',tl:m.draw}
+],[
+{c:2,t:'open',s:'open',a:from(m.open,at('open','Your three'))},
+{c:2,t:'draw',s:'draw',a:from(m.draw,at('draw','draw from'))}
+]),
+{c:2,t:'next',s:'next',a:from(m.next,300,at('next','so Sam'))},
+{c:2,t:'several',s:'several',a:from(m.several,at('several','If you play'),at('several','not two')-200,at('several','That line'),at('several','That line')+600,at('several','That line')+1500)},
+...or([
+{c:2,t:'pick',s:'askPick',a:m.spots1,tap:'hand',why:whyPick,todo:'Tap one of your tiles',also:{repeat:'noRepeat',yellow:'noYellow',shape:'noShape'},hint:'hintPick',r:'yesPick',tl:from(m.pick,0,at('yesPick','You score'),at('yesPick','That’s four'))}
+],[
+{c:2,t:'pick',s:'pick',a:[...m.spots1,[at('pick','You can’t'),V.try(1,3,true,'Go')],[at('pick','But the blue')-300,V.untry],...from(m.pick,at('pick','But the blue')+300,at('pick','You score'),at('pick','That’s four'))]}
+]),
+{c:2,t:'apart',s:'apart',a:from(m.apart,300,at('apart','so that’s'),at('apart','Sam scores')+500,at('apart','Sam scores')+1300)},
+...or([
+{c:2,t:'spot',s:'askSpot',a:m.spots3,tap:'spots',why:whySpot,todo:'Tap a spot',also:{clover:'noClover',blue:'noBlue'},hint:'hintSpot',r:'yesSpot',tl:m.spot},
+{c:3,t:'cross',s:'askCross',tap:'chips',why:whyCross,todo:'',also:{two:'noTwo',three:'noThree'},hint:'hintCross',r:'yesCross',tl:from(m.cross,200,at('yesCross','makes four')+900)}
+],[
+{c:2,t:'spot',s:'spot',a:[...m.spots3,[at('spot','Your yellow')+500,V.try(0,2,true,'Yd')],[at('spot','But it can')-250,V.untry],...from(m.spot,at('spot','But it can')+400,at('spot','Across'))]},
+{c:3,t:'cross',s:'cross',a:from(m.cross,at('cross','That’s two'),at('cross','so four')+700)}
+]),
+{c:3,t:'five',s:'five',a:from(m.five,300,at('five','But be'),at('five','A line of five'),at('five','A line of five')+900)},
+...or([
+{c:3,t:'qwirkle',s:'askQwirkle',tap:['Po'],todo:'Tap your purple circle',r:'yesQwirkle',tl:from(m.qwirkle,0,500,at('yesQwirkle','so you'))}
+],[
+{c:3,t:'qwirkle',s:'qwirkle',a:from(m.qwirkle,at('qwirkle','the only'),at('qwirkle','Six tiles'),at('qwirkle','so you'))}
+]),
+{c:4,t:'swap',s:'swap',a:from(m.swap,at('swap','Sam puts'),at('swap','draws three'),at('swap','then mixes'))},
+{c:5,t:'rest',s:'rest',a:m.all},
+{c:5,t:'last',s:'last',a:from(m.last,300,at('last','and gets'))},
+{c:5,t:'score',s:'score',a:m.score}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[]);all(b.out||[])}
+}
+const caption=k=>{const e=$('#cap'),t=SAY(S.n)[k];e.textContent=t;e.classList.toggle('long',t.length>105);e.classList.toggle('longer',t.length>165)}; // long lines are set smaller, to clear the controls
+const asks=b=>b.tap!==undefined;
+const calm=()=>stage.classList.remove('pick','quiet');
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;calm();$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(asks(b))later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  caption(b.s);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(asks(b)){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (why) shows no hint of the answer
+function offer(b){G.turn=0;hot=b.tap==='bag'?['bag']:b.tap==='spots'?G.spots.map((_,i)=>'s'+i):b.tap==='chips'?['n2','n3','n4']:G.hand[0].filter(c=>b.tap==='hand'||b.tap.includes(kind(c))).map(c=>T[c]);stage.classList.add(b.why?'quiet':'pick');layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];calm();if(b.r)caption(b.r);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const out=S.mode==='text'&&F[S.i].out;if(out&&!jump&&!timers.size){out.forEach(x=>x[1]());layout();return go(S.i+1,{jump:false})}
+ const pending=timers.size>0||asks(F[S.i])&&hot.length>0;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function wrong(text){if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();caption(text);$('#cap').classList.add('wrong');speak(SAY(S.n)[text],()=>{})}
+function tapped(c){
+ if(S.view!=='learn'||!hot.includes(c))return;const b=F[S.i],no=b.why?.(c);
+ if(no){wrong(misses++?b.hint:b.also[no]); // show the misfit where it would go, then take it back
+  const y=G.hand[0].find(x=>kind(x)==='Yd'),t=b.tap==='hand'?{c:c.code,x:1,y:3,bad:true}:b.tap==='spots'?{c:y,x:G.spots[+c[1]][0],y:G.spots[+c[1]][1],bad:true}:null;
+  if(t){G.try=t;layout();later(2600,()=>{if(G.try===t){G.try=null;layout()}})}return}
+ done(b)}
+function done(b){
+ if(S.mode==='audio'){$('#cap').classList.remove('wrong');return moved(b)}
+ hot=[];calm();$('.todo,.chips')?.replaceChildren();layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Put all 108 tiles in the bag and mix them','Choose someone to keep score, with pencil and paper','Clear some space in the middle of the table','Draw 6 tiles each, and keep them hidden'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];calm();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Qwirkle</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the base game</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players"><span>How many players?</span>${[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="7" y="8" width="21" height="29" rx="4"/><path d="M34 13h3q4 0 4 4v19q0 4-4 4H20"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Tile guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Tile guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${asks(b)?`${todo(b)}<span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+const todo=b=>b.tap==='chips'?`<div class="chips" role="group" aria-label="Points">${[2,3,4].map(k=>`<button data-chip="${k}">${k}</button>`).join('')}</div>`:`<div class="todo" role="status">${b.todo}</div>`;
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`${todo(b)}`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const again=done===true,ex=(s,t,no)=>`<div class="ex${no?' bad':''}"><div class="mini">${s.split(' ').map(front).join('')}</div><p>${t}</p></div>`;
+ const tbl=r=>`<table><tbody>${r.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${again?'You’re ready to play':'Tile guide'}</h2><button class="pill" data-close>Close</button></div>
+ <h2>On your turn</h2>${tbl([
+ ['Play','1 or more tiles that all share one color, or all share one shape. They go in one line that joins the tiles on the table.'],['Score','1 point for every tile in each line you made or added to.'],['Draw','Back up to 6 tiles.'],['Or trade','Swap some or all of your tiles with the bag instead of playing. No points.']])}
+ <h2>Lines</h2><div class="exs">${ex('Yc Yd Yo Ys','<b>One color.</b> Every shape is different.')+ex('Rd Bd Gd','<b>One shape.</b> Every color is different.')+ex('Ro Bo Go Ro','<b>Not a line.</b> The red circle repeats.',1)+ex('Bo Bd Gd','<b>Not a line.</b> It has to be all one color or all one shape, from end to end.',1)}</div>
+ <h2>Scoring</h2>${tbl([
+ ['A line','1 point for each tile in it, including the ones already there.'],['Two lines','A tile in two lines scores in both.'],['A Qwirkle','A line of 6 scores 6, plus a bonus of 6.'],['Going out','Once the bag is empty, the first player to run out of tiles gets 6 points and the game ends.']])}
+ <h2>All the tiles</h2><p>There are 3 of each. The small mark in the middle shows the color.</p><div class="all"><span></span>${Object.values(SHAPE).map(s=>`<span>${s==='starburst'?'star&shy;burst':s}</span>`).join('')}${[...'ROYGBP'].map(c=>`<span>${COLOR[c]}</span>${[...'osdcbx'].map(s=>front(c+s)).join('')}`).join('')}</div>
+ <h2>Questions that come up</h2><dl>${[
+ ['Can I play tiles in two different places?','Only if they’re all in one line, with no gaps in it. They can go on both ends, for example.'],
+ ['Can I join two lines together?','Yes, if the new line is still all one color or all one shape, with no repeats and no more than 6 tiles.'],
+ ['Does a tile score if nothing is next to it in that direction?','No. A line is 2 or more tiles.'],
+ ['What if I finish two Qwirkles at once?','You get the bonus for each one.'],
+ ['Can I trade when I could play?','Yes. But you can’t trade more tiles than are left in the bag.'],
+ ['Can I trade and play in the same turn?','No. A trade is your whole turn.'],
+ ['What if I can’t play and the bag is empty?','The rulebook doesn’t say. We suggest you pass. If nobody can play, stop there, and nobody gets the 6 points.'],
+ ['Do I lose points for tiles I’m still holding?','No.'],
+ ['Can I move tiles that are already on the table?','No. You only add to them.'],
+ ['What if there’s a tie?','You share the win.'],
+ ['Any tips?','Look for places where a tile joins two lines. Try not to leave a line of 5. There are only 3 of each tile, so check that the one you’re waiting for hasn’t gone.'],
+ ['There’s no bag in our box','In older boxes, you mix the tiles face down on the table and draw from there.'],
+ ['Our tiles don’t have the small marks','They help people who find some colors hard to tell apart. Not every box has them, and the rules are the same.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl><p class="fine">Follows MindWare’s 2023 rules, checked against its 2006 rulebook, for 2 to 4 players. If your box says something different, follow your box. Unofficial, with original artwork.</p></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if(d.chip)tapped('n'+d.chip);
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>
+

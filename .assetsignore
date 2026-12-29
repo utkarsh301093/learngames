@@ -1,0 +1,16 @@
+# In the repository, but not part of the website
+.git
+.gitignore
+.assetsignore
+.claude
+.wrangler
+.DS_Store
+node_modules
+wrangler.jsonc
+voice
+voice-samples
+*.md
+*.mjs
+learn-*.html
+game.json
+lines.json

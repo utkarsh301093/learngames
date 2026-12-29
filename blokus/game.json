@@ -1,0 +1,10 @@
+{
+  "name": "Blokus",
+  "aka": [],
+  "hook": "Your pieces may only touch at the corners. Fit in as many as you can.",
+  "players": [2,3,4],
+  "minutes": 20,
+  "level": 1,
+  "kinds": ["Board","Strategy","Family"],
+  "added": "2026-12-23"
+}

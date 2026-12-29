@@ -1,0 +1,10 @@
+{
+  "name": "Risk",
+  "aka": [],
+  "hook": "Move armies, roll dice, and take over the map.",
+  "players": [2,3,4,5],
+  "minutes": 120,
+  "level": 2,
+  "kinds": ["Board","Dice","Strategy"],
+  "added": "2026-12-23"
+}

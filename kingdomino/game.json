@@ -1,0 +1,10 @@
+{
+  "name": "Kingdomino",
+  "aka": [],
+  "hook": "Choose dominoes and join matching land into a small kingdom.",
+  "players": [2,3,4],
+  "minutes": 15,
+  "level": 1,
+  "kinds": ["Tiles","Family","Strategy"],
+  "added": "2026-12-23"
+}

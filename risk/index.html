@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Risk</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the board game Risk. A bold cartoon campaign map on parchment and red fills with armies, then zooms in on South America as troops march, dice roll and territories change hands. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Eight short chapters for 2 to 5 players, with secret missions, card sets and rules questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Suez+One&display=swap">
+<style>
+:root{color-scheme:light;--table:#c5301f;--sea:#f7e3b5;--ink:#2b1712;--paper:#fff;--soft:#6b5148;--go:#22437e;--goh:#18315e;--sun:#ffd75a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Suez One",Rockwell,Georgia,serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #ffd75a;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#2b171218}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+.chaps::-webkit-scrollbar{display:none}
+.chaps button{font-size:14px;font-weight:600;display:grid;gap:5px;align-content:center;flex:1 0 62px}
+.chaps i{height:6px;border-radius:3px;background:#ffffff4d;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:#fff;transition:width .3s}
+.chaps [aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-15px 0 auto;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2256%22 height=%2216%22%3E%3Cpath d=%22M-2 13.500H14V1.500H42V13.500H58V20H-2Z%22 fill=%22%23fff%22 stroke=%22%232b1712%22 stroke-width=%223%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(20px,5.3vw,31px);line-height:1.14;text-wrap:balance;max-width:26em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#9a4a00!important;font-weight:600}
+
+/* the map */
+#board,#army{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#army{z-index:270;pointer-events:none;overflow:hidden}
+.cam{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.now .cam,.now .cam *,.now .card{transition:none!important;animation:none!important}
+#lands path{stroke:var(--ink);stroke-width:4;stroke-linejoin:round;transition:opacity .3s}
+#lands .dimL{opacity:.35}#lands .aim{stroke:#c5301f;stroke-width:9}
+#seas path{stroke:var(--ink);stroke-width:5;stroke-dasharray:2 12;stroke-linecap:round;fill:none}
+#arrow path{stroke-linecap:round;fill:none}
+#names text{font:700 var(--fs,18px) Figtree,system-ui,sans-serif;text-anchor:middle;fill:var(--ink);stroke:#fff8e4;stroke-width:5;paint-order:stroke;stroke-linejoin:round}
+.far #names,.wide #names{display:none}
+#bonus text{font:700 32px Figtree,system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}#bonus .bz{transition:transform .4s}#bonus .on .bz{transform:scale(1.7)}
+.home #board,.home #army{display:none}
+.num{font:700 23px Figtree,system-ui,sans-serif;text-anchor:middle}
+.pc{transition:transform .8s cubic-bezier(.4,0,.2,1),opacity .3s}.pc.gone{opacity:0}.pc.dim{opacity:.25}
+.pc .bd{transform:translate(17px,19px)}.wide .man{display:none}.wide .pc .bd{transform:translate(0,8px)}.wide.far .bd .num{display:none}
+#tray{position:absolute;z-index:5;inset:0;background:#8f2015;border-top:3px solid var(--ink)}
+.hit{position:absolute;transform:translate(-50%,-50%);z-index:900;border-radius:50%;min-height:0}
+.hit.open{border:4px dashed var(--ink);background:#ffffff1a}.hit.open:hover{background:#ffffff90}
+.hit.card1:hover{background:#ffffff40}
+.hit.pick{background:#fff;border:3px solid var(--ink);font-weight:700;font-size:16px;line-height:1.1}.hit.pick:hover{background:var(--sun)}
+.hit.ring::after{content:"";position:absolute;inset:0;border:6px solid var(--go);border-radius:inherit;animation:ring .9s infinite alternate;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff}
+@keyframes ring{to{inset:-7px;opacity:.55}}
+
+/* cards are 100x140, then scaled */
+.card{position:absolute;left:0;top:0;width:100px;height:140px;transition:transform .65s cubic-bezier(.3,.85,.3,1),opacity .2s;pointer-events:none;border:4px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff8e4;display:grid;grid-template-rows:27px 1fr 38px 19px;justify-items:center;align-items:center;text-align:center}
+.card.gone{opacity:0;transition:transform .65s cubic-bezier(.3,.85,.3,1),opacity .2s .4s}
+.card b{font-size:17px;line-height:1}.card b.sm{font-size:15px}.card .shape{width:50px;height:46px}.card .tr{width:42px;height:42px}.card small{font-size:14px;line-height:1;font-weight:700}
+.card .tri{grid-row:2/5;display:grid}.tri svg{width:36px;height:34px}
+.card.mis{grid-template-rows:30px 1fr 42px;background:#ffe9e0}.mis .hd2{background:#c5301f;color:#fff;width:100%;height:100%;display:grid;place-items:center}.mis>svg{width:60px;height:60px}.card.mis small{font-size:13px;line-height:1.05;padding:0 3px 4px}
+.card.back,.pile{background:#c5301f;display:block}.back svg,.pile svg{width:100%;height:100%;display:block}
+.pile{position:absolute;z-index:230;transform:translate(-50%,-50%);border:3px solid var(--ink);border-radius:9px;box-shadow:3px 3px 0 var(--ink);overflow:hidden}
+
+.seat{position:absolute;top:4px;z-index:290;transform:translateX(-50%);display:flex;align-items:center;gap:3px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:0 7px 0 4px;font-weight:700;font-size:15px;white-space:nowrap;height:35px}
+.seat svg{width:22px;height:22px;flex:none}.seat.turn{background:var(--ink);color:#fff}.seat.turn em{background:var(--sun)}.seat.outp{opacity:.5;text-decoration:line-through}
+.seat em{font-style:normal;background:#f7e3b5;color:var(--ink);border-radius:5px;padding:0 4px;font-size:14px;line-height:20px}
+@media(max-width:480px){.seat{font-size:13px;gap:2px;padding:0 4px 0 2px}.seat svg{width:18px}.seat em{font-size:13px;padding:0 3px}.five .seat svg{width:14px}.five .seat{padding:0 2px 0 1px;gap:1px;letter-spacing:-.2px}}
+#strip{position:absolute;z-index:280;left:50%;transform:translateX(-50%);display:flex;gap:5px;white-space:nowrap}
+#strip span{display:flex;align-items:center;gap:5px;background:#fff8e4;border:3px solid var(--ink);border-radius:16px;height:32px;padding:0 9px 0 4px;font-weight:700;font-size:14px}
+#strip b{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}
+#strip .now1{background:var(--go);color:#fff}#strip .now1 b{background:#fff;color:var(--ink)}
+.tag{position:absolute;transform:translate(-50%,0);font-weight:700;white-space:nowrap;z-index:870;background:var(--ink);color:#fff}.tag.big{font-size:22px;padding:6px 20px;border-radius:22px}.tag em{font-style:normal;color:var(--sun)}
+#dice{position:absolute;inset:0;z-index:310;background:#8f2015;border-top:3px solid var(--ink);display:flex;align-items:center;justify-content:center;gap:14px;color:#fff;font-weight:700}
+#dice .who{display:grid;height:100%;align-items:center;text-align:right;width:64px;grid-template-rows:1fr 1fr;padding-bottom:8px}#dice .who.r{text-align:left}
+.pairs{display:flex;gap:6px;padding-bottom:10px}.pairs div{display:grid;border:3px solid transparent;border-radius:13px}.pairs svg{display:block}.pairs .pair{border-color:var(--sun);background:#ffffff26}.skip{opacity:.35}
+.live .rolling,.rolling{animation:roll .6s cubic-bezier(.3,.8,.4,1)}@keyframes roll{from{transform:translateY(-26px) rotate(-300deg);opacity:.2}}
+.track{position:absolute;left:50%;transform:translateX(-50%);z-index:850;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 10px 9px;text-align:center;width:max-content;max-width:calc(100% - 12px)}
+.track h3{font-size:16px;line-height:1.3}.track div{display:flex;gap:4px;justify-content:center;align-items:center}.track small{font-size:13px;font-weight:700;white-space:nowrap}
+.track span{min-width:33px;height:33px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px}.track .on{background:var(--go);color:#fff}
+.pan{z-index:780;background:#fff8e4;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;text-align:center;display:grid;gap:8px;position:relative}.pan h3{font-size:18px;line-height:1.2}.pan p{font-weight:700}
+#ui{position:absolute;inset:0;z-index:780;pointer-events:none}
+.trio{display:flex;gap:8px;justify-content:center}.trio span{display:grid;justify-items:center;line-height:1.2;font-size:15px;min-width:56px}.trio svg{width:58px;height:60px}.trio em{font-style:normal;background:var(--ink);color:#fff;border-radius:12px;padding:1px 12px;font-weight:700;font-size:19px;margin-top:3px}
+.set{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;text-align:left;line-height:1.15}.set span{display:flex;gap:5px}.set i{width:44px;height:52px;border:3px solid var(--ink);border-radius:7px;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}.set i svg{width:36px;height:38px}
+.mini{width:100px;justify-self:center}.mini .card{position:relative;transition:none}
+#list{position:absolute;inset:0;z-index:950;background:var(--sea);display:grid;place-items:center;padding:10px 14px 26px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;max-width:470px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:16.500px;line-height:1.3}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+#hero{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:600}
+.home #hero{display:block}.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(36px,10vw,58px);line-height:1}
+.count{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--sea);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:23px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(17px,4.5vw,21px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#9a4a00!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#fdf3d9}
+dialog::backdrop{background:#2b1712b8}
+.guide{padding:18px;display:grid;gap:14px}.guide h2{font-size:25px;line-height:1.1}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}.guide ul,.guide ol{margin:0;padding-left:1.3em}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:36px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.cam,.cam *,.card{transition-duration:.01s!important}.hit.ring::after,.rolling{animation:none!important}}
+
+#top{color:#fff}#top .seg{color:var(--ink)}#stage{background:var(--sea)}.home #stage{background:var(--sea);border-top:0}.home #app{grid-template-rows:minmax(0,1fr) auto}.home #top .ico{background:#fff;border:3px solid var(--ink)}.home #top{padding-top:12px;position:absolute;inset:0 0 auto;z-index:5;color:var(--ink)}#top .ico:hover{background:#ffffff30}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Rules guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const two=n===2,foe=two?'Sam':'Mia',word=k=>['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen'][k],T=[14,14,11,9][n-2],R=Math.max(3,T/3|0);return{
+ goal:two?'In Risk, armies fight over a map of the world. With two players, you win by taking every territory your opponent has.':'In Risk, armies fight over a map of the world. In this version, every player has a secret mission. The first to complete theirs wins.',
+ map:'The map has forty-two territories, in six continents. Territories that share a border are connected.',
+ sea:'Dashed sea-lines connect territories too. Alaska even connects to Kamchatka, off the edge of the board.',
+ army:two?'Each of you picks an army. Then pick a third one, to be neutral. Count out forty Infantry for all three.':`Everyone picks an army. With ${word(n)} players, count out ${['thirty-five','thirty','twenty-five'][n-3]} Infantry each.`,
+ pieces:'One Infantry is one troop. A Cavalry piece is worth five, and Artillery is worth ten. Swap them in later, to save space.',
+ miss:two?'Take the twelve Secret Mission cards out of the deck. You don’t use them with two players.':`Sort out the twelve Secret Mission cards. ${n<5?'Remove any about an army nobody is using. ':''}Deal one each, face down, and put the rest back in the box without looking.`,
+ yours:two?'Nobody plays the neutral army. It never attacks, and it never gets new troops. It’s just in the way.':'Look at your mission, and keep it secret. Yours is to destroy the yellow army, which is Mia’s. Other missions are about capturing continents, or a number of territories.',
+ deal:two?'Take out the two wild cards. Deal the territory cards into three equal piles, one for the neutral army. Put one Infantry on every territory you’re dealt, and do the same for the neutral army.':`Take out the two wild cards, and deal all the territory cards. Put one Infantry on every territory you’re dealt.${n>3?' Two players get one extra.':''}`,
+ place:two?'Then take turns adding your other Infantry, two at a time. When those run out, take turns placing the neutral ones, one at a time.':'Then, starting with the youngest player, take turns adding one Infantry to any territory you have, until they’re all on the board.',
+ edge:'Put most of them next to enemies. Troops in the middle of your own land can’t attack anyone.',
+ deck:'Collect the territory cards, shuffle in the two wild cards, and put the deck by the board. Everyone rolls a die, and the highest goes first.',
+ ready:'Now set up your own board. Tap the button when you’re ready to go on.',
+ turn:'Every turn has three parts. Get new troops, and place them. Attack, if you want to. Then maneuver, if you want to.',
+ count:`First, count your territories, and divide by three. You have ${word(T)}, so you get ${word(R)} new troops. Ignore any remainder. And you always get at least three.`,
+ rein:'Put them on any territories you have. Venezuela is next to enemies, so they all go there.',
+ target:'Next, you can attack. Choose an enemy territory that shares a border with yours, or is joined to it by a sea-line.',
+ target2:'Venezuela attacks Brazil. If you take it, you’ll have all of South America.',
+ push:'Push one, two or three troops across the border. At least one has to stay behind, so you need two or more to attack.',
+ roll:two?'Roll one red die for each of those troops. Brazil is neutral, so Sam rolls for it, with one or two blue dice.':'Roll one red die for each of those troops. Mia can defend with one or two troops, and rolls a blue die for each.',
+ comp:'Match the highest red die with the highest blue, then the next highest. The lower die loses a troop. Six beats five, so Brazil loses one. Four against four is a tie, and the defender wins ties, so you lose one. The extra red die is ignored.',
+ again:'You can stop, or attack again. This time, both of your dice are higher, so Brazil loses its last two troops.',
+ capt:'Brazil is yours. All the troops that survived the attack stay there. You can move more in too, as long as one stays behind.',
+ enough:'You can keep attacking, from any territory with at least two troops, as many times as you like. Or don’t attack at all. It’s up to you.',
+ card:'When you’re done attacking, take one territory card if you captured anything. It’s one card, however many territories you captured.',
+ man:'Last, you can maneuver. Move as many troops as you like, from one of your territories to one other. They can go through a chain of your own territories, but never through an enemy’s.',
+ man2:'Argentina has no enemies next door. So two of its troops go through Peru, to help defend Venezuela. At least one has to stay behind.',
+ pass:'Then your turn is over, and play passes to the left. Sam gets new troops too, and puts them in North Africa.',
+ def:'Sam attacks Brazil, with three troops. You defend with one or two, even if they’re your last. Fives tie, so Sam loses one. Three beats two, so you lose one.',
+ cont:'On your next turn, count your territories again. And if you still have every territory in a continent when your turn starts, you get its bonus. South America gives you two more troops.',
+ cont2:'Bigger continents give you more, but they’re harder to hold. The numbers are printed on the board.',
+ sets:'A few turns later, you have four territory cards. Three cards make a set if they all show the same troop, or if there’s one of each. Or use a matching pair, and a wild card.',
+ set:'You can trade in a set at the start of your turn, for more troops. You have two Cavalry, so leave one of those out. The rest are one of each.',
+ value:'The first set anyone trades in is worth four troops. The next is worth six. They keep going up, no matter who trades them in.',
+ pic:'One of those cards shows Brazil, which is yours. So you also get two extra troops, and those have to go on Brazil.',
+ five:'If you start your turn with five cards or more, you have to trade in a set.',
+ elim:two?'Near the end of the game, Sam has one territory left, with one troop. You attack from Venezuela, and win.':'Near the end of the game, Mia has one territory left, with one troop. You attack from Venezuela, and win. Mia is out of the game, and you get all of Mia’s territory cards.',
+ six:'If that ever gives you six cards or more, trade in sets right away, until you have four or fewer.',
+ win:two?'Sam has no territories left, so you win the game. You don’t have to beat the neutral army.':'Your mission was to destroy the yellow army, and now it’s gone. Show your card, and you win right away. It even counts if someone else takes the last one.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askRein:'Put them on any territories you have. Venezuela is next to enemies, so tap it, and place them all there.',
+ yesRein:'Now it’s strong enough to attack.',
+ askTarget:'You’re attacking from Venezuela. Which territory do you need, to have all of South America?',
+ yesTarget:'Yes, Brazil. It’s the last one you need there.',
+ noCam:'You can attack Central America from here, but it’s part of North America.',
+ noNaf:'North Africa isn’t connected to Venezuela. Its sea-line goes to Brazil.',
+ noOwn:'Peru is already yours.',
+ hintTarget:'Look for the territory in South America that isn’t yours.',
+ askRoll:two?'Roll one red die for each of those troops. Brazil is neutral, so Sam rolls for it, with one or two blue dice. Tap the red dice.':'Roll one red die for each of those troops. Mia can defend with one or two troops, and rolls a blue die for each. Tap the red dice.',
+ askComp:'Match the highest red die with the highest blue, then the next highest. The lower die loses a troop. If they tie, the defender wins. So who loses troops here?',
+ yesComp:'Right. Six beats five, so Brazil loses one. Four against four is a tie, so you lose one. The extra red die is ignored.',
+ noTwo:'Only one of your dice is higher.',
+ noYou:'Your six beats their five.',
+ hintComp:'Six beats five. And when it’s a tie, the defender wins.',
+ askCard:'You’re done attacking, and you captured a territory, so you get a card. Tap the deck.',
+ yesCard:'You get one card, however many territories you captured. If you didn’t capture any, you don’t get one.',
+ askMan:'Argentina has no enemies next door, so two of its troops can leave. Where would they help defend South America?',
+ yesVen:'Good choice. They go through Peru to Venezuela, which is next to Central America. At least one troop has to stay behind.',
+ yesBra:'Good choice. Brazil can be attacked from North Africa, across the sea-line. At least one troop has to stay behind.',
+ noPeru:'Peru has no enemies next door either.',
+ hintMan:'Look for a territory that an enemy can attack.',
+ askDef:'Sam attacks Brazil, with three troops. Now you’re defending. How many blue dice can you roll, at most?',
+ yesDef:'Yes, two, even if they’re your last troops. Fives tie, so Sam loses one. Three beats two, so you lose one.',
+ noOne:'You can choose to roll just one, but you’re allowed more.',
+ noFour:'That’s too many, however many troops you have.',
+ hintDef:'The attacker can roll up to three dice. The defender gets one fewer.',
+ askSet:'You can trade in a set at the start of your turn, for more troops. Which of these cards can you leave out?',
+ yesSet:'Yes. The other three are one of each, so that’s a set.',
+ noSet:'Then you’d have two Cavalry and one other, which isn’t a set.',
+ hintSet:'You have one troop twice. Leave out one of those.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false,man:'Venezuela',out:'Japan'}; // man, out: what the learner chose
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Troops','Attack','Maneuver','Bonus','Cards','End'],INK='#2b1712';
+const NAMES=['You','Sam','Mia','Leo','Ana'],COLOR=['Green','Black','Yellow','Blue','Red'];
+const name=p=>S.n===2&&p===2?'Neutral':NAMES[p],armies=()=>S.n===2?3:S.n;
+
+/* ================= the map =================
+   Our own simplified drawing, made by make-map.mjs. Each entry: outline, continent, where its troops stand. */
+const MAP={"Alaska": "M133 139L149 139L163 143L179 145L193 149L204 153L204 157L206 172L210 186L212 202L216 216L218 221L196 250L193 256L180 252L167 247L154 243L134 248L127 253L120 258L112 261L100 259L94 248L89 235L85 221L85 205L88 196L90 180L92 164L97 157L103 151L110 146Z", "Northwest Territory": "M374 134L390 133L403 137L412 146L420 156L426 166L412 196L406 202L400 209L394 216L380 214L367 212L358 214L344 218L336 222L328 227L324 229L316 224L304 219L290 219L281 221L259 226L245 223L228 222L218 221L216 216L212 202L210 186L206 172L204 157L204 153L210 152L228 150L246 150L264 150L282 150L299 149L324 144L340 142L349 139L365 137Z", "Alberta": "M290 219L304 219L316 224L324 229L324 235L324 252L324 270L321 285L319 295L312 311L302 314L293 317L276 318L260 320L251 323L237 324L232 309L226 296L218 286L211 275L202 266L193 256L196 250L218 221L228 222L245 223L259 226L281 221Z", "Ontario": "M367 212L380 214L394 216L390 239L388 247L391 258L397 269L404 280L413 289L424 298L427 301L426 312L426 329L426 333L422 336L413 341L406 346L399 351L385 355L376 357L366 359L364 356L356 346L349 335L338 328L328 320L316 313L312 311L319 295L321 285L324 270L324 252L324 235L324 229L328 227L336 222L344 218L358 214Z", "Quebec": "M473 230L484 236L493 245L502 254L511 263L520 272L526 284L532 296L536 307L534 313L529 319L523 325L517 331L510 336L504 341L502 347L505 358L505 369L502 371L497 367L487 359L477 351L464 346L451 341L437 337L426 333L426 329L426 312L427 301L434 295L438 282L438 264L440 248L444 240L451 235Z", "Western United States": "M302 314L312 311L316 313L328 320L338 328L349 335L356 346L364 356L366 359L364 363L358 376L354 384L349 391L344 398L338 404L328 424L324 432L320 440L316 449L306 450L288 450L270 450L253 451L248 451L242 442L239 427L235 413L233 397L231 382L231 368L233 359L234 342L237 324L251 323L260 320L276 318L293 317Z", "Eastern United States": "M422 336L426 333L437 337L451 341L464 346L477 351L487 359L497 367L502 371L500 375L482 386L475 391L468 396L461 401L456 408L451 415L446 422L436 442L433 451L432 468L430 483L426 487L416 483L406 476L394 470L378 468L360 468L345 471L336 475L327 465L319 454L316 449L320 440L324 432L328 424L338 404L344 398L349 391L354 384L358 376L364 363L366 359L376 357L385 355L399 351L406 346L413 341Z", "Central America": "M248 451L253 451L270 450L288 450L306 450L316 449L319 454L327 465L336 475L328 496L327 504L329 517L333 530L341 536L349 535L364 537L364 549L363 558L367 569L378 576L366 588L353 594L347 589L338 580L328 572L319 563L310 554L299 547L290 538L282 528L274 518L267 507L260 496L256 482L251 469L248 456Z", "Venezuela": "M393 567L408 565L424 566L439 569L455 571L468 576L480 582L491 589L502 596L511 605L520 614L527 625L521 630L514 634L492 641L478 638L462 636L445 637L436 640L423 644L415 649L402 642L388 638L372 636L355 636L345 636L344 631L349 607L351 598L353 594L366 588L378 576L383 572Z", "Peru": "M345 636L355 636L372 636L388 638L402 642L415 649L414 666L415 683L420 696L427 707L435 717L446 724L458 730L471 735L478 746L480 762L480 779L480 785L476 788L469 793L462 798L455 803L448 808L428 818L419 821L411 822L409 816L406 801L401 787L397 773L392 760L387 747L380 736L373 725L365 715L358 704L352 692L347 679L343 665L343 648Z", "Brazil": "M527 625L537 634L546 642L559 647L572 652L586 656L597 663L607 671L615 681L616 695L614 704L604 724L600 732L596 740L587 761L584 770L560 794L554 800L548 806L542 812L536 818L529 824L526 827L523 825L515 817L506 808L496 800L487 791L480 785L480 779L480 762L478 746L471 735L458 730L446 724L435 717L427 707L420 696L415 683L414 666L415 649L423 644L436 640L445 637L462 636L478 638L492 641L514 634L521 630Z", "Argentina": "M476 788L480 785L487 791L496 800L506 808L515 817L523 825L526 827L519 844L514 850L508 856L503 863L497 869L491 875L486 882L483 891L479 905L476 914L474 930L473 946L472 955L476 965L483 974L487 984L483 988L469 989L455 985L446 976L437 967L428 958L421 947L418 932L414 918L412 902L409 887L408 870L408 852L409 834L411 822L419 821L428 818L448 808L455 803L462 798L469 793Z", "Greenland": "M595 55L611 55L623 61L631 71L638 82L645 93L647 108L641 131L638 140L635 155L632 164L610 196L604 202L599 209L593 215L588 222L583 229L578 236L562 258L554 255L547 245L540 234L533 223L528 210L524 196L521 181L516 168L509 157L498 150L487 143L478 134L474 121L473 110L477 104L502 88L508 82L515 77L522 72L529 67L537 63L552 60L570 60L586 58Z", "Iceland": "M681 225L696 223L710 226L723 231L733 237L730 256L726 264L721 271L714 276L706 280L693 283L685 284L674 279L665 271L657 261L655 247L664 232L672 228Z", "Great Britain": "M677 298L684 306L688 320L692 334L698 346L706 356L712 368L717 380L717 394L714 402L710 410L704 421L693 422L678 420L662 418L653 409L647 397L642 384L638 371L637 355L640 346L642 330L645 315L651 309L670 299Z", "Scandinavia": "M859 172L872 173L888 178L887 191L884 200L880 214L877 223L868 244L865 253L853 270L851 266L844 258L840 260L836 266L826 286L820 292L814 298L808 304L801 309L787 310L774 306L762 300L754 291L753 278L755 269L759 255L763 247L768 240L773 233L779 227L784 220L790 214L808 196L816 192L824 188L844 178L852 174Z", "Russia": "M888 178L902 178L918 180L932 184L948 186L966 186L983 188L996 193L996 210L996 228L996 246L995 263L993 286L998 298L1003 311L1007 325L1009 341L1009 347L1006 351L1002 366L1002 384L1003 401L1006 416L1007 432L1005 447L1003 457L994 479L979 480L974 479L972 469L964 458L949 455L934 452L918 450L900 450L893 450L889 443L882 431L880 426L887 407L887 391L883 377L877 365L869 355L860 346L852 336L854 319L855 310L855 296L853 281L853 270L865 253L868 244L877 223L880 214L884 200L887 191Z", "Northern Europe": "M852 336L860 346L869 355L877 365L883 377L887 391L887 407L880 426L870 426L852 426L834 426L817 427L808 430L785 437L769 439L760 441L755 442L751 436L744 426L737 415L746 392L751 385L756 378L761 371L768 366L775 361L782 356L811 343L828 342L844 340Z", "Western Europe": "M737 415L744 426L751 436L755 442L748 454L744 462L741 471L738 486L738 495L713 527L710 536L698 554L684 558L667 557L656 550L654 534L652 519L654 508L666 504L681 501L687 495L690 480L690 462L692 446L697 439L704 434L724 424L731 419Z", "Southern Europe": "M817 427L834 426L852 426L870 426L880 426L882 431L889 443L893 450L888 453L879 459L873 465L852 498L846 522L836 530L825 525L816 516L810 504L803 493L794 485L786 484L787 492L793 503L800 514L805 526L805 536L789 542L780 534L773 523L766 512L758 502L749 495L742 495L738 495L738 486L741 471L744 462L748 454L755 442L760 441L769 439L785 437L808 430ZM873 503L875 500L871 506L869 514L866 520L868 508L871 506Z", "North Africa": "M757 562L768 565L779 571L790 578L801 585L809 590L808 593L805 601L800 623L806 634L815 643L824 652L833 661L840 667L840 672L834 696L831 711L829 719L807 728L800 734L793 739L787 745L780 751L762 750L746 752L737 754L723 753L711 747L701 739L691 731L680 724L671 715L666 702L662 688L659 673L656 659L660 636L663 621L666 612L671 605L676 598L694 580L703 577L726 570L749 564Z", "Egypt": "M896 584L912 581L916 580L925 586L931 599L936 614L938 620L938 629L941 643L945 656L946 665L936 666L918 666L901 665L888 660L876 657L868 658L854 662L845 666L840 667L833 661L824 652L815 643L806 634L800 623L805 601L808 593L809 590L814 590L829 593L842 597L856 597L865 595L887 587Z", "East Africa": "M876 657L888 660L901 665L918 666L936 666L946 665L950 669L956 682L963 693L971 703L981 711L996 714L1011 716L1016 724L1014 732L1010 740L1000 760L996 768L992 776L970 808L964 814L959 821L954 828L951 837L948 852L947 869L945 874L943 873L934 866L924 858L913 851L902 844L892 835L881 826L883 811L888 786L888 767L881 757L872 748L865 737L854 730L842 724L829 719L831 711L834 696L840 672L840 667L845 666L854 662L868 658Z", "Congo": "M829 719L842 724L854 730L865 737L872 748L881 757L888 767L888 786L883 811L881 826L860 836L851 839L830 848L822 852L814 856L811 859L806 850L804 834L803 817L800 802L797 787L792 774L786 762L780 751L787 745L793 739L800 734L807 728Z", "South Africa": "M881 826L892 835L902 844L913 851L924 858L934 866L943 873L945 874L944 885L940 892L935 899L930 906L925 913L920 920L904 946L900 954L896 962L878 980L869 982L854 982L843 975L836 964L832 950L827 937L823 923L820 908L816 894L812 880L810 864L811 859L814 856L822 852L830 848L851 839L860 836Z", "Madagascar": "M1017 858L1019 870L1014 894L1011 909L1007 917L1002 924L997 931L992 938L977 948L969 940L964 929L965 921L968 908L971 899L975 885L980 878L986 872L1011 857Z", "Ural": "M1057 161L1061 163L1072 170L1081 179L1090 188L1100 196L1109 205L1117 213L1117 235L1116 252L1115 268L1114 277L1117 288L1124 298L1132 308L1138 320L1141 335L1145 349L1150 362L1156 375L1158 384L1155 387L1136 398L1128 402L1120 406L1101 416L1095 418L1090 405L1084 392L1077 381L1069 371L1057 365L1044 360L1032 354L1019 349L1009 347L1009 341L1007 325L1003 311L998 298L993 286L995 263L996 246L996 228L996 210L996 193L1004 188L1025 179L1034 176Z", "Siberia": "M1177 86L1190 88L1202 94L1212 100L1212 104L1212 120L1212 138L1212 156L1212 174L1213 192L1215 204L1214 210L1212 228L1212 246L1212 264L1213 281L1217 295L1226 304L1236 313L1233 321L1229 335L1226 344L1223 359L1220 368L1217 383L1213 392L1211 396L1205 396L1188 396L1173 393L1162 386L1158 384L1156 375L1150 362L1145 349L1141 335L1138 320L1132 308L1124 298L1117 288L1114 277L1115 268L1116 252L1117 235L1117 213L1109 205L1100 196L1090 188L1081 179L1072 170L1061 163L1057 161L1059 153L1064 146L1069 139L1074 132L1079 125L1085 119L1091 113L1099 109L1121 101L1130 98L1145 95L1154 92L1168 88Z", "Yakutsk": "M1212 100L1216 100L1229 103L1242 108L1255 113L1271 115L1286 118L1302 120L1320 120L1338 120L1353 124L1357 127L1349 143L1345 151L1340 158L1330 178L1326 186L1322 194L1313 210L1302 210L1284 210L1268 208L1253 205L1236 204L1220 204L1215 204L1213 192L1212 174L1212 156L1212 138L1212 120L1212 104Z", "Kamchatka": "M1357 127L1368 126L1385 127L1398 132L1411 137L1424 142L1436 148L1450 152L1462 158L1475 163L1484 172L1492 181L1494 190L1478 200L1469 203L1449 213L1443 219L1438 232L1435 241L1433 257L1430 266L1398 292L1393 281L1386 270L1375 266L1366 269L1356 282L1353 291L1351 306L1353 320L1354 335L1342 332L1330 326L1318 319L1314 317L1316 308L1319 299L1326 276L1331 252L1328 238L1322 226L1315 214L1313 210L1322 194L1326 186L1330 178L1340 158L1345 151L1349 143Z", "Irkutsk": "M1215 204L1220 204L1236 204L1253 205L1268 208L1284 210L1302 210L1313 210L1315 214L1322 226L1328 238L1331 252L1326 276L1319 299L1316 308L1314 317L1304 320L1295 322L1280 321L1267 317L1253 314L1236 313L1226 304L1217 295L1213 281L1212 264L1212 246L1212 228L1214 210Z", "Mongolia": "M1236 313L1253 314L1267 317L1280 321L1295 322L1304 320L1314 317L1318 319L1330 326L1342 332L1354 335L1359 348L1357 355L1352 362L1346 368L1324 400L1319 407L1316 415L1316 429L1319 442L1306 440L1291 437L1277 433L1262 430L1248 426L1235 421L1226 412L1217 403L1211 396L1213 392L1217 383L1220 368L1223 359L1226 344L1229 335L1233 321Z", "Japan": "M1417 370L1428 372L1439 379L1444 390L1441 415L1439 431L1402 480L1393 478L1386 469L1389 452L1393 445L1398 438L1403 431L1407 423L1410 408L1410 390L1412 375Z", "Afghanistan": "M1006 351L1009 347L1019 349L1032 354L1044 360L1057 365L1069 371L1077 381L1084 392L1090 405L1095 418L1097 433L1102 446L1108 458L1112 472L1116 486L1118 491L1106 500L1099 505L1092 510L1085 515L1078 520L1052 536L1046 540L1037 530L1028 520L1021 509L1012 500L1004 490L994 479L1003 457L1005 447L1007 432L1006 416L1003 401L1002 384L1002 366Z", "China": "M1158 384L1162 386L1173 393L1188 396L1205 396L1211 396L1217 403L1226 412L1235 421L1248 426L1262 430L1277 433L1291 437L1306 440L1319 442L1328 454L1334 466L1337 481L1338 498L1337 515L1330 538L1325 545L1320 552L1316 560L1300 571L1288 566L1276 560L1262 556L1249 551L1235 548L1212 551L1207 552L1201 545L1193 535L1184 526L1177 515L1166 508L1154 502L1142 496L1128 492L1118 491L1116 486L1112 472L1108 458L1102 446L1097 433L1095 418L1101 416L1120 406L1128 402L1136 398L1155 387Z", "Middle East": "M974 479L979 480L994 479L1004 490L1012 500L1021 509L1028 520L1037 530L1046 540L1048 554L1054 566L1059 578L1062 586L1055 592L1055 602L1059 615L1060 629L1057 637L1051 643L1046 650L1040 656L1034 662L1001 689L985 689L973 683L966 672L960 660L954 648L948 636L942 625L938 620L936 614L931 599L925 586L916 580L915 577L910 566L903 555L894 546L881 541L869 535L866 520L869 514L871 506L875 500L892 490L901 487L918 486L936 486L951 488L964 489L971 484Z", "India": "M1118 491L1128 492L1142 496L1154 502L1166 508L1177 515L1184 526L1193 535L1201 545L1207 552L1205 556L1201 565L1192 586L1191 594L1193 607L1195 622L1190 632L1181 653L1178 662L1174 676L1171 685L1152 700L1140 696L1133 685L1129 671L1124 658L1120 644L1114 632L1108 620L1100 610L1092 600L1083 591L1068 587L1062 586L1059 578L1054 566L1048 554L1046 540L1052 536L1078 520L1085 515L1092 510L1099 505L1106 500Z", "Siam": "M1235 548L1249 551L1262 556L1276 560L1288 566L1300 571L1294 575L1277 585L1277 596L1282 608L1288 620L1294 631L1298 641L1297 649L1294 664L1291 673L1269 697L1263 696L1259 685L1255 671L1253 655L1248 642L1241 631L1234 620L1225 611L1217 605L1211 606L1205 611L1200 617L1195 622L1193 607L1191 594L1192 586L1201 565L1205 556L1207 552L1212 551Z", "Indonesia": "M1288 713L1297 719L1306 728L1313 739L1320 750L1325 763L1325 779L1318 802L1312 808L1296 810L1278 810L1262 808L1249 803L1238 796L1229 787L1220 778L1214 766L1207 755L1200 744L1195 733L1208 736L1220 741L1246 730L1253 725L1260 720L1268 716L1281 713Z", "New Guinea": "M1363 709L1379 709L1394 712L1407 717L1418 724L1429 731L1440 738L1449 747L1455 759L1459 773L1458 782L1448 783L1433 781L1417 779L1404 774L1392 768L1380 762L1368 756L1359 747L1355 733L1352 720Z", "Western Australia": "M1379 821L1380 834L1380 852L1380 870L1380 888L1380 906L1380 924L1381 942L1381 947L1367 953L1350 954L1333 955L1324 958L1309 961L1300 964L1287 967L1281 966L1278 954L1277 937L1274 922L1272 906L1273 889L1300 856L1306 850L1312 844L1319 839L1325 833L1333 829L1356 822Z", "Eastern Australia": "M1443 809L1450 818L1457 829L1464 840L1471 851L1478 862L1484 874L1492 884L1497 897L1498 911L1496 920L1492 934L1489 943L1481 965L1475 971L1467 975L1454 980L1446 984L1438 987L1427 984L1418 976L1408 968L1399 959L1389 951L1381 947L1381 942L1380 924L1380 906L1380 888L1380 870L1380 852L1380 834L1379 821L1391 823L1402 829L1413 829Z"};
+const SPOT={'Alaska':[130,205],'Northwest Territory':[320,165],'Greenland':[565,125],'Alberta':[265,262],'Ontario':[370,270],'Quebec':[475,300],'Western United States':[280,372],'Eastern United States':[390,420],'Central America':[288,492],'Venezuela':[432,584],'Peru':[383,694],'Brazil':[528,694],'Argentina':[444,868],'Iceland':[690,252],'Great Britain':[676,365],'Scandinavia':[805,245],'Russia':[935,320],'Northern Europe':[800,395],'Western Europe':[698,475],'Southern Europe':[830,462],'North Africa':[738,662],'Egypt':[868,622],'East Africa':[930,735],'Congo':[838,785],'South Africa':[868,905],'Madagascar':[990,900],'Ural':[1075,290],'Siberia':[1160,235],'Yakutsk':[1275,165],'Kamchatka':[1410,190],'Irkutsk':[1275,262],'Mongolia':[1285,362],'Japan':[1415,420],'Afghanistan':[1050,425],'China':[1230,490],'Middle East':[985,575],'India':[1130,585],'Siam':[1262,630],'Indonesia':[1258,765],'New Guinea':[1405,742],'Western Australia':[1330,900],'Eastern Australia':[1440,895]};
+const LANDS=Object.keys(SPOT),CONT={na:['#ffd75a',5,120,410],sa:['#ff9f5c',2,278,800],eu:['#8fb4f5',5,592,375],af:['#f58f86',3,700,860],as:['#9ed17c',7,1485,330],au:['#c9a3ee',2,1200,930]};
+const cont=t=>{const i=LANDS.indexOf(t);return i<9?'na':i<13?'sa':i<20?'eu':i<26?'af':i<38?'as':'au'};
+const SA=LANDS.filter(t=>cont(t)==='sa');
+const SEAS='Greenland-Northwest Territory|Greenland-Ontario|Greenland-Quebec|Greenland-Iceland|Iceland-Scandinavia|Iceland-Great Britain|Great Britain-Scandinavia|Great Britain-Northern Europe|Great Britain-Western Europe|Scandinavia-Northern Europe|Western Europe-North Africa|Southern Europe-North Africa|Southern Europe-Egypt|Brazil-North Africa|East Africa-Madagascar|South Africa-Madagascar|Kamchatka-Japan|Mongolia-Japan|Siam-Indonesia|Indonesia-New Guinea|Indonesia-Western Australia|New Guinea-Western Australia|New Guinea-Eastern Australia'.split('|').map(s=>s.split('-'));
+// borders around South America, where the lesson plays: every move is checked against these
+const NEAR=[...SEAS,...'Central America-Venezuela|Venezuela-Peru|Venezuela-Brazil|Peru-Brazil|Peru-Argentina|Brazil-Argentina'.split('|').map(s=>s.split('-'))];
+const touch=(a,b)=>NEAR.some(r=>r.includes(a)&&r.includes(b));
+
+/* ================= artwork (original) =================
+   Every army has a colour and a badge shape, so nobody has to rely on colour alone. */
+const L=`stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
+const HUE=[['#35a852','#fff'],['#4a4553','#fff'],['#ffcf33',INK],['#3c7bea','#fff'],['#e0412f','#fff']];
+const BADGE=['<circle r="16"/>','<path d="M-15-15H15V15H-15Z"/>','<path d="M0-21 21 0 0 21-21 0Z"/>','<path d="M-10-17H10L19 0 10 17H-10L-19 0Z"/>','<path d="M-16-15H16V4Q12 16 0 20-12 16-16 4Z"/>'];
+const badge=(a,n='',s=1)=>`<g transform="scale(${s})"><g fill="${HUE[a][0]}" ${L}>${BADGE[a]}</g>${n===''?'':`<text class="num" y="8" fill="${HUE[a][1]}">${n}</text>`}</g>`;
+const foot=c=>`<g fill="${c}" ${L}><ellipse cy="30" rx="19" ry="6"/><path d="M-11 29-9 6H9L11 29H3L0 14-3 29Z"/><path d="M-11-10H11L10 9H-10Z"/><path d="M-9-10V-20Q0-28 9-20V-10Z" fill="#f7d2ae"/><path d="M-11-20-9-38H9L11-20Z"/><path d="M-13-19H13"/><path d="M0-38V-46" stroke-width="7"/><path d="M-10-3 14 3" stroke-width="9"/><path d="M-10-3 14 3" stroke="${c}" stroke-width="4"/><path d="M4 14 26-24" stroke-width="6"/></g>`;
+const horse=c=>`<g fill="${c}" ${L}><path d="M-34 30H34"/><path d="M-26 28V8Q-28-6-14-8H8L18-26 24-32 26-24 36-14 32-7 24-9 20 6V28H12V12H-14L-17 28Z"/><path d="M-26-2Q-38 2-34 16" fill="none"/><path d="M-8-8-6-28H6L8-8 4 6H-4Z"/><path d="M-6-28V-36H6V-28Z" fill="#f7d2ae"/><path d="M-8-36-7-48H7L8-36Z"/><path d="M4-20 22-46" stroke-width="5"/><circle cx="24" cy="-20" r="1.500"/></g>`;
+const cannon=c=>`<g fill="${c}" ${L}><path d="M-6 10-36 28" stroke-width="10"/><path d="M-18 0Q-26-10-16-16L32-32 38-16-8 4Z"/><path d="M28-34 41-14" stroke-width="8"/><circle cy="12" r="18"/><circle cy="12" r="5" fill="${INK}"/><path d="M0-6V30M-18 12H18" stroke-width="3"/></g>`;
+const TROOP={Infantry:foot,Cavalry:horse,Artillery:cannon},troop=(k,c,x='')=>`<svg viewBox="-44 -52 88 92" ${x} aria-hidden="true">${TROOP[k](c)}</svg>`;
+const unit=(a,n)=>`<g class="man">${foot(HUE[a][0])}</g><g class="bd">${badge(a,n)}</g>`;
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PIP={1:[[0,0]],2:[[-9,-9],[9,9]],3:[[-9,-9],[0,0],[9,9]],4:[[-9,-9],[9,-9],[-9,9],[9,9]],5:[[-9,-9],[9,-9],[0,0],[-9,9],[9,9]],6:[[-9,-10],[9,-10],[-9,0],[9,0],[-9,10],[9,10]]};
+const die=(v,c)=>`<rect x="-20" y="-20" width="40" height="40" rx="9" fill="${c}" ${L}/>${v?PIP[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.200" fill="#fff"/>`).join(''):'<text class="num" y="9" fill="#fff" style="font-size:26px">?</text>'}`;
+const RED='#d2321f',BLU='#2559c4';
+
+/* ================= cards ================= */
+const box=d=>{const v=d.match(/-?\d+/g).map(Number),x=v.filter((_,i)=>!(i%2)),y=v.filter((_,i)=>i%2),a=Math.min(...x),b=Math.min(...y),w=Math.max(...x)-a,h=Math.max(...y)-b,m=Math.max(w,h)*1.16;return[a+w/2-m/2,b+h/2-m/2,m,m]};
+const HAND={Brazil:'Infantry',Japan:'Cavalry',Iceland:'Cavalry',Ural:'Artillery',Venezuela:'Infantry',Peru:'Cavalry',Argentina:'Artillery'};
+const landCard=t=>{const b=box(MAP[t]);return `<b class="${t.length>8?'sm':''}">${t}</b><svg class="shape" viewBox="${b.join(' ')}" aria-hidden="true"><path d="${MAP[t]}" fill="${CONT[cont(t)][0]}" stroke="${INK}" stroke-width="${b[2]*.045}" stroke-linejoin="round"/></svg>${troop(HAND[t],'#8d6b52','class="tr"')}<small>${HAND[t]}</small>`};
+const wildCard=`<b>Wild</b><div class="tri">${Object.keys(TROOP).map(k=>troop(k,'#8d6b52')).join('')}</div>`;
+const missionCard=`<b class="hd2">Mission</b><svg viewBox="-44 -52 88 92" aria-hidden="true">${foot(HUE[2][0])}<path d="M-32-40 32 32M32-40-32 32" stroke="${RED}" stroke-width="9" stroke-linecap="round"/></svg><small>Destroy the yellow army</small>`;
+const backArt=`<svg viewBox="0 0 100 140" aria-hidden="true"><path d="M12 12H88V128H12Z" fill="none" stroke="#f7e3b5" stroke-width="4"/><path d="M50 38 60 62 85 62 65 78 73 103 50 88 27 103 35 78 15 62 40 62Z" fill="#f7e3b5"/></svg>`;
+
+$('#stage').innerHTML=`<svg id="board" aria-hidden="true"><g class="cam"><g id="seas">${SEAS.map(([a,b])=>`<path d="M${SPOT[a]}L${SPOT[b]}"/>`).join('')}<path d="M130 205H30M1410 190H1530"/></g><g id="lands">${LANDS.map(t=>`<path data-t="${t}" d="${MAP[t]}" fill="${CONT[cont(t)][0]}"/>`).join('')}</g>
+<g id="bonus">${Object.entries(CONT).map(([k,[c,n,x,y]])=>`<g data-k="${k}" transform="translate(${x} ${y})"><g class="bz"><circle r="34" fill="#fff" stroke="${INK}" stroke-width="5"/><circle r="25" fill="${c}"/><text y="12">+${n}</text></g></g>`).join('')}</g><g id="names">${LANDS.map(t=>`<text x="${SPOT[t][0]+(t==='Central America'?20:0)}" y="${SPOT[t][1]+(t==='Venezuela'?44:52)}" data-t="${t}">${t}</text>`).join('')}</g><g id="arrow"></g></g></svg>
+<div id="tray"></div><svg id="army" aria-hidden="true"><g class="cam"></g></svg><div id="strip"></div><div id="seats"></div><div id="row"></div><div id="cards"></div><div id="dice" hidden></div><div id="ui"></div><div id="hits"></div><div id="list" hidden></div>
+<svg id="hero" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" style="overflow:visible" aria-hidden="true"><g transform="translate(-292 -474) scale(1.020)">${LANDS.map(t=>`<path d="${MAP[t]}" fill="${CONT[cont(t)][0]}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`).join('')}<path d="M560 715 690 680" stroke="${INK}" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round"/></g>
+<g transform="translate(82 196) scale(1.550)">${foot(HUE[0][0])}</g><g transform="translate(148 214) scale(1.900)">${foot(HUE[0][0])}</g><g transform="translate(330 214) scale(1.500)">${cannon(HUE[2][0])}</g><g transform="translate(196 292) rotate(-12) scale(1.450)">${die(6,RED)}</g><g transform="translate(268 300) rotate(10) scale(1.450)">${die(5,BLU)}</g></svg>`;
+const camB=$('#board .cam'),camA=$('#army .cam');
+const svg=(tag,html,cls='')=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);e.innerHTML=html;e.setAttribute('class',cls);return e};
+const fill=(e,h)=>{if(e._h!==h){e.innerHTML=h;e._h=h}}; // leaves running animations alone
+
+// every card in the lesson is one permanent element. t: territory card, m: mission, b: face-down cards on their way to players
+const CARD={},mk=(k,html,cls='')=>{const el=document.createElement('div');el.className=`card ${cls} gone`;el.innerHTML=html;$('#cards').append(el);CARD[k]=el};
+Object.keys(HAND).forEach(t=>mk('t:'+t,landCard(t)));mk('m',missionCard,'mis');[0,1,2,3,4].forEach(p=>mk('b:'+p,backArt,'back'));
+
+/* ================= the game =================
+   G is the game. Lessons change G; layout() moves every piece and card to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. Nothing is random, so replaying gives the same table. */
+let G,hot=[],order=0;
+const bad=m=>console.error('ILLEGAL MOVE',S.mode,S.n,S.i,m);
+const TOTAL=()=>[40,35,30,25][S.n-2];
+const FIX={Venezuela:[0,5],Peru:[0,2],Argentina:[0,3],Brazil:[2,3],'Central America':[1,2],'North Africa':[1,5]};
+// who has what when setup is over: the right number of territories and troops for every player count
+function start(){const quota=[[14,14,14],[14,14,14],[11,11,10,10],[9,9,8,8,8]][S.n-2],A=quota.length,own={},num={},left=Array(A).fill(TOTAL());
+ for(const t in FIX){const [a,k]=FIX[t];own[t]=a;num[t]=k;quota[a]--;left[a]-=k}
+ let p=1;const rest=LANDS.filter(t=>!FIX[t]);
+ rest.forEach(t=>{while(!quota[p%A])p++;const a=p++%A;own[t]=a;num[t]=1;quota[a]--;left[a]--});
+ for(let i=0;left.some(Boolean);i++){const t=rest[(i*7)%rest.length],a=own[t];if(left[a]){num[t]++;left[a]--}}
+ return{own,num}}
+const ALL=[785,530,1500,1010],SOUTH=[512,695,560,470];
+const fresh=()=>{order=0;const {own,num}=start();G={own,num,loc:{},ord:{},cam:ALL,play:1,turn:-1,ph:0,dice:null,mv:null,res:null,hl:null,panel:'',note:'',sum:'',aim:'',track:0,deck:1,named:1};for(const k in CARD)G.loc[k]='box'};
+const put=(k,z)=>{if(!CARD[k])bad('no card '+k);G.loc[k]=z;G.ord[k]=++order};
+const inn=z=>Object.keys(G.loc).filter(k=>G.loc[k]===z).sort((a,b)=>(G.ord[a]||0)-(G.ord[b]||0));
+const count=p=>LANDS.filter(t=>G.own[t]===p).length;
+const V={ // verbs
+ look:c=>()=>{G.cam=c},
+ bare(){Object.assign(G,{own:{},num:{},play:0,deck:0,panel:'',hl:null,turn:-1,ph:0});for(const k in CARD)G.loc[k]='box'},
+ panel:p=>()=>{G.panel=p},note:t=>()=>{G.note=t},hl:a=>()=>{G.hl=a},sum:t=>()=>{G.sum=t},aim:t=>()=>{G.aim=t},
+ seats(){G.play=1},
+ backs(){for(let p=1;p<armies();p++)put('b:'+p,'s'+p)},backs0(){for(let p=0;p<armies();p++)put('b:'+p,'mid')},backs1(){for(let p=0;p<armies();p++)put('b:'+p,'s'+p)},
+ mission(){put('m','show')},keepM(){put('m','mine')},
+ deal(){['Venezuela','Peru','Argentina'].forEach(t=>put('t:'+t,'show'))},
+ claim(){const {own}=start();G.own=own;G.num=Object.fromEntries(LANDS.map(t=>[t,1]));['Venezuela','Peru','Argentina'].forEach(t=>put('t:'+t,'deck'))},
+ add:t=>()=>{G.num[t]++},
+ full(){const s=start();for(const p in Array(armies()).fill(0)){const k=LANDS.filter(t=>s.own[t]==p);if(k.reduce((a,t)=>a+s.num[t],0)!==TOTAL())bad('starting troops '+p);
+   for(const c in CONT){const l=LANDS.filter(t=>cont(t)===c);if(l.every(t=>s.own[t]==p))bad('starts with a continent '+p)}}G.num=s.num},
+ deck(){G.deck=1},
+ turn:p=>()=>{Object.assign(G,{turn:p,ph:1,dice:null,mv:null,panel:'',note:'',sum:'',hl:null,aim:''})},
+ ph:k=>()=>{G.ph=k},
+ res(){G.res={a:G.turn,n:Math.max(3,Math.floor(count(G.turn)/3)),at:null}},
+ send:t=>()=>{if(G.own[t]!==G.res.a)bad('not your territory');G.res.at=t},
+ land(){G.num[G.res.at]+=G.res.n;G.res=null},
+ push:(a,b,n)=>()=>{G.ph=2;G.aim=b;if(!touch(a,b)||G.own[a]===G.own[b])bad(`${a} can't attack ${b}`);if(n>3||G.num[a]<=n)bad('leave one behind');G.num[a]-=n;G.mv={a:G.own[a],n,from:a,to:b,f:.6}},
+ blank(){G.dice={r:Array(G.mv.n).fill(0),b:G.mv.a?[]:Array(Math.min(2,G.num[G.mv.to])).fill(0),k:0,A:G.mv.a,D:G.own[G.mv.to]}},
+ roll:(r,b)=>()=>{const {to,n}=G.mv;if(r.length!==n||b.length>2||b.length>G.num[to])bad('dice');G.dice={r,b,k:1,A:G.mv.a,D:G.own[to]}},
+ judge(){const {r,b}=G.dice,m=G.mv;let la=0,ld=0;for(let i=0;i<Math.min(r.length,b.length);i++)r[i]>b[i]?ld++:la++;m.n-=la;G.num[m.to]-=ld;G.dice={...G.dice,k:2}},
+ back(){const m=G.mv;if(!G.num[m.to])bad('should be captured');G.num[m.from]+=m.n;G.mv=null},
+ clear(){G.dice=null},
+ take(){const m=G.mv;if(G.num[m.to])bad('still defended');G.own[m.to]=m.a;G.num[m.to]=m.n;G.mv=null;G.dice=null;G.aim='';G.took=1},
+ more:(a,b,n)=>()=>{if(G.num[a]<=n)bad('leave one behind');G.num[a]-=n;G.mv={a:G.own[a],n,from:a,to:b,f:1}},
+ join(){const m=G.mv;if(G.own[m.to]!==m.a)bad('not yours');G.num[m.to]+=m.n;G.mv=null},
+ card(){if(!G.took)bad('no capture');put('t:Japan','hand');G.took=0},
+ hop:t=>()=>{const m=G.mv;if(G.own[t]!==m.a||!touch(m.to,t))bad('no chain');m.from=m.to;m.to=t},
+ sum1(){const c=count(G.turn);G.sum=`${c} ÷ 3 = ${Math.max(3,c/3|0)}`},
+ sum2(){if(!SA.every(t=>G.own[t]===0))bad('no continent');V.sum1();G.sum+=' <em>+2</em>';G.hl='sa'},
+ later(){V.turn(0)();G.note='A few turns later';G.res=null;Object.assign(G.num,{Venezuela:5,Peru:1,Argentina:1,Brazil:3});['Brazil','Japan','Iceland','Ural'].forEach(t=>{G.loc['t:'+t]='hand';G.ord['t:'+t]=++order})},
+ trade(){const k=inn('hand').filter(c=>c!=='t:'+S.out),d=new Set(k.map(c=>HAND[c.slice(2)]));if(k.length!==3||d.size===2)bad('not a set');k.forEach(c=>put(c,'show'))},
+ track:k=>()=>{G.track=k},
+ extra(){if(G.own.Brazil!==0)bad('+2 needs your territory');['t:Japan','t:Iceland','t:Ural'].forEach(k=>{if(G.loc[k]==='show')put(k,'deck')});put('t:Brazil','side');G.res={a:0,n:2,at:null}},
+ four(){put('t:Brazil','deck');G.res={a:0,n:4,at:null}},
+ last(){ // the same game near its end: one player is down to Central America. Both steps that use this say so
+  const z=S.n===2?1:2;V.turn(0)();G.ph=2;G.track=0;G.note='Near the end';G.res=null;inn('hand').forEach(k=>G.loc[k]='deck');let i=0;
+  LANDS.forEach(t=>{if(G.own[t]===z){G.own[t]=S.n===2?0:[0,1,3,4].slice(0,S.n-1)[i++%(S.n-1)]}});Object.assign(G.own,{'Central America':z,Venezuela:0,Peru:0,Brazil:0,Argentina:0});Object.assign(G.num,{'Central America':1,Venezuela:7,Brazil:4,Peru:1,Argentina:1})},
+ spoils(){if(count(2))bad('not out yet');['b:1','b:2'].forEach(k=>G.loc[k]='s2')},spoils2(){['b:1','b:2'].forEach(k=>put(k,'hand'))},
+ win(){const z=S.n===2?1:2;if(count(z))bad('not won');G.dice=null;if(S.n>2)put('m','show')}
+};
+
+let live=false; // false while silently replaying
+const pcs={}; // troops on the map, by key
+let K={k:1,x:0,y:0}; // screen = map * k + offset
+const scr=([x,y])=>[x*K.k+K.x,y*K.k+K.y];
+let Y1=0;
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight;if(!W)return;
+ const home=S.view==='home',A=armies(),cw=Math.min(W*.165,66),ch=cw*1.4,top=G.play?44:4,strip=G.ph?38:0,low=G.play?ch+24:18,y0=top+strip,y1=H-low;Y1=y1;
+ const [cx,cy,vw,vh]=G.cam,wide=G.cam===ALL;
+ K.k=Math.min(W/vw,(y1-y0-6)/vh);K.x=W/2-cx*K.k;K.y=(y0+y1)/2-cy*K.k;
+ stage.classList.toggle('wide',wide);stage.classList.toggle('far',K.k<.5);
+ $('#board').style.clipPath=`inset(${G.play?y0:0}px 0 ${low}px)`;$('#tray').style.cssText=home?'display:none':`top:${y1}px`;
+ for(const c of [camB,camA])c.style.transform=`translate(${K.x}px,${K.y}px) scale(${K.k})`;
+ stage.style.setProperty('--fs',Math.min(34,Math.max(17,12.5/K.k))+'px');
+ const s=wide?Math.max(1.150,.42/K.k):Math.min(1.200,Math.max(.95,.6/K.k)),want={},inv=(x,y)=>[(x-K.x)/K.k,(y-K.y)/K.k],sx=p=>(p+.5)*W/A;
+ // troops
+ for(const t in G.own){const [x,y]=SPOT[t],q=y*K.k+K.y;want['at:'+t]=[x,y-8,G.own[t],G.num[t],s,q>y0+4&&q<y1&&G.num[t]>0]}
+ const between=(a,b,f)=>{const A=SPOT[a],B=SPOT[b];return[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f-8]};
+ if(G.mv){const m=G.mv,p=between(m.from,m.to,m.f);want.mv=[p[0]+(m.f<1?0:26),p[1],m.a,m.n,s,m.n>0]}
+ if(G.res){const p=G.res.at?SPOT[G.res.at]:inv(G.res.a?sx(G.res.a):inn('hand').length?W/2+Math.min(W,560)*.2:W/2,G.res.a?40:y1+low/2+2);want.res=[p[0]+(G.res.at?26:0),p[1],G.res.a,'+'+G.res.n,G.res.at||G.res.a?s:Math.max(s,1.050/K.k),true]}
+ for(const k in pcs)if(!want[k]){const el=pcs[k];delete pcs[k];el.classList.add('gone');live?setTimeout(()=>el.remove(),350):el.remove()}
+ for(const k in want){const [x,y,a,n,z,on]=want[k];let e=pcs[k];
+  if(!e){e=svg('g','','pc gone');let o=[x,y];if(k==='mv'&&G.mv)o=SPOT[G.mv.from];else if(k.startsWith('at:'))o=inv(sx(a),30);e.style.transform=`translate(${o[0]}px,${o[1]}px) scale(${z})`;if(k==='mv'||k==='res')camA.append(e);else camA.prepend(e);if(live)void e.getBoundingClientRect();pcs[k]=e}
+  fill(e,unit(a,n));e.classList.toggle('gone',!on);e.classList.toggle('dim',k.startsWith('at:')&&(G.hl!==null&&(G.hl==='sa'?!SA.includes(k.slice(3)):G.own[k.slice(3)]!==G.hl)));e.style.transform=`translate(${x}px,${y}px) scale(${z})`}
+ document.querySelectorAll('#names text').forEach(e=>{const y=SPOT[e.dataset.t][1]*K.k+K.y;e.style.opacity=y>y0+4&&y<y1?1:0});
+ document.querySelectorAll('#lands path').forEach(e=>{const t=e.dataset.t;e.classList.toggle('dimL',G.hl==='sa'&&cont(t)!=='sa');e.classList.toggle('aim',G.aim===t)});
+ document.querySelectorAll('#bonus>g').forEach(e=>e.classList.toggle('on',G.hl==='sa'&&e.dataset.k==='sa'||G.panel==='bonus'));
+ fill($('#arrow'),G.aim&&G.mv&&G.mv.f<1?`<path d="M${between(G.mv.from,G.aim,.15)}L${between(G.mv.from,G.aim,.95)}" stroke="${INK}" stroke-width="22"/><path d="M${between(G.mv.from,G.aim,.15)}L${between(G.mv.from,G.aim,.95)}" stroke="${RED}" stroke-width="13"/>`:'');
+ if(home){['strip','seats','row','ui','hits'].forEach(i=>fill($('#'+i),''));$('#dice').hidden=true;for(const k in CARD)CARD[k].classList.add('gone');return}
+ // whose turn, and which part of it
+ $('#strip').style.top=top+'px';fill($('#strip'),G.ph?['New troops','Attack','Maneuver'].map((t,i)=>`<span class="${G.ph===i+1?'now1':''}"><b>${i+1}</b>${t}</span>`).join(''):'');
+ $('#seats').className=A>4?'five':'';fill($('#seats'),G.play?Array.from({length:A},(_,p)=>`<div class="seat${G.turn===p?' turn':''}${Object.keys(G.own).length&&!count(p)?' outp':''}" style="left:${sx(p)}px"><svg viewBox="-24 -24 48 48" aria-hidden="true">${badge(p)}</svg>${name(p)}${Object.keys(G.own).length?`<em aria-label="${count(p)} territories">${count(p)}</em>`:''}</div>`).join(''):'');
+ // cards, below the map
+ const base=Math.min(W,560),lx=W/2-base/2,py=y1+low/2-1,mx=lx+cw/2+10,dx=lx+base-cw/2-10,hand=inn('hand'),show=inn('show'),mid=inn('mid'),midY=(y0+y1)/2;
+ const hw=dx-mx-cw-16,m=hand.length,gap=Math.min(cw+5,(hw-cw)/Math.max(m-1,1)),hx=i=>(mx+dx)/2+(i-(m-1)/2)*gap;
+ fill($('#row'),G.deck?`<div class="pile" style="left:${dx}px;top:${py}px;width:${cw}px;height:${ch}px">${backArt}</div>`:'');
+ const set=(k,x,y,w,z,on)=>{const e=CARD[k];e.style.transform=`translate(${x-50}px,${y-70}px) scale(${w/100})`;e.style.zIndex=z;e.classList.toggle('gone',!on)};
+ const sw=Math.min((W-20)/Math.max(show.length,2)-8,(y1-y0)*.52,120),busy=!!G.dice;
+ for(const k in CARD){const z=G.loc[k];
+  if(z==='hand')set(k,hx(hand.indexOf(k)),py-(hot.includes(k)?6:0),cw,300+hand.indexOf(k),!busy);
+  else if(z==='show')set(k,W/2+(show.indexOf(k)-(show.length-1)/2)*(sw+8),midY+(G.track?36:0),k==='m'?Math.min((y1-y0)*.62,150):sw,800+show.indexOf(k),1);
+  else if(z==='side')set(k,W/2+Math.min(W*.33,240),midY+20,Math.min(sw,100),800,1);
+  else if(z==='mid')set(k,W/2+(mid.indexOf(k)-(mid.length-1)/2)*(W/7),midY,W/8,700,1);
+  else if(z==='mine')set(k,mx,py,cw,290,!busy);
+  else if(z[0]==='s')set(k,sx(+z[1]),24,34,260,0);
+  else set(k,dx,py,cw,240,0)}
+ // dice, laid out in matching pairs over the tray
+ const D=G.dice,de=$('#dice');de.hidden=!D;if(D){de.style.top=y1+'px';const z=Math.min(low/2-7,48);
+  const cell=(v,i,c,lose,w)=>`<svg class="${D.k===1&&!w?'rolling':''}${lose?' lost':''}${w?' skip':''}" style="width:${z}px;height:${z}px" viewBox="-24 -24 48 48" aria-hidden="true">${die(v,c)}${lose?`<rect x="-20" y="-20" width="40" height="40" rx="9" fill="#5a1209" opacity=".45"/><circle cx="14" cy="-14" r="10" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M10-18 18-10M18-18 10-10" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`:''}</svg>`,pairs=Math.min(D.r.length,D.b.length);
+  fill(de,`<div class="who"><span>${name(D.A)}</span><span>${name(D.D)}</span></div><div class="pairs">${D.r.map((r,i)=>{const b=D.b[i],p=i<pairs;return `<div class="${D.k===2&&p?'pair':''}">${cell(r,i,RED,D.k===2&&p&&r<=b,D.k===2&&!p)}${b===undefined?`<i style="height:${z}px"></i>`:cell(b,i,BLU,D.k===2&&r>b,false)}</div>`}).join('')}</div><div class="who r"><span>Attack</span><span>Defend</span></div>`)}
+ else fill(de,'');
+ // panels and notes
+ const PAN={
+  army:`<div class="pan"><h3>1 army each</h3><div class="trio">${Array.from({length:A},(_,p)=>`<span>${troop('Infantry',HUE[p][0])}<b>${COLOR[p]}</b></span>`).join('')}</div><p>${TOTAL()} Infantry ${S.n===2?'for each of the 3 armies':'each'}</p></div>`,
+  pieces:`<div class="pan"><h3>Pieces</h3><div class="trio">${[['Infantry',1],['Cavalry',5],['Artillery',10]].map(([k,v])=>`<span>${troop(k,HUE[0][0])}<b>${k}</b><em>${v}</em></span>`).join('')}</div></div>`,
+  sets:`<div class="pan"><h3>A set is 3 cards</h3>${[['Same troop',['Cavalry','Cavalry','Cavalry']],['One of each',['Infantry','Cavalry','Artillery']],['A pair and a wild',['Infantry','Infantry','Wild']]].map(([t,c])=>`<div class="set"><b>${t}</b><span>${c.map(k=>k==='Wild'?'<i>Wild</i>':`<i>${troop(k,'#8d6b52')}</i>`).join('')}</span></div>`).join('')}</div>`};
+ const tr=G.track?`<div class="track" style="top:${y0+5}px"><h3>Troops for each set traded in</h3><div>${[4,6,8,10,12,15,20].map((v,i)=>`<span class="${i<1?'on':''}">${v}</span>`).join('')}<small>then +5</small></div></div>`:'';
+ fill($('#ui'),(PAN[G.panel]?`<div style="position:absolute;inset:${y0}px 0 ${low}px;display:grid;place-items:center">${PAN[G.panel]}</div>`:'')+tr+(G.note?`<div class="tag big" style="left:${W/2}px;top:${midY-20}px">${G.note}</div>`:'')+(G.sum?`<div class="tag big" style="left:${W/2}px;top:${y1-50}px">${G.sum}</div>`:''));
+ // what can be tapped
+ const step=F[S.i];
+ fill($('#hits'),hot.map((k,j)=>{const a=k.split(':')[0],b=k.slice(k.indexOf(':')+1),open=!!step?.opts;let x,y,w=60,h,n,cl=open?'open':'ring',rad='50%',txt='';
+  if(a==='at'){[x,y]=scr(SPOT[b]);y-=4;w=open?62:Math.max(56,76*K.k);n=b}
+  if(a==='deck'){x=dx;y=py;w=cw;h=ch;n='Territory card deck';rad='9px'}
+  if(a==='t'){const i=hand.indexOf(k);x=hx(i);y=py-6;w=Math.min(gap,cw);h=ch;n=b+', '+HAND[b];rad='9px';cl='card1'}
+  if(a==='dice'){x=W/2;y=y1+low/4+2;w=Math.min(W*.55,190);h=low/2-3;n='Roll the red dice';rad='14px'}
+  if(a==='opt'){const f=Math.min(W-12,440)/hot.length;x=W/2+(j-(hot.length-1)/2)*f;y=y1-34;w=f-6;h=50;n=txt=step.labels[+b];cl='pick';rad='16px'}
+  return `<button class="hit ${cl}" data-hit="${k}" ${txt?'':`aria-label="${n}"`} style="left:${x}px;top:${y}px;width:${w}px;height:${h||w}px;border-radius:${rad}">${txt}</button>`}).join(''));
+}
+const still=fn=>{const was=live;live=false;stage.classList.add('now');fn();live=false;layout();void stage.offsetWidth;live=was||S.view==='learn';requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+// when a phrase is heard in a line, in ms. Fitted to the recorded clips (Samantha, rate 178).
+const at=(k,words)=>{const s=SAY(S.n)[k],i=s.indexOf(words);if(i<0)console.error('phrase not in line',k,words);const p=s.slice(0,i);return p.length*45+(p.match(/[.?!]/g)||[]).length*482+(p.match(/,/g)||[]).length*395};
+
+/* ================= shared moves =================
+   The same example game runs under Text, Play along and Auto. */
+const VB=['Venezuela','Brazil'];
+const to=()=>way()==='auto'?'Venezuela':S.man; // Auto always makes the move its narration describes
+const M={
+ bare:t=>[[t,V.bare],[t,V.look(ALL)]],
+ rein:t=>[[t,V.send('Venezuela')],[t+900,V.land]],
+ push:t=>[[t,V.push(...VB,3)]],
+ roll1:t=>[[t,V.roll([6,4,2],[5,4])]],
+ again:t=>[[t,V.back],[t,V.clear],[t+900,V.push(...VB,3)],[t+1700,V.roll([6,5,1],[3,2])],[t+3200,V.judge]],
+ capt:t=>[[t,V.take]],
+ more:t=>[[t,V.more(...VB,1)],[t+900,V.join]],
+ man:t=>to()==='Brazil'?[[t,V.more('Argentina','Brazil',2)],[t+1000,V.join]]:[[t,V.more('Argentina','Peru',2)],[t+1100,V.hop('Venezuela')],[t+2200,V.join]],
+ sam:t=>[[t,V.turn(1)],[t+400,V.res],[t+1300,V.send('North Africa')],[t+2200,V.land]],
+ samHit:t=>[[t,V.push('North Africa','Brazil',3)],[t+700,V.blank]],
+ defRoll:t=>[[t,V.roll([5,3,1],[5,2])],[t+1500,V.judge]],
+ samEnd:t=>[[t,V.back],[t,V.clear],[t,V.aim('')]],
+ bonus:t=>[[t,V.sum1],[t+1500,V.sum2]],
+ trade:t=>[[t,V.trade]],
+ last:t=>[[t,V.push('Venezuela','Central America',3)],[t+800,V.roll([5,4,2],[3])],[t+2200,V.judge],[t+3300,V.take],...(S.n>2?[[t+3400,V.spoils],[t+3700,V.spoils2]]:[])]
+};
+const TARGETS=['Brazil','Central America','North Africa','Peru'].map(t=>'at:'+t),noTarget=k=>({'at:Central America':'noCam','at:North Africa':'noNaf','at:Peru':'noOwn'})[k];
+const GO=['Venezuela','Peru','Brazil'].map(t=>'at:'+t),HANDS=['Brazil','Japan','Iceland','Ural'].map(t=>'t:'+t);
+const O3=['opt:0','opt:1','opt:2'],LOSE=['Brazil loses 2','Each loses 1','You lose 2'],NUM=['1 die','2 dice','4 dice'];
+const pickMan=k=>{S.man=k.slice(3)},pickSet=k=>{S.out=k.slice(2)};
+const target={tap:'at:Brazil',opts:TARGETS,no:noTarget,hint:'hintTarget',todo:'Tap a territory',tl:[[0,V.aim('Brazil')]]};
+const comp={tap:'opt:1',opts:O3,labels:LOSE,no:k=>k==='opt:0'?'noTwo':'noYou',hint:'hintComp',todo:'Pick an answer',tl:[[0,V.judge]]};
+const man=()=>({tap:['at:Venezuela','at:Brazil'],opts:GO,no:()=>'noPeru',hint:'hintMan',pick:pickMan,todo:'Tap a territory',tl:M.man(0)});
+const def={tap:'opt:1',opts:O3,labels:NUM,no:k=>k==='opt:0'?'noOne':'noFour',hint:'hintDef',todo:'Pick an answer',tl:M.defRoll(0)};
+const seti=()=>({tap:['t:Japan','t:Iceland'],opts:HANDS,no:()=>'noSet',hint:'hintSet',pick:pickSet,todo:'Tap a card',tl:M.trade(0)});
+
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const n=S.n,two=n===2,c0=[14,14,11,9][n-2],foe=two?'Sam':'Mia';return[
+{c:0,t:'goal',h:two?'Take every territory your opponent has, and you win':'Everyone has a secret mission. Complete yours first, and you win',p:'Armies fight over a map of the world, with dice.'},
+{c:0,t:'map',h:'42 territories, in 6 continents',p:'Territories that share a border are connected.',on:M.bare(0)},
+{c:0,t:'sea',h:'Dashed sea-lines connect territories too',p:'Alaska and Kamchatka connect, off the edges of the map.',btn:'Set up the game'},
+{c:1,t:'army',h:two?'Pick an army each, and a third to be neutral. Count out 40 Infantry for all 3':`Pick an army, and count out ${TOTAL()} Infantry each`,p:two?'':`That’s the number for ${n} players.`,on:[...M.bare(0),[200,V.panel('army')]]},
+{c:1,t:'pieces',h:'Infantry is worth 1 troop, Cavalry 5 and Artillery 10',p:'Swap them in later, to save space.',on:[[0,V.panel('pieces')]]},
+two?{c:1,t:'missions',h:'Take out the 12 Secret Mission cards',p:'You don’t use them with 2 players.',on:[[0,V.panel('')],[0,V.seats]]}
+:{c:1,t:'missions',h:'Deal 1 Secret Mission each, face down',p:`${n<5?'First take out any about an army nobody is using. ':''}Put the rest back in the box without looking.`,on:[[0,V.panel('')],[0,V.seats],[300,V.backs0],[1400,V.backs1]]},
+two?{c:1,t:'yours',h:'Nobody plays the neutral army',p:'It never attacks, and never gets new troops.'}
+:{c:1,t:'yours',h:'Look at yours, and keep it secret',p:'Yours is to destroy Mia’s yellow army. Others are about continents, or a number of territories.',on:[[200,V.mission]]},
+{c:1,t:'deal',h:two?'Deal the territory cards into 3 piles, one for the neutral army':'Deal all the territory cards',p:`Take the 2 wild cards out first. Put 1 Infantry on every territory you’re dealt.${n>3?' 2 players get 1 extra.':''}`,on:[...(two?[]:[[0,V.keepM]]),[300,V.deal],[2300,V.claim]]},
+{c:1,t:'place',h:two?'Take turns adding your other Infantry, 2 at a time':'Take turns adding 1 Infantry, until they’re all placed',p:two?'Then take turns placing the neutral ones, 1 at a time.':'The youngest player starts. Any territory you have is fine.',on:[[400,V.add('Venezuela')],[1200,V.full]]},
+{c:1,t:'edge',h:'Put most of them next to enemies',p:'Troops in the middle of your own land can’t attack anyone.',on:[[0,V.look(SOUTH)]]},
+{c:1,t:'deck',h:'Shuffle the territory and wild cards into a deck',p:'Everyone rolls a die. The highest goes first.',on:[[0,V.look(ALL)],[200,V.deck]],btn:'Take a turn'},
+{c:2,t:'turn',h:'Every turn: new troops, attack, maneuver',p:'Attacking and maneuvering are up to you.',on:[[0,V.turn(0)],[0,V.look(ALL)]]},
+{c:2,t:'count',h:`Get 1 troop for every 3 territories. ${c0} gives you ${Math.max(3,c0/3|0)}`,p:'Ignore any remainder. You always get at least 3.',on:[[200,V.hl(0)],[800,V.sum1],[1300,V.res]]},
+{c:2,t:'reinforce',h:'Place them on any territories you have',p:'Venezuela is next to enemies, so put them all there.',on:[[0,V.hl(null)],[0,V.look(SOUTH)]],tap:'at:Venezuela',todo:'Tap Venezuela',tl:[...M.rein(0),[1600,V.sum('')]]},
+{c:3,t:'target',h:'Attack from Venezuela. Which territory do you need, to have all of South America?',p:'You can attack across a border or a sea-line.',on:[[0,V.sum('')],[0,V.ph(2)]],...target},
+{c:3,t:'push',h:'Push 1, 2 or 3 troops across the border',p:'At least 1 stays behind, so you need 2 or more to attack.',on:M.push(300)},
+{c:3,t:'roll',h:'Roll 1 red die for each of those troops',p:two?'Brazil is neutral, so Sam rolls 1 or 2 blue dice for it.':'Mia rolls 1 blue die for each defender, up to 2.',on:[[0,V.blank]],tap:'dice:',todo:'Tap the red dice',tl:[...M.roll1(0),[900,()=>{}]]},
+{c:3,t:'compare',h:'Match the highest dice, then the next highest. Who loses troops?',p:'The lower die loses 1. In a tie, the defender wins.',...comp},
+{c:3,t:'compare',h:'6 beats 5, and a tie goes to the defender. Each side loses 1',p:'The extra red die is ignored.'},
+{c:3,t:'again',h:'Stop, or attack again',p:'Both your dice are higher this time, so Brazil loses its last 2 troops.',on:M.again(100)},
+{c:3,t:'capture',h:'Brazil is yours! The troops that survived the attack stay there',p:'You can move more in too. Leave at least 1 behind.',on:[...M.capt(200),...M.more(1300)]},
+{c:3,t:'enough',h:'Attack as many times as you like, or not at all',p:'You can use any territory with at least 2 troops.'},
+{c:3,t:'card',h:'You captured a territory, so take 1 card when you’re done',p:'It’s only 1, however many you captured. No capture, no card.',tap:'deck:',todo:'Tap the deck',tl:[[0,V.card]]},
+{c:4,t:'maneuver',h:'Maneuver: move troops from 1 of your territories to 1 other',p:'They can go through a chain of your territories, but never through an enemy’s.',on:[[0,V.ph(3)]]},
+{c:4,t:'move',h:'2 troops can leave Argentina. Where would they help defend South America?',p:'Argentina has no enemies next door. 1 stays behind.',...man()},
+{c:4,t:'pass',h:'Your turn is over. Play passes to the left',p:'Sam gets new troops too, and puts them in North Africa.',on:M.sam(200)},
+{c:4,t:'defense',h:'Sam attacks Brazil with 3. How many blue dice can you roll, at most?',p:'Now you’re defending.',on:M.samHit(200),...def},
+{c:4,t:'defense',h:'2, even if they’re your last troops. Each side loses 1',p:'The 5s tie, so Sam loses 1. 3 beats 2, so you lose 1.',btn:'Your next turn'},
+{c:5,t:'continent',h:'Still have a whole continent when your turn starts? Get its bonus',p:'South America gives you 2 more troops.',on:[...M.samEnd(0),[100,V.turn(0)],...M.bonus(500)]},
+{c:5,t:'bigger',h:'Bigger continents give more, but are harder to hold',p:'The numbers are printed on the board.',on:[[0,V.hl(null)],[0,V.sum('')],[0,V.look(ALL)],[0,V.panel('bonus')]],btn:'Use your cards'},
+{c:6,t:'sets',h:'3 territory cards can make a set',p:'A few turns later, you have 4 cards.',on:[[0,V.look(SOUTH)],[0,V.later],[1500,V.note('')],[1600,V.panel('sets')]]},
+{c:6,t:'trade',h:'Which card can you leave out, to make a set?',p:'Trade in a set at the start of your turn, for more troops.',on:[[0,V.panel('')]],...seti()},
+{c:6,t:'value',h:'The first set anyone trades in is worth 4 troops, the next 6',p:'They keep going up, no matter who trades them in.',on:[[200,V.track(1)]]},
+{c:6,t:'picture',h:'One card shows Brazil, which is yours. That’s 2 extra troops',p:'Those 2 have to go on Brazil.',on:[[0,V.track(0)],[300,V.extra],[1200,V.send('Brazil')],[2200,V.land],[2500,V.four],[3400,V.send('Venezuela')],[4300,V.land]]},
+{c:6,t:'five',h:'Start your turn with 5 cards or more? You have to trade in a set',p:'With 3 or 4, it’s up to you.',btn:'How it ends'},
+two?{c:7,t:'eliminate',h:'Near the end, Sam has 1 territory left. You take it',p:'',on:[[0,V.last],[1500,V.note('')],...M.last(1700)]}
+:{c:7,t:'eliminate',h:'Take a player’s last territory, and they’re out',p:'You get all their territory cards too.',on:[[0,V.last],[1500,V.note('')],...M.last(1700)]},
+...(two?[]:[{c:7,t:'six',h:'Does that give you 6 cards or more? Trade in sets right away',p:'Stop when you have 4 or fewer.'}]),
+two?{c:7,t:'win',h:'Sam has no territories left, so you win',p:'You don’t have to beat the neutral army.',on:[[0,V.win]],btn:'Finish'}
+:{c:7,t:'win',h:'Mission complete! Show your card, and you win right away',p:'It even counts if someone else takes the last one.',on:[[300,V.win]],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Like a short video: every phrase is acted out as it is spoken. Times are ms into the line.
+   Auto never asks for a move; its one stop is for the table to set up its own board.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const AUDIO=()=>{const or=(play,auto)=>S.hands?play:auto,two=S.n===2;return[
+{c:0,t:'goal',s:'goal'},
+{c:0,t:'map',s:'map',a:M.bare(0)},
+{c:0,t:'sea',s:'sea',a:[]},
+{c:1,t:'army',s:'army',a:[...M.bare(0),[200,V.panel('army')]]},
+{c:1,t:'pieces',s:'pieces',a:[[0,V.panel('pieces')]]},
+{c:1,t:'missions',s:'miss',a:[[0,V.panel('')],[0,V.seats],...(two?[]:[[300,V.backs0],[at('miss','Deal one')+300,V.backs1]])]},
+{c:1,t:'yours',s:'yours',a:two?[]:[[100,V.mission]]},
+{c:1,t:'deal',s:'deal',a:[...(two?[]:[[0,V.keepM]]),[at('deal',two?'Deal the':'deal all'),V.deal],[at('deal','Put one')+300,V.claim]]},
+{c:1,t:'place',s:'place',a:[[at('place','adding')+300,V.add('Venezuela')],[at('place',two?'When':'until'),V.full]]},
+{c:1,t:'edge',s:'edge',a:[[0,V.look(SOUTH)]]},
+{c:1,t:'deck',s:'deck',a:[[0,V.look(ALL)],[at('deck','put the deck'),V.deck]]},
+{c:1,t:'deck',s:'ready',wait:'Our board is ready'},
+{c:2,t:'turn',s:'turn',a:[[0,V.turn(0)],[0,V.look(ALL)],[at('turn','Attack'),V.ph(2)],[at('turn','Then maneuver'),V.ph(3)],[at('turn','Then maneuver')+1700,V.ph(1)]]},
+{c:2,t:'count',s:'count',a:[[200,V.hl(0)],[at('count','You have'),V.sum1],[at('count','so you get'),V.res]]},
+or({c:2,t:'reinforce',s:'askRein',a:[[0,V.hl(null)],[0,V.look(SOUTH)]],tap:'at:Venezuela',todo:'Tap Venezuela',r:'yesRein',tl:[...M.rein(0),[1200,V.sum('')]]},
+{c:2,t:'reinforce',s:'rein',a:[[0,V.hl(null)],[0,V.look(SOUTH)],...M.rein(at('rein','so they')),[at('rein','so they')+1000,V.sum('')]]}),
+{c:3,t:'target',s:'target',a:[[0,V.sum('')],[0,V.ph(2)]]},
+or({c:3,t:'target',s:'askTarget',r:'yesTarget',...target},
+{c:3,t:'target',s:'target2',a:[[300,V.aim('Brazil')]]}),
+{c:3,t:'push',s:'push',a:M.push(500)},
+or({c:3,t:'roll',s:'askRoll',a:[[0,V.blank]],tap:'dice:',todo:'Tap the red dice',tl:[...M.roll1(0),[700,()=>{}]]},
+{c:3,t:'roll',s:'roll',a:[[0,V.blank],...M.roll1(at('roll',two?'Sam rolls':'and rolls'))]}),
+or({c:3,t:'compare',s:'askComp',r:'yesComp',...comp},
+{c:3,t:'compare',s:'comp',a:[[at('comp','Six beats'),V.judge]]}),
+{c:3,t:'again',s:'again',a:M.again(300)},
+{c:3,t:'capture',s:'capt',a:[...M.capt(200),...M.more(at('capt','You can move'))]},
+{c:3,t:'enough',s:'enough',a:[]},
+or({c:3,t:'card',s:'askCard',tap:'deck:',todo:'Tap the deck',r:'yesCard',tl:[[0,V.card]]},
+{c:3,t:'card',s:'card',a:[[at('card','take one'),V.card]]}),
+{c:4,t:'maneuver',s:'man',a:[[0,V.ph(3)]]},
+or({c:4,t:'move',s:'askMan',r:S.man==='Brazil'?'yesBra':'yesVen',...man()},
+{c:4,t:'move',s:'man2',a:M.man(at('man2','So two'))}),
+{c:4,t:'pass',s:'pass',a:M.sam(at('pass','and play'))},
+or({c:4,t:'defense',s:'askDef',a:M.samHit(200),r:'yesDef',...def},
+{c:4,t:'defense',s:'def',a:[...M.samHit(200),...M.defRoll(at('def','Fives')-900)]}),
+{c:5,t:'continent',s:'cont',a:[...M.samEnd(0),[100,V.turn(0)],[600,V.sum1],[at('cont','you get its'),V.sum2]]},
+{c:5,t:'bigger',s:'cont2',a:[[0,V.hl(null)],[0,V.sum('')],[0,V.look(ALL)],[0,V.panel('bonus')]]},
+{c:6,t:'sets',s:'sets',a:[[0,V.look(SOUTH)],[0,V.later],[at('sets','Three cards')-200,V.note('')],[at('sets','Three cards')-200,V.panel('sets')]]},
+or({c:6,t:'trade',s:'askSet',a:[[0,V.panel('')]],r:'yesSet',...seti()},
+{c:6,t:'trade',s:'set',a:[[0,V.panel('')],...M.trade(at('set','The rest'))]}),
+{c:6,t:'value',s:'value',a:[[200,V.track(1)]]},
+{c:6,t:'picture',s:'pic',a:[[0,V.track(0)],[at('pic','So you'),V.extra],[at('pic','those have'),V.send('Brazil')],[at('pic','those have')+900,V.land]]},
+{c:6,t:'five',s:'five',a:[[0,V.four],[900,V.send('Venezuela')],[1800,V.land]]},
+{c:7,t:'eliminate',s:'elim',a:[[0,V.last],[1600,V.note('')],...M.last(at('elim','You attack'))]},
+...(two?[]:[{c:7,t:'six',s:'six',a:[]}]),
+{c:7,t:'win',s:'win',a:[[two?0:at('win','Show your'),V.win]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // the current flow
+const tapsOf=b=>[].concat(b.tap||[]);
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i)){all((S.mode==='audio'?b.a:b.on)||[]);all(b.tl||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  layout();panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[],b.tap&&(()=>offer(b)));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  $('#cap').textContent=SAY(S.n)[b.s];playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();layout();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.tap){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a choice (opts) shows no hint of the answer
+function offer(b){hot=(b.opts||tapsOf(b));layout();if(S.mode==='text'&&$('.todo'))$('.todo').textContent=b.todo}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];if(b.r)$('#cap').textContent=SAY(S.n)[b.r];controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the pieces where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();go(S.i+1,{jump:jump||timers.size>0||hot.length>0})}
+let misses=0;
+function tapped(k){
+ if(S.view!=='learn'||!hot.includes(k))return;const b=F[S.i],aud=S.mode==='audio',line=aud?$('#cap'):$('#panel p');
+ if(!tapsOf(b).includes(k)){const w=misses++?b.hint:b.no(k);if(!aud){line.textContent=SAY(S.n)[w];line.className='wrong';return}
+  halt();line.textContent=SAY(S.n)[w];line.className='wrong';return speak(SAY(S.n)[w],()=>{})}
+ if(b.pick){b.pick(k);F=flow()}
+ line.className='';if(!aud)line.textContent=b.p||'';
+ if(aud)return moved(F[S.i]);
+ hot=[];$('.todo').textContent='';layout();act(F[S.i].tl,()=>next());
+}
+function checklist(){const e=$('#list'),two=S.n===2;e.hidden=false;
+ e.innerHTML=`<ol>${(two?['1 army each, and a third army that’s neutral','All 12 Secret Mission cards back in the box','42 territory cards dealt into 3 piles of 14, without the 2 wild cards','1 Infantry on every territory dealt','The rest of your 40 Infantry added, 2 at a time. Then the neutral ones, 1 at a time','Territory and wild cards shuffled into a deck by the board']:[`1 army each, with ${TOTAL()} Infantry`,'1 Secret Mission each, face down. The rest back in the box, unseen','All 42 territory cards dealt, without the 2 wild cards','1 Infantry on every territory dealt','The rest of your Infantry added, 1 at a time','Territory and wild cards shuffled into a deck by the board']).map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Risk</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the classic edition</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4,5].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',BOOK='<path d="M24 12Q14 6 5 9v28q9-3 19 3 10-6 19-3V9q-9-3-19 3v28"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button>`;return}
+ const at=F[S.i].c,x=$('.chaps')?.scrollLeft||0;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`;
+ const n=$('.chaps'),c=n.children[at];n.scrollLeft=x;n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.tap?`<div class="todo">${b.on?.length?'Watch':b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return} // Play along: waiting for the learner's move
+ c.innerHTML=waiting?`<button class="go" data-next>${b.wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button>${back}<button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button>${fwd.replace('Skip this','Next')}<button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();const mini=(h,c="")=>`<div class="mini"><div class="card ${c}">${h}</div></div>`,dl=a=>`<dl>${a.map(([q,t])=>`<div><dt>${q}</dt><dd>${t}</dd></div>`).join("")}</dl>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Rules guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>New troops, attack, maneuver. Keep this open for numbers and questions as you play.</p>':''}
+ <h2>Your turn</h2><ol><li>New troops: your territories divided by 3 (at least 3), plus any continent bonuses and card sets. Place them on any territories you have.</li><li>Attack as many times as you like, or not at all. If you captured anything, take 1 territory card when you’re done.</li><li>Maneuver once, if you want to.</li></ol>
+ <h2>Attacking</h2><ul><li>Attack from a territory with at least 2 troops, into an enemy territory that shares a border or a sea-line.</li><li>The attacker rolls 1 to 3 red dice, 1 for each troop pushed in. At least 1 troop stays behind.</li><li>The defender rolls 1 or 2 blue dice, 1 for each defending troop. They can use their last one.</li><li>The attacker picks a number first. Then both roll together.</li><li>Match the highest dice, then the next highest. The lower die in each pair loses 1 troop. The defender wins ties. Ignore any extra dice.</li><li>If you capture the territory, all the troops that survived the attack stay there. You can move in more.</li></ul>
+ <h2>Maneuvering</h2><p>Move as many troops as you like from 1 of your territories to 1 other. Every territory on the way has to be yours. Leave at least 1 troop behind.</p>
+ <h2>Pieces</h2><div class="trio">${[['Infantry',1],['Cavalry',5],['Artillery',10]].map(([k,v])=>`<span>${troop(k,HUE[0][0])}<b>${k}</b><em>${v}</em></span>`).join('')}</div>
+ <h2>Starting Infantry</h2><p>2 players: 40 for each of the 3 armies. 3 players: 35 each. 4 players: 30 each. 5 players: 25 each.</p>
+ <h2>Continent bonuses</h2>${dl([['North America','9 territories: 5 troops'],['South America','4 territories: 2 troops'],['Europe','7 territories: 5 troops'],['Africa','6 territories: 3 troops'],['Asia','12 territories: 7 troops'],['Australia','4 territories: 2 troops']])}<p>If your board shows other numbers, use those.</p>
+ <h2>Cards</h2><div class="cards">${mini(landCard('Brazil'))}${mini(landCard('Japan'))}${mini(landCard('Ural'))}${mini(wildCard)}${mini(missionCard,'mis')}</div>
+ ${dl([['What makes a set','3 of the same troop, 1 of each, or 2 the same and a wild card.'],['What sets are worth','4, 6, 8, 10, 12, then 15 troops, and 5 more for each set after that. Count every set traded in by anyone.'],['Do the pictures change what a card is worth?','No. An Artillery card isn’t worth 10 troops. The pictures only matter for making sets.'],['Extra troops','If any card in the set shows a territory you have, you get 2 extra troops, and they go there. It’s 2 for a set, even if more than one card matches.'],['When to trade','At the start of your turn. With 5 cards or more you have to.']])}
+ <h2>Knocking a player out</h2><p>Take their last territory, and you get all their territory cards. If that gives you 6 or more, trade in sets right away until you have 4 or fewer. If you have 5 or fewer, wait until your next turn.</p>
+ <h2>Secret missions</h2><ul><li>Show your card as soon as your mission is complete, and you win.</li><li>If you have to destroy an army, it counts even if another player takes its last territory.</li><li>If you’re told to destroy your own army, do what the card says instead. If it doesn’t say, agree to draw another before you start.</li></ul>
+ <h2>Other ways to play</h2>${dl([['Classic','No missions. Capture all 42 territories to win, so it takes much longer. At the start, take turns claiming empty territories instead of dealing them.'],['2 players','Add a neutral army. It never attacks or gets new troops, and your opponent rolls when you attack it. Take every territory your opponent has to win.'],['Capital','Everyone picks a headquarters from their own territories. Capture all the others while you still have yours.']])}
+ <h2>Questions that come up</h2>${dl([
+ ['Do we roll again if the dice tie?','No. The defender wins the tie.'],
+ ['When do I get a continent bonus?','At the start of your turn, if you have the whole continent then. You don’t get it the moment you capture it.'],
+ ['Can I attack again with the troops that just won?','Yes, as long as at least 1 stays behind.'],
+ ['Do I get a card for every territory?','No. It’s 1 card a turn, if you captured at least 1 territory.'],
+ ['Can I maneuver if I didn’t attack?','Yes.'],
+ ['Can troops go more than one territory when they maneuver?','Yes, through a chain of your own territories. Some older rules only allow the territory next door.'],
+ ['Can a territory be left empty?','No. Every territory always has at least 1 troop.'],
+ ['Is there a limit to the troops on a territory?','No.'],
+ ['What if I run out of pieces?','Swap Infantry for Cavalry or Artillery, or use pieces from an army nobody is playing.']])}
+ <p class="fine">Based on the current classic edition, for 2 to 5 players. Older boxes can differ: some allow 6 players, with 20 Infantry each. Follow your own rules where they do. This guide is unofficial, with original artwork and wording.</p></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.hit)tapped(d.hit);
+ else if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t;setWay(d.mode);go(flow().findIndex(x=>x.t===t))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));still(()=>fresh())}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

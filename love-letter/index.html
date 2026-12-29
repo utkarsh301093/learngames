@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Love Letter</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the card game Love Letter. Comic-style court characters are dealt, played and traded on a wine-red table as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Covers 2 to 6 players, with a guide to all ten cards and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#8f1d3f;--ink:#2a0d16;--paper:#fff;--soft:#6b4a53;--go:#b8152f;--goh:#970f25;--sun:#ffcd45}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22120%22%3E%3Cg%20fill%3D%22%23992648%22%3E%3Cpath%20transform%3D%22translate%2830%2032%29%20scale%28.55%29%22%20d%3D%22M0%2026C-34%202-24-24-8-22-2-21%200-14%200-12%200-14%202-21%208-22%2024-24%2034%202%200%2026Z%22/%3E%3Cpath%20transform%3D%22translate%2890%2092%29%20scale%28.55%29%22%20d%3D%22M0%2026C-34%202-24-24-8-22-2-21%200-14%200-12%200-14%202-21%208-22%2024-24%2034%202%200%2026Z%22/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Berkshire Swash",Palatino,"Book Antiqua",serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{color:#fff;width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#ffffff26}.ico svg{width:25px}
+.seg{color:var(--ink);display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#ffffff40;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--sun);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:var(--sun)}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-23px 0 auto;height:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2248%22%20height%3D%2224%22%3E%3Cpath%20d%3D%22M0%2026V22A24%2019%200%200%201%2048%2022V26Z%22%20fill%3D%22%23fff6e2%22%20stroke%3D%22%232a0d16%22%20stroke-width%3D%223%22/%3E%3Cpath%20transform%3D%22translate%2824%2015%29%20scale%28.2%29%22%20d%3D%22M0%2026C-34%202-24-24-8-22-2-21%200-14%200-12%200-14%202-21%208-22%2024-24%2034%202%200%2026Z%22%20fill%3D%22%23d63a4e%22/%3E%3C/svg%3E") 50% 1px repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(19px,5.2vw,30px);line-height:1.14;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* cards: drawn at 200x280 and scaled */
+.card{position:absolute;left:0;top:0;width:200px;height:280px;transition:transform .5s cubic-bezier(.3,.85,.3,1),opacity .35s;perspective:900px;border-radius:17px}
+.now .card,.now .seat{transition:none}.now .in{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 5px var(--ink)}
+.bk{background:var(--backart) 0 0/100% 100%;transform:rotateY(180deg)}
+.fr{display:block;width:200px;height:280px}.nm{font-family:"Berkshire Swash",Palatino,"Book Antiqua",serif;fill:var(--ink)}.no{font-family:Figtree,system-ui,sans-serif;font-weight:700;fill:var(--ink)}.fx{font-family:Figtree,system-ui,sans-serif;font-weight:700;fill:var(--ink)}
+.rb{position:absolute;inset:0;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);box-shadow:0 0 0 5px var(--ink)}
+.coin{position:absolute;left:0;top:0;width:52px;height:52px;transition:transform .55s cubic-bezier(.3,.85,.3,1),opacity .3s}.now .coin{transition:none}
+#env{position:absolute}#env svg{position:absolute;left:0;top:0;width:100%;height:auto}.eb{z-index:0}.ef{z-index:60}#cards{position:static}
+.hot{cursor:pointer}
+.hot::after{content:"";position:absolute;inset:-9px;border:11px solid var(--sun);border-radius:25px;animation:ring 1.1s infinite alternate}
+.quiet .hot::after,.whole .hot::after{display:none}
+@keyframes ring{to{opacity:.25;inset:-15px}}
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.pick #veil{opacity:.6}.dim #veil{opacity:.86}
+.seat{position:absolute;left:0;top:0;transition:opacity .4s;font-weight:700;font-size:14px;line-height:19px;z-index:390;color:#fff;white-space:nowrap}
+.seat.on{color:var(--sun)}.seat.on::before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid var(--sun);border-right:0;margin-right:4px}
+.seat.me{width:120px;margin-left:-60px;font-size:15px;line-height:22px;text-align:center}.seat.gone{color:#ffc9d3}
+@keyframes pop{from{transform:translate(-50%,0) scale(0)}}
+.tag{color:#fff;position:absolute;transform:translate(-50%,0);font-size:14px;line-height:1.25;font-weight:700;white-space:nowrap;z-index:700;pointer-events:none;text-align:center}
+.tag.n{background:var(--ink);color:#fff;border-radius:14px;padding:3px 10px;z-index:960}.tag.s{padding:1px 8px;font-size:13px;z-index:400}.tag.t{z-index:960}
+.tag i{font-style:normal}.tight .tag.s i{display:none}
+.dim .tag.s,.tag i{font-style:normal}.tight .tag.s i{display:none}
+.dim .tag.sh{z-index:400}
+.tag.b{background:var(--sun);color:var(--ink);border:3px solid var(--ink);font-size:16px;border-radius:16px;padding:2px 11px;z-index:850;animation:pop .35s}
+.tag.big{font-size:32px;font-weight:400;padding:4px 22px;border-radius:26px}
+.tag.good{background:var(--sun);color:var(--ink)}
+.tag.sh{z-index:390}.tag.sh svg{width:26px;display:block}
+#names{position:absolute;inset:0;z-index:905;display:grid;place-content:center;justify-items:center;gap:8px;padding:8px 10px 30px;color:#fff}#names p{font-weight:700;font-size:18px}
+#names div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 7px;width:min(100%,560px)}
+#names button{color:var(--ink);background:#fff6e2;border:3px solid var(--ink);border-radius:12px;overflow:hidden;font-weight:700;font-size:clamp(11px,3vw,14px);line-height:1.2;padding:0 0 5px;display:grid;justify-items:center;gap:3px}#names button:hover{background:var(--sun)}
+#names .fr{position:static;width:100%;height:auto;border-radius:0;box-shadow:none;aspect-ratio:200/206;border-bottom:2px solid var(--ink)}
+#list{color:#fff;position:absolute;inset:0;z-index:970;background:var(--table);display:grid;place-items:center;padding:14px 14px 30px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:700;display:grid;place-items:center}
+/* home */
+.home #stage{overflow:visible}.home #top{position:relative;z-index:3}.home #app{overflow:hidden}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(30px,9vw,54px);line-height:1.05}
+.count{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-weight:600}
+.count span{flex-basis:100%}.count button{width:40px;border-radius:14px;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--sun);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:24px;line-height:1.1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--ink)}td:first-child{font-weight:700;vertical-align:top}
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.long#cap{font-size:clamp(16px,4.2vw,20px);line-height:1.25}
+.wrong#cap{color:#b32011!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#970f25}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#2a0d16c0}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:26px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px}
+.mini{width:74px;text-align:center;font-size:14px;justify-self:center}.mini .fr{position:static;width:74px;height:104px;border-radius:7px;box-shadow:0 0 0 2.5px var(--ink);margin-bottom:5px}
+.kinds{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.kind{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:start}.kind .fr{position:static;width:74px;height:104px;border-radius:7px;box-shadow:0 0 0 2.5px var(--ink)}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:28px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.card,.in,.seat,.coin{transition-duration:.01s}.hot::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Card guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const two=n===2,N=['','','two','three','four','five','six'][n],T=[0,0,'six','five','four','three','three'][n];return{
+ goal:`In Love Letter, you win rounds to collect favor tokens. With ${N} players, the first to ${T} tokens wins the game.`,
+ round:'Everyone holds one secret card. You win a round by having the highest card when the deck runs out, or by being the last player left.',
+ cards:'There are ten characters, numbered zero to nine. Each one does something when you play it. You don’t need to learn them now. Your reference card lists them all.',
+ shuffle:'Give everyone a reference card. Then shuffle the twenty-one character cards, and put them face down in the middle, beside the favor tokens.',
+ aside:`Put the top card to one side, face down, without looking. That way, nobody can be sure which cards are left.${two?' With two players, put three more beside it, face up.':''}`,
+ deal:'Deal one card to each player. Look at yours, but keep it secret.',
+ first:'Whoever wrote a letter by hand most recently goes first.',
+ ready:'Now set up your own game, if you haven’t already. Tap the button when you’re ready to go on.',
+ draw:'On your turn, draw one card, so you have two. Then play one of them, do what it says, and keep the other.',
+ priest:'Here, you play the Priest. Choose another player, and secretly look at their card. Sam has a Baron.',
+ next:`The card you played stays in front of you, face up. Spread them out, so everyone can see what’s gone. Then ${two?'Sam takes a turn':'the next player takes a turn, clockwise'}.`,
+ guard:'On your next turn, you play the Guard. Choose another player, and name any character except Guard. If they have it, they’re out. If not, nothing happens. You name Baron, and you’re right.',
+ out:`Sam turns that card face up, and flips the reference card over. Sam is out until the next round. No more turns, and nobody can choose Sam.${two?' With two players, that leaves only you, so you win the round.':''}`,
+ handmaid:'Let’s jump to a new round. You play the Handmaid. Other players can’t choose you, until your next turn starts.',
+ blocked:two?'So when Sam plays a Guard, there’s nobody to choose, and it does nothing.':'So when Sam plays a Guard, Sam has to choose somebody else. If every other player was protected, the Guard would do nothing.',
+ baron:`Next, you play a Baron. You and another player secretly compare the cards you have left, not the Baron itself. The lower card is out. Your King beats Sam’s Prince, so Sam is out. If you tie, nobody is.${two?' And that wins you the round.':''}`,
+ prince:'In another round, you play a Prince, and choose any player. They discard their card, and draw a new one. This Handmaid does nothing, because Sam didn’t play it. You can choose yourself, and you have to, if everybody else is protected.',
+ princess:'Next turn, you play a Priest, and see that Sam has the Princess. She’s the highest card. But if you ever play or discard her, for any reason, you’re out.',
+ choice:`Now you have a Baron, and you draw another Prince. The Baron would lose, because your Prince is lower than the Princess. So play the Prince. Sam has to discard the Princess, and is out.${two?' You win the round.':''}`,
+ chancellor:'In the next round, you play a Chancellor, and draw two more cards. Keep one of the three. Here, the King is the highest. Then secretly put the other two under the deck.',
+ king:'Next turn, you play the King. He trades the card you have left with another player’s. You give Sam a Guard, and you get the Countess.',
+ countess:'The Countess does nothing when you play her. But if your other card is the King or a Prince, you have to play her. Don’t show the other card. You’re allowed to play her at any time, so people can only guess.',
+ end:'Now, the end of a round. You have the Countess, and you draw the last card, a Spy. Finish your turn first. Then the highest card wins, so play the Spy, and keep the Countess.',
+ reveal:'Everyone who’s still in shows their card. The highest wins a favor token. That’s your Countess. If players tie, they all get a token.',
+ spy:'The Spy can earn one more. If you’re the only player still in who played or discarded a Spy, you get a token, even if you didn’t win the round.',
+ again:'For the next round, shuffle all twenty-one cards, and set up again. Whoever won goes first.',
+ win:`Keep playing rounds, until somebody has ${T} tokens. That player wins the game.`,
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askDraw:'On your turn, draw one card. Tap the deck.',
+ yesDraw:'Now you have two. Play one of them, do what it says, and keep the other.',
+ askPriest:'Let’s play the Priest. It lets you look at another player’s card. Tap the Priest.',
+ askSam:'Now choose a player. Tap Sam’s card.',
+ yesSam:'Sam has a Baron. Remember that, and don’t tell anyone.',
+ askGuard:'On your next turn, play the Guard. You choose another player, and name any character except Guard. If they have it, they’re out. If not, nothing happens. Tap the Guard.',
+ askName:'You choose Sam. Which character will you name?',
+ yesName:'Yes. Sam played a Priest and kept the Baron, so you’re right.',
+ noGuard:'You can’t name Guard. Pick another character.',
+ noName:'Sam doesn’t have that one, so nothing would happen. What did the Priest show you?',
+ hintName:'You saw Sam’s card, and Sam hasn’t played it. Name the Baron.',
+ askBaron:'Next, you draw a Baron. You and another player secretly compare the cards you have left, not the Baron itself. The lower card is out. Tap the Baron, to compare with Sam.',
+ yesBaron:`Your King beats Sam’s Prince, so Sam is out. If you tie, nobody is.${two?' And that wins you the round.':''}`,
+ askChoice:'You still have a Baron, and you draw another Prince. You know Sam has the Princess. Which card should you play on Sam?',
+ yesChoice:`Yes. Sam has to discard the Princess, and is out, without drawing a new card.${two?' You win the round.':''}`,
+ noChoice:'You’d compare your Prince with the Princess. Yours is lower, so you’d be the one who’s out.',
+ hintChoice:'Which card makes Sam discard the Princess?',
+ askCountess:'The Countess does nothing when you play her. But if your other card is the King or a Prince, you have to play her. You’ve drawn a Prince. Which card do you play?',
+ yesCountess:'Yes. Don’t show your other card. You’re allowed to play her at any time, so people can only guess.',
+ noCountess:'Not while you have the Countess. With a Prince or the King, she’s the one you have to play.',
+ askEnd:'Now, the end of a round. You have the Countess, and you draw the last card, a Spy. After this turn, the highest card wins. Which one do you play?',
+ yesEnd:'Yes. You always finish the turn, even when the deck is empty. And you keep your highest card.',
+ noEnd:'Then you’d be left with the Spy. It’s worth zero, so you’d lose the round.',
+ hintEnd:'Keep your highest card. Play the other one.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Turns','Cards','Royals','Winning'];
+const NAMES=['You','Sam','Mia','Leo','Ana','Ben'];
+
+/* ================= the cards (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const K='#2a0d16';
+const WHO=['Spy','Guard','Priest','Baron','Handmaid','Prince','Chancellor','King','Countess','Princess'],COUNT=[2,6,2,2,2,2,2,1,1,1];
+const DOES=[['Only one to play it?','Extra token at the end'],['Name a player’s card.','If you’re right, they’re out'],['Look at another','player’s card'],['Compare your cards.','The lower one is out'],['Nobody can choose you','until your next turn'],['A player discards','and draws a new card'],['Draw 2. Keep 1 of 3,','put 2 under the deck'],['Trade cards with','another player'],['You have to play her with','the King or a Prince'],['Play or discard her','and you’re out']];
+const HUE=['#4d6b57','#5f8fb8','#e0a13a','#7a5ea8','#58b0a4','#e8795a','#3f6fb0','#c9382f','#8c3f86','#f3a3b8'];
+const pt=(d,f,w=5)=>`<path d="${d}" fill="${f}"${w?` stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`:''}/>`,ci=(x,y,r,f,w=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${w?` stroke="${K}" stroke-width="${w}"`:''}/>`,ln=(d,c=K,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const bust=f=>pt('M30 212Q34 168 82 158L118 158Q166 168 170 212Z',f),head=s=>pt('M86 140v26q14 12 28 0v-26Z',s)+`<ellipse cx="100" cy="113" rx="32" ry="37" fill="${s}" stroke="${K}" stroke-width="5"/>`,eyes=(y=112)=>ci(88,y,4,K,0)+ci(112,y,4,K,0),heart=(x,y,s,f,w=5)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 26C-34 2-24-24-8-22-2-21 0-14 0-12 0-14 2-21 8-22 24-24 34 2 0 26Z" fill="${f}" stroke="${K}" stroke-width="${w/s}" stroke-linejoin="round"/>`;
+const ART=[
+ ()=>pt('M34 212Q30 150 76 144L124 144Q170 150 166 212Z','#2f4337')+head('#c98d66')+pt('M66 102h68v18q-8 10-24 8l-10-8-10 8q-16 2-24-8Z','#1f2a24')+ci(86,112,5,'#fff',0)+ci(114,112,5,'#fff',0)+ci(87,112,2.5,K,0)+ci(113,112,2.5,K,0)+ln('M92 136q10 4 16-3')+pt('M28 96Q60 78 100 80T172 96Q140 100 100 98T28 96Z','#24352b')+pt('M68 84Q70 44 104 46 134 50 134 84 100 76 68 84Z','#2f4337')+pt('M128 70q30-34 40-22-2 22-36 30Z','#e8c65a')+pt('M60 164q40 26 80 0l-6 24q-34 16-68 0Z','#8f2436'),
+ ()=>pt('M154 40v172','none',12)+ln('M154 40v172','#a9733f',5)+pt('M154 14l13 32-13 12-13-12Z','#dfe6ea')+bust('#c7d2d9')+pt('M82 158h36l-6 54H88Z','#b3304a')+ln('M46 190h26M128 190h26')+head('#8d5a3c')+eyes()+ln('M91 134q9 5 18 0')+pt('M62 104Q60 58 100 56t38 48l-12-6H74Z','#dfe6ea')+pt('M54 100h92v12H54Z','#aebcc5')+pt('M96 58q-8-34 26-34 10 12-14 34Z','#d63a4e'),
+ ()=>bust('#f6ead0')+pt('M78 160l22 26 22-26 10 52H68Z','#7d4a9c')+head('#e2ad83')+eyes()+pt('M68 120q32 24 64 0-2 44-32 46-30-2-32-46Z','#efefe8')+ln('M90 137q10 6 20 0')+pt('M70 92q4-28 30-28t30 28q-30-12-60 0Z','#efefe8')+pt('M62 74Q100 38 138 74l-6 16Q100 74 68 90Z','#7d4a9c')+ln('M146 150v-14')+pt('M128 160h36v44h-36Z','#ffe08a')+pt('M124 154h44l-8-14h-28Z','#8b5a2b')+pt('M146 172q12 12 0 24-12-12 0-24Z','#f0762b',3),
+ ()=>bust('#3d2a63')+pt('M40 196q10-44 48-40l12 30 12-30q38-4 48 40-24-14-34-6l-26 22-26-22q-10-8-34 6Z','#c9a27a')+head('#f1c49d')+ci(88,112,4,K,0)+ci(114,111,13,'#fff8',4)+ci(113,112,4,K,0)+ln('M126 118q8 14 4 34','#e8c65a',4)+pt('M100 126q-10-8-20 0-10 6-14-2 0 18 18 16 12 0 16-8 4 8 16 8 18 2 18-16-4 8-14 2-10-8-20 0Z','#5a3420')+pt('M74 80 70 28h60l-4 52Z','#241a3a')+pt('M52 80h96v12H52Z','#241a3a')+pt('M72 64h56v14H73Z','#e0a13a'),
+ ()=>pt('M64 100q-10 50 8 62h56q18-12 8-62Z','#6b4128')+bust('#2f7f86')+pt('M74 160h52l6 52H68Z','#fff')+head('#ad7350')+eyes()+ln('M88 130q12 10 24 0')+pt('M68 104q6-26 32-26t32 26q-16-14-32-14t-32 14Z','#6b4128')+pt('M56 92q-6-44 44-46 50 2 44 46-10-10-18 0-8-10-17 0-9-10-18 0-9-10-17 0-8-10-18 0Z','#fff')+pt('M136 156q26-2 34-10v34q-2 22-34 32-32-10-34-32v-34q8 8 34 10Z','#ffcd45')+heart(136,180,.62,'#d63a4e',4),
+ ()=>bust('#2c6b57')+pt('M76 158l24 22 24-22 4 28-28 14-28-14Z','#fff')+ln('M44 178h20M136 178h20','#ffcd45',7)+head('#6f432b')+eyes()+ln('M88 130q14 10 24-2')+pt('M66 104q-4-34 34-34t34 34q-6-14-16-16-22 8-40 0-8 4-12 16Z','#1d1210')+pt('M66 76 60 40l22 16 18-24 18 24 22-16-6 36Q100 64 66 76Z','#ffcd45')+ci(100,58,5,'#d63a4e',3),
+ ()=>bust('#23406e')+pt('M70 160h60l-10 52H80Z','#e9eef6')+head('#d79b72')+eyes(114)+ln('M80 102q8-5 14 0M106 102q8-5 14 0')+ln('M90 136h20')+pt('M100 62q-46-6-46 34v54q0 14 14 14t12-14q0-26 0-40 0-20 20-24 20 4 20 24v40q0 14 12 14t14-14V96q0-40-46-34Z','#f4f1ea')+ln('M56 112h22M56 130h22M122 112h22M122 130h22',K,3)+pt('M34 176h50v34H34Z','#fff3cf')+ln('M42 187h32M42 198h22',K,3)+pt('M84 192q26-46 44-50-6 34-40 56Z','#f3a3b8',4),
+ ()=>bust('#7c1f2d')+pt('M34 212q0-50 66-52 66 2 66 52l-18-4q-6-30-48-32-42 2-48 32Z','#fff')+[[50,190],[70,172],[130,172],[150,190]].map(([x,y])=>ci(x,y,3.5,K,0)).join('')+head('#f0b78e')+eyes()+pt('M68 116q8 12 20 8 12-6 24 0 12 4 20-8 2 48-32 50-34-2-32-50Z','#b9651f')+ln('M92 139h16')+pt('M62 88 54 34l24 18 22-28 22 28 24-18-8 54Q100 74 62 88Z','#ffcd45')+ci(100,62,7,'#2b8fc4',4)+ci(76,68,4,'#d63a4e',3)+ci(124,68,4,'#d63a4e',3),
+ ()=>pt('M62 116Q48 30 100 26t38 90q-6 30-14 32H76q-8-2-14-32Z','#261a33')+bust('#5b1f63')+pt('M72 160q28 34 56 0l8 8q-36 44-72 0Z','#f0b78e')+head('#f6cfae')+eyes()+ln('M80 104l12-2M108 102l12 2')+pt('M92 130q8-5 16 0-8 8-16 0Z','#c2203e',3)+pt('M68 108q0-36 32-38 32 2 32 38-14-24-32-24T68 108Z','#261a33')+pt('M118 50q34-42 48-26 0 24-42 34Z','#58b0a4')+[[84,168],[100,174],[116,168]].map(([x,y])=>ci(x,y,5,'#fff',3)).join('')+pt('M112 212q-8-46 14-58 34 6 48 44Z','#ffcd45',5)+ln('M118 206l12-46M122 206l28-38M126 208l40-20',K,3),
+ ()=>pt('M66 90q-26 40-14 92 14 12 26 0l4-60h36l4 60q12 12 26 0 12-52-14-92Z','#e8b23c')+bust('#d63a6a')+pt('M66 168q34 26 68 0l8 12q-42 32-84 0Z','#fff')+head('#ffd9b8')+eyes()+ln('M88 128q12 11 24 0')+ci(80,125,5,'#f59a9a',0)+ci(120,125,5,'#f59a9a',0)+pt('M66 112q-4-46 34-46t34 46q-8-24-28-28-14 22-40 28Z','#e8b23c')+pt('M70 74q30-16 60 0l4-24-16 10-18-22-18 22-16-10Z','#fff')+ci(100,58,5,'#d63a4e',3)+pt('M104 176h56v38h-56Z','#fffaf0')+ln('M104 178l28 20 28-20',K,4)+heart(132,196,.4,'#d63a4e',4)
+];
+const front=v=>`<svg class="fr" viewBox="0 0 200 280" aria-hidden="true"><rect width="200" height="280" fill="#fff6e2"/><g clip-path="url(#face)"><rect x="11" y="11" width="178" height="201" fill="${HUE[v]}"/>${ci(100,106,82,'#fff3',0)}${ART[v]()}<rect x="5" y="206" width="190" height="70" fill="#fff6e2" stroke="${K}" stroke-width="5"/></g>
+<text class="nm" x="100" y="232" text-anchor="middle" font-size="${v===6?25:27}">${WHO[v]}</text>${DOES[v].map((t,i)=>`<text class="fx" x="100" y="${248+i*14.5}" text-anchor="middle" font-size="13.5">${t}</text>`).join('')}
+${ci(42,44,33,'#fff6e2')}<text class="no" x="42" y="60" text-anchor="middle" font-size="46">${v}</text></svg>`;
+const seal=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${pt('M0-50q14-8 24 2 16-2 20 12 14 8 8 22 8 14-6 24-2 16-18 18-12 14-28 6-16 8-28-6-16-2-18-18-14-10-6-24-6-14 8-22 4-14 20-12 10-10 24-2Z','#d63a4e',5/s)}${ci(0,0,33,'#b3203a',4/s)}${heart(0,-1,.85,'#ffd9b8',3/s)}</g>`;
+const backArt=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280"><rect width="200" height="280" fill="#fff6e2"/><rect x="11" y="11" width="178" height="258" rx="13" fill="#5a1233"/>${[0,1,2,3,4,5,6].flatMap(r=>[0,1,2,3].map(c=>heart(34+c*44+(r%2?0:0),42+r*33,.3,'#7d2348',0))).join('')}${pt('M24 90h152v100H24Z','#fff6e2',6)}${pt('M24 90l76 58 76-58','#f3dcb0',6)}${seal(100,146,.62)}</svg>`;
+// reference card: the list on one side, a broken seal on the other
+const refFront=`<svg class="fr" viewBox="0 0 200 280" aria-hidden="true"><rect width="200" height="280" fill="#fff6e2"/>${WHO.map((w,i)=>`<text class="no" x="22" y="${274-i*27}" font-size="22">${i}</text><text class="fx" x="48" y="${273-i*27}" font-size="18">${w}</text><text class="fx" x="180" y="${273-i*27}" text-anchor="end" font-size="16">×${COUNT[i]}</text>`).join('')}</svg>`;
+const refBack=`<svg class="rb" viewBox="0 0 200 280" aria-hidden="true"><rect width="200" height="280" fill="#e9d3a6"/><clipPath id="hl"><path d="M0 0H112L88 100 112 130 84 165 104 280H0Z"/></clipPath><clipPath id="hr"><path d="M200 0H112L88 100 112 130 84 165 104 280H200Z"/></clipPath><g clip-path="url(#hl)" transform="translate(-12 6) rotate(-6 100 140)">${seal(100,140,1.35)}</g><g clip-path="url(#hr)" transform="translate(14 -4) rotate(7 100 140)">${seal(100,140,1.35)}</g></svg>`;
+const uri=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+document.documentElement.style.setProperty('--backart',uri(backArt));
+const coin=`<svg viewBox="-52 -52 104 104" aria-hidden="true">${ci(0,4,45,'#7d1230',6)}${ci(0,-3,45,'#d63a4e',6)}${ci(0,-3,33,'#b3203a',3)}${heart(0,-3,.9,'#ffd9b8',3)}</svg>`;
+
+/* ================= the example rounds =================
+   Four short rounds with fixed cards, then the end of a fifth. Your cards and Sam's are the same for every player count.
+   hands: what each seat is dealt. draws: who draws which card, in order; seats that aren't playing are skipped.
+   Everyone except you plays the card they draw and keeps the one they were dealt. check-game.mjs replays and checks all of it. */
+const DECK=[0,0,1,1,1,1,1,1,2,2,3,3,4,4,5,5,6,6,7,8,9],NEED=[0,0,6,5,4,3,3];
+const ROUNDS=[
+ {hands:[2,3,7,5,6,8],draws:'01 12 24 31 41 51 04'},
+ {hands:[7,5,8,9,6,6],draws:'04 11 21 34 42 51 03'},
+ {hands:[3,4,7,8,6,6],draws:'05 19 11 20 31 44 51 02 11 22 30 41 51 05'}, // 19: the Prince makes Sam draw the Princess
+ {hands:[2,8,9,3,3,6],draws:'06 07 05 11 24 31 42 50 01 14 21 30 41 51 05'} // 07 05: the Chancellor's two cards
+];
+// The last turn of a full round: what everyone has played and still holds (null: out). The deck has one card left, a Spy.
+const ENDS={
+ 2:{pile:[[7,1,6,1,6,3,2],[4,1,1,1,4,1,2]],hand:[8,5],aside:5,ups:[3,0,9]},
+ 3:{pile:[[7,6,4,2,3,3],[1,5,1,6,4,1],[2,1,1,1,0]],hand:[8,5,null],aside:9},
+ 4:{pile:[[1,6,1,4],[5,1,2,2],[3,7,6,9],[4,1,1,1]],hand:[8,5,null,3],aside:0},
+ 5:{pile:[[2,1,2],[1,1,4,1],[1,7,5,4],[3],[5,0,6,9]],hand:[8,6,3,null,null],aside:1},
+ 6:{pile:[[6,4,3],[2,2,1],[1,4],[1,5,3,7],[0],[1,1,1]],hand:[8,5,null,null,null,6],aside:9}
+};
+// The shuffled deck, from the top: set aside, (2 players: three face up), dealt, then drawn.
+const stackFor=(k,n)=>{const r=ROUNDS[k],left=[...DECK],use=v=>{const i=left.indexOf(v);if(i<0)throw new Error(`round ${k+1}, ${n} players: no ${v} left`);left.splice(i,1);return v};
+ const size=21-1-(n===2?3:0)-n,hands=r.hands.slice(0,n).map(use),draws=r.draws.split(' ').filter(d=>+d[0]<n).map(d=>+d[1]).slice(0,size).map(use);
+ const pick=()=>use(left.find(v=>v!==9&&!seen.includes(v))??left[0]),seen=[];
+ const out=[pick()];if(n===2)for(let i=0;i<3;i++){const v=pick();seen.push(v);out.push(v)}
+ return [...out,...hands.slice(1),hands[0],...draws,...left]};
+/* end of game */
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every card to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+stage.innerHTML=`<svg width="0" height="0" style="position:absolute"><clipPath id="face"><rect x="11" y="11" width="178" height="258" rx="13"/></clipPath></svg><div id="env"><svg class="eb" viewBox="0 0 400 250" aria-hidden="true">${pt('M8 120 200 8 392 120V240H8Z','#e9c98c',7)}</svg><svg class="ef" viewBox="0 0 400 250" aria-hidden="true">${pt('M8 60 200 170 392 60V244H8Z','#fff6e2',7)}${pt('M8 244 170 142M392 244 230 142','none',6)}${seal(200,160,.95)}</svg></div><div id="cards"></div><div id="tags"></div><div id="veil"></div><div id="names" hidden></div><div id="list" hidden></div>`;
+const mk=(i,spare,ref)=>{const el=document.createElement('div');el.className='card'+(ref?' ref':'');el.innerHTML=`<div class="in">${ref?refBack+refFront:'<div class="bk"></div>'}</div>`;$('#cards').append(el);const c={el,i,v:0,f:ref?0:null,up:false,spare};if(!spare&&!ref){el.onclick=()=>tapped(c);el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();tapped(c)}}}return c};
+const refs=NAMES.map((_,i)=>mk(i,true,true)),cards=Array.from({length:21},(_,i)=>mk(i)),spare=WHO.map((_,i)=>mk(i,true)); // spare: only for examples shown over the table
+const coins=Array.from({length:13},()=>{const el=document.createElement('div');el.className='coin';el.innerHTML=coin;$('#cards').append(el);return el});
+const seats=NAMES.map(()=>{const el=document.createElement('div');el.className='seat';$('#cards').append(el);return el});
+const face=c=>{if(c.f===c.v)return;c.f=c.v;c.el.firstChild.querySelector('.fr')?.remove();c.el.firstChild.insertAdjacentHTML('beforeend',front(c.v))};
+let G,hot=[];
+const none=()=>NAMES.map(()=>[]);
+const fresh=()=>{cards.forEach(c=>{c.v=0;c.up=false});G={deck:[...cards],aside:[],ups:[],hand:none(),pile:none(),out:[],safe:[],coin:Array(13).fill(-1),goal:0,turn:-1,play:false,shuf:0,refs:false,show:[],label:'',note:{},demo:[],names:false,sign:''}};
+const stack=vs=>{const m=[...G.deck];m.forEach((c,i)=>{c.v=vs[i];c.up=false})};
+const holds=(p,v)=>G.hand[p].find(c=>c.v===v);
+const open=p=>[...Array(S.n).keys()].map(i=>(p+i)%S.n).filter(q=>q!==p&&!G.out[q]&&!G.safe[q]); // who can be chosen, clockwise
+
+const V={ // verbs
+ demo:gs=>()=>{G.demo=gs},undemo(){G.demo=[]},
+ goal:k=>()=>{G.goal=k},
+ table(){G.play=true;G.goal=0;G.refs=true},
+ gather(){G.deck=[...cards];G.deck.forEach(c=>{c.up=false});Object.assign(G,{aside:[],ups:[],hand:none(),pile:none(),out:[],safe:[],show:[],label:'',note:{},turn:-1,sign:''})},
+ stack:k=>()=>stack(stackFor(k,S.n)),
+ aside(){G.aside.push(G.deck.shift())},
+ ups(){const c=G.deck.shift();c.up=true;G.ups.push(c)},
+ deal:p=>()=>{const c=G.deck.shift();c.up=!p;G.hand[p].push(c)},
+ mine(){G.turn=0},
+ draw:p=>()=>{G.turn=p;G.safe[p]=false;G.show=[];G.label='';if(!p)G.note={};const c=G.deck.shift();c.up=!p;G.hand[p].push(c)},
+ play:(p,v)=>()=>{const c=holds(p,v);G.hand[p].splice(G.hand[p].indexOf(c),1);c.up=true;G.pile[p].push(c);G.show=p?[]:[c];G.label='';if(v===4)G.safe[p]=true},
+ // another player's turn: they play the card they drew
+ other:p=>()=>{const v=G.hand[p][1].v,to=open(p),q=to.find(x=>x)??to[0];V.play(p,v)();
+  if(v===1)G.note[p]=q===undefined?'No effect':`${NAMES[q]}<i>: ${WHO[[5,3,2,6,4,7].slice(p-1).concat(0).find(x=>x!==G.hand[q][0].v)]}</i>? No`;
+  if(v===2&&q!==undefined)G.note[p]=`Looks at ${q?NAMES[q]:'you'}`},
+ look(){const c=G.hand[1][0];G.show=[c];G.peek=true;G.label='Only you see this'},
+ rest(){G.show=[];G.peek=false;G.label=''},
+ compare(){G.show=[G.hand[0][0],G.hand[1][0]];G.peek=true;G.label='Only you and Sam see these'},
+ names(){G.names=true;G.show=[]},unname(){G.names=false},
+ out:p=>()=>{V.rest();G.out[p]=true;const c=G.hand[p].pop();c.up=true;G.pile[p].push(c)},
+ discard(){G.show=[];const c=G.hand[1].pop();c.up=true;G.pile[1].push(c);G.note[1]='No effect'},
+ redraw(){G.hand[1].push(G.deck.shift())},
+ two(){G.show=[];for(let i=0;i<2;i++){const c=G.deck.shift();c.up=true;G.hand[0].push(c)}},
+ under(){for(const v of [5,2]){const c=holds(0,v);G.hand[0].splice(G.hand[0].indexOf(c),1);c.up=false;G.deck.push(c)}},
+ trade(){G.show=[];const [a,b]=G.hand;G.hand[0]=b;G.hand[1]=a;b[0].up=true;a[0].up=false},
+ token:p=>()=>{G.coin[G.coin.lastIndexOf(-1)]=p},
+ have:k=>()=>{if(G.coin.filter(p=>p===0).length<k)V.token(0)()}, // at least this many tokens
+ finale(){const e=ENDS[S.n],d=[];const take=(v,to,up)=>{d.push(v);const c=G.deck.shift();c.up=up;to.push(c)};
+  const vs=[e.aside,...(e.ups||[]),...e.pile.flat(),...e.hand.filter(v=>v!==null),0];stack(vs);
+  take(e.aside,G.aside,false);(e.ups||[]).forEach(v=>take(v,G.ups,true));e.pile.forEach((q,p)=>q.forEach(v=>take(v,G.pile[p],true)));e.hand.forEach((v,p)=>v===null?G.out[p]=true:take(v,G.hand[p],!p));G.turn=0},
+ reveal(){G.turn=-1;G.show=[];G.hand.forEach((h,p)=>{h.forEach(c=>{c.up=true})});G.sign='all'},
+ mark(){G.sign='win'},spy(){G.sign='spy'},
+ sign:k=>()=>{G.sign=k}
+};
+const shuffle=t=>[[t,()=>{G.shuf=1}],[t+280,()=>{G.shuf=2}],[t+560,()=>{G.shuf=1}],[t+840,()=>{G.shuf=0}]];
+const dealAll=(t,ms=420)=>Array.from({length:S.n},(_,i)=>[t+i*ms,V.deal((i+1)%S.n)]);
+const setAside=t=>[[t,V.aside],...(S.n===2?[0,1,2].map(i=>[t+200+i*150,V.ups]):[])];
+const NEW=1900; // how long a new round takes to lay out
+const newRound=k=>[[0,V.gather],[430,V.stack(k)],[450,()=>{G.shuf=1}],[700,()=>{G.shuf=0}],...setAside(900),...dealAll(1500,70)];
+const others=(t,gap=S.n>3?330:520)=>Array.from({length:S.n-1},(_,i)=>[[t+i*gap*1.6,V.draw(i+1)],[t+i*gap*1.6+gap*.8,V.other(i+1)]]).flat();
+const late=(tl,t)=>tl.map(([a,f])=>[a+t,f]);
+const from=(tl,...ts)=>tl.map(([t,f],i)=>[ts[i]??t,f]); // the same moves, at other times
+const over=t=>S.n===2?[[t,V.token(0)]]:[]; // with 2 players, knocking Sam out wins the round
+// Every move of the example game. Text and Audio both use these, so their tables always match.
+const M=()=>{const n=S.n;return{
+ goal:[[200,V.goal(1)],[2600,V.goal(2)]],
+ round:[[0,V.goal(0)],[100,V.demo([{v:5},{v:8},{v:3}])],[2200,V.demo([{v:5},{v:8,l:'Highest wins',w:1},{v:3}])],[4600,V.demo([{v:5,l:'Out',o:1},{v:3,l:'Last one left wins',w:1},{v:8,l:'Out',o:1}])]],
+ cards:[[0,V.demo(WHO.map((_,v)=>({v,l:'×'+COUNT[v]})))]],
+ shuffle:[[0,V.undemo],[100,V.table],[600,V.stack(0)],...shuffle(1500)],
+ aside:setAside(300),
+ deal:dealAll(300),
+ first:[[300,V.mine]],
+ draw:[[0,V.draw(0)]],
+ priest:[[0,V.play(0,2)]],
+ look:[[0,V.look]],
+ next:[[0,V.rest],...others(1500)],
+ guard:[[0,V.draw(0)],[1100,V.play(0,1)]],
+ name:[[0,V.names]],
+ named:[[0,V.unname],[200,V.look]],
+ out:[[300,V.out(1)],...over(2200)],
+ handmaid:[...newRound(1),[NEW+200,V.draw(0)],[NEW+1200,V.play(0,4)],[NEW+3000,V.rest]],
+ blocked:others(300),
+ bdraw:[[200,V.draw(0)]],
+ baron:[[0,V.play(0,3)],[1300,V.compare],[3700,V.out(1)],...over(4600)],
+ prince:[...newRound(2),[NEW+200,V.draw(0)],[NEW+1200,V.play(0,5)],[NEW+3300,V.discard],[NEW+4500,V.redraw]],
+ princess:[...others(0),[others(0).at(-1)[0]+500,V.draw(0)]],
+ see:[[0,V.play(0,2)],[1200,V.look]],
+ cdraw:[[0,V.rest],...others(100),[others(100).at(-1)[0]+500,V.draw(0)]],
+ choice:[[0,V.play(0,5)],[1500,V.out(1)],...over(2500)],
+ chancellor:[...newRound(3),[NEW+200,V.draw(0)],[NEW+1200,V.play(0,6)],[NEW+2800,V.two],[NEW+5000,V.under]],
+ king:[...others(0),[others(0).at(-1)[0]+500,V.draw(0)],[others(0).at(-1)[0]+1500,V.play(0,7)],[others(0).at(-1)[0]+3200,V.trade]],
+ kdraw:[...others(0),[others(0).at(-1)[0]+500,V.draw(0)]],
+ countess:[[0,V.play(0,8)],[1900,V.rest]],
+ end:[[0,V.gather],[500,V.finale],[1700,V.draw(0)]],
+ spyplay:[[0,V.play(0,0)],[1700,V.rest]],
+ reveal:[[200,V.reveal],[1500,V.mark],[1900,V.token(0)]],
+ spy:[[300,V.spy],[2300,V.token(0)]],
+ again:[[300,V.gather],...shuffle(900),[2000,V.stack(0)],...setAside(2100),...dealAll(2800,180),[4000,V.mine]],
+ win:[[0,V.sign('champ')],...Array.from({length:NEED[n]},(_,i)=>[400+i*420,V.have(i+1)]),[500+NEED[n]*420,V.sign('done')]]
+}};
+
+let live=false; // false while silently replaying
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const cx=W/2,n=S.n,o=n-1,big=G.show.length>0||G.demo.length>0;
+ stage.classList.toggle('dim',big||G.names||G.sign==='champ'||G.sign==='done');
+ const put=(c,x,y,w,r,z,up,op=1)=>{const e=c.el,h=hot.includes(c);if(up&&!c.ref)face(c);e.style.transform=`translate(${x-100}px,${y-140}px) rotate(${r}deg) scale(${w/200})`;e.style.zIndex=h&&!stage.classList.contains('quiet')?860+z%100:z;e.style.opacity=op;e.classList.toggle('up',!!up);e.classList.toggle('hot',h);
+  if(h){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',G.deck.includes(c)?'Deck':G.hand[1].includes(c)?'Sam’s card':WHO[c.v])}else['tabindex','role','aria-label'].forEach(a=>e.removeAttribute(a))};
+ const coinAt=(i,x,y,w,op=1,z=30)=>{coins[i].style.transform=`translate(${x-26}px,${y-26}px) scale(${w/52})`;coins[i].style.opacity=op;coins[i].style.zIndex=z};
+ const home=S.view==='home';$('#env').hidden=!home;$('#names').hidden=!G.names;
+ if(home){ // a sealed letter, with the court rising out of it
+  const w=Math.min(W*.9,H*1.02,520),h=w*.625,w1=w*.27,ey=H-h-6,e=$('#env');e.style.cssText=`left:${cx-w/2}px;top:${ey}px;width:${w}px`;
+  const fan=[0,4,2,9,7,5,1];
+  cards.forEach((c,i)=>{const k=fan.indexOf(i);if(k<0)return put(c,cx,H+w,w1,0,0,0,0);c.v=i;const a=k-3;put(c,cx+a*w*.124,ey+h*.13+a*a*w*.0135,w1,a*7,20-Math.abs(a),1)});
+  [...spare,...refs].forEach(c=>put(c,cx,H+w,40,0,0,0,0));coins.forEach((_,i)=>coinAt(i,cx,H+200,30,0));seats.forEach(e=>e.style.opacity=0);$('#tags').innerHTML='';return}
+ // other players on top, in one row or two; your cards at the bottom; the deck between
+ const rows=o>3&&W<760?2:1,per=Math.ceil(o/rows),cW=Math.min(W/per,rows>1?230:260),ow=Math.min(cW*.36,H*(rows>1?.088:.13),78),oh=ow*1.4,rowH=19+oh+12,oppH=6+rows*rowH;
+ const mw=Math.min(W*.27,H*(rows>1?.27:.305)/1.4,128),mh=mw*1.4,my=H-52-mh/2,midTop=oppH,midH=my-mh/2-midTop,dw=Math.max(26,Math.min(62,(midH-30)/1.4)),dy=midTop+(midH-20)/2,bl=Math.min(W-28,640),L=cx-bl/2;
+ const started=G.play,dx=started?L+bl*.1+4:cx,dY=started?dy:H*.45,dW=started?dw:dw*1.5,N=G.deck.length,hide=!started;
+ G.deck.forEach((c,i)=>{const d=Math.min(N-1-i,20)*.5,s=G.shuf?(i%2?1:-1)*(G.shuf===1?dW*.7:dW*.08):0;put(c,dx+s,dY-d,dW,G.shuf===1?(i%2?7:-7):0,100-i,0,hide?0:1)});
+ const ax=L+bl*(n===2?.3:.38);
+ G.aside.forEach(c=>put(c,ax,dy,dw,n===2?0:-6,60,0));
+ G.ups.forEach((c,i)=>put(c,ax+dw*1.02+i*Math.min(dw*.55,bl*.075),dy,dw,0,61+i,1));
+ if(started){const y=dy+dw*.7+4;tags.push([N?'Deck':'Deck: empty',N?dx:Math.max(dx,50),y]);if(G.aside.length)tags.push([n===2?'Set aside':'Set aside',G.ups.length?ax+dw*.8:ax,y])}
+ // tokens: a pile on the table, and a row beside each name
+ const left=G.coin.map((p,i)=>p<0?i:-1).filter(i=>i>=0),cr=Math.min(26,dw*.5),tx=L+bl*.88;
+ if(G.goal){const T=NEED[n],w=Math.min(46,W/(T+2));coins.forEach((_,i)=>{const win=G.goal>1&&i<T;win?coinAt(i,cx+(i-(T-1)/2)*(w+6),H*.68,w,1,40):coinAt(i,cx+[-1.5,-.5,.5,1.5,-1,0,1,-.5,.5,-1,1,0,0][i]*48,H*.34+[2,2,2,2,1,1,1,0,0,2.7,2.7,2.7,-1][i]*34-20,46,1,30+i)});if(G.goal>1)tags.push([`First to ${T} wins`,cx,H*.68+w*.5+10,'n good'])}
+ else{left.forEach((i,k)=>coinAt(i,tx+((k%4)-1.5)*cr*.8,dy-8+((k>>2)-1)*cr*.7+(k%2)*3,cr,started?1:0,30+k));if(started&&left.length)tags.push(['Tokens',tx,dy+dw*.7+4])}
+ const mineN=G.coin.filter(p=>p===0).length;let mk0=0;const champ=G.sign==='champ'||G.sign==='done';
+ G.coin.forEach((p,i)=>{if(p===0){const w=champ?Math.min(44,W/9):22,k=mk0++;champ?coinAt(i,cx+(k-(mineN-1)/2)*(w+4),dy+4,w,1,900):coinAt(i,cx+38+k*19,H-37,w,1,40+k)}});
+ for(let p=0;p<6;p++){const e=seats[p],on=p<n&&started,q=p-1,r=p?q/per|0:0,inRow=r<rows-1?per:o-per*(rows-1),X=p?cx+(q%per-(inRow-1)/2)*cW:cx,top=6+r*rowH;
+  e.style.opacity=on?1:0;stage.classList.toggle('tight',cW<150);e.classList.toggle('on',G.turn===p&&!G.out[p]);e.classList.toggle('me',!p);e.classList.toggle('gone',!!G.out[p]);
+  const y=p?top+19+oh/2:my,hw=p?ow:mw,hx=p?X-cW/2+ow/2+15:0,pw=p?ow*.84:mw*.66,k=G.pile[p].length;
+  e.style.transform=p?`translate(${X-cW/2+13}px,${top-1}px)`:`translate(${cx}px,${H-48}px)`;
+  const txt=NAMES[p]+(G.out[p]?', out':'');if(e.textContent!==txt)e.textContent=txt;
+  // played cards: spread out beside the hand
+  const px=p?hx+ow/2+7+pw/2:L+pw/2,room=p?cW-ow-26-pw:bl*.34-pw,st=k>1?Math.min(pw*.6,room/(k-1)):0,py=p?y:my+(mh-pw*1.4)/2;
+  G.pile[p].forEach((c,i)=>put(c,px+i*st,py,pw,0,150+i,1));
+  const h=G.hand[p],hl=p?0:L+bl*.36,hr=p?0:L+bl,hs=p?ow*.5:Math.min(mw+8,h.length>1?(hr-hl-mw)/(h.length-1):0);
+  h.forEach((c,i)=>{const x=p?hx+i*hs:(hl+hr)/2+(i-(h.length-1)/2)*hs;put(c,x,y,hw,0,180+i,c.up)});
+  // the reference card tucks behind the hand, and shows its broken seal once you're out
+  const rc=refs[p],rx=p?hx:L+bl*.36+(bl*.64-mw)/2-mw*.18+mw/2;
+  rc.ref=1;p<n&&(G.refs||started)?put(rc,G.out[p]||!p&&!h.length||p&&!h.length?rx:rx-hw*.13,G.out[p]?y:p?y:y-hw*.1,hw*(p?1:.92),G.out[p]?0:-9,p?20:19,!G.out[p]):put(rc,cx,H*.4,mw,0,0,1,0);
+  if(on&&G.safe[p]){const ry=p?y:my;tags.push([shield,p?hx+ow*.42:(hl+hr)/2+mw*.52,ry-hw*.62,'sh'],['Protected',p?hx+ow*.5+2:(hl+hr)/2,p?y+oh/2-9:my+mh/2-24,'n good'+(p?' s':'')])}
+  if(on&&G.note[p])tags.push([G.note[p],p?X:cx,p?y+oh/2-13:my-mh/2-10,'n s']);
+  if(on&&G.sign){const at=(t,k)=>tags.push([t,p?hx+(p?ow*.5:0):(hl+hr)/2,p?y+oh/2-9:my-mh/2-30,k]);
+   if(G.sign==='win'&&!p)at('Highest: 1 token','b');
+   if(G.sign==='spy'&&!p){at('Only Spy still in: 1 token','b')}}
+ }
+ // cards being talked about, large in the middle
+ G.show.forEach((c,i)=>{const m=G.show.length,w=Math.min(W*(m>1?.38:.46),H*.44/1.4*1.0+20,210),y=H*.42;put(c,cx+(i-(m-1)/2)*(w+16),y,w,0,900+i,1);if(m>1)tags.push([i?'Sam':'You',cx+(i-(m-1)/2)*(w+16),y-w*.7-32,'n'])
+  if(!i&&G.label)tags.push([G.label,cx,y+w*.7+10,'n good'])});
+ // examples
+ {const D=G.demo,ten=D.length>5,w=ten?Math.min(W*.172,H*.24,150):Math.min(W*.29,H*.34,190),used=new Set();
+  D.forEach((g,i)=>{const c=spare[g.v],row=ten?i/5|0:0,x=ten?cx+(i%5-2)*(w+6):cx+(i-(D.length-1)/2)*(w+10),y=ten?H*.27+row*(w*1.4+34):H*.42;c.v=g.v;used.add(c);put(c,x,y,w,0,900+i,1,g.o?.3:1);if(g.l)tags.push([g.l,x,y+w*.7+(ten?3:10),g.w?'n good':ten?'t':'n'])});
+  spare.forEach(c=>{if(!used.has(c))put(c,cx,H*.42,40,0,0,1,0)})}
+ if(G.sign==='done')tags.push(['You win!',cx,midTop-Math.min(60,midTop*.5),'b big f']);
+ $('#tags').innerHTML=tags.map(([t,x,y,k])=>`<div class="tag ${k||''}" style="left:${x}px;top:${y}px">${t}</div>`).join('');
+ // keep labels on screen
+ $('#tags').querySelectorAll('.tag.n,.tag.b').forEach(e=>{const w=e.offsetWidth/2+6,x=parseFloat(e.style.left);e.style.left=Math.max(w,Math.min(W-w,x))+'px'});
+}
+const shield=`<svg viewBox="0 0 48 54" aria-hidden="true">${pt('M24 4q14 6 20 5v18q-2 16-20 23Q6 43 4 27V9q6 1 20-5Z','#ffcd45',4)}${heart(24,25,.45,'#d63a4e',3)}</svg>`;
+$('#names').innerHTML=`<p>Sam has…</p><div>${WHO.map((w,v)=>`<button data-name="${v}">${front(v).replace('0 0 200 280','0 0 200 206')}<span>${w}</span></button>`).join('')}</div>`;
+
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+const PACE=[49,322]; // ms for each letter, and for each pause: how fast the recorded voice speaks
+// Why a pick is wrong, by the character tapped. Nothing means it is right.
+const whyName=v=>v===3?'':v===1?'guard':'name',whyChoice=v=>v===5?'':'no',whyCountess=v=>v===8?'':'no',whyEnd=v=>v===0?'':'no';
+/* ================= TEXT: you play the cards =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const m=M(),n=S.n,two=n===2;return[
+{c:0,t:'goal',h:'Win rounds to collect favor tokens',p:`With ${n} players, the first to ${NEED[n]} tokens wins the game.`,on:m.goal},
+{c:0,t:'round',h:'Win a round with the highest card, or by being the last one left',p:'Everyone holds one secret card. The highest wins when the deck runs out.',on:m.round},
+{c:0,t:'cards',h:'10 characters, numbered 0 to 9',p:'Each one does something when you play it. No need to learn them now: your reference card lists them all.',on:m.cards,btn:'Set up the game'},
+{c:1,t:'shuffle',h:'Give out reference cards, then shuffle the 21 character cards',p:'Put the deck facedown in the middle, beside the favor tokens.',on:m.shuffle},
+{c:1,t:'aside',h:two?'Set 1 card aside facedown, and 3 more faceup':'Set the top card aside, facedown',p:'Nobody looks at the facedown one, so nobody can be sure which cards are left.',on:m.aside},
+{c:1,t:'deal',h:'Deal 1 card to each player',p:'Look at yours, but keep it secret.',on:m.deal},
+{c:1,t:'first ready',h:'Whoever last wrote a letter by hand goes first',on:m.first,btn:'Take a turn'},
+{c:2,t:'draw',h:'On your turn, draw 1 card',p:'Then play 1 of your 2 cards, do what it says, and keep the other.',tap:'deck',todo:'Tap the deck',tl:m.draw},
+{c:2,t:'priest',h:'Play the Priest, to look at another player’s card',tap:2,todo:'Tap the Priest',tl:[...m.priest,[1500,V.rest]]},
+{c:2,t:'priest',h:'Choose whose card to look at',tap:'sam',todo:'Tap Sam’s card',tl:m.look},
+{c:2,t:'next',h:`Sam has a Baron. Now ${two?'Sam takes a turn':'everyone else takes a turn'}`,p:'Played cards stay faceup in front of you, spread out so everyone can see them.',on:late(m.next,900)},
+{c:2,t:'guard',h:'Play the Guard, and name another player’s card',p:'Any character except Guard. If they have it, they’re out. If not, nothing happens.',on:m.guard.slice(0,1),tap:1,todo:'Tap the Guard',tl:from(m.guard.slice(1),0)},
+{c:2,t:'guard',h:'You choose Sam. Which character do you name?',on:m.name,tap:'name',why:whyName,todo:'Tap a character',also:{guard:'You can’t name Guard. Pick another character.',name:'Sam doesn’t have that one, so nothing would happen. What did the Priest show you?'},hint:'You saw Sam’s card, and Sam hasn’t played it. Name the Baron.',tl:m.named},
+{c:2,t:'out',h:`You’re right, so Sam is out${two?'. You win the round':' until the next round'}`,p:`The card goes faceup, and the reference card flips to the broken seal. ${two?'With 2 players, only you are left.':'No more turns, and nobody can choose Sam.'}`,on:late(m.out,500),btn:'Try another round'},
+{c:3,t:'handmaid',h:'A new round. The Handmaid protects you',p:'Other players can’t choose you until your next turn starts.',on:m.handmaid},
+{c:3,t:'blocked',h:two?'Sam’s Guard has nobody to choose, so it does nothing':'Sam plays a Guard, but has to choose somebody else',p:two?'':'If every other player was protected, the Guard would do nothing.',on:m.blocked},
+{c:3,t:'baron',h:'The Baron compares cards. The lower one is out',p:'You and another player secretly compare the cards you have left, not the Baron itself.',on:m.bdraw,tap:3,todo:'Tap the Baron',tl:m.baron.slice(0,2)},
+{c:3,t:'baron',h:`King beats Prince, so Sam is out${two?'. You win the round':''}`,p:'If you tie, nobody is out.',on:from(m.baron.slice(2),900,1700),btn:'Try another round'},
+{c:4,t:'prince',h:'The Prince makes any player discard and draw a new card',p:'Sam’s Handmaid does nothing, because it wasn’t played. You can choose yourself, and must if everyone else is protected.',on:m.prince},
+{c:4,t:'princess',h:'If you ever play or discard the Princess, you’re out',p:'Your Priest shows you that Sam has her. She’s the highest card.',on:[...m.princess,...late(m.see,m.princess.at(-1)[0]+800)]},
+{c:4,t:'choice',h:'Sam has the Princess. Which card do you play on Sam?',on:m.cdraw,tap:'hand',why:whyChoice,todo:'Tap one of your cards',also:{no:'You’d compare your Prince with the Princess. Yours is lower, so you’d be the one who’s out.'},hint:'Which card makes Sam discard the Princess?',tl:m.choice},
+{c:4,t:'chancellor',h:'The Chancellor draws 2 cards. Keep 1 of your 3',p:'You keep the King, the highest. The other two go under the deck, in secret.',on:m.chancellor},
+{c:4,t:'king',h:'The King trades cards with another player',p:'You give Sam a Guard, and get the Countess.',on:m.king},
+{c:4,t:'countess',h:'With the King or a Prince, you have to play the Countess',p:'She does nothing. Which card do you play now?',on:m.kdraw,tap:'hand',why:whyCountess,todo:'Tap one of your cards',also:{no:'Not while you have the Countess. With a Prince or the King, she’s the one you have to play.'},hint:'Tap the Countess.',tl:m.countess},
+{c:5,t:'end',h:'You draw the last card. Which one do you play?',p:'When a turn ends with an empty deck, the highest card wins the round.',on:m.end,tap:'hand',why:whyEnd,todo:'Tap one of your cards',also:{no:'Then you’d be left with the Spy. It’s worth 0, so you’d lose the round.'},hint:'Keep your highest card. Play the other one.',tl:m.spyplay},
+{c:5,t:'reveal',h:'The highest card wins 1 favor token',p:'Everyone still in shows their card. If players tie, they all get a token.',on:m.reveal},
+{c:5,t:'spy',h:'The only Spy still in earns 1 more token',p:'You played one, and nobody else who’s still in has. You’d get it even if you lost the round.',on:m.spy},
+{c:5,t:'again',h:'Shuffle all 21 cards and set up again',p:'Whoever won the round goes first.',on:m.again},
+{c:5,t:'win',h:`The first to ${NEED[n]} tokens wins the game`,on:m.win,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. Times are ms into the line; at() finds when a phrase is said.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const at=(k,phrase)=>{const s=SAY(S.n)[k],i=s.indexOf(phrase);if(i<0)throw new Error(`"${phrase}" is not in ${k}`);const b=s.slice(0,i);return Math.round(PACE[0]*b.length+PACE[1]*(b.match(/[,.!?]/g)||[]).length)};
+const AUDIO=()=>{const m=M(),two=S.n===2,or=(play,auto)=>S.hands?play:auto;return[
+{c:0,t:'goal',s:'goal',a:from(m.goal,at('goal','to collect'),at('goal','the first'))},
+{c:0,t:'round',s:'round',a:from(m.round,0,100,at('round','the highest'),at('round','or by being'))},
+{c:0,t:'cards',s:'cards',a:m.cards},
+{c:1,t:'shuffle',s:'shuffle',a:[[0,V.undemo],[300,V.table],[1100,V.stack(0)],...shuffle(at('shuffle','shuffle')-100)]},
+{c:1,t:'aside',s:'aside',a:from(m.aside,400,...(two?[0,1,2].map(i=>at('aside','three more')+i*350):[]))},
+{c:1,t:'deal',s:'deal',a:m.deal},
+{c:1,t:'first',s:'first',a:m.first},
+{c:1,t:'ready',s:'ready',wait:'We’re ready'},
+...or([
+{c:2,t:'draw',s:'askDraw',tap:'deck',todo:'Tap the deck',r:'yesDraw',tl:m.draw},
+{c:2,t:'priest',s:'askPriest',tap:2,todo:'Tap the Priest',tl:[...m.priest,[1500,V.rest]]},
+{c:2,t:'priest',s:'askSam',tap:'sam',todo:'Tap Sam’s card',r:'yesSam',tl:m.look}
+],[
+{c:2,t:'draw',s:'draw',a:from(m.draw,at('draw','draw one'))},
+{c:2,t:'priest',s:'priest',a:[[at('priest','you play'),V.play(0,2)],[at('priest','secretly'),V.look]]}
+]),
+{c:2,t:'next',s:'next',a:[[100,V.rest],...others(at('next','Then')-200)]},
+...or([
+{c:2,t:'guard',s:'askGuard',a:from(m.guard.slice(0,1),200),tap:1,todo:'Tap the Guard',tl:from(m.guard.slice(1),0)},
+{c:2,t:'guard',s:'askName',a:m.name,tap:'name',why:whyName,todo:'Tap a character',also:{guard:'noGuard',name:'noName'},hint:'hintName',r:'yesName',tl:m.named}
+],[
+{c:2,t:'guard',s:'guard',a:[[100,V.draw(0)],[at('guard','you play'),V.play(0,1)],[at('guard','You name')+300,V.look]]}
+]),
+{c:2,t:'out',s:'out',a:from(m.out,300,at('out',two?'so you win':'.'))},
+{c:3,t:'handmaid',s:'handmaid',a:(k=>[...newRound(1),[NEW+100,V.draw(0)],[Math.max(NEW+800,at('handmaid','You play')),V.play(0,4)],[k,V.rest]])(at('handmaid','until')+300)},
+{c:3,t:'blocked',s:'blocked',a:others(300)},
+or({c:3,t:'baron',s:'askBaron',a:m.bdraw,tap:3,todo:'Tap the Baron',r:'yesBaron',tl:from(m.baron,0,700,at('yesBaron','so Sam')+900,at('yesBaron',two?'And that':'If'))},
+ {c:3,t:'baron',s:'baron',a:[[0,V.draw(0)],[at('baron','you play')+300,V.play(0,3)],[at('baron','compare'),V.compare],...from(m.baron.slice(2),at('baron','so Sam'),at('baron',two?'And that':'If'))]}),
+{c:4,t:'prince',s:'prince',a:[...newRound(2),[NEW,V.draw(0)],[NEW+700,V.play(0,5)],[at('prince','They discard'),V.discard],[at('prince','and draw')+300,V.redraw]]},
+{c:4,t:'princess',s:'princess',a:(e=>[...m.princess,...from(late(m.see,0),e+800,e+1900)])(m.princess.at(-1)[0])},
+or({c:4,t:'choice',s:'askChoice',a:m.cdraw,tap:'hand',why:whyChoice,todo:'Tap one of your cards',also:{no:'noChoice'},hint:'hintChoice',r:'yesChoice',tl:from(m.choice,0,1500,at('yesChoice',two?'You win':'.'))},
+ {c:4,t:'choice',s:'choice',a:[...m.cdraw,...from(m.choice,Math.max(at('choice','So play'),m.cdraw.at(-1)[0]+900),at('choice','Sam has')+500,at('choice',two?'You win':'.'))]}),
+{c:4,t:'chancellor',s:'chancellor',a:[...newRound(3),[NEW,V.draw(0)],[NEW+700,V.play(0,6)],[at('chancellor','and draw')+500,V.two],[at('chancellor','put the other')+100,V.under]].sort((a,b)=>a[0]-b[0])},
+{c:4,t:'king',s:'king',a:(e=>[...others(0),[e+400,V.draw(0)],[e+1100,V.play(0,7)],[Math.max(e+2600,at('king','You give')),V.trade]])(others(0).at(-1)[0])},
+or({c:4,t:'countess',s:'askCountess',a:m.kdraw,tap:'hand',why:whyCountess,todo:'Tap one of your cards',also:{no:'noCountess'},hint:'noCountess',r:'yesCountess',tl:m.countess},
+ {c:4,t:'countess',s:'countess',a:[...m.kdraw,...from(m.countess,at('countess','you have to')+400,at('countess','You’re allowed'))]}),
+or({c:5,t:'end',s:'askEnd',a:from(m.end,0,500,at('askEnd','you draw')),tap:'hand',why:whyEnd,todo:'Tap one of your cards',also:{no:'noEnd'},hint:'hintEnd',r:'yesEnd',tl:m.spyplay},
+ {c:5,t:'end',s:'end',a:[...from(m.end,0,500,at('end','you draw')),...from(m.spyplay,at('end','so play'),at('end','and keep')+600)]}),
+{c:5,t:'reveal',s:'reveal',a:from(m.reveal,at('reveal','shows')-300,at('reveal','The highest'),at('reveal','wins a')+400)},
+{c:5,t:'spy',s:'spy',a:from(m.spy,at('spy','If you’re'),at('spy','you get'))},
+{c:5,t:'again',s:'again',a:m.again},
+{c:5,t:'win',s:'win',a:m.win}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[])}
+ live=true;
+}
+const caption=k=>{const e=$('#cap'),t=SAY(S.n)[k];e.textContent=t;e.classList.toggle('long',t.length>140)}; // long lines are set smaller, to clear the controls
+const asks=b=>b.tap!==undefined;
+const calm=()=>stage.classList.remove('pick','quiet');
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];ready=false;misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;calm();$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(asks(b))later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  caption(b.s);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(asks(b)){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (why) shows no hint of the answer
+function offer(b){hot=b.tap==='name'?[]:b.tap==='hand'?[...G.hand[0]]:b.tap==='deck'?G.deck.slice(0,1):b.tap==='sam'?[...G.hand[1]]:[holds(0,b.tap)];
+ ready=true;stage.classList.add(b.why?'quiet':'pick');layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];calm();if(b.r)caption(b.r);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0||asks(F[S.i])&&ready;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0,ready=false; // ready: the learner may answer
+function wrong(text){if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();caption(text);$('#cap').classList.add('wrong');speak(SAY(S.n)[text],()=>{})}
+function tapped(c){if(hot.includes(c))answer(c.v)}
+function answer(v){
+ if(S.view!=='learn'||!ready)return;const b=F[S.i],no=b.why?.(v);
+ if(no)return wrong(misses++?b.hint:b.also[no]);
+ ready=false;done(b)}
+function done(b){
+ if(S.mode==='audio'){$('#cap').classList.remove('wrong');return moved(b)}
+ hot=[];calm();$('.todo')?.replaceChildren();layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Give everyone a reference card','Shuffle the 21 character cards','Set 1 card aside, facedown, without looking',...(S.n===2?['Set 3 more aside, faceup']:[]),'Deal 1 card to each player','Put the deck and the 13 favor tokens in the middle','Whoever last wrote a letter by hand goes first'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];calm();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Love Letter</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the 21-card edition. If your box differs, follow your box</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players"><span>How many players?</span>${[2,3,4,5,6].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${asks(b)?`<div class="todo" role="status">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const again=done===true;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${again?'You’re ready to play':'Card guide'}</h2><button class="pill" data-close>Close</button></div>
+ <h2>On your turn</h2><table><tbody>${[
+ ['Draw 1','Take the top card of the deck, so you have 2.'],['Play 1','Put it faceup in front of you and do what it says. Keep the other one secret.'],['Out','Put your card faceup without doing what it says, and flip your reference card. You skip turns and can’t be chosen until the next round.'],['Round ends','When a turn ends with an empty deck, or when only 1 player is left. The highest card, or the last player, wins 1 token.'],['Game ends','2 players: 6 tokens. 3 players: 5. 4 players: 4. 5 or 6 players: 3.']
+ ].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>The 21 cards</h2><div class="kinds">${[
+ 'No effect when you play it. When the round ends, if you’re the only player still in who played or discarded a Spy, you get 1 token.',
+ 'Choose another player and name any character except Guard. If they have it, they’re out.',
+ 'Choose another player and secretly look at their card.',
+ 'Choose another player. You both secretly compare the cards you have left. The lower one is out. If you tie, nobody is.',
+ 'Until your next turn starts, other players can’t choose you.',
+ 'Choose any player, even yourself. They discard their card faceup, without its effect, and draw a new one.',
+ 'Draw 2 cards. Keep 1 of your 3, and secretly put the other 2 under the deck in any order.',
+ 'Choose another player and trade cards with them.',
+ 'No effect. You have to play her if your other card is the King or a Prince. You can also play her at any other time.',
+ 'If you play or discard her for any reason, you’re out.'
+ ].map((t,v)=>`<div class="kind">${front(v)}<div><b>${v} ${WHO[v]}, ${COUNT[v]} ${COUNT[v]>1?'cards':'card'}</b><br>${t}</div></div>`).join('')}</div>
+ <h2>Questions that come up</h2><dl>${[
+ ['Do I have to tell the truth when a Guard names my card?','Yes. If you have that card, say so. You’re out.'],
+ ['Can a Guard name Spy?','Yes. Any character except Guard.'],
+ ['What if every other player is protected by a Handmaid?','A Guard, Priest, Baron or King does nothing. A Prince has to be used on yourself.'],
+ ['Does a discarded card do what it says?','No, with two exceptions: discarding the Princess puts you out, and a discarded Spy still counts at the end of the round.'],
+ ['What if a Prince makes someone discard the Princess?','They’re out, and they don’t draw a new card.'],
+ ['What if a Prince is played and the deck is empty?','That player draws the card that was set aside facedown.'],
+ ['What if a Chancellor is played and the deck is nearly empty?','With 1 card left, draw it and put 1 card back. With none left, it does nothing.'],
+ ['Do I say why I played the Countess?','No. Don’t show your other card. Nobody should know if you had to.'],
+ ['Does the Princess force me to play the Countess?','No. Only the King or a Prince does. If you have both, though, playing the Princess would put you out.'],
+ ['I drew a King with the Chancellor while holding the Countess. Do I have to play her?','No. That rule is only for choosing the card you play on your turn.'],
+ ['Does my Spy count if I’m out, or if it’s still in my hand?','No. You need to be still in, and to have played or discarded it.'],
+ ['What if I played both Spies, or I win the round too?','Both Spies still earn only 1 token. If you also win the round, you get 2 tokens in all. The Spy’s token alone isn’t a round win.'],
+ ['What if we tie for the highest card?','Every tied player gets a token. Pick one of them at random to go first next round.'],
+ ['What if two players reach the target together?','They both win the game.'],
+ ['Our box has 16 cards, or different numbers','That’s an older edition, for 2 to 4 players. It has no Spy or Chancellor, and one Guard fewer. Numbers, ties and tokens to win can differ too, so follow your box. To play that version with 21 cards, take out both Spies, both Chancellors and 1 Guard.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl><p class="fine">Follows Z-Man Games’ English rulebook (© 2025) for the 21-card edition, for 2 to 6 players. If your box says something different, follow your box. Unofficial, with original artwork.</p></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.name)answer(+d.name);
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "Rummikub",
+  "aka": ["Rummy tiles"],
+  "hook": "Make runs and groups, rearrange the table, and empty your rack.",
+  "players": [2,3,4],
+  "minutes": 60,
+  "level": 1,
+  "kinds": ["Tiles","Family"],
+  "added": "2026-12-23"
+}

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Flip 7</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the card game Flip 7. Cards are dealt, bust and score themselves on a teal table as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. For 3 or more players, with a card guide and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#0b7480;--ink:#14213d;--paper:#fff;--soft:#46526b;--go:#c8371f;--goh:#a52a15;--sun:#ffb81c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:Righteous,"Arial Black","Avenir Next",system-ui,sans-serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{color:#fff;width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#ffffff26}.ico svg{width:25px}
+.seg{color:var(--ink);display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#ffffff40;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--sun);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:var(--sun)}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-25px 0 auto;height:26px;background:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2226%22%3E%3Ccircle%20cx=%220%22%20cy=%2227%22%20r=%2224.0%22%20fill=%22%23ffb81c%22%20stroke=%22%2314213d%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%220%22%20cy=%2227%22%20r=%2217.3%22%20fill=%22%23fff4d6%22%20stroke=%22%2314213d%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%220%22%20cy=%2227%22%20r=%2210.6%22%20fill=%22%23e2574c%22%20stroke=%22%2314213d%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%2296%22%20cy=%2227%22%20r=%2224.0%22%20fill=%22%23ffb81c%22%20stroke=%22%2314213d%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%2296%22%20cy=%2227%22%20r=%2217.3%22%20fill=%22%23fff4d6%22%20stroke=%22%2314213d%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%2296%22%20cy=%2227%22%20r=%2210.6%22%20fill=%22%23e2574c%22%20stroke=%22%2314213d%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%2248%22%20cy=%2227%22%20r=%2224.0%22%20fill=%22%23e2574c%22%20stroke=%22%2314213d%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%2248%22%20cy=%2227%22%20r=%2217.3%22%20fill=%22%23fff4d6%22%20stroke=%22%2314213d%22%20stroke-width=%223%22/%3E%3Ccircle%20cx=%2248%22%20cy=%2227%22%20r=%2210.6%22%20fill=%22%23ffb81c%22%20stroke=%22%2314213d%22%20stroke-width=%223%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(19px,5.2vw,30px);line-height:1.14;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}.go.hit{background:var(--sun);color:var(--ink)}.go.hit:hover{background:#f0a500}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* cards: drawn at 200x280 and scaled */
+.card{position:absolute;left:0;top:0;width:200px;height:280px;transition:transform .5s cubic-bezier(.3,.85,.3,1),opacity .35s;perspective:900px;border-radius:17px}
+.now .card,.now .seat{transition:none}.now .in{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 5px var(--ink)}
+.bk{background:var(--backart) 0 0/100% 100%;transform:rotateY(180deg)}
+.fr{display:block;width:200px;height:280px}.fr text{font-family:Righteous,"Arial Black",system-ui,sans-serif}.fr .big{fill:#fff;stroke:#14213d;stroke-width:15;stroke-linejoin:round;paint-order:stroke}
+.hot{cursor:pointer}
+.hot::after{content:"";position:absolute;inset:-9px;border:11px solid var(--go);border-radius:25px;animation:ring 1.1s infinite alternate}
+.quiet .hot::after,.whole .hot::after{display:none}
+@keyframes ring{to{opacity:.25;inset:-15px}}
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.pick #veil{opacity:.66}.dim #veil{opacity:.9}
+.pick .hot::before{content:"";position:absolute;inset:-60px}#sheet td{vertical-align:middle}
+.dup .in::after{content:"";position:absolute;inset:-13px;border:14px solid #ff4b2e;border-radius:28px}
+.seat{position:absolute;left:0;top:0;transition:opacity .4s;width:184px;margin-left:-92px;font-weight:700;font-size:14px;line-height:19px;z-index:15;text-align:center;color:#fff;white-space:nowrap}
+.seat.on{color:var(--sun)}.seat.on::before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid var(--sun);border-right:0;margin-right:4px}
+.seat.bust{color:#ffd9d0}.seat.me{width:300px;margin-left:-150px;font-size:16px;line-height:24px}
+.seat.me.sum{font-size:20px;color:var(--ink);background:var(--sun);border-radius:14px;z-index:700}
+#spots button{position:absolute;min-height:0;border:3px solid #fff;border-radius:12px;z-index:870}#spots button:hover{background:#ffffff26}
+.sun{position:absolute;left:50%;top:50%;width:1400px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none}
+@keyframes pop{from{transform:translate(-50%,0) scale(0)}}
+.tag{color:#fff;position:absolute;transform:translate(-50%,0);font-size:14px;line-height:1.25;font-weight:700;white-space:nowrap;z-index:700;pointer-events:none;text-align:center}
+.tag.l{transform:translate(-100%,-50%);text-align:right}.tag.r{transform:translate(0,-50%);text-align:left}
+.tag.n{background:var(--ink);color:#fff;border-radius:14px;padding:3px 10px;z-index:960}
+.tag.b{background:var(--go);color:#fff;border:3px solid var(--ink);font-size:17px;border-radius:16px;padding:2px 11px;z-index:850;animation:pop .35s}
+.tag.big{font-size:28px;font-weight:400;padding:4px 20px;border-radius:24px}
+.tag svg{width:58px;display:block}
+.tag.good{background:var(--sun);color:var(--ink)}
+#sheet{position:absolute;left:50%;transform:translateX(-50%);top:18%;width:min(94%,560px);background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:6px 10px;z-index:910;animation:rise .35s}#sheet.tight{padding:6px 4px}
+@keyframes rise{from{transform:translate(-50%,40px);opacity:0}}
+#sheet table{font-size:14px;table-layout:fixed}#sheet td,#sheet th{padding:0 2px;height:27px;text-align:center;border:0}#sheet td:first-child,#sheet th:first-child{text-align:left;width:4.6em}#sheet.tight td:first-child,#sheet.tight th:first-child{width:3.2em}#sheet.tight table{font-size:13px}
+#sheet tr+tr td{border-top:1px solid #0002}#sheet .sum td{font-weight:700;border-top:3px solid var(--ink);font-size:16px}#sheet .top{background:var(--sun);border-radius:6px}
+#list{color:#fff;position:absolute;inset:0;z-index:970;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:700;display:grid;place-items:center}
+/* home */
+.home #stage{overflow:visible}.home #top{position:relative;z-index:3}.home #app{overflow:hidden}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(30px,9vw,54px);line-height:1.05}
+.count{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-weight:600}
+.count span{flex-basis:100%}.count button{width:40px;border-radius:14px;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--sun);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:24px;line-height:1.1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--ink)}td:first-child{font-weight:700;vertical-align:top}
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.long#cap{font-size:clamp(16px,4.2vw,20px);line-height:1.25}
+.wrong#cap{color:#b32011!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#a52a15}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#14213dc0}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:26px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px}
+.mini{width:74px;text-align:center;font-size:14px;justify-self:center}.mini .fr{position:static;width:74px;height:104px;border-radius:7px;box-shadow:0 0 0 2.5px var(--ink);margin-bottom:5px}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:28px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.card,.in,.seat{transition-duration:.01s}.hot::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Card guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'In Flip 7, you collect cards with different numbers, and score what they add up to. But if you get the same number twice, you bust, and score nothing. Play rounds until somebody reaches two hundred points.',
+ cards:'There are twelve twelves, eleven elevens, ten tens, and so on, down to one single one. There’s one zero, too. So high cards are worth more, but you’re more likely to draw a second one.',
+ shuffle:'Shuffle all the cards, and choose a dealer, who plays too. You’ll also need a pen and paper, for the scores.',
+ ready:'Shuffle your own cards now, if you have them. But don’t deal yet. Tap the button when you’re ready to go on.',
+ deal:'The dealer gives everyone one card, face up. Start with the player on the dealer’s left. The dealer gets the last one.',
+ hit:'On your turn, the dealer asks if you want to hit, or stay. Hit means you take one more card. So you hit, and it’s an eleven. Put your number cards in a row in front of you.',
+ next:'You only take one card. Then the dealer asks the next player, clockwise.',
+ modifier:'On your next turn, you get a plus six. Put it above your row. It adds six points to your score, and it can’t make you bust.',
+ bust:'Now Sam gets a second twelve. That’s a bust. Sam turns those cards face down, and scores nothing this round.',
+ choose:'Your turn again. You have twenty-six points so far. Another nine or eleven would lose them all. So this time, you stay. You keep your points, and turn your cards face down, to show you’re out of the round.',
+ bank:'Everyone else keeps taking turns, until they stay or bust too.',
+ record:'When everyone is out, the round ends. Turn your cards back up, and write down the scores. Anyone who bust gets nothing.',
+ again:'Put the used cards in a pile to one side. Don’t shuffle them back in, until the deck runs out. Then pass the deck to the left. That player deals the next round.',
+ action:'This time, you’re dealt an action card, a Second Chance. Keep it above your row. The other action cards are used as soon as they turn up, even during the deal.',
+ second:'Everyone takes a few turns. Then you get another ten, which would be a bust. But your Second Chance saves you. Discard it, along with the extra ten. Your turn is over, but you’re still in the round.',
+ freeze:'On your next turn, you draw a Freeze. Give it to anyone who’s still in, even yourself. That player keeps their points, but they’re out of the round. Mia has six different numbers, so you stop her there.',
+ three:'Now you’re the only player left, and you can keep hitting. Then you draw a Flip Three. It makes a player take three cards, one at a time, and stop if they bust. You’re the only one still in, so it has to be you. First, an eight. Next, a times two card. And last, a zero.',
+ seven:'That’s seven different number cards, a Flip 7! The round ends at once, and you get fifteen extra points. Everyone else still scores, unless they bust. Only number cards count toward the seven. Even the zero.',
+ score:'To score, add up your number cards first. That’s forty-four. The times two card doubles only those, so you have eighty-eight. Then add your plus ten. And last, add fifteen for the Flip 7. That’s one hundred and thirteen.',
+ win:'Keep playing rounds. When a round ends, and somebody has two hundred points or more, the highest score wins. If it’s a tie, everyone plays another round.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askHit:'On your turn, the dealer asks if you want to hit, or stay. Hit means you take one more card. Tap the deck to hit.',
+ yesHit:'It’s an eleven. Put your number cards in a row in front of you.',
+ askChoose:'Your turn again. You have twenty-six points so far. If you hit, another nine or eleven would lose them all. If you stay, you keep them, but you’re out of the round. What will you do?',
+ yesMore:'It’s a four, so you’re safe. Now you have thirty points.',
+ yesStay:'You keep your twenty-six points. Turn your cards face down, to show you’re out of the round.',
+ askBank:'Your turn again. This time, tap Stay, to keep your thirty points.',
+ yesBank:'Turn your cards face down, to show you’re out of the round. Everyone else keeps going, until they stay or bust too.',
+ askSecond:'Everyone takes a few turns. Then you get another ten, which would be a bust. But you have a Second Chance. Tap it, to use it.',
+ yesSecond:'Discard it, along with the extra ten. Your turn is over, but you’re still in the round.',
+ askFreeze:'On your next turn, you draw a Freeze. Whoever gets it keeps their points, but they’re out of the round. You can give it to anyone who’s still in, even yourself. Which of the other players could you give it to?',
+ yesFreeze:'Mia keeps thirty-five points, but is out of the round.',
+ noFreeze:'They’ve already stayed or bust, so they’re out. Pick a player who’s still in the round.',
+ hintFreeze:'Look for a player whose cards are still face up.',
+ askThree:'Now you’re the only player left, and you can keep hitting. Then you draw a Flip Three. It makes a player take three cards, one at a time, and stop if they bust. You’re the only one still in, so it has to be you. Tap the deck three times.',
+ yesThree:'An eight, a times two card, and a zero.',
+ askScore:'To score, add up your number cards first. That’s forty-four. Now, what does the times two card double? Tap a number card, or your plus ten.',
+ yesScore:'Yes, only the number cards. So that’s eighty-eight. Then add your plus ten. And last, add fifteen for the Flip 7. That’s one hundred and thirteen.',
+ noScore:'Plus cards are added after you double. So they don’t get doubled themselves.',
+ hintScore:'Tap one of the cards in your bottom row.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Turns','Actions','Scoring'];
+const NAMES=['You','Sam','Mia','Leo','Ana','Ben','Zoe','Max'];
+
+/* ================= the cards (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const K='#14213d',CREAM='#fff4d6',GOLD='#ffb81c';
+const WORD=['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN','ELEVEN','TWELVE'];
+const HUE=['#7b8794','#8a5a2b','#c2c02a','#e85d9e','#29a8df','#2e9e4f','#9b3fb5','#e2574c','#6fbf3f','#ff8a1f','#d62839','#3a6fd8','#6a4bc4'];
+const NAME={F:'Freeze',T:'Flip Three',S:'Second Chance',x2:'×2'};
+const isNum=k=>/^\d/.test(k),label=k=>NAME[k]||k;
+const COUNT=k=>k==='0'?1:isNum(k)?+k:/[FTS]/.test(k)?3:1;
+const MODS=['+2','+4','+6','+8','+10','x2'],ACTS=['F','T','S'];
+const KINDS=[...WORD.map((_,i)=>String(12-i)),...MODS,...ACTS];
+const rays=(cx,cy,r,n,off=0)=>Array.from({length:n},(_,i)=>{const a=(i*2+off)*Math.PI/n,b=a+Math.PI/n,p=t=>`${(cx+r*Math.cos(t)).toFixed(0)} ${(cy+r*Math.sin(t)).toFixed(0)}`;return `M${cx} ${cy}L${p(a)}L${p(b)}Z`}).join('');
+const RAYS=rays(100,226,330,13,.5),STAR=(()=>{let d='';for(let i=0;i<32;i++){const r=i%2?66:82,a=i*Math.PI/16;d+=`${i?'L':'M'}${(100+r*Math.cos(a)).toFixed(1)} ${(128+r*Math.sin(a)).toFixed(1)}`}return d+'Z'})();
+const ribbon=(t,c)=>`<path d="M4 216h192v44H4Z" fill="${c}" stroke="${K}" stroke-width="5"/><text x="100" y="248" text-anchor="middle" font-size="${t.length>9?21:27}" fill="#fff" letter-spacing="1" ${t.length>9?'textLength="172" lengthAdjust="spacingAndGlyphs"':''}>${t}</text>`;
+const ICON={
+ F:`<g stroke="${K}" stroke-width="25" stroke-linecap="round"><path id="fl" d="M100 34v156M32 73l136 78M168 73 32 151M80 46l20 18 20-18M80 178l20-18 20 18M36 98l26-8-6-27M164 126l-26 8 6 27M164 98l-26-8 6-27M36 126l26 8-6 27" fill="none"/></g><path d="M100 34v156M32 73l136 78M168 73 32 151M80 46l20 18 20-18M80 178l20-18 20 18M36 98l26-8-6-27M164 126l-26 8 6 27M164 98l-26-8 6-27M36 126l26 8-6 27" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`,
+ T:`<g stroke="${K}" stroke-width="7" stroke-linejoin="round">${[['-22 100 230','#29a8df',-34],['0 100 230','#fff',0],['22 100 230','#d62839',34]].map(([r,c,x])=>`<rect x="${64+x*.35}" y="58" width="72" height="104" rx="11" fill="${c}" transform="rotate(${r})"/>`).join('')}</g><text class="big" x="100" y="140" text-anchor="middle" font-size="76" style="fill:${GOLD}">3</text>`,
+ S:`<g stroke="${K}" stroke-width="7"><circle cx="100" cy="112" r="72" fill="#fff"/><g fill="#d62839">${[0,90,180,270].map(a=>`<path d="M72 46Q100 34 128 46L114 80Q100 74 86 80Z" transform="rotate(${a} 100 112)"/>`).join('')}</g><circle cx="100" cy="112" r="34" fill="#ff9c8f"/></g>`};
+const front=k=>{let body;
+ if(isNum(k)){const v=+k,c=HUE[v];body=`<rect width="200" height="280" fill="${CREAM}"/><path d="${RAYS}" fill="${c}" opacity=".22"/><text class="big" x="100" y="168" text-anchor="middle" font-size="${v>9?136:158}" ${v>9?'textLength="156" lengthAdjust="spacingAndGlyphs"':''} style="fill:${c}">${v}</text>${ribbon(WORD[v],c)}`}
+ else if(ICON[k]){const c={F:'#4cc3ee',T:'#ffd23c',S:'#ff8577'}[k];body=`<rect width="200" height="280" fill="${c}"/><path d="${RAYS}" fill="#fff" opacity=".3"/>${ICON[k]}${ribbon(NAME[k].toUpperCase(),K)}`}
+ else body=`<rect width="200" height="280" fill="#ff9d2e"/><path d="${rays(100,128,330,13)}" fill="${GOLD}"/><path d="${STAR}" fill="${CREAM}" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><text x="100" y="152" text-anchor="middle" font-size="${k==='+10'?58:72}" fill="${K}">${k==='x2'?'×2':k}</text>${ribbon(k==='x2'?'DOUBLE':'POINTS','#c2410c')}`;
+ return `<svg class="fr" viewBox="0 0 200 280" aria-hidden="true">${body.replace('<path d="M4 216','<rect x="9" y="9" width="182" height="262" rx="11" fill="none" stroke="'+K+'" stroke-width="4"/><path d="M4 216')}</svg>`};
+const fan=(x,y,r)=>[[r,GOLD],[r*.78,'#e2574c'],[r*.56,CREAM],[r*.34,'#1aa39c']].map(([q,c])=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${c}" stroke="${K}" stroke-width="5"/>`).join('');
+const backArt=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280"><rect width="200" height="280" fill="${CREAM}"/><clipPath id="b"><rect x="13" y="13" width="174" height="254" rx="11"/></clipPath><g clip-path="url(#b)"><rect width="200" height="280" fill="#24407c"/>${[[0,60],[1,95],[0,130],[1,165],[0,200],[1,235],[0,270],[1,305]].map(([o,y])=>(o?[33,100,167]:[0,66,133,200]).map(x=>fan(x,y,33)).join('')).join('')}</g><rect x="13" y="13" width="174" height="254" rx="11" fill="none" stroke="${K}" stroke-width="5"/></svg>`;
+document.documentElement.style.setProperty('--backart',`url("data:image/svg+xml,${encodeURIComponent(backArt)}")`);
+
+/* ================= the example game =================
+   Two real, legal rounds. Each list is what a player gets: the dealt card first, then one per turn.
+   s: stay. F: Freeze, T: Flip Three, S: Second Chance. check.mjs replays and checks all of it for 3 to 8 players.
+   Your own round 1 ends with a free choice: stay on 26, or hit (a 4) and stay on 30. */
+const R1=['9 11 +6','12 5 12','7 10 8 3 s','8 12 2 s','10 +4 6 s','4 9 6 s','11 5 7 11','6 8 2 s'].map(x=>x.split(' '));
+const R2=['S 5 10 12 10','11 9 8 s','4 9 1 12 6 3','12 10 5 s','7 11 8 7','9 8 +2 s','10 6 10','8 12 +8 s'].map(x=>x.split(' '));
+const SOLO=['3','6','+10'],THREE=['8','x2','0']; // your last cards of round 2, after everyone else is out
+const LATER=[[31,0,35],[61,42,38],[52,48,40],[0,38,57],[44,0,51],[27,60,0],[33,71,46],[58,0,29]]; // made-up scores for rounds 3 to 5
+/* end of game */
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every card to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+stage.innerHTML=`<svg class="sun" viewBox="0 0 800 800" aria-hidden="true"><path d="${rays(400,400,560,16)}" fill="#0e8790"/></svg><div id="cards"></div><div id="tags"></div><div id="spots"></div><div id="sheet" hidden></div><div id="veil"></div><div id="list" hidden></div>`;
+const mk=(i,spare)=>{const el=document.createElement('div');el.className='card';el.innerHTML=`<div class="in"><div class="bk"></div></div>`;$('#cards').append(el);const c={el,i,k:'',f:null,up:false,spare};if(!spare){el.onclick=()=>tapped(c);el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();tapped(c)}}}return c};
+const DECK=KINDS.flatMap(k=>Array(COUNT(k)).fill(k)); // 94
+const cards=DECK.map((_,i)=>mk(i)),spare=Array.from({length:13},(_,i)=>mk(i,true)); // spare: only for examples shown over the table
+const seats=NAMES.map(()=>{const el=document.createElement('div');el.className='seat';$('#cards').append(el);return el});
+const face=c=>{if(c.f===c.k)return;c.f=c.k;c.el.firstChild.querySelector('.fr')?.remove();c.el.firstChild.insertAdjacentHTML('beforeend',front(c.k))};
+let G,hot=[],who=false;
+const esc=()=>way()==='auto'?'stay':S.esc||'stay'; // hit or stay: the learner's free choice in round 1
+const fresh=()=>{cards.forEach((c,i)=>{c.k=DECK[i];c.up=false});G={deck:[...cards],row:NAMES.map(()=>[]),mods:NAMES.map(()=>[]),out:NAMES.map(()=>''),down:NAMES.map(()=>false),used:[],held:null,turn:-1,dealer:-1,play:false,shuf:0,demo:[],dup:null,calc:'',flip7:false,sheet:0,one:[],two:[]}};
+const pts=p=>{if(G.out[p]==='bust')return 0;const m=G.mods[p].map(c=>c.k);return G.row[p].reduce((s,c)=>s+ +c.k,0)*(m.includes('x2')?2:1)+m.reduce((s,k)=>s+(k[0]==='+'?+k:0),0)+(G.row[p].length===7?15:0)};
+// Nobody can see the cards in the deck, so the one the lesson needs is swapped to the top.
+const pull=k=>{const top=G.deck[0],c=G.deck.find(x=>x.k===k);if(!c)throw new Error('no '+k+' left');[top.k,c.k]=[c.k,top.k];top.up=true;return G.deck.shift()};
+
+const V={ // verbs
+ demo:gs=>()=>{let j=0;G.demo=gs.map(g=>({...g,c:g.v.map(k=>{const c=spare[j++];c.k=k;return c})}))},
+ undemo(){G.demo=[]},
+ table(){G.play=true;G.dealer=S.n-1},
+ draw:(p,k)=>()=>{const c=pull(k),dup=isNum(k)&&G.row[p].find(x=>x.k===k);G.turn=p;G.dup=null;(isNum(k)?G.row:G.mods)[p].push(c);
+  if(dup){G.dup=[c,dup];if(!G.mods[p].some(x=>x.k==='S'))G.out[p]='bust'}},
+ down:p=>()=>{G.down[p]=true;if(G.dup&&G.row[p].includes(G.dup[0]))G.dup=null},
+ stay:p=>()=>{G.turn=p;G.out[p]='stay';G.down[p]=true},
+ save(){const s=G.mods[0].find(x=>x.k==='S'),c=G.dup[0];G.mods[0]=G.mods[0].filter(x=>x!==s);G.row[0]=G.row[0].filter(x=>x!==c);G.used.push(c,s);G.dup=null},
+ hold:k=>()=>{G.turn=0;G.held=pull(k)},
+ freeze(){G.mods[2].push(G.held);G.held=null;G.out[2]='frozen'},
+ keep(){G.mods[0].push(G.held);G.held=null},
+ show(){G.turn=-1;G.one=NAMES.map((_,p)=>pts(p));G.down=G.out.map(o=>o==='bust')},
+ sheet:k=>()=>{G.sheet=k},
+ gather(){G.sheet=0;NAMES.forEach((_,p)=>{G.used.push(...G.row[p],...G.mods[p]);G.row[p]=[];G.mods[p]=[];G.out[p]='';G.down[p]=false})},
+ pass(){G.dealer=0},
+ flip7(){G.flip7=true;G.turn=-1;G.two=NAMES.map((_,p)=>pts(p));G.down=G.out.map(o=>o==='bust')},
+ calc:t=>()=>{G.flip7=false;G.calc=t}
+};
+const shuffle=t=>[[t,()=>{G.shuf=1}],[t+280,()=>{G.shuf=2}],[t+560,()=>{G.shuf=1}],[t+840,()=>{G.shuf=0}]];
+const late=(tl,t)=>tl.map(([a,f])=>[a+t,f]);
+// one player's turn: the i-th entry of their list. A bust shows for a moment before the cards are turned down.
+const turn=(R,p,i,t)=>{const k=R[p][i];if(!k)return[];if(k==='s')return[[t,V.stay(p)]];
+ const bust=isNum(k)&&R[p].slice(0,i).includes(k)&&p;return[[t,V.draw(p,k)],...(bust?[[t+1100,V.down(p)]]:[])]};
+const run_=(list,t,ms)=>{const l=list.filter(([R,p,i])=>p<S.n&&R[p][i]),gap=Math.min(480,ms/l.length);return l.flatMap(([R,p,i],j)=>turn(R,p,i,t+j*gap))};
+const others=(R,i,t,ms=2200)=>run_([1,2,3,4,5,6,7].map(p=>[R,p,i]),t,ms);
+const few=t=>run_([1,2,3,4].flatMap(i=>[1,2,3,4,5,6,7,0].map(p=>[R2,p,i])).slice(0,-1),t,3300); // round 2, up to your second 10
+// Every move of the example game. Text and Audio both use these, so their tables always match.
+const M=()=>({
+ goal:[[300,V.demo([{v:['9','11','4'],l:'24 points'},{v:['9','11','9'],l:'Bust: 0 points'}])]],
+ cards:[[0,V.demo([{v:WORD.map((_,i)=>String(12-i))}])]],
+ shuffle:[[0,V.undemo],...shuffle(500),...shuffle(1600)],
+ deal:[[0,V.table],...Array.from({length:S.n},(_,p)=>[600+p*Math.min(420,2400/S.n),V.draw(p,R1[p][0])]),[3300,()=>{G.turn=0}]],
+ hit:[[0,V.draw(0,'11')]],
+ next:others(R1,1,300),
+ modifier:[[300,V.draw(0,'+6')]],
+ bust:[[300,V.draw(1,'12')],[2400,V.down(1)],...run_([2,3,4,5,6,7].map(p=>[R1,p,2]),2600,1500),[4500,()=>{G.turn=0}]],
+ choose:{hit:[[0,V.draw(0,'4')],...others(R1,3,1500,1800)],stay:[[0,V.stay(0)],...others(R1,3,1300,1800)]}[esc()],
+ bank:{hit:[[0,V.stay(0)],...others(R1,4,1300)],stay:others(R1,4,700)}[esc()],
+ record:[[300,V.show],[1800,V.sheet(1)]],
+ again:[[300,V.gather],[2200,V.pass]],
+ action:Array.from({length:S.n},(_,j)=>[300+j*Math.min(420,1800/S.n),V.draw((j+1)%S.n,R2[(j+1)%S.n][0])]),
+ second:[...few(200),[4500,V.draw(0,'10')]],
+ save:[[0,V.save]],
+ freeze:[...others(R2,5,200),[1200,V.hold('F')]],
+ give:[[0,V.freeze],[1100,V.down(2)]],
+ solo:[...SOLO.map((k,i)=>[300+i*600,V.draw(0,k)]),[2700,V.hold('T')],[3900,V.keep]],
+ three:THREE.map((k,i)=>[i*700,V.draw(0,k)]),
+ seven:[[300,V.flip7]],
+ sum:[[300,V.calc('44 points')]],
+ score:[[0,V.calc('44 × 2 = 88')],[1300,V.calc('88 + 10 = 98')],[2600,V.calc('98 + 15 = 113 points')]],
+ win:[[300,V.sheet(2)],[1100,V.sheet(3)],[1900,V.sheet(4)],[2700,V.sheet(5)]]
+});
+
+let live=false; // false while silently replaying
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const cx=W/2,n=S.n,o=n-1;
+ stage.classList.toggle('dim',G.sheet>0);
+ const put=(c,x,y,w,r,z,up,op=1)=>{const e=c.el,h=hot.includes(c);if(up)face(c);e.style.transform=`translate(${x-100}px,${y-140}px) rotate(${r}deg) scale(${w/200})`;e.style.zIndex=h&&!stage.classList.contains('quiet')||G.dup?.includes(c)&&stage.classList.contains('pick')?860+z%100:z;e.style.opacity=op;e.classList.toggle('up',!!up);e.classList.toggle('hot',h);e.classList.toggle('dup',!!G.dup?.includes(c));
+  if(h){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',G.deck.includes(c)?'Deck':label(c.k))}else['tabindex','role','aria-label'].forEach(a=>e.removeAttribute(a))};
+ $('#spots').innerHTML='';
+ if(S.view==='home'){ // seven different numbers, fanned out
+  const w=Math.min(W*.27,H*.42,200),R=Math.min((W/2-w*.66)/.63,w*2.5),show=['3','8','0','5','9','7','12'];
+  cards.forEach((c,i)=>{if(i<7){c.k=show[i];const a=(i-3)*13*Math.PI/180;put(c,cx+Math.sin(a)*R,H*.47+R-Math.cos(a)*R,w,a*180/Math.PI,10+i,1)}else put(c,cx,H+w*2,w,0,0,0,0)});
+  spare.forEach(c=>put(c,cx,H+w*2,w,0,0,0,0));seats.forEach(e=>e.style.opacity=0);$('#tags').innerHTML='';$('#sheet').hidden=true;return}
+ // the other players at the top, two in a row on a phone
+ const cols=W<760?(o>4&&H<440?3:2):Math.min(4,o),rows=Math.ceil(o/cols),cW=Math.min(W/cols,290),sw=Math.min((cW-14)*.185,H*(rows>2?.058:.078),50),cell=19+sw*1.4+8,oy=4+cell*rows;
+ // then the deck, your plus and action cards, and your row of numbers
+ const yb=H-56,room=yb-oy-26,flat=room/4.2<52,cap=Math.min(flat?(room-14)/2.8:room/4.2,110),many=Math.max(G.row[0].length,4),w=Math.min(cap*(flat?1:1.08),(W-16)/many-6),dw=flat?w:Math.min((room-w*2.8)/1.4,W*.2,112),h=w*1.4;
+ const ry=yb-h/2,my=ry-h-8,dy=flat?my:oy+6+(my-h/2-oy-6)/2,gapX=flat?Math.min(W*.38,w*3.4):dw*1.32; // flat: too little height, so the deck goes beside your plus and action cards
+ const loose=!G.play,DX=loose?cx:cx-gapX,DY=loose?H*.42:dy,D=loose?Math.min(W*.3,H*.3,130):dw,N=G.deck.length,hide=G.demo.length;
+ G.deck.forEach((c,i)=>{const d=Math.min(N-1-i,30)*.3,s=G.shuf?(i%2?1:-1)*(G.shuf===1?D*.75:D*.08):0;put(c,DX+s,DY-Math.min(N,30)*.3+d,D,G.shuf===1?(i%2?7:-7):0,400-i,0,hide?0:1)});
+ G.used.forEach((c,i)=>put(c,cx+gapX+((i*5)%7-3),dy,dw,(i*47%13)-6,410+i,1));
+ if(G.play&&!G.flip7){tags.push(flat?['Deck',DX,dy-h/2-21,'']:['Deck',DX-dw*.5-7,dy,'l']);if(G.used.length)tags.push(flat?['Used',cx+gapX,dy-h/2-21,'']:['Used<br>cards',cx+gapX+dw*.5+9,dy,'r'])}
+ if(G.held)put(G.held,flat&&G.mods[0].length?cx+w*1.3:cx,dy,dw*1.12,0,870,1);
+ for(let p=0;p<8;p++){const e=seats[p],on=p<n&&G.play,out=G.out[p],m=G.mods[p],g=G.row[p],up=!G.down[p];let x,y,txt=NAMES[p];
+  if(!p){x=cx;y=yb+5;
+   g.forEach((c,i)=>put(c,cx+(i-(g.length-1)/2)*(w+6),ry,w,0,20+i,up));
+   m.forEach((c,i)=>put(c,cx+(i-(m.length-1)/2)*(w+6),my,w,0,20+i,up));
+   txt=G.calc||(G.flip7||m.some(c=>c.k==='x2')?'You':G.dealer===0&&!g.length&&!m.length?'You’re the dealer':g.length||m.some(c=>c.k[0]==='+')?`You: ${out?'stayed, ':''}${G.dup?.includes(g.at(-1))?'two 10s!':pts(0)+' points'}`:'You')}
+  else{const q=p-1,r=q/cols|0,inRow=r<rows-1?cols:o-cols*(rows-1);x=cx+(q%cols-(inRow-1)/2)*cW;y=4+r*cell;
+   const all=[...g,...m],step=Math.min(sw+3,(cW-14-sw)/Math.max(1,all.length-1)),L=x-(all.length-1)*step/2;
+   all.forEach((c,i)=>put(c,L+i*step,y+20+sw*.7,sw,0,20+i,up));
+   if(on&&who)$('#spots').insertAdjacentHTML('beforeend',`<button data-who="${p}" aria-label="${NAMES[p]}" style="left:${x-cW/2+3}px;top:${y-1}px;width:${cW-6}px;height:${cell-1}px"></button>`);
+   if(G.dealer===p&&!out)txt+=' (dealer)';
+   if(out)txt+=out==='bust'?': bust':`: ${out==='frozen'?'frozen':'stayed'}, ${pts(p)}`}
+  e.style.opacity=on?1:0;e.style.transform=`translate(${x}px,${y}px)`;if(e.textContent!==txt)e.textContent=txt;
+  e.classList.toggle('on',G.turn===p&&!out);e.classList.toggle('me',!p);e.classList.toggle('sum',!p&&!!G.calc);e.classList.toggle('bust',out==='bust')}
+ // examples, big in the middle
+ {const E=G.demo,used=new Set(),grid=E.length===1;E.forEach((g,i)=>g.c.forEach((c,j)=>{used.add(c);
+   if(grid){const per=W<760?5:7,z=Math.min(W/per-10,(H-60)/(W<760?3:2)/1.72,130),r=j/per|0,k=r<Math.floor(12/per)?per:13-per*r,X=cx+(j%per-(k-1)/2)*(z+8),Y=14+z*.7+r*(z*1.4+30);put(c,X,Y,z,0,900+j,1);tags.push([COUNT(c.k)+(COUNT(c.k)>1?' cards':' card'),X,Y+z*.7+4,''])}
+   else{const z=Math.min(W*.24,H*.24,150),Y=H*(i?.68:.24);put(c,cx+(j-1)*(z+8),Y,z,0,900+i*5+j,1);if(j===1)tags.push([g.l,cx,Y+z*.7+9,i?'b':'b good'])}}));
+  spare.forEach(c=>{if(!used.has(c))put(c,cx,H*.45,40,0,890,1,0)})}
+ if(G.flip7)tags.push(['Flip 7! +15',cx,flat?my-h/2-50:dy-24,'b big f good']);
+ if(G.sheet===5)tags.push(['You win!',cx,H*.07,'b big f good']);
+ $('#tags').innerHTML=tags.map(([t,x,y,k])=>`<div class="tag ${k||''}" style="left:${x}px;top:${y}px">${t}</div>`).join('');
+ const s=$('#sheet'),v=G.sheet;s.hidden=!v;if(v){
+  const ps=NAMES.slice(0,n).map((_,p)=>p),got=(p,r)=>r===1?G.one[p]:r===2?G.two[p]:LATER[p][r-3],rs=[1,2,3,4,5].slice(0,v),sum=ps.map(p=>rs.reduce((a,r)=>a+got(p,r),0)),hi=Math.max(...sum);
+  const line=(t,a,k='')=>`<tr class="${k}"><td>${t}</td>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+  s.className=n>5?'tight':'';
+  s.innerHTML=`<table><tr><th></th>${ps.map(p=>`<th>${NAMES[p]}</th>`).join('')}</tr>${rs.map(r=>line(n>5?r:'Round '+r,ps.map(p=>got(p,r)))).join('')}<tr class="sum"><td>Total</td>${sum.map(x=>`<td class="${v===5&&x===hi?'top':''}">${x}</td>`).join('')}</tr></table>`}
+}
+
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+const PACE=[49,322]; // ms for each letter, and for each pause: how fast the recorded voice speaks
+// Why a pick is wrong. Nothing means it is right. Picks are a player's seat, or one of your cards.
+const whyFreeze=p=>G.out[p]?'out':'';
+const whyScore=c=>isNum(c.k)?'':'plus';
+/* ================= TEXT: you play the cards =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const m=M();return[
+{c:0,t:'goal',h:'Collect different numbers, and score what they add up to',p:'Get the same number twice and you bust, scoring nothing. Play rounds until someone reaches 200.',on:m.goal},
+{c:0,t:'cards',h:'Each number is on that many cards: twelve 12s, eleven 11s...',p:'High cards are worth more, but you’re more likely to draw a second one.',on:m.cards,btn:'Set up the game'},
+{c:1,t:'shuffle ready',h:'Shuffle all the cards and choose a dealer',p:'The dealer plays too. You’ll need a pen and paper for the scores.',on:m.shuffle},
+{c:1,t:'deal',h:'The dealer gives everyone 1 card, face up',p:'Start with the player on the dealer’s left. The dealer gets the last one.',on:m.deal,btn:'Take a turn'},
+{c:2,t:'hit',h:'On your turn, hit (take a card) or stay (stop)',p:'You have one card, so hit.',tap:'deck',todo:'Tap the deck to hit',tl:m.hit},
+{c:2,t:'next',h:'Take only 1 card. Then the next player goes, clockwise',p:'Your number cards go in a row in front of you.',on:m.next},
+{c:2,t:'modifier',h:'You get a +6. Put it above your row',p:'It adds 6 points to your score, and it can’t make you bust.',on:m.modifier},
+{c:2,t:'bust',h:'Sam gets a second 12. That’s a bust',p:'Sam turns those cards face down and scores nothing this round.',on:m.bust},
+{c:2,t:'choose',h:'You have 26 points. Will you hit or stay?',p:'Hit, and another 9 or 11 loses them all. Stay, and you keep them, but you’re out of the round.',tap:'choose',tl:m.choose},
+esc()==='hit'?{c:2,t:'bank',h:'You got a 4. Now stay, to keep your 30 points',p:'Turn your cards face down, to show you’re out of the round.',tap:'stay',tl:m.bank}
+ :{c:2,t:'bank',h:'You keep your 26 points. The others play on',p:'Your cards go face down, to show you’re out of the round.',on:m.bank},
+{c:2,t:'record',h:'When everyone is out, write down the scores',p:'Turn your cards back up to count them. Anyone who bust gets nothing.',on:m.record},
+{c:2,t:'again',h:'Put the used cards aside, and pass the deck to the left',p:'That player deals the next round. Only shuffle the used cards when the deck runs out.',on:[[0,V.sheet(0)],...late(m.again,300)]},
+{c:3,t:'action',h:'You’re dealt a Second Chance. Keep it above your row',p:'Other action cards are used as soon as they turn up, even during the deal.',on:m.action},
+{c:3,t:'second',h:'Another 10! Use your Second Chance, so you don’t bust',p:'Discard it with the extra 10. Your turn is over, but you’re still in the round.',on:m.second,tap:'second',todo:'Tap your Second Chance',tl:m.save},
+{c:3,t:'freeze',h:'You draw a Freeze. Which other player could you give it to?',p:'It can go to anyone who’s still in, even you. They keep their points, but they’re out of the round.',on:m.freeze,tap:'who',why:whyFreeze,todo:'Tap a player',also:{out:'They’ve already stayed or bust, so they’re out. Pick a player who’s still in the round.'},hint:'Look for a player whose cards are still face up.',tl:m.give},
+{c:3,t:'three',h:'Flip Three: take 3 cards, one at a time',p:'You kept hitting, and drew this. You’re the only one still in, so it has to be you. Stop early if you bust.',on:m.solo,tap:'deck',taps:3,todo:'Tap the deck 3 times',tl:m.three},
+{c:4,t:'seven',h:'7 different numbers is a Flip 7! The round ends at once',p:'You get 15 extra points. Everyone else still scores, unless they bust. Only number cards count, even the 0.',on:m.seven},
+{c:4,t:'score',h:'Your numbers add up to 44. What does the ×2 double?',p:'It’s either your number cards, or your +10.',on:m.sum,tap:'double',why:whyScore,todo:'Tap one of them',also:{plus:'Plus cards are added after you double, so they don’t get doubled themselves.'},hint:'Tap one of the cards in your bottom row.',tl:m.score,then:{h:'Double your numbers, add plus cards, then add 15 for the Flip 7',p:'The ×2 only doubles number cards. You score 113 points.'}},
+{c:4,t:'win',h:'Once someone has 200 at the end of a round, the highest score wins',p:'If it’s a tie, everyone plays another round.',on:m.win,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. Times are ms into the line; at() finds when a phrase is said.
+   Auto never asks for a move; its one stop is for the table to shuffle its own cards.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const at=(k,phrase)=>{const s=SAY(S.n)[k],i=s.indexOf(phrase);if(i<0)throw new Error(`"${phrase}" is not in ${k}`);const b=s.slice(0,i);return Math.round(PACE[0]*b.length+PACE[1]*(b.match(/[,.!?]/g)||[]).length)};
+const AUDIO=()=>{const m=M(),or=(play,auto)=>S.hands?play:auto,from=(tl,...ts)=>tl.map(([t,f],i)=>[ts[i]??t,f]),hit=esc()==='hit';
+ const solo=k=>[...SOLO.map((c,i)=>[at(k,'and you can')+i*650,V.draw(0,c)]),[at(k,'draw a Flip'),V.hold('T')],[at(k,'so it has'),V.keep]];
+ const few=k=>[...m.second.slice(0,-1),[Math.max(4300,at(k,'another ten')),V.draw(0,'10')]];
+ return[
+{c:0,t:'goal',s:'goal',a:m.goal},
+{c:0,t:'cards',s:'cards',a:m.cards},
+{c:1,t:'shuffle',s:'shuffle',a:m.shuffle},
+{c:1,t:'ready',s:'ready',wait:'We’re ready'},
+{c:1,t:'deal',s:'deal',a:m.deal},
+or({c:2,t:'hit',s:'askHit',tap:'deck',todo:'Tap the deck to hit',r:'yesHit',tl:m.hit},{c:2,t:'hit',s:'hit',a:from(m.hit,at('hit','and it’s an'))}),
+{c:2,t:'next',s:'next',a:late(m.next,at('next','Then')-300)},
+{c:2,t:'modifier',s:'modifier',a:from(m.modifier,at('modifier','you get'))},
+{c:2,t:'bust',s:'bust',a:[[at('bust','second'),V.draw(1,'12')],[at('bust','face down')-200,V.down(1)],...late(m.bust.slice(2),at('bust','and scores')-2300)]},
+...or([
+{c:2,t:'choose',s:'askChoose',tap:'choose',r:hit?'yesMore':'yesStay',tl:m.choose},
+hit?{c:2,t:'bank',s:'askBank',tap:'stay',r:'yesBank',tl:m.bank}:{c:2,t:'bank',s:'bank',a:m.bank}
+],[
+{c:2,t:'choose',s:'choose',a:late(m.choose,at('choose','you stay'))},
+{c:2,t:'bank',s:'bank',a:m.bank}
+]),
+{c:2,t:'record',s:'record',a:from(m.record,at('record','Turn your'),at('record','and write'))},
+{c:2,t:'again',s:'again',a:from(m.again,300,at('again','pass the'))},
+{c:3,t:'action',s:'action',a:m.action},
+...or([
+{c:3,t:'second',s:'askSecond',a:few('askSecond'),tap:'second',todo:'Tap your Second Chance',r:'yesSecond',tl:m.save},
+{c:3,t:'freeze',s:'askFreeze',a:[...others(R2,5,100),[at('askFreeze','you draw'),V.hold('F')]],tap:'who',why:whyFreeze,todo:'Tap a player',also:{out:'noFreeze'},hint:'hintFreeze',r:'yesFreeze',tl:m.give},
+{c:3,t:'three',s:'askThree',a:solo('askThree'),tap:'deck',taps:3,todo:'Tap the deck 3 times',r:'yesThree',tl:m.three}
+],[
+{c:3,t:'second',s:'second',a:[...few('second'),[at('second','Discard it'),V.save]]},
+{c:3,t:'freeze',s:'freeze',a:[...others(R2,5,100),[at('freeze','you draw'),V.hold('F')],...late(m.give,at('freeze','so you stop'))]},
+{c:3,t:'three',s:'three',a:[...solo('three'),...from(m.three,at('three','an eight'),at('three','a times'),at('three','a zero'))]}
+]),
+{c:4,t:'seven',s:'seven',a:from(m.seven,at('seven','a Flip 7'))},
+or({c:4,t:'score',s:'askScore',a:from(m.sum,at('askScore','That’s')),tap:'double',why:whyScore,todo:'Tap one of them',also:{plus:'noScore'},hint:'hintScore',r:'yesScore',tl:from(m.score,at('yesScore','eighty'),at('yesScore','plus ten'),at('yesScore','fifteen'))},
+ {c:4,t:'score',s:'score',a:[[at('score','That’s'),m.sum[0][1]],...from(m.score,at('score','so you have'),at('score','plus ten'),at('score','fifteen'))]}),
+{c:4,t:'win',s:'win',a:from(m.win,200,1000,1800,at('win','two hundred'))}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[])}
+ live=true;
+}
+const caption=k=>{const e=$('#cap'),t=SAY(S.n)[k];e.textContent=t;e.classList.toggle('long',t.length>140)}; // long lines are set smaller, to clear the controls
+const asks=b=>b.tap!==undefined;
+const calm=()=>stage.classList.remove('pick','quiet');
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];who=open=false;misses=taken=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;calm();$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(asks(b))later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  caption(b.s);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(asks(b)){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (why) shows no hint of the answer. "stay" and "choose" are buttons in the panel
+let open=false,taken=0;
+function offer(b){open=true;who=b.tap==='who';
+ hot=b.tap==='deck'?G.deck.slice(0,1):b.tap==='second'?G.mods[0].filter(c=>c.k==='S'):b.tap==='double'?[...G.row[0],...G.mods[0].filter(c=>c.k==='+10')]:[];
+ if(hot.length)stage.classList.add(b.why?'quiet':'pick');layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];who=open=false;calm();if(b.r)caption(b.r);controls();layout();tell(b.tl.slice(taken),b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0||open;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function wrong(text){if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();caption(text);$('#cap').classList.add('wrong');speak(SAY(S.n)[text],()=>{})}
+function tapped(c){if(S.view==='learn'&&open&&hot.includes(c))pick(c)}
+function pick(x){const b=F[S.i],no=b.why?.(x);
+ if(no)return wrong(misses++?b.hint:b.also[no]);
+ if(b.taps>taken+1){b.tl[taken++][1]();hot=G.deck.slice(0,1);layout();return} // one card for each tap
+ done(b)}
+function done(b){
+ if(S.mode==='audio'){$('#cap').classList.remove('wrong');return moved(b)}
+ hot=[];who=open=false;calm();$('.todo')?.replaceChildren();document.querySelectorAll('[data-pick]').forEach(x=>{x.disabled=true});layout();
+ if(b.then){Object.assign(b,b.then,{tap:undefined});panel();return act(b.tl)} // stays on this step, so the result can be read
+ const p=$('#panel p');if(p.className){p.className='';p.textContent=''}
+ act(b.tl.slice(taken).map(([t,f])=>[taken?0:t,f]),()=>next());
+}
+function choose(k){if(!open)return;if(F[S.i].tap==='choose'){S.esc=k;F=flow();header()}done(F[S.i])} // both answers are right: the next steps follow from the one picked
+const bigs=b=>(b.tap==='choose'?['hit','stay']:['stay']).map(k=>`<button class="go ${k}" data-pick="${k}">${k==='hit'?'Hit':'Stay'}</button>`).join('');
+const byButton=b=>b.tap==='choose'||b.tap==='stay';
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Shuffle all the cards together','Choose a dealer, who plays too','Get a pen and paper for the scores'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];who=open=false;calm();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Flip 7</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the original Flip 7</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players"><span>How many players?</span>${[3,4,5,6,7,8].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${byButton(b)?bigs(b)+'<span style="width:44px"></span>':asks(b)?`<div class="todo" role="status">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+(byButton(b)?bigs(b):`<div class="todo" role="status">${b.todo}</div>`)+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const again=done===true;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${again?'You’re ready to play':'Card guide'}</h2><button class="pill" data-close>Close</button></div>
+ <h2>On your turn</h2><table><tbody>${[
+ ['Hit','Take 1 card. Then it’s the next player’s turn.'],['Or stay','Keep your points and turn your cards face down. You’re out of the round.'],['Same number twice','You bust. Turn your cards face down. You score nothing this round.'],['7 different numbers','That’s a Flip 7. The round ends at once, and you get 15 extra points.']
+ ].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>Add up your score</h2><table><tbody>${[['1','Add up your number cards.'],['2','If you have the ×2, double that.'],['3','Add your plus cards.'],['4','Add 15 if you got a Flip 7.']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>Action cards</h2><p>Give one to anyone who’s still in the round, or keep it yourself. If you’re the only one still in, it has to be you.</p>
+ <table><tbody>${[['F','<b>Freeze.</b> That player keeps their points and is out of the round.'],['T','<b>Flip Three.</b> That player takes 3 cards, one at a time. Every kind of card counts as one of the 3. Stop early on a bust or a Flip 7.'],['S','<b>Second Chance.</b> Keep it. When you get a number you already have, discard both instead of busting. You can only have one. Discard it at the end of the round if you didn’t use it.']].map(([k,b])=>`<tr><td><div class="mini">${front(k)}3 cards</div></td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>Number cards</h2><div class="cards">${KINDS.filter(isNum).map(k=>`<div class="mini">${front(k)}${COUNT(k)} card${COUNT(k)>1?'s':''}</div>`).join('')}</div>
+ <h2>Plus cards and ×2</h2><p>They can’t make you bust, and they don’t count toward the 7 numbers.</p><div class="cards">${MODS.map(k=>`<div class="mini">${front(k)}1 card</div>`).join('')}</div>
+ <h2>Questions that come up</h2><dl>${[
+ ['Can I take several cards in one turn?','No. Take one, then the next player goes. A Flip Three is the exception.'],
+ ['Does the ×2 double my plus cards, or the 15?','No, only your number cards.'],
+ ['I bust. Do I keep my plus cards?','No. You score nothing for the round.'],
+ ['Does the 0 count toward a Flip 7?','Yes. It’s worth no points, but it’s one of the 7 numbers.'],
+ ['Can a Second Chance stop a Freeze?','No. It only stops a bust.'],
+ ['I used my Second Chance. Do I hit again now?','No, your turn is over. You’re asked again next time. But if it happens during a Flip Three, keep taking the rest of the 3 cards.'],
+ ['I got another Second Chance','Give it to a player who’s still in and doesn’t have one. If there’s nobody, discard it.'],
+ ['A Freeze or another Flip Three turns up during a Flip Three','Finish the 3 cards first. Then use it, unless you bust or got a Flip 7.'],
+ ['An action card turns up in the first deal','Stop and use it straight away. Then carry on dealing.'],
+ ['Whose turn is it after a Flip Three?','The rules don’t say. Most people carry on from the player who drew it, not the one who took the 3 cards.'],
+ ['Someone got a Flip 7. What do the rest of us score?','The cards in front of you, unless you bust. Only that player gets the 15.'],
+ ['Can I stay without any cards?','No. You need at least one card in front of you.'],
+ ['What if the deck runs out during a round?','Shuffle the used cards to make a new deck. Leave the cards in front of players where they are.'],
+ ['Do we stop as soon as someone reaches 200?','No. Finish the round. Then the highest score wins.'],
+ ['What if there’s a tie at 200 or more?','Everyone plays another round, until there’s one winner.'],
+ ['How many can play?','3 or more. With more than 18 people, add a second deck.'],
+ ['We have Flip 7: With a Vengeance','That’s a different game. Follow the rules in that box.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl><p class="fine">Follows The Op’s rules for the original Flip 7 (edition 3.1, 2025) and its FAQ. If your box says something different, follow your box. Unofficial, with original artwork.</p></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if(d.who){if(open)pick(+d.who)}
+ else if(d.pick)choose(d.pick);
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "Everdell",
+  "aka": [],
+  "hook": "Send out workers and build a woodland city, season by season.",
+  "players": [2,3,4],
+  "minutes": 75,
+  "level": 3,
+  "kinds": ["Strategy","Cards","Board"],
+  "added": "2026-12-23"
+}

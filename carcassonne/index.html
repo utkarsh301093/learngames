@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Carcassonne</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the board game Carcassonne. A hand-drawn medieval landscape of red-roofed cities, roads and monasteries grows tile by tile under a bright blue sky, with little wooden meeple claiming it. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Eight short chapters for 2 to 5 players, with a scoring table and rules questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Grenze:wght@800&display=swap">
+<style>
+:root{color-scheme:light;--table:#8fcdf3;--ink:#1f2a3d;--paper:#fff;--soft:#4d5a70;--go:#c5371f;--goh:#a42a15;--sun:#ffd257}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Grenze","Iowan Old Style",Georgia,serif;font-weight:800;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b3fa8;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#1f2a3d18}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+.chaps::-webkit-scrollbar{display:none}
+.chaps button{font-size:14px;font-weight:600;display:grid;gap:5px;align-content:center;flex:1 0 auto;min-width:62px;padding-inline:3px}
+.chaps i{height:6px;border-radius:3px;background:#1f2a3d38;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-19px 0 auto;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2220%22%3E%3Cpath d=%22M0 20V2H24V14H48V20Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M0 14V2H24V14H48%22 fill=%22none%22 stroke=%22%231f2a3d%22 stroke-width=%223%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(23px,6.3vw,35px);line-height:1.08;text-wrap:balance;max-width:26em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#a53310!important;font-weight:600}
+
+/* the table */
+#board{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.mv{transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .35s}
+#track{transition:transform .5s cubic-bezier(.3,.85,.3,1),opacity .3s}
+.now .mv,.now #track,.now .fc,.now .bk,.now .hl{transition:none!important;animation:none!important}
+.fc,.bk{transition:opacity .12s .2s}.bk{opacity:0}.down .bk{opacity:1}.down .fc{opacity:0}
+.hl{opacity:0;transition:opacity .25s}.hl.lit{opacity:.9}.hl[data-k^=m].lit{opacity:.6}
+.held{filter:drop-shadow(0 5px 0 #1f2a3d55)}
+.hit{position:absolute;transform:translate(-50%,-50%);z-index:700;min-height:0}
+.hit.open{border:3px dashed var(--ink);background:#ffffffc4}
+.hit.open:hover{background:#fff}
+.hit b{font-size:20px}.hit.tried{background:none}.hit.tried b{opacity:0}
+.hit.ring::after{content:"";position:absolute;inset:0;border:6px solid var(--go);border-radius:inherit;animation:ring .9s infinite alternate;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff}
+@keyframes ring{to{inset:-7px;opacity:.55}}
+.seat{position:absolute;z-index:290;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:2px 8px 2px 4px;font-weight:700;font-size:15px;white-space:nowrap}
+.seat svg{width:25px;height:25px;flex:none}.slim{font-size:13px;gap:2px;padding:3px 4px 3px 2px}.slim svg{width:19px;height:19px}.slim em{padding:0 3px;font-size:13px}.seat.turn{background:var(--ink);color:#fff}
+.seat em{font-style:normal;background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:5px;padding:0 5px;font-size:14px;line-height:21px}
+.tag{position:absolute;font-size:15px;font-weight:700;white-space:nowrap;z-index:300;background:var(--ink);color:#fff;border-radius:14px;padding:3px 12px}
+.tag.big{font-size:22px;padding:7px 20px;border-radius:22px;z-index:720}
+.tag.pt{background:#fff;color:var(--ink);border:3px solid var(--ink);padding:1px 10px}
+.outs{z-index:715;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:18px 24px;font-weight:700;text-align:center;font-size:18px}
+.outs svg{height:118px;display:block;margin:0 auto 6px}.outs p{grid-column:1/-1;border-top:3px solid var(--ink);padding-top:9px}
+.steps{z-index:715;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);margin:0;padding:0;list-style:none;counter-reset:a;display:grid;gap:9px;width:min(330px,90%);font-weight:700;font-size:19px}
+.steps li{counter-increment:a;display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;opacity:.45;transition:opacity .3s}.steps .lit{opacity:1}
+.steps li::before{content:counter(a);flex:none;width:32px;height:32px;border-radius:50%;background:var(--go);color:#fff;display:grid;place-items:center}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:10px 14px 26px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:470px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:17px;line-height:1.3}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+#hero{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:600}
+.home #hero{display:block}.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(38px,10.4vw,60px);line-height:1}
+.count{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--table);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:27px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(17px,4.5vw,21px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#a53310!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#e4f3fd}
+dialog::backdrop{background:#1f2a3db8}
+.guide{padding:18px;display:grid;gap:14px}.guide h2{font-size:29px;line-height:1.1}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{flex:none;background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px}.pics div{line-height:1.25}.pics svg{width:100%;max-width:150px;display:block;margin-bottom:6px}
+.guide table{border-collapse:collapse;width:100%;background:#fff;border:3px solid var(--ink)}.guide th,.guide td{border:2px solid var(--ink);padding:7px 9px;text-align:left;line-height:1.25;vertical-align:top}.guide thead{background:var(--ink);color:#fff}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}.guide ul,.guide ol{margin:0;padding-left:1.3em}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:36px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.mv,#track{transition-duration:.01s!important}.hit.ring::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Rules guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'In Carcassonne, everyone builds one landscape together, tile by tile. You score points by claiming its roads, cities, and monasteries.',
+ most:'When the tiles run out, whoever has the most points wins.',
+ extras:'Before you set up, check your box for river tiles, and for figures called abbots. Leave those in the box for your first game.',
+ start:'Now find the start tile. It has a darker back than the rest. Put it face up in the middle of the table.',
+ stacks:'Shuffle all the other tiles. Put them face down in a few stacks, so everyone can reach one.',
+ meeple:'Everyone picks a color, and takes eight wooden people, called meeple. Seven are yours to play. The eighth goes on zero on the scoreboard, to keep your score. In this lesson, you’re blue.',
+ ready:'Now set up your own table. Tap the button when you’re ready to go on.',
+ turn:'The youngest player goes first. Every turn has three steps, in this order. Place a tile. Place a meeple, if you want to. Then score anything that’s finished.',
+ draw:'So first, draw one tile from any stack.',
+ fit:'Turn it any way you like. One edge has to touch a tile on the table, and every edge that touches has to match. Road to road, city to city, and field to field.',
+ claim:'Next, you can place one meeple, but only on the tile you just put down. The village splits these three roads. Stand it on this one, and you’ve claimed that whole road.',
+ taken:'Then the next player goes, clockwise. Sam’s tile carries on the same road. But your meeple is already on it, so nobody can put another one there, not even you. It doesn’t matter how far away it is. So Sam claims the city instead.',
+ spot:'On your next turn, you draw this. Turned like this, it can’t go here, because the road would run into a field. But here, every edge matches.',
+ road:'That finishes your road, because both ends are closed. A village, a city, or a monastery closes a road. You score one point for each tile it’s on, counting both ends. So that’s four.',
+ back:'Move your meeple on the scoreboard four spaces. Then take the one on the road back, ready to use again.',
+ few:'You only have seven, and each one stays put until it scores. So you don’t have to place one every turn. If you run out, you just place tiles until one comes back.',
+ city:'Cities work the same way. This tile adds to a city, and nobody is in it yet, so you can claim it.',
+ wall:'A city is finished when its wall goes all the way around, with no gaps. This one is still open at the top.',
+ close:'On your next turn, this tile closes the gap.',
+ shield:'A finished city scores two points for each tile, and two more for each coat of arms. That’s the blue shield. So three tiles and one shield make eight. And your meeple comes back.',
+ monk:'Next, you draw a monastery. It fits here, and you put a meeple on it.',
+ nine:'A monastery is finished when all eight spaces around it have tiles, even the corners. Then it scores nine points. That’s one for each tile around it, and one for the monastery itself.',
+ anyone:'Sam fills the last space. It doesn’t matter who finishes it. Your meeple is there, so you get the nine points, and your meeple comes back.',
+ near:'Now you’d like a share of Sam’s city. You can’t add a meeple to it, because Sam’s is already there. But you can start a separate city, one space away.',
+ join:'Then, on a later turn, this tile joins the two into one.',
+ tie:'That finishes it. Whoever has the most meeple in a city gets all its points. Here it’s one each, and players who tie each get the full points. So that’s six for Sam, and six for you.',
+ end:'The game ends as soon as the last tile has been placed and scored. Let’s jump ahead a few rounds, and say that’s now.',
+ uroad:'Unfinished roads, cities, and monasteries still score. A road gets one point for each tile, as usual. So that’s three.',
+ ucity:'An unfinished city gets only one point for each tile, and one for each shield. Two tiles and one shield make three.',
+ umonk:'An unfinished monastery gets one point, plus one for each tile around it. Here, that’s five.',
+ win:'That brings you to thirty-eight. The most points wins.',
+ farm:'There’s one more way to score, called farmers. The rulebook suggests adding them after two or three games, so you can stop here for now.',
+ lay:'Let’s go back to before the game ended. You place this tile. Instead of standing a meeple on the road, lay one down in the field below it. That’s a farmer.',
+ field:'Roads and cities split one field from the next, but tile edges don’t. As usual, you can’t claim a field that already has a farmer in it. And farmers stay there until the game ends.',
+ three:'At the end, a field scores three points for every finished city it touches, no matter who built it. This one touches two, so that’s six. The most farmers in a field takes the points, and ties each get them all.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askDraw:'So first, draw one tile. Tap the stack.',
+ yesDraw:'Everyone can see it, so you can talk about where it goes.',
+ askClaim:'Next, you can place one meeple, but only on the tile you just put down. The village splits these three roads. Tap the one on the left.',
+ yesClaim:'Now that whole road is yours, on every tile it reaches.',
+ askSpot:'On your next turn, you draw this. Turned like this, which space does it fit?',
+ yesSpot:'Yes. Road meets road.',
+ noField:'There, the road would run into a field. Try another.',
+ noCity:'There, the road would run into a city. Try another.',
+ noSpotHint:'Look for the open end of your road.',
+ askClose:'On your next turn, you draw this. Where will it finish your city?',
+ yesClose:'Yes. That closes the gap.',
+ noGift:'That would finish Sam’s city, and give Sam the points. Try another.',
+ noNew:'That’s allowed, but it starts a new city. Try another.',
+ noCloseHint:'Find your blue meeple, and the gap at the top of its city.',
+ askNear:'Now you’d like a share of Sam’s city. You can’t add a meeple to it, because Sam’s is already there. But you can start a separate city, and join them up later. So where should this tile go?',
+ yesNear:'Yes. They don’t touch yet, so you can put a meeple in yours.',
+ noShut:'That finishes Sam’s city right away. You couldn’t put a meeple in it, and Sam gets the points. Try another.',
+ noFar:'That’s allowed, but Sam’s city has a wall on that side. You couldn’t join them there. Try another.',
+ noNearHint:'Sam’s city is open at the top. Leave one empty space above it.',
+ askJoin:'On a later turn, you draw this. It fits between them, but not like this. Tap it to turn it.',
+ yesJoin:'Now it fits, and joins the two into one city.',
+ askLay:'Let’s go back to before the game ended. You place this tile. This time, claim the field that touches your two finished cities. Tap it to lay a meeple down.',
+ yesLay:'Meeple in fields lie down. This one is now a farmer.',
+ noRoad:'That’s the road. Look for the green field.',
+ noCorner:'The road cuts that corner off from both cities. Try another.',
+ noLayHint:'The field you want is below the road.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:3,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Turns','Cities','Monastery','Sharing','Win','Farmers'];
+const NAMES=['You','Sam','Mia','Leo','Zoe'],INK='#1f2a3d';
+const COL=[['#2f78e0','#fff'],['#e03a34','#fff'],['#ffc928',INK],['#3f9b45','#fff'],['#3a3a44','#fff']]; // meeple and its letter
+
+/* ================= the tiles =================
+   Edges are numbered clockwise: 0 top, 1 right, 2 bottom, 3 left. Half-edges, for fields: 0 1 top, 2 3 right, 4 5 bottom, 6 7 left.
+   n: how many are in the box. c: cities, r: roads, f: fields as [half-edges, cities they touch]. s: coat of arms. m: monastery. */
+const T={
+ A:{n:2,r:[[2]],f:[[[0,1,2,3,4,5,6,7],[]]],m:1},
+ B:{n:4,f:[[[0,1,2,3,4,5,6,7],[]]],m:1},
+ C:{n:1,c:[[0,1,2,3]],s:1},
+ D:{n:4,c:[[0]],r:[[1,3]],f:[[[2,7],[0]],[[3,4,5,6],[]]]},
+ E:{n:5,c:[[0]],f:[[[2,3,4,5,6,7],[0]]]},
+ F:{n:2,c:[[0,2]],s:1,f:[[[6,7],[0]],[[2,3],[0]]]},
+ G:{n:1,c:[[0,2]],f:[[[6,7],[0]],[[2,3],[0]]]},
+ H:{n:3,c:[[0],[2]],f:[[[2,3,6,7],[0,1]]]},
+ I:{n:2,c:[[0],[1]],f:[[[4,5,6,7],[0,1]]]},
+ J:{n:3,c:[[0]],r:[[1,2]],f:[[[2,5,6,7],[0]],[[3,4],[]]]},
+ K:{n:3,c:[[0]],r:[[2,3]],f:[[[2,3,4,7],[0]],[[5,6],[]]]},
+ L:{n:3,c:[[0]],r:[[1],[2],[3]],f:[[[2,7],[0]],[[3,4],[]],[[5,6],[]]]},
+ M:{n:2,c:[[0,3]],s:1,f:[[[2,3,4,5],[0]]]},
+ N:{n:3,c:[[0,3]],f:[[[2,3,4,5],[0]]]},
+ O:{n:2,c:[[0,3]],s:1,r:[[1,2]],f:[[[2,5],[0]],[[3,4],[]]]},
+ P:{n:3,c:[[0,3]],r:[[1,2]],f:[[[2,5],[0]],[[3,4],[]]]},
+ Q:{n:1,c:[[0,1,3]],s:1,f:[[[4,5],[0]]]},
+ R:{n:3,c:[[0,1,3]],f:[[[4,5],[0]]]},
+ S:{n:2,c:[[0,1,3]],s:1,r:[[2]],f:[[[5],[0]],[[4],[0]]]},
+ T:{n:1,c:[[0,1,3]],r:[[2]],f:[[[5],[0]],[[4],[0]]]},
+ U:{n:8,r:[[0,2]],f:[[[0,5,6,7],[]],[[1,2,3,4],[]]]},
+ V:{n:9,r:[[2,3]],f:[[[5,6],[]],[[0,1,2,3,4,7],[]]]},
+ W:{n:4,r:[[1],[2],[3]],f:[[[0,1,2,7],[]],[[3,4],[]],[[5,6],[]]]},
+ X:{n:1,r:[[0],[1],[2],[3]],f:[[[0,7],[]],[[1,2],[]],[[3,4],[]],[[5,6],[]]]}
+};
+const DIR=[[0,-1],[1,0],[0,1],[-1,0]];
+// what an edge shows once the tile is turned r quarter turns clockwise
+const edge=(t,r,e)=>{const b=(e-r+4)%4;return T[t].c?.some(s=>s.includes(b))?'city':T[t].r?.some(s=>s.includes(b))?'road':'field'};
+const find=(ts,x,y)=>ts.findIndex(o=>o.x===x&&o.y===y);
+const fits=(ts,t,r,x,y)=>find(ts,x,y)<0&&DIR.some(([a,b])=>find(ts,x+a,y+b)>=0)&&DIR.every(([a,b],e)=>{const o=ts[find(ts,x+a,y+b)];return !o||edge(o.t,o.r,(e+2)%4)===edge(t,r,e)});
+/* Everything one feature reaches. k: c city, r road, f field, m monastery. */
+function trace(ts,i,k,s){
+ if(k==='m'){const o=ts[i],near=ts.filter(q=>q!==o&&Math.abs(q.x-o.x)<2&&Math.abs(q.y-o.y)<2);return{k,parts:[[i,0]],tiles:[i,...near.map(q=>ts.indexOf(q))],done:near.length===8,shields:0,id:'m'+i}}
+ const parts=[],seen=new Set(),q=[[i,s]];let done=true;const cities=new Map();
+ while(q.length){const [a,b]=q.pop(),key=a+'.'+b;if(seen.has(key))continue;seen.add(key);parts.push([a,b]);const o=ts[a],ty=T[o.t];
+  if(k==='f')for(const c of ty.f[b][1]){const f=trace(ts,a,'c',c);cities.set(f.id,f)}
+  for(const e0 of k==='f'?ty.f[b][0]:ty[k][b]){const h=k==='f'?(e0+2*o.r)%8:0,e=k==='f'?h>>1:(e0+o.r)%4,j=find(ts,o.x+DIR[e][0],o.y+DIR[e][1]);
+   if(j<0){done=false;continue}const n=ts[j],nt=T[n.t];
+   if(k==='f'){const want=([5,4,7,6,1,0,3,2][h]-2*n.r+16)%8,z=nt.f.findIndex(f=>f[0].includes(want));if(z>=0)q.push([j,z])}
+   else{const z=nt[k].findIndex(g=>g.includes((e+2-n.r+8)%4));q.push([j,z])}}}
+ const tiles=[...new Set(parts.map(p=>p[0]))].sort((a,b)=>a-b);
+ return{k,parts,tiles,done:k==='f'?false:done,shields:k==='c'?tiles.filter(a=>T[ts[a].t].s).length:0,cities:[...cities.values()],id:k+parts.map(p=>p.join('.')).sort()[0]};
+}
+const worth=(f,over)=>f.k==='c'?(over?1:2)*(f.tiles.length+f.shields):f.k==='f'?3*f.cities.filter(c=>c.done).length:f.tiles.length;
+const parts=t=>['c','r'].flatMap(k=>(T[t][k]||[]).map((_,i)=>[k,i])).concat(T[t].m?[['m',0]]:[]);
+const on=(f,ms)=>ms.filter(m=>m.k===f.k&&f.parts.some(([a,b])=>a===m.i&&b===m.s));
+const top=ms=>{const n={};ms.forEach(m=>n[m.p]=(n[m.p]||0)+1);const w=Math.max(0,...Object.values(n));return Object.keys(n).filter(p=>n[p]===w).map(Number)};
+
+/* ================= the example game =================
+   [tile, quarter turns, column, row, claimed kind, claimed part]. Row -1 is above the start tile. Each round is you, then Sam, then the others. */
+const YOURS=[['W',1,1,0,'r',1],['W',1,-1,1],['F',0,0,-1,'c',0],['E',2,0,-2],['B',0,0,1,'m',0],['E',2,-1,-2,'c',0],['G',0,-1,-1],['B',0,-2,-1,'m',0],['U',0,-1,3,'r',0],['M',3,2,2,'c',0]];
+const SAMS=[['J',0,-1,0,'c',0],['V',2,1,1,'r',0],['E',1,1,2],['U',0,-1,2],['A',0,0,2,'m',0],['V',0,-2,0,'r',0],['V',2,-2,1],['U',0,0,3,'r',0],['V',1,0,4]];
+const FARM=['V',2,0,-3,'f',1];
+const OTHERS={3:[['V',2,2,0,'r',0],['A',1,2,1,'m',0],['W',3,1,-1,'r',2],['L',1,2,-1,'r',1],['W',3,1,-2,'r',2],['J',1,2,-2,'r',0],['B',1,-2,2],['B',3,1,3,'m',0],['E',2,1,4,'c',0]],4:[['V',3,2,0,'r',0],['A',2,2,-1,'m',0],['U',2,1,-1],['K',1,2,1],['M',0,3,1,'c',0],['D',2,3,0],['B',0,3,-1,'m',0],['U',0,1,-2,'r',0],['D',1,2,-2,'c',0],['H',3,3,-2,'c',1],['N',2,3,2,'c',0],['T',1,3,3,'r',0],['I',2,-2,2,'c',0],['X',1,1,-3],['O',1,2,-3],['Q',0,3,-3,'c',0],['R',3,-2,3],['B',3,1,3,'m',0]],5:[['U',0,2,0,'r',0],['V',3,2,-1],['U',2,1,-1,'r',0],['K',1,2,1,'c',0],['F',3,3,1],['V',2,3,0,'r',0],['X',2,3,-1,'r',2],['B',1,1,3,'m',0],['A',2,2,-2,'m',0],['U',0,1,-2],['U',0,3,-2],['I',1,3,2],['L',1,4,0,'c',0],['L',3,4,1,'r',0],['O',1,4,-1,'r',0],['H',2,4,-2,'c',0],['D',3,4,2,'c',0],['M',0,3,3,'c',0],['B',2,-2,2],['D',1,4,3,'r',0],['S',0,2,-3,'r',0],['P',0,3,-3,'c',0],['L',2,4,-3,'c',0],['O',1,1,-3],['V',0,-2,3],['V',3,1,4,'r',0],['T',2,-2,4,'c',0]]};
+/* end of game */
+
+/* ================= artwork (original) ================= */
+const L=`stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
+const put=(d,x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(${r})">${d}</g>`;
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const GRASS='#a9d65d',TOWN='#f2c078',WALL='#fff0cf',ROOF='#d5432a';
+const MAN='M0-22c6 0 9 4 9 9 0 2-1 4-2 6 8 2 17 5 17 9 0 3-3 4-6 4H10c2 6 6 10 8 14 1 2-1 3-3 3H4c-2 0-3-5-4-5s-2 5-4 5h-11c-2 0-4-1-3-3 2-4 6-8 8-14h-8c-3 0-6-1-6-4 0-4 9-7 17-9-1-2-2-4-2-6 0-5 3-9 9-9Z';
+const man=(p,letter=true)=>`<path d="${MAN}" fill="${COL[p][0]}" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"/><path d="M4-17q3 2 2 6" stroke="#fff" stroke-width="2.500" stroke-linecap="round" fill="none" opacity=".8"/>${letter?`<text y="8" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="14" fill="${COL[p][1]}">${NAMES[p][0]}</text>`:''}`;
+const hs=(x,y,s=1,c=ROOF)=>put(`<path d="M-7 8V-1H7V8Z" fill="#fff6e2" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/><path d="M-10 0 0-11 10 0Z" fill="${c}" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/>`,x,y,s);
+const shield=`<path d="M-10-11H10V2Q10 10 0 14-10 10-10 2Z" fill="#2c6fd6" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M-10-11H10V2Q10 10 0 14-10 10-10 2Z" fill="#2c6fd6" ${L}/><path d="M0-9V11M-8-2H8" stroke="#fff" stroke-width="4"/>`;
+const abbey=`<path d="M-24 18V-6H6V18Z" fill="#fff6e2" ${L}/><path d="M-29-5-20-19H4L11-5Z" fill="${ROOF}" ${L}/><path d="M6 18V-16H22V18Z" fill="#fff6e2" ${L}/><path d="M3-15 14-34 25-15Z" fill="${ROOF}" ${L}/><path d="M14-34V-46M9-41H19" ${L}/><path d="M-14 18V8q5-6 10 0V18Z" fill="${INK}"/><circle cx="14" cy="-5" r="3" fill="${INK}"/>`;
+const bush=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-7 4q-4-7 2-8 5-7 9 0 6 1 3 8Z" fill="#5f9e3a" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/></g>`;
+// a city piece: outline, wall, houses, where a meeple stands
+const CAP={d:'M-50-50C-30-2 30-2 50-50Z',w:'M-50-50C-30-2 30-2 50-50',h:[[-22,-36],[22,-36],[0,-30]],a:[0,-33]};
+const TOWNS={'0':CAP,'0,2':{d:'M-50-50H50C20-22 20 22 50 50H-50C-20 22-20-22-50-50Z',w:'M50-50C20-22 20 22 50 50M-50 50C-20 22-20-22-50-50',h:[[-12,-28],[14,-30],[-14,34],[12,32],[0,6]],a:[0,0]},
+ '0,3':{d:'M50-50C20-24-24 20-50 50V-50Z',w:'M50-50C20-24-24 20-50 50',h:[[8,-34],[-10,-20],[-34,8],[-18,-38]],a:[-22,-20]},
+ '0,1,3':{d:'M50 50C30 12-30 12-50 50V-50H50Z',w:'M50 50C30 12-30 12-50 50',h:[[-34,-30],[-12,-36],[12,-8],[34,4],[-32,8]],a:[0,-12]},
+ '0,1,2,3':{d:'M-50-50H50V50H-50Z',w:'',h:[[-30,-28],[4,-34],[-32,14],[0,34],[32,22],[2,2]],a:[0,0]}};
+const town=s=>s.length===1&&s[0]?{...CAP,turn:s[0]*90}:TOWNS[s.join()];
+const ROADS={'0,2':['M0-50Q8 0 0 50',[4,0]],'1,3':['M-50 0Q0 14 50 0',[-22,5]],'1,2':['M50 0Q4 4 0 50',[15,15]],'2,3':['M-50 0Q-4 4 0 50',[-15,15]],'0':['M0-50V-8',[0,-32]],'1':['M50 0H8',[32,0]],'2':['M0 50V8',[0,34]],'3':['M-50 0H-8',[-32,0]]};
+const FIELDS={ // the ground of each field; roads and cities are drawn on top
+ D:['M-50-50H50V0Q0 14-50 0Z','M-50 0Q0 14 50 0V50H-50Z'],F:['M-50-50H0V50H-50Z','M0-50H50V50H0Z'],J:['M-50-50H50V0Q4 4 0 50H-50Z','M50 0V50H0Q4 4 50 0Z'],K:['M50-50H-50V0Q-4 4 0 50H50Z','M-50 0V50H0Q-4 4-50 0Z'],
+ L:['M-50-50H50V0H-50Z','M0 0H50V50H0Z','M-50 0H0V50H-50Z'],S:['M-50-50H0V50H-50Z','M0-50H50V50H0Z'],U:['M-50-50H0Q8 0 0 50H-50Z','M0-50H50V50H0Q8 0 0-50Z'],V:['M-50 0V50H0Q-4 4-50 0Z','M50-50H-50V0Q-4 4 0 50H50Z'],
+ X:['M-50-50H0V0H-50Z','M0-50H50V0H0Z','M0 0H50V50H0Z','M-50 0H0V50H-50Z']};
+FIELDS.G=FIELDS.F;FIELDS.O=FIELDS.P=FIELDS.J;FIELDS.T=FIELDS.S;FIELDS.W=FIELDS.L;
+const FULL='M-50-50H50V50H-50Z';
+const FAT={V:[[-37,37],[26,-26]],J:[[-26,20],[37,37]],D:[[0,-4],[0,30]],E:[[0,20]],B:[[-34,34]],W:[[0,-28],[32,32],[-32,32]]};
+// where a meeple stands on an unturned tile
+const spotOf=(t,k,s)=>k==='m'?[0,0]:k==='c'?(()=>{const a=town(T[t].c[s]);return a.turn?spin(a.a,a.turn/90):a.a})():k==='r'?(T[t].c&&T[t].r.length===1&&T[t].r[0].length===1?[0,38]:ROADS[T[t].r[s].join()][1]):FAT[t]?.[s]||[0,0];
+const spin=([x,y],r)=>{for(let i=0;i<r;i++)[x,y]=[-y,x];return[x,y]};
+const face=t=>{const a=T[t],hub=a.r&&a.r.length>1,g=(k,i,d)=>`<g class="hl" data-k="${k}${i}">${d}</g>`;
+ return `<g clip-path="url(#sq)"><path d="${FULL}" fill="${GRASS}"/>${(a.f||[]).map((_,i)=>g('f',i,`<path d="${(FIELDS[t]||[FULL])[i]||FULL}" fill="#f6ff9c"/>`)).join('')}
+ ${a.m?g('m',0,`<path d="${FULL}" fill="#ffe45e"/>`):''}${{B:bush(-36,-32)+bush(36,34),A:bush(-36,34),E:bush(-26,26)+bush(30,14),V:bush(28,-30),U:bush(-32,-22)+bush(30,24),D:bush(28,32),F:bush(-40,4),H:'',W:bush(-28,-28),M:bush(28,26),N:bush(28,26)}[t]||''}
+ ${(a.r||[]).map((s,i)=>{const d=a.c&&!hub&&s.length===1?'M0 50V22':a.m?'M0 50V14':ROADS[s.join()][0];return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="17"/><path d="${d}" fill="none" stroke="#fffaf0" stroke-width="11"/>${g('r',i,`<path d="${d}" fill="none" stroke="#ffd21f" stroke-width="11"/>`)}`}).join('')}
+ ${(a.c||[]).map((s,i)=>{const c=town(s);return `<g${c.turn?` transform="rotate(${c.turn})"`:''}><path d="${c.d}" fill="${TOWN}"/>${g('c',i,`<path d="${c.d}" fill="#ffe02e"/>`)}${c.h.map((h,j)=>hs(h[0],h[1],.95,j%2?'#e8743b':ROOF)).join('')}<path d="${c.w}" fill="none" stroke="${INK}" stroke-width="10"/><path d="${c.w}" fill="none" stroke="${WALL}" stroke-width="5"/></g>`}).join('')}
+ ${a.s?put(shield,...({F:[27,-37],M:[-36,-36],O:[-36,-36]}[t]||[33,-34]),.85):''}
+ ${hub?`<circle r="17" fill="${GRASS}" ${L}/>${hs(-6,-3,.8)}${hs(7,3,.8,'#e8743b')}`:''}${a.m?put(abbey,0,6,.95):''}</g>
+ <rect x="-48.500" y="-48.500" width="97" height="97" rx="5" fill="none" stroke="${INK}" stroke-width="3"/>`};
+const back=dark=>`<rect x="-48.500" y="-48.500" width="97" height="97" rx="5" fill="${dark?'#7a4a2c':'#efc48a'}" ${L}/><rect x="-37" y="-37" width="74" height="74" rx="4" fill="none" stroke="${dark?'#efc48a':'#a9682f'}" stroke-width="4"/><path d="M-22 22V-8H-14V-1H-7V-14H7V-1H14V-8H22V22ZM-5 22V11q5-6 10 0V22" fill="${dark?'#efc48a':'#a9682f'}" stroke="${dark?'#7a4a2c':'#efc48a'}" stroke-width="3" stroke-linejoin="round"/>`;
+const river=`<g clip-path="url(#sq)"><path d="${FULL}" fill="${GRASS}"/><path d="M-50-4Q-14-26 0 0T50 6" fill="none" stroke="${INK}" stroke-width="32"/><path d="M-50-4Q-14-26 0 0T50 6" fill="none" stroke="#4aa3e0" stroke-width="26"/><path d="M-34-8q8-6 16 0M14 8q8 4 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>${bush(-24,-34)}${bush(26,36)}</g><rect x="-48.500" y="-48.500" width="97" height="97" rx="5" fill="none" ${L}/>`;
+const abbot=`<path d="M0-40Q12-40 12-27 12-20 8-16 24-8 22 4L16 4 24 36H-24L-16 4-22 4Q-24-8-8-16-12-20-12-27-12-40 0-40Z" fill="${COL[0][0]}" ${L}/><path d="M-9-30Q0-44 9-30" fill="none" stroke="#fff" stroke-width="3"/><path d="M0-6V14M-6 0H6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every tile and meeple to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. Nothing is random, so replaying gives the same table.
+   View units are tiles: G.cam is [centre column, centre row, columns, rows], or 'all'. */
+const svg=(tag,html,cls)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);e.innerHTML=html;if(cls)e.setAttribute('class',cls);return e};
+stage.innerHTML=`<svg id="board" aria-label="The table" role="img"><defs><clipPath id="sq"><rect x="-48.500" y="-48.500" width="97" height="97" rx="5"/></clipPath></defs><g id="tiles"><rect id="mat" x="-5" width="5000" height="200" fill="#62b1e8" ${L}/><g id="stacks"></g></g><g id="over"></g><g id="track"></g><g id="men"></g></svg><div id="seats"></div><div id="ui"></div><div id="hits"></div><div id="list" hidden></div>
+<svg id="hero" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M-400 190Q-120 90 60 170T420 130 800 190V500H-400Z" fill="#cdeb8f"/><g fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M18 104q-14-24 14-28 12-24 36-8 26-6 22 20 10 14-12 16Z"/><path d="M330 92q-10-18 12-22 10-16 28-6 20-4 18 14 8 12-10 14Z"/></g>
+<path d="M-400 262Q-60 200 140 232T800 220V500H-400Z" fill="#a9d65d" ${L} stroke-width="4.500"/>
+<g stroke="${INK}" stroke-width="4.500" stroke-linejoin="round"><path d="M122 244V150H156V122H164V130H174V122H184V130H194V122H202V150H236V108L262 70 288 108V150H322V244Z" fill="${WALL}"/><path d="M230 110 262 62 294 110Z" fill="${ROOF}"/><path d="M106 246V140L128 104 150 140V246Z" fill="#fff6e2"/><path d="M98 142 128 92 158 142Z" fill="${ROOF}"/><path d="M296 246V146L318 112 340 146V246Z" fill="#fff6e2"/><path d="M288 148 318 100 348 148Z" fill="#e8743b"/><path d="M262 62V38l22 8-22 9" fill="#2c6fd6"/></g>
+<g fill="${INK}"><rect x="122" y="152" width="12" height="20" rx="6"/><rect x="312" y="158" width="12" height="20" rx="6"/><rect x="256" y="118" width="12" height="20" rx="6"/><path d="M192 246V204q20-24 40 0V246Z"/></g>
+<path d="M192 244H232Q250 300 214 330 190 356 210 410H96Q92 340 150 306 196 282 192 244Z" fill="#fffaf0" ${L} stroke-width="4.500"/>
+<path d="M-400 352Q-100 296 90 356 220 398 420 340T800 350V500H-400Z" fill="#8cc746" ${L} stroke-width="4.500"/>
+${put(man(0,false),92,306,3.2)}${put(man(1,false),318,316,2.7)}${put(bush(0,0),24,312,2.6)}${put(bush(0,0),372,296,2.2)}</svg>`;
+let G,hot=[];
+const fresh=()=>{G={ts:[{t:'D',r:0,deg:0,x:0,y:0}],ms:[],sc:[0,0,0,0,0],down:false,held:null,cam:[0,0,3.4,3],seats:false,turn:-1,stacks:2,mine:1,track:0,glow:null,nums:[],ring:[],steps:-1,out:0,note:'',due:[]}};
+const bad=m=>console.error('ILLEGAL MOVE',S.mode,S.i,m);
+const last=()=>G.ts.length-1;
+const lay=(t,r,x,y)=>{if(!fits(G.ts,t,r%4,x,y))bad(`${t}${r} at ${x},${y}`);G.ts.push({t,r:r%4,deg:r*90,x,y})};
+const claim=(p,k,s)=>{const f=trace(G.ts,last(),k,s),mine=G.ms.filter(m=>m.p===p);if(on(f,G.ms).length)bad('already claimed');if(mine.length>6)bad('no meeple left');
+ let n=0;while(mine.some(m=>m.n===n))n++;G.ms.push({p,n,i:last(),k,s})};
+const finished=()=>{const o=G.ts[last()],m=new Map();G.ts.forEach((q,j)=>{if(Math.abs(q.x-o.x)<2&&Math.abs(q.y-o.y)<2)for(const [k,s] of parts(q.t)){const f=trace(G.ts,j,k,s);if(f.done)m.set(f.id,f)}});return[...m.values()]};
+const pay=()=>{for(const f of finished()){const q=on(f,G.ms).filter(m=>!G.due.includes(m));top(q).forEach(p=>G.sc[p]+=worth(f));G.due.push(...q)}};
+const home1=()=>{G.ms=G.ms.filter(m=>!G.due.includes(m));G.due=[]};
+const rivalMove=(p,i)=>p===1?SAMS[i]:OTHERS[S.n]?.[i*(S.n-2)+p-2];
+const whole=(p,mv)=>{if(!mv)return;lay(...mv);if(mv[4])claim(p,mv[4],mv[5]);pay();home1()};
+const rounds=(a,b,skip)=>{for(let i=a;i<b;i++){if(!(skip&&i===a))whole(0,YOURS[i]);for(let p=1;p<S.n;p++)whole(p,rivalMove(p,i))}};
+const label=(f,over)=>f.tiles.map(i=>{const v=f.k==='c'&&!over?2:1;return[G.ts[i].x,G.ts[i].y,f.k==='c'&&T[G.ts[i].t].s?`${v}+${v}`:v]});
+const V={ // verbs
+ look:c=>()=>{G.cam=c},
+ bare(){fresh();G.ts=[];G.stacks=0;G.mine=0},
+ whole(){fresh();rounds(0,9);whole(0,YOURS[9]);G.seats=true;G.cam='all'},
+ start(){G.ts=[{t:'D',r:0,deg:0,x:0,y:0}];G.down=true},
+ flip(){G.down=false},
+ out:k=>()=>{G.out=k},
+ stacks:k=>()=>{G.stacks=k},
+ table(){G.seats=true;G.mine=1},
+ track:k=>()=>{G.track=k},
+ steps:k=>()=>{G.steps=k},
+ turn:p=>()=>{G.turn=p;G.glow=null;G.nums=[];G.ring=[]},
+ draw:t=>()=>{G.turn=0;G.glow=null;G.nums=[];G.ring=[];G.held={t,r:0}},
+ spin:r=>()=>{G.held.r=r;G.held.at=null},
+ hover:(x,y,mark)=>()=>{G.held.at=[x,y];G.held.mark=mark},
+ put:(x,y)=>()=>{const h=G.held;G.held=null;lay(h.t,h.r,x,y)},
+ claim:(p,k,s)=>()=>claim(p,k,s),
+ glow:(x,y,k,s)=>()=>{G.glow=trace(G.ts,find(G.ts,x,y),k,s)},
+ dark(){G.glow=null;G.nums=[];G.ring=[]},
+ count(){G.nums=label(G.glow)},
+ ring:(...a)=>()=>{G.ring=a},
+ pay,home:home1,
+ rival:(p,i)=>()=>{const m=rivalMove(p,i);G.turn=p;if(m)lay(...m)},
+ rivalClaim:(p,i)=>()=>{const m=rivalMove(p,i);if(m?.[4])claim(p,m[4],m[5])},
+ later(){rounds(7,9);whole(0,YOURS[9]);G.turn=-1;G.stacks=0;G.note='A few rounds later';G.cam='all'},
+ note:t=>()=>{G.note=t},
+ fin:k=>()=>{const m=G.ms.find(m=>!m.p&&m.k===k),f=trace(G.ts,m.i,m.k,m.s);G.glow=f;G.nums=label(f,true);G.sc[0]+=worth(f,true);G.due=[m]}, // one of your unfinished features
+ rest(){const m=new Map();G.ms.forEach(q=>{const f=trace(G.ts,q.i,q.k,q.s);m.set(f.id,f)});for(const f of m.values())top(on(f,G.ms)).forEach(p=>G.sc[p]+=worth(f,true));G.ms=[]},
+ rewind(){fresh();rounds(0,7);G.seats=true;G.turn=0}, // just after you share Sam's city
+ farm3(){G.glow=trace(G.ts,last(),'f',1);G.nums=G.glow.cities.filter(c=>c.done).map(c=>[G.ts[c.tiles.at(-1)].x,-1,'3'])}
+};
+
+let live=false; // false while silently replaying
+const tileEl=[],menEl=NAMES.map((_,p)=>Array.from({length:7},()=>{const e=svg('g',man(p),'mv');$('#men').append(e);return e})),mark1=NAMES.map((_,p)=>{const e=svg('g',man(p),'mv');$('#men').append(e);return e});
+$('#stacks').innerHTML=[0,1,2].map(()=>`<g class="mv">${[8,4,0].map(d=>`<g transform="translate(${-d*.5} ${d})">${back()}</g>`).join('')}</g>`).join('');
+$('#track').innerHTML=`<rect x="-6" y="-6" width="352" height="182" rx="14" fill="#7a4a2c" ${L}/>${Array.from({length:50},(_,i)=>{const [x,y]=cell(i);return `<g transform="translate(${x} ${y})"><rect x="-15.500" y="-15.500" width="31" height="31" rx="5" fill="${i%5?'#ffeec8':'#ffd257'}" stroke="${INK}" stroke-width="2"/><text y="5" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="14" fill="${INK}">${i}</text></g>`}).join('')}`;
+function cell(i){const r=i/10|0,c=r%2?9-i%10:i%10;return[17+c*34,17+r*34]}
+const makeTile=t=>svg('g',`<g class="bk">${back()}</g><g class="fc">${face(t)}</g>`,'mv tile');
+let K={};
+const scr=(x,y)=>[K.x+x*K.k,K.y+y*K.k];
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight;if(!W)return;
+ const isHome=S.view==='home',wide=W>700,strip=G.mine?104:18,seat=G.seats?48:10,tk=G.track?Math.min((W-24)/352,H*.36/182,1.25):0,head=seat+(tk?182*tk+8:0);
+ // camera
+ let c=G.cam;if(c==='all'){const xs=G.ts.map(o=>o.x),ys=G.ts.map(o=>o.y),a=Math.min(...xs),b=Math.max(...xs),d=Math.min(...ys),e=Math.max(...ys);c=[(a+b)/2,(d+e)/2,Math.max(3.4,b-a+1.2),Math.max(3,e-d+1.2)]}
+ const k=Math.min((W-12)/c[2],(H-head-strip)/c[3],170);K={k,x:W/2-c[0]*k,y:head+(H-head-strip)/2-c[1]*k};
+ const big=78,stX=W-40,stY=H-54,heldX=wide?W/2:W-136,heldY=H-54;
+ const move=(e,x,y,s,r=0,o=1)=>{e.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;e.style.opacity=o};
+ // tiles: each keeps its own element from the stack to the table
+ const list=[...G.ts];if(G.held)list.push({...G.held,held:1,deg:G.held.r*90});
+ list.forEach((o,i)=>{let e=tileEl[i];
+  if(!e||e.t!==o.t){e?.el.remove();e=tileEl[i]={t:o.t,el:makeTile(o.t)};const after=tileEl[i+1]?.el;$('#tiles').insertBefore(e.el,after||(o.held?null:$('#mat')));if(live){e.el.classList.add('down');move(e.el,i?stX:W/2,i?stY:-60,.5);void e.el.getBoundingClientRect()}}
+  else if(live&&e.off){e.el.style.transition='none';e.el.classList.add('down');move(e.el,stX,stY,.5);void e.el.getBoundingClientRect();e.el.style.transition=''}
+  e.off=false;const el=e.el;
+  el.querySelector('.bk').innerHTML=back(!i);el.classList.toggle('down',!i&&G.down);el.classList.toggle('held',!!o.held);
+  if(o.held&&!o.at)move(el,heldX,heldY,big/100,o.deg);else{const [x,y]=scr(...(o.at||[o.x,o.y]));move(el,x,y,k/100*(o.held?.94:1),o.deg)}
+  el.querySelectorAll('.hl').forEach(h=>h.classList.toggle('lit',!o.held&&!!G.glow?.parts.some(([a,b])=>a===i&&h.dataset.k===G.glow.k+b)))});
+ for(let i=list.length;i<tileEl.length;i++)if(tileEl[i]&&!tileEl[i].off){tileEl[i].off=true;move(tileEl[i].el,stX,stY,.4,0,0)}
+ // stacks: out in the middle while they are explained, then to the side
+ [...$('#stacks').children].forEach((e,i)=>G.stacks===1?move(e,W/2+(i-1)*(big+22),head+(H-head-strip)*.8,big/100):move(e,stX-(wide?i*70:i*2),stY-(wide?0:i*2),.56,0,G.stacks?1:0));
+ // meeple: in front of you, with the other players, or on the table
+ const top1=G.held?tileEl[list.length-1].el:null,mat=$('#mat'),pile=$('#stacks'); // your own area: placed tiles slide under it, the drawn tile lies on it
+ if(pile.nextSibling!==top1){$('#tiles').insertBefore(mat,top1);$('#tiles').insertBefore(pile,top1)}
+ mat.setAttribute('y',G.mine&&!isHome?H-strip:H+20);
+ const seatX=p=>S.n<2?0:(p-.5)*W/(S.n-1),ks=k/100*.95;
+ menEl.forEach((a,p)=>{let free=0;a.forEach((e,n)=>{const m=G.ms.find(m=>m.p===p&&m.n===n);
+  if(isHome||p>=S.n)return move(e,W/2,H+60,.5,0,0);
+  if(m){const o=G.ts[m.i],[ax,ay]=spin(spotOf(o.t,m.k,m.s),o.r),[x,y]=scr(o.x+ax/100,o.y+ay/100);return move(e,x,y,Math.max(ks,.42),m.k==='f'?90:0,y>H-strip-6||y<14?0:1)}
+  const q=free++;if(p)move(e,seatX(p),22,.3,0,0);else move(e,20+q*(wide?34:22),G.mine?H-36:H+50,wide?.72:.56,0,1)})});
+ // scoreboard
+ const tr=$('#track');tr.style.transform=`translate(${W/2-170*(tk||.5)}px,${tk?seat+6*tk:-240}px) scale(${tk||.5})`;tr.style.opacity=tk?1:0;
+ mark1.forEach((e,p)=>{if(!tk||p>=S.n)return move(e,W/2,-60,.4,0,0);const s=G.sc[p]%50,[x,y]=cell(s),same=G.sc.slice(0,S.n).map((v,q)=>v%50===s?q:-1).filter(q=>q>=0),d=(same.indexOf(p)-(same.length-1)/2)*(same.length>1?8:0);move(e,W/2-170*tk+(x+d)*tk,seat+6*tk+(y-3)*tk,tk*.66)});
+ // counting, empty spaces and marks on the table
+ const at1=(x,y,h)=>{const [a,b]=scr(x,y);return `<g transform="translate(${a} ${b}) scale(${k/100})">${h}</g>`},txt=(t,s)=>`<text y="${s*.36}" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="${s}" fill="${INK}">${t}</text>`;
+ $('#over').innerHTML=isHome?'':G.ring.map(([x,y,t])=>at1(x,y,`<rect x="-44" y="-44" width="88" height="88" rx="8" fill="#fff" fill-opacity="${t===undefined||t===''?.25:.8}" stroke="${INK}" stroke-width="4" stroke-dasharray="11 8"/>${t?txt(t,22):''}`)).join('')
+  +G.nums.map(([x,y,t])=>at1(x,y,`<g transform="translate(26 ${G.ms.some(m=>G.ts[m.i].x===x&&G.ts[m.i].y===y&&spin(spotOf(G.ts[m.i].t,m.k,m.s),G.ts[m.i].r)[1]>8)?-26:26})"><rect x="${String(t).length>1?-31:-20}" y="-20" width="${String(t).length>1?62:40}" height="40" rx="20" fill="#fff" ${L}/>${txt(t,29)}</g>`)).join('')
+  +(G.held?.at&&G.held.mark?at1(...G.held.at,G.held.mark==='no'?`<circle r="27" fill="#fff" stroke="#b3260f" stroke-width="6"/><path d="M-11-11 11 11M11-11-11 11" stroke="#b3260f" stroke-width="9" stroke-linecap="round"/>`:`<circle r="27" fill="#fff" stroke="#1d6b3c" stroke-width="6"/><path d="M-12 0l8 10L12-10" fill="none" stroke="#1d6b3c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`):'');
+ if(isHome){$('#seats').innerHTML=$('#ui').innerHTML=$('#hits').innerHTML='';return}
+ $('#seats').innerHTML=!G.seats?'':NAMES.slice(1,S.n).map((nm,i)=>{const p=i+1;return `<div class="seat${G.turn===p?' turn':''}${S.n===5&&W<480?' slim':''}" style="left:${seatX(p)}px;top:3px"><svg viewBox="-27 -26 54 54" aria-hidden="true">${man(p,false)}</svg>${nm}<em aria-label="${G.sc[p]} points">${G.sc[p]}</em></div>`}).join('');
+ const box=(d,v,t)=>`<div><svg viewBox="${v}" aria-hidden="true">${d}</svg>${t}</div>`;
+ $('#ui').innerHTML=(G.mine?`<div class="tag pt" style="left:10px;top:${H-92}px">You: ${G.sc[0]} points</div>`:'')
+  +(G.note?`<div class="tag big" style="left:50%;top:${head+(H-head-strip)*.42}px;transform:translateX(-50%)">${G.note}</div>`:'')
+  +(G.out?`<div class="outs">${box(river,'-54 -54 108 108','River tiles')}${box(abbot,'-40 -56 80 100','Abbots')}<p>Leave these in the box</p></div>`:'')
+  +(G.steps>=0?`<ol class="steps">${['Place a tile','Place a meeple, if you want','Score what’s finished'].map((s,i)=>`<li class="${G.steps>i?'lit':''}">${s}</li>`).join('')}</ol>`:'');
+ // what can be tapped
+ $('#hits').innerHTML=hot.map((key,j)=>{const [a,b]=key.split(':'),open=!!F[S.i]?.opts;let x,y,w=60,n,cl=open?'open':'ring',rad='50%',in1='';
+  if(a==='stack'){x=stX-(wide?70:0);y=stY;w=wide?210:66;n='Draw a tile from the stack';rad='12px'}
+  if(a==='turn'){x=heldX;y=heldY;w=big+8;n='Turn the tile';rad='12px'}
+  if(a==='spot'){[x,y]=scr(...b.split(','));w=k*.92;rad='10px';n='Space '+'ABC'[j];if(G.held?.at?.join()===b)cl+=' tried';in1=`<b>${'ABC'[j]}</b>`}
+  if(a==='seg'){const [q,s]=b.split(','),o=G.ts[last()],[ax,ay]=spin(open?{r0:[-7,7],f0:[-39,39],f1:[24,-24]}[q+s]:spotOf(o.t,q,+s),o.r);[x,y]=scr(o.x+ax/100,o.y+ay/100);w=open?46:52;n=open?{r0:'The road',f0:'The field in the corner',f1:'The field below the road'}[q+s]:'Place a meeple here';in1=open?`<b>${'ABC'[j]}</b>`:''}
+  return `<button class="hit ${cl}" data-hit="${key}" aria-label="${n}" style="left:${x}px;top:${y}px;width:${w}px;height:${a==='stack'?66:w}px;border-radius:${rad}">${in1}</button>`}).join('');
+}
+const still=fn=>{const was=live;live=false;stage.classList.add('now');fn();live=false;layout();void stage.offsetWidth;live=was||S.view==='learn';requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= shared moves =================
+   The same example game runs under Text, Play along and Auto. */
+const others=(t,i,gap=900,from=1)=>Array.from({length:S.n-from},(_,j)=>j+from).flatMap((p,j)=>{const s=t+j*gap;return[[s,V.rival(p,i)],[s+gap*.5,V.rivalClaim(p,i)],[s+gap*.8,()=>{pay();home1()}]]});
+const cam={road:[.1,0,3.3,2.7],spot:[-.3,.1,3.5,3.4],city:[0,-.9,3.2,3.6],gap:[-.8,-.8,3.7,3.7],monk:[0,1,3.3,3.3],near:[-.8,-.9,3.7,3.7],uroad:[-.8,2,3.3,3.4],ucity:[1.5,2,3.3,3.2],umonk:[-1.700,-1,3.4,3.4],lay:[-.1,-2.6,2.3,2.4],field:[-.5,-1.700,3.4,4.2]};
+const M={
+ fit:t=>[[t,V.look(cam.road)],...[1,2,3,4,5].map(r=>[t+60+r*270,V.spin(r)])],
+ // your last tile of the example game, turned back and played again with a farmer
+ again:t=>[[t,V.rewind],[t,V.look(cam.lay)],[t,V.draw(FARM[0])],[t+900,V.spin(FARM[1])],[t+1500,V.put(FARM[2],FARM[3])]]
+};
+const NO={noField:'There, the road would run into a field.',noCity:'There, the road would run into a city.',noSpotHint:'Look for the open end of your road.',noGift:'That would finish Sam’s city, and give Sam the points.',noNew:'That’s allowed, but it starts a new city.',noCloseHint:'Find your blue meeple, and the gap at the top of its city.',
+ noShut:'That finishes Sam’s city right away, so your meeple can’t go in it.',noFar:'That’s allowed, but Sam’s city has a wall on that side.',noNearHint:'Sam’s city is open at the top. Leave one empty space above it.',noRoad:'That’s the road. Look for the green field.',noCorner:'The road cuts that corner off from both cities.',noLayHint:'The field you want is below the road.'};
+const PICK={ // the real choices: the right answer, all answers, the reply to each wrong one
+ spot:{tap:'spot:-1,1',opts:['spot:0,-1','spot:0,1','spot:-1,1'],no:k=>k==='spot:0,1'?'noField':'noCity',hint:'noSpotHint',todo:'Tap a space'},
+ close:{tap:'spot:0,-2',opts:['spot:-2,0','spot:0,-2','spot:-1,-1'],no:k=>k==='spot:-1,-1'?'noGift':'noNew',hint:'noCloseHint',todo:'Tap a space'},
+ near:{tap:'spot:-1,-2',opts:['spot:-1,-1','spot:-1,-2','spot:-2,0'],no:k=>k==='spot:-1,-1'?'noShut':'noFar',hint:'noNearHint',todo:'Tap a space'},
+ lay:{tap:'seg:f,1',opts:['seg:f,1','seg:r,0','seg:f,0'],no:k=>k==='seg:r,0'?'noRoad':'noCorner',hint:'noLayHint',todo:'Tap a field'}};
+const RING=[[-1,0],[0,0],[1,0],[1,1],[1,2],[0,2],[-1,2],[-1,1]];
+const nine=t=>[[t,V.ring([0,2,'?'])],...RING.filter(([x,y])=>y!==2||x).map((_,i,a)=>[t+i*260,()=>{G.nums=a.slice(0,i+1).map(([x,y],j)=>[x,y,j+1])}])];
+
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const n=S.n,O=(n-1)*900;return[
+{c:0,t:'goal',h:'Build one landscape together, tile by tile',p:'Score by claiming roads, cities and monasteries.',on:[[0,V.whole],[500,V.glow(-1,3,'r',0)],[1700,V.glow(0,-1,'c',0)],[2900,V.glow(0,1,'m',0)],[4100,V.dark]]},
+{c:0,t:'most',h:'When the tiles run out, the most points wins',btn:'Set up the game'},
+{c:1,t:'extras',h:'Leave river tiles and abbots in the box',p:'They’re extras for later games.',on:[[0,V.bare],[200,V.out(1)]]},
+{c:1,t:'start',h:'Put the start tile face up in the middle',p:'It has a darker back than the rest.',on:[[0,V.out(0)],[300,V.start],[1500,V.flip]]},
+{c:1,t:'stacks',h:'Shuffle the rest into a few face-down stacks',p:'Everyone should be able to reach one.',on:[[300,V.stacks(1)],[1800,V.stacks(2)]]},
+{c:1,t:'meeple',h:'Take 7 meeple of your color, and put an 8th on 0',p:'The one on the scoreboard keeps your score. You’re blue.',on:[[200,V.table],[900,V.track(1)]],btn:'Take a turn'},
+{c:2,t:'turn',h:'Each turn: place a tile, place a meeple, score',p:'Always in that order. The youngest player goes first.',on:[[0,V.track(0)],[100,V.steps(0)],[500,V.steps(1)],[1300,V.steps(2)],[2100,V.steps(3)]]},
+{c:2,t:'draw',h:'First, draw a tile',on:[[0,V.steps(-1)],[0,V.turn(0)],[0,V.look(cam.road)]],tap:'stack:',todo:'Tap the stack',tl:[[0,V.draw('W')]]},
+{c:2,t:'fit',h:'Turn it any way, but every edge that touches must match',p:'Road to road, city to city, field to field.',on:[...M.fit(0),[2000,V.hover(1,0)],[2900,V.put(1,0)]]},
+{c:2,t:'claim',h:'You can put 1 meeple on the tile you just placed',p:'The village splits these three roads. Claim the one on the left.',tap:'seg:r,1',todo:'Tap the road',tl:[[0,V.claim(0,'r',1)],[500,V.glow(1,0,'r',1)],[1500,()=>{}]]},
+{c:2,t:'taken',h:'A road with a meeple on it can’t be claimed again',p:'Not even by you, however long it gets. So Sam claims the city.',on:[[0,V.rival(1,0)],[800,V.glow(1,0,'r',1)],[2400,V.rivalClaim(1,0)],[2900,V.dark],[2900,V.look('all')],...others(3300,0,900,2)]},
+{c:2,t:'spot',h:'Your turn. Where does this tile fit, turned like this?',p:'Every edge that touches has to match.',on:[[0,V.look(cam.spot)],[100,V.draw('W')],[700,V.spin(1)]],...PICK.spot,tl:[[0,V.put(-1,1)],[900,()=>{}]]},
+{c:2,t:'road',h:'Both ends are closed, so your road scores: 1 point a tile',p:'A village, a city or a monastery closes a road. That’s 4 points.',on:[[0,V.glow(1,0,'r',1)],[700,V.count]]},
+{c:2,t:'back',h:'Move up the scoreboard, and take your meeple back',on:[[0,V.track(1)],[900,V.pay],[2100,V.home]]},
+{c:2,t:'few',h:'You only have 7, and each one stays until it scores',p:'So you don’t have to place one every turn. If you run out, just place tiles.',on:[[0,V.track(0)],[0,V.dark],[0,V.look('all')],...others(500,1)],btn:'Next turn'},
+{c:3,t:'city',h:'Cities work the same way',p:'Nobody is in this one yet, so you can claim it.',on:[[0,V.look(cam.city)],[100,V.draw('F')],[1000,V.put(0,-1)],[1900,V.claim(0,'c',0)],[2500,V.glow(0,-1,'c',0)]]},
+{c:3,t:'wall',h:'A city is finished when its wall has no gaps',p:'This one is still open at the top.',on:[[200,V.ring([0,-2,'Open'])],[2600,V.dark],[2600,V.look('all')],...others(2800,2)],btn:'Next turn'},
+{c:3,t:'close',h:'Where will this tile finish your city?',p:'The wall has to go all the way around, with no gaps.',on:[[0,V.look(cam.gap)],[100,V.draw('E')],[700,V.spin(2)]],...PICK.close,tl:[[0,V.put(0,-2)],[900,()=>{}]]},
+{c:3,t:'shield',h:'A finished city scores 2 a tile, plus 2 a coat of arms',p:'3 tiles and 1 blue shield make 8. Your meeple comes back.',on:[[0,V.look(cam.city)],[100,V.glow(0,-1,'c',0)],[700,V.count],[1900,V.pay],[2800,V.home]]},
+{c:4,t:'monk',h:'You draw a monastery, and claim it',p:'It fits here, in a space with fields all around.',on:[[0,V.dark],[0,V.look('all')],...others(200,3),[O+500,V.look(cam.monk)],[O+600,V.draw('B')],[O+1600,V.put(0,1)],[O+2500,V.claim(0,'m',0)]]},
+{c:4,t:'nine',h:'It’s finished when all 8 spaces around it have tiles',p:'Corners count too. Then it scores 9: 1 for each tile around it, and 1 for itself.',on:nine(300)},
+{c:4,t:'anyone',h:'Sam fills the last space, and you get the 9 points',p:'It doesn’t matter who finishes it. Your meeple comes back.',on:[[200,V.rival(1,4)],[1000,V.rivalClaim(1,4)],[1500,V.glow(0,1,'m',0)],[2300,V.pay],[3300,V.home],[4000,V.dark],...others(4100,4,900,2)],btn:'Next turn'},
+{c:5,t:'near',h:'You want a share of Sam’s city. Where should this tile go?',p:'You can’t add a meeple to a city that has one. But you can start another, and join them later.',on:[[0,V.look(cam.near)],[100,V.draw('E')],[700,V.spin(2)]],...PICK.near,tl:[[0,V.put(-1,-2)],[900,V.claim(0,'c',0)],[2000,()=>{}]]},
+{c:5,t:'join',h:'Later, you draw this. It fits between them, if you turn it',on:[[0,V.look('all')],...others(200,5),[O+400,V.look(cam.near)],[O+500,V.draw('G')],[O+900,V.spin(1)]],tap:'turn:',todo:'Tap the tile',tl:[[0,V.spin(2)],[900,V.put(-1,-1)],[1900,()=>{}]]},
+{c:5,t:'tie',h:'The most meeple in a city takes all its points',p:'Here it’s 1 each. Tied players all get the full points: 6 for Sam, 6 for you.',on:[[0,V.glow(-1,-1,'c',0)],[700,V.count],[1900,V.pay],[2900,V.home]],btn:'How it ends'},
+{c:6,t:'end',h:'The game ends once the last tile is placed and scored',p:'Say that’s now, a few rounds later.',on:[[0,V.dark],[0,V.look('all')],...others(200,6,500),[(n-1)*500+400,V.later],[(n-1)*500+2600,V.note('')]]},
+{c:6,t:'uroad',h:'Unfinished roads still score 1 point a tile',p:'3 tiles, so 3 points.',on:[[0,V.note('')],[0,V.look(cam.uroad)],[800,V.fin('r')],[2000,V.home]]},
+{c:6,t:'ucity',h:'Unfinished cities score 1 a tile, plus 1 a coat of arms',p:'Half of what a finished city gets. 2 tiles and 1 shield make 3.',on:[[0,V.dark],[0,V.look(cam.ucity)],[800,V.fin('c')],[2000,V.home]]},
+{c:6,t:'umonk',h:'Unfinished monasteries score 1, plus 1 for each tile around',p:'4 tiles around it, so 5 points.',on:[[0,V.dark],[0,V.look(cam.umonk)],[800,V.fin('m')],[2000,V.home]]},
+{c:6,t:'win',h:'You have 38. The most points wins',on:[[0,V.dark],[0,V.look('all')],[500,V.track(1)],[1000,V.rest]],btn:'One extra: farmers'},
+{c:7,t:'farm',h:'Farmers are one more way to score',p:'The rulebook suggests adding them after 2 or 3 games. You can stop here for now.',on:[[0,V.track(0)]]},
+{c:7,t:'lay',h:'Before the game ended, you place this. Claim the field touching both cities',p:'Meeple in fields lie down.',on:M.again(0),...PICK.lay,tl:[[0,V.claim(0,'f',1)],[1200,()=>{}]]},
+{c:7,t:'field',h:'Roads and cities split fields. Tile edges don’t',p:'You can’t claim a field with a farmer in it. Farmers stay until the game ends.',on:[[0,V.look(cam.field)],[600,V.glow(0,-3,'f',1)]]},
+{c:7,t:'three',h:'At the end, 3 points for each finished city a field touches',p:'No matter who built it. 2 cities make 6. The most farmers takes it, and ties all score.',on:[[300,V.farm3]],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Like a short video: every phrase is acted out as it is spoken. Times are ms into the line.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r).
+   at(line, words, ms) is when those words are heard in that line, so moves follow the script if it changes. */
+const PACE=54; // ms a letter, measured from the recorded clips
+const at=(k,ph,d=0)=>{const s=SAY(S.n)[k],i=s?s.indexOf(ph):-1;if(i<0){console.error('no words',k,ph);return 0}const b=s.slice(0,i);return Math.max(0,b.length*PACE+(b.match(/,/g)||[]).length*110+(b.match(/[.?]/g)||[]).length*330+d)};
+const AUDIO=()=>{const H=S.hands,or=(play,auto)=>H?play:auto,O=(S.n-1)*900,w=at;return[
+{c:0,t:'goal',s:'goal',a:[[0,V.whole],[w('goal','roads'),V.glow(-1,3,'r',0)],[w('goal','cities'),V.glow(0,-1,'c',0)],[w('goal','monasteries'),V.glow(0,1,'m',0)]]},
+{c:0,t:'most',s:'most',a:[[0,V.dark]]},
+{c:1,t:'extras',s:'extras',a:[[0,V.bare],[w('extras','river'),V.out(1)]]},
+{c:1,t:'start',s:'start',a:[[0,V.out(0)],[w('start','start tile'),V.start],[w('start','face up'),V.flip]]},
+{c:1,t:'stacks',s:'stacks',a:[[w('stacks','Put them'),V.stacks(1)],[w('stacks','everyone'),V.stacks(2)]]},
+{c:1,t:'meeple',s:'meeple',a:[[w('meeple','takes'),V.table],[w('meeple','The eighth'),V.track(1)]]},
+{c:1,t:'meeple',s:'ready',wait:'Our table is ready'},
+{c:2,t:'turn',s:'turn',a:[[0,V.track(0)],[w('turn','Every'),V.steps(0)],[w('turn','Place a tile'),V.steps(1)],[w('turn','Place a meeple'),V.steps(2)],[w('turn','Then score'),V.steps(3)]]},
+or({c:2,t:'draw',s:'askDraw',a:[[0,V.steps(-1)],[0,V.turn(0)],[0,V.look(cam.road)]],tap:'stack:',todo:'Tap the stack',r:'yesDraw',tl:[[0,V.draw('W')]]},
+{c:2,t:'draw',s:'draw',a:[[0,V.steps(-1)],[0,V.turn(0)],[0,V.look(cam.road)],[900,V.draw('W')]]}),
+{c:2,t:'fit',s:'fit',a:[...M.fit(0),[w('fit','One edge',200),V.hover(1,0)],[w('fit','every edge'),V.put(1,0)],[w('fit','Road to road'),V.glow(1,0,'r',1)],[w('fit','and field to field',900),V.dark]]},
+or({c:2,t:'claim',s:'askClaim',tap:'seg:r,1',todo:'Tap the road',r:'yesClaim',tl:[[0,V.claim(0,'r',1)],[500,V.glow(1,0,'r',1)]]},
+{c:2,t:'claim',s:'claim',a:[[w('claim','Stand it'),V.claim(0,'r',1)],[w('claim','that whole'),V.glow(1,0,'r',1)]]}),
+{c:2,t:'taken',s:'taken',a:[[w('taken','Sam’s tile'),V.rival(1,0)],[w('taken','But your'),V.glow(1,0,'r',1)],[w('taken','So Sam'),V.dark],[w('taken','claims the city'),V.rivalClaim(1,0)],[w('taken','instead',500),V.look('all')],...others(w('taken','instead',900),0,900,2)]},
+or({c:2,t:'spot',s:'askSpot',a:[[0,V.look(cam.spot)],[700,V.draw('W')],[1700,V.spin(1)]],...PICK.spot,r:'yesSpot',tl:[[0,V.put(-1,1)]]},
+{c:2,t:'spot',s:'spot',a:[[0,V.look(cam.spot)],[700,V.draw('W')],[1700,V.spin(1)],[w('spot','it can’t go here'),V.hover(0,1,'no')],[w('spot','But here'),V.hover(-1,1,'yes')],[w('spot','matches'),V.put(-1,1)]]}),
+{c:2,t:'road',s:'road',a:[[300,V.glow(1,0,'r',1)],[w('road','one point'),V.count]]},
+{c:2,t:'back',s:'back',a:[[0,V.track(1)],[w('back','four spaces'),V.pay],[w('back','take the one'),V.home]]},
+{c:2,t:'few',s:'few',a:[[0,V.track(0)],[0,V.dark],[2200,V.look('all')],...others(2500,1)]},
+{c:3,t:'city',s:'city',a:[[0,V.look(cam.city)],[300,V.draw('F')],[w('city','adds'),V.put(0,-1)],[w('city','claim it',-300),V.claim(0,'c',0)],[w('city','claim it',400),V.glow(0,-1,'c',0)]]},
+{c:3,t:'wall',s:'wall',a:[[w('wall','This one'),V.ring([0,-2,'Open'])],[w('wall','at the top',1300),V.dark],[w('wall','at the top',1300),V.look('all')],...others(w('wall','at the top',1500),2)]},
+or({c:3,t:'close',s:'askClose',a:[[0,V.look(cam.gap)],[700,V.draw('E')],[1500,V.spin(2)]],...PICK.close,r:'yesClose',tl:[[0,V.put(0,-2)]]},
+{c:3,t:'close',s:'close',a:[[0,V.look(cam.gap)],[300,V.draw('E')],[1100,V.spin(2)],[w('close','closes'),V.put(0,-2)]]}),
+{c:3,t:'shield',s:'shield',a:[[0,V.look(cam.city)],[200,V.glow(0,-1,'c',0)],[w('shield','two points'),V.count],[w('shield','make eight'),V.pay],[w('shield','your meeple'),V.home],[w('shield','comes back',700),V.dark],[w('shield','comes back',700),V.look('all')],...others(w('shield','comes back',900),3)]},
+{c:4,t:'monk',s:'monk',a:[[0,V.look(cam.monk)],[500,V.draw('B')],[w('monk','It fits'),V.put(0,1)],[w('monk','put a meeple'),V.claim(0,'m',0)]]},
+{c:4,t:'nine',s:'nine',a:[...nine(w('nine','all eight')),[w('nine','one for the monastery'),V.glow(0,1,'m',0)]]},
+{c:4,t:'anyone',s:'anyone',a:[[200,V.rival(1,4)],[1500,V.rivalClaim(1,4)],[w('anyone','Your meeple'),V.glow(0,1,'m',0)],[w('anyone','nine points'),V.pay],[w('anyone','comes back'),V.home],[w('anyone','comes back',900),V.dark],...others(w('anyone','comes back',1000),4,900,2)]},
+or({c:5,t:'near',s:'askNear',a:[[0,V.look(cam.near)],[w('askNear','You can’t'),V.glow(-1,0,'c',0)],[w('askNear','But you'),V.dark],[w('askNear','So where',-500),V.draw('E')],[w('askNear','So where',400),V.spin(2)]],...PICK.near,r:'yesNear',tl:[[0,V.put(-1,-2)],[1500,V.claim(0,'c',0)],[3000,V.look('all')],...others(3200,5)]},
+{c:5,t:'near',s:'near',a:[[0,V.look(cam.near)],[w('near','You can’t'),V.glow(-1,0,'c',0)],[w('near','But you'),V.draw('E')],[w('near','start a'),V.spin(2)],[w('near','city, one'),V.put(-1,-2)],[w('near','away',500),V.claim(0,'c',0)],[w('near','away',1500),V.look('all')],...others(w('near','away',1700),5)]}),
+or({c:5,t:'join',s:'askJoin',a:[[0,V.look(cam.near)],[700,V.draw('G')],[w('askJoin','It fits'),V.spin(1)]],tap:'turn:',todo:'Tap the tile',r:'yesJoin',tl:[[0,V.spin(2)],[1000,V.put(-1,-1)]]},
+{c:5,t:'join',s:'join',a:[[0,V.look(cam.near)],[600,V.draw('G')],[w('join','joins',-300),V.put(-1,-1)]]}),
+{c:5,t:'tie',s:'tie',a:[[200,V.glow(-1,-1,'c',0)],[w('tie','Here'),V.count],[w('tie','So that’s'),V.pay],[w('tie','six for you'),V.home],[w('tie','six for you',900),V.dark],[w('tie','six for you',900),V.look('all')],...others(w('tie','six for you',1100),6,600)]},
+{c:6,t:'end',s:'end',a:[[w('end','jump'),V.later],[w('end','now',1200),V.note('')]]},
+{c:6,t:'uroad',s:'uroad',a:[[w('uroad','A road',-700),V.look(cam.uroad)],[w('uroad','one point'),V.fin('r')],[w('uroad','three',500),V.home]]},
+{c:6,t:'ucity',s:'ucity',a:[[0,V.dark],[0,V.look(cam.ucity)],[w('ucity','one point'),V.fin('c')],[w('ucity','make three',500),V.home]]},
+{c:6,t:'umonk',s:'umonk',a:[[0,V.dark],[0,V.look(cam.umonk)],[w('umonk','one point'),V.fin('m')],[w('umonk','five',500),V.home]]},
+{c:6,t:'win',s:'win',a:[[0,V.dark],[0,V.look('all')],[300,V.track(1)],[1000,V.rest]]},
+{c:7,t:'farm',s:'farm',a:[[0,V.track(0)]]},
+or({c:7,t:'lay',s:'askLay',a:M.again(0),...PICK.lay,r:'yesLay',tl:[[0,V.claim(0,'f',1)]]},
+{c:7,t:'lay',s:'lay',a:[...M.again(0),[w('lay','lay one'),V.claim(0,'f',1)]]}),
+{c:7,t:'field',s:'field',a:[[0,V.look(cam.field)],[400,V.glow(0,-3,'f',1)]]},
+{c:7,t:'three',s:'three',a:[[w('three','three points'),V.farm3]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+const tapsOf=b=>[].concat(b.tap||[]);
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i)){all((S.mode==='audio'?b.a:b.on)||[]);all(b.tl||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  layout();panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[],b.tap&&(()=>offer(b)));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  $('#cap').textContent=SAY(S.n)[b.s];playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();layout();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.tap){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a choice (opts) shows no hint of the answer
+function offer(b){hot=b.opts||tapsOf(b);layout();if(S.mode==='text'&&$('.todo'))$('.todo').textContent=b.todo}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];if(b.r)$('#cap').textContent=SAY(S.n)[b.r];controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the pieces where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();go(S.i+1,{jump:jump||timers.size>0||hot.length>0})}
+let misses=0;
+function tapped(k){
+ if(S.view!=='learn'||!hot.includes(k))return;const b=F[S.i],aud=S.mode==='audio',line=aud?$('#cap'):$('#panel p');
+ if(!tapsOf(b).includes(k)){const w=misses++?b.hint:b.no(k);if(k.startsWith('spot:')){V.hover(...k.slice(5).split(',').map(Number),'no')();layout()} // show it not fitting
+  if(!aud){line.textContent=NO[w];line.className='wrong';return}
+  halt();line.textContent=SAY(S.n)[w];line.className='wrong';return speak(SAY(S.n)[w],()=>{})}
+ line.className='';if(!aud)line.textContent=b.p||'';
+ if(aud)return moved(b);
+ hot=[];$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${[`River tiles and abbots back in the box`,'Start tile, with the darker back, face up in the middle','All other tiles shuffled, in a few face-down stacks','Scoreboard at the edge of the table',`${S.n} players: 7 meeple each, in your own color`,'Everyone’s 8th meeple on 0 on the scoreboard'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];$('#list').hidden=true;document.body.className='home';still(()=>{fresh();G.mine=0;G.stacks=0;G.ts=[]});header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Carcassonne</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the base game (2021 edition)</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4,5].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',BOOK='<path d="M24 12Q14 6 5 9v28q9-3 19 3 10-6 19-3V9q-9-3-19 3v28"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button>`;return}
+ const at=F[S.i].c,x=$('.chaps')?.scrollLeft||0;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`;
+ const n=$('.chaps'),c=n.children[at];n.scrollLeft=x;n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.tap?`<div class="todo">${b.on?.length?'Watch':b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return} // Play along: waiting for the learner's move
+ c.innerHTML=waiting?`<button class="go" data-next>${b.wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button>${back}<button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button>${fwd.replace('Skip this','Next')}<button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const pic=(d,t)=>`<div><svg viewBox="-52 -52 104 104" aria-hidden="true">${d}</svg>${t}</div>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Rules guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Place a tile, place a meeple, score. Keep this open for scores and questions as you play.</p>':''}
+ <h2>Your turn</h2><ol><li>Draw 1 tile and place it. Every edge that touches has to match.</li><li>If you want, place 1 meeple on that tile, on something nobody has claimed.</li><li>Score everything the tile finished, and take those meeple back.</li></ol>
+ <h2>Scores</h2><table><thead><tr><th>Feature</th><th>When finished</th><th>At the end, if not</th></tr></thead><tbody><tr><th>Road</th><td>1 a tile</td><td>1 a tile</td></tr><tr><th>City</th><td>2 a tile, 2 a coat of arms</td><td>1 a tile, 1 a coat of arms</td></tr><tr><th>Monastery</th><td>9</td><td>1, plus 1 for each tile around it</td></tr><tr><th>Field</th><td>Nothing during the game</td><td>3 for each finished city it touches</td></tr></tbody></table>
+ <p>If several players share a feature, whoever has the most meeple there gets all the points. If they tie, each gets all the points.</p>
+ <h2>What’s on the tiles</h2><div class="pics">${pic(face('D'),'<b>City and road.</b> You can claim either one, or a field.')}${pic(face('W'),'<b>Village.</b> It ends every road that meets it, so these are 3 roads.')}${pic(face('M'),'<b>Coat of arms.</b> The blue shield. Extra points for its city.')}${pic(face('B'),'<b>Monastery.</b> Finished with tiles in all 8 spaces around it.')}${pic(face('H'),'<b>Two cities.</b> The field between them keeps them apart, unless other tiles join them.')}${pic(river,'<b>River.</b> An extra. Leave it out of your first game.')}</div>
+ <h2>Your meeple</h2><div class="pics">${pic(put(man(0,false),0,0,1.7),'<b>Standing.</b> A traveler on a road, a knight in a city, or a monk in a monastery.')}${pic(put(man(0,false),0,0,1.7,90),'<b>Lying down.</b> A farmer in a field. Stays until the game ends.')}${pic(put(abbot,0,0,1.1),'<b>Abbot.</b> An extra. Leave it out of your first game.')}</div>
+ <h2>Farmers</h2><p>Add these after 2 or 3 games. Instead of a road, city or monastery, lay your meeple down in a field that has no farmer in it. Roads, cities and rivers split fields. Tile edges and monasteries don’t. At the end, the field scores 3 points for each finished city it touches, whoever built that city. One city can count for several fields.</p>
+ <h2>Questions that come up</h2><dl>${[
+ ['What if my tile doesn’t fit anywhere?','Put it back in the box and draw another. This is rare.'],
+ ['Can I put a meeple on a tile I placed earlier?','No. Only on the tile you placed this turn.'],
+ ['Can I add a second meeple to my own road or city?','Not directly. Claim a separate piece, then place a tile that joins the two.'],
+ ['Two of my meeple are in one city. Do I score twice?','No. Extra meeple only help you have the most.'],
+ ['Can I claim something and score it on the same turn?','Yes, if nobody has claimed it yet. Place the tile, place the meeple, score, and take it straight back.'],
+ ['Can I take a meeple back early?','No. It stays until its road, city or monastery is finished, or the game ends.'],
+ ['I have no meeple left. What do I do?','Keep placing tiles. When something of yours is finished, you get that meeple back for your next turn.'],
+ ['My tile finished two things. Do both score?','Yes. Everything the tile finished scores, for everyone who has the most meeple there.'],
+ ['What if nobody has claimed a finished city?','Nobody scores it.'],
+ ['Does a city of only 2 tiles score in full?','Yes, 4 points. Some very old boxes gave only 2.'],
+ ['Two parts of one city are on the same tile. Does it count twice?','No. Each tile counts once.'],
+ ['Can a road be a loop?','Yes. When it joins up with itself, it’s finished.'],
+ ['Do tiles touching at a corner count for a monastery?','Yes. All 8 spaces around it have to be filled.'],
+ ['Can other players tell me where to place my tile?','They can suggest. You decide.'],
+ ['I passed 49 on the scoreboard. What now?','Keep going from 0, and remember to add 50. Some boxes have a 50 tile to put in front of you.'],
+ ['What if we tie for the most points?','The rulebook doesn’t say. You could share the win.'],
+ ['My box uses other words.','Older boxes say follower for meeple, thief or highwayman for traveler, cloister for monastery, pennant for coat of arms, and farm for field.'],
+ ['My rulebook has farmers in the main rules.','Older boxes do. You can still leave them out of your first game if everyone agrees.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.hit)tapped(d.hit);
+ else if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t;setWay(d.mode);go(flow().findIndex(x=>x.t===t))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

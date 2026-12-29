@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Hanabi</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the cooperative card game Hanabi. Five colors of fireworks light up a night-blue table as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Covers 2 to 5 players, with a card guide and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#232a6b;--ink:#12153a;--paper:#fff;--soft:#4b4f73;--go:#cf2f1f;--goh:#a92214;--sun:#ffd23c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22140%22%3E%3Cg%20fill%3D%22%234a53a6%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%2212%22%20r%3D%221.500%22/%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2258%22%20r%3D%222.200%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2284%22%20r%3D%221.600%22/%3E%3Ccircle%20cx%3D%22124%22%20cy%3D%22118%22%20r%3D%221.800%22/%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%22122%22%20r%3D%221.400%22/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Mochiy Pop One","Arial Black","Avenir Next",system-ui,sans-serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{color:#fff;width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#ffffff26}.ico svg{width:25px}
+.seg{color:var(--ink);display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#ffffff40;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--sun);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:var(--sun)}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-23px 0 auto;height:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22170%22%20height%3D%2224%22%3E%3Cpath%20d%3D%22M0%2021h170v3H0Z%22%20fill%3D%22%2312153a%22/%3E%3Cpath%20d%3D%22M8%2024V11H42V24Z%22%20fill%3D%22%2312153a%22/%3E%3Cpath%20d%3D%22M4%2012Q11%2010%2025.0%203Q39%2010%2046%2012Z%22%20fill%3D%22%2312153a%22/%3E%3Cpath%20d%3D%22M14%2016h5v5h-5Z%22%20fill%3D%22%23ffd23c%22/%3E%3Cpath%20d%3D%22M28%2016h5v5h-5Z%22%20fill%3D%22%23ffd23c%22/%3E%3Cpath%20d%3D%22M50%2024V14H74V24Z%22%20fill%3D%22%2312153a%22/%3E%3Cpath%20d%3D%22M46%2015Q53%2013%2062.0%208Q71%2013%2078%2015Z%22%20fill%3D%22%2312153a%22/%3E%3Cpath%20d%3D%22M59%2019h5v5h-5Z%22%20fill%3D%22%23ffd23c%22/%3E%3Cpath%20d%3D%22M84%2024V10H124V24Z%22%20fill%3D%22%2312153a%22/%3E%3Cpath%20d%3D%22M80%2011Q87%209%20104.0%201Q121%209%20128%2011Z%22%20fill%3D%22%2312153a%22/%3E%3Cpath%20d%3D%22M91%2015h5v5h-5Z%22%20fill%3D%22%23ffd23c%22/%3E%3Cpath%20d%3D%22M102%2015h5v5h-5Z%22%20fill%3D%22%23ffd23c%22/%3E%3Cpath%20d%3D%22M113%2015h5v5h-5Z%22%20fill%3D%22%23ffd23c%22/%3E%3Cpath%20d%3D%22M134%2024V13H160V24Z%22%20fill%3D%22%2312153a%22/%3E%3Cpath%20d%3D%22M130%2014Q137%2012%20147.0%206Q157%2012%20164%2014Z%22%20fill%3D%22%2312153a%22/%3E%3Cpath%20d%3D%22M139%2018h5v5h-5Z%22%20fill%3D%22%23ffd23c%22/%3E%3Cpath%20d%3D%22M150%2018h5v5h-5Z%22%20fill%3D%22%23ffd23c%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(19px,5.2vw,30px);line-height:1.14;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* cards: drawn at 200x280 and scaled */
+.card{position:absolute;left:0;top:0;width:200px;height:280px;transition:transform .5s cubic-bezier(.3,.85,.3,1),opacity .35s;perspective:900px;border-radius:17px}
+.now .card,.now .seat{transition:none}.now .in{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 5px var(--ink)}
+.bk{background:var(--backart) 0 0/100% 100%;transform:rotateY(180deg)}
+.fr{display:block;width:200px;height:280px}.fr text{font-family:"Mochiy Pop One","Arial Black",system-ui,sans-serif}.fr .big{fill:#fff;stroke:#12153a;stroke-width:15;stroke-linejoin:round;paint-order:stroke}
+.hot{cursor:pointer}
+.hot::after{content:"";position:absolute;inset:-9px;border:11px solid var(--go);border-radius:25px;animation:ring 1.1s infinite alternate}
+.quiet .hot::after,.whole .hot::after{display:none}
+@keyframes ring{to{opacity:.25;inset:-15px}}
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.pick #veil{opacity:.66}.dim #veil{opacity:.9}
+.seat{position:absolute;left:0;top:0;transition:opacity .4s;width:120px;margin-left:-60px;font-weight:700;font-size:14px;line-height:19px;z-index:15;text-align:center;color:#fff}
+.seat.on{color:var(--sun)}.seat.on::before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid var(--sun);border-right:0;margin-right:4px}
+.seat.me{width:320px;margin-left:-160px;font-size:15px;line-height:22px}.seat.me.sum{font-size:17px}.seat.low{color:var(--sun)}
+@keyframes pop{from{transform:translate(-50%,0) scale(0)}}
+.tag{color:#fff;position:absolute;transform:translate(-50%,0);font-size:14px;line-height:1.25;font-weight:700;white-space:nowrap;z-index:700;pointer-events:none;text-align:center}
+.tag.n{background:var(--ink);color:#fff;border-radius:14px;padding:3px 10px;z-index:960}
+.tag.b{background:var(--go);color:#fff;border:3px solid var(--ink);font-size:17px;border-radius:16px;padding:2px 11px;z-index:850;animation:pop .35s}
+.tag.big{font-size:28px;font-weight:400;padding:4px 20px;border-radius:24px}
+.tag.skip{animation:pass 2.4s forwards}@keyframes pass{0%{opacity:0}12%,75%{opacity:1}to{opacity:0}}
+.tag.good{background:var(--sun);color:var(--ink)}.tag.bad{background:var(--go)}
+.tag.gap{border:3px dashed #ffffff80;border-radius:8px;display:grid;place-items:center;z-index:14}.tag.gap svg{width:46%;opacity:.5}
+.tag.lab{font-size:13px;line-height:16px;z-index:420}.dim .tag.lab,.dim .tag.lid,.dim .tag.gap{z-index:10}
+.tag.lid{z-index:210;border:3px solid var(--ink);border-radius:9px;background:#7d86d6;display:grid;place-items:center;font-size:14px}
+.tag.chip{display:flex;align-items:center;gap:1px;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;padding:0 7px;height:26px;font-size:18px;z-index:430}.tag.chip svg{width:19px}.tag.chip.s{height:18px;font-size:13px;padding:0 4px;border-width:2px;z-index:140}.tag.chip.s svg{width:12px}
+.tag.say{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:3px 10px;font-size:15px;z-index:855}
+.tag.no{display:flex;align-items:center;gap:7px;padding:8px 14px 8px 8px;font-size:16px;animation:pop .35s}.tag.no i{width:28px;height:28px;border-radius:50%;background:var(--go);color:#fff;display:grid;place-items:center;flex:none}.tag.no svg{width:20px}
+.tag.rule{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:12px 16px;font-size:16px;z-index:856;animation:pop .35s}.tag.rule span{display:flex;gap:3px;margin-bottom:6px;justify-content:center}.tag.rule svg{width:27px}.tag.none svg{opacity:.17}.tag.rule b{font-size:20px;color:var(--go)}
+.tag.l2{transform:translate(0,-50%);font-size:20px;font-weight:400;z-index:960}
+.tok{position:absolute;left:0;top:0;width:60px;height:60px;transition:transform .55s cubic-bezier(.3,.85,.3,1),opacity .3s}.now .tok{transition:none}.tok svg{display:block;width:60px;height:60px}
+#chips{position:absolute;left:50%;transform:translateX(-50%);width:min(94%,440px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px;z-index:880}
+#chips button{height:68px;background:#fff;border:3px solid var(--ink);border-radius:16px;font-weight:700;display:grid;place-items:center;align-content:center;font-size:15px}#chips button:hover{background:var(--sun)}#chips svg{width:27px}#chips .f{font-size:30px;font-weight:400}
+.tag.ring{border:5px solid var(--sun);border-radius:14px;z-index:300;box-shadow:0 0 0 3px var(--ink)}
+@keyframes rise{from{transform:translate(-50%,40px);opacity:0}}
+#list{color:#fff;position:absolute;inset:0;z-index:970;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:700;display:grid;place-items:center}
+/* home */
+.sky{display:none}.home .sky{display:block;position:absolute;inset:0}.sky svg{position:absolute;transform:translate(-50%,-50%)}
+.home #stage{overflow:visible}.home #top{position:relative;z-index:3}.home #app{overflow:hidden}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(30px,9vw,54px);line-height:1.05}
+.count{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-weight:600}
+.count span{flex-basis:100%}.count button{width:40px;border-radius:14px;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--sun);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:24px;line-height:1.1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--ink)}td:first-child{font-weight:700;vertical-align:top}
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.long#cap{font-size:clamp(16px,4.2vw,20px);line-height:1.25}
+.wrong#cap{color:#b32011!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#a92214}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#12153ac0}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:26px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px}
+.mini{width:74px;text-align:center;font-size:14px;justify-self:center}.mini .fr{position:static;width:74px;height:104px;border-radius:7px;box-shadow:0 0 0 2.5px var(--ink);margin-bottom:5px}
+.toks{display:grid;gap:12px}.toks div{display:flex;gap:12px;align-items:center}.toks svg{width:52px;flex:none}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:28px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.card,.in,.seat,.tok{transition-duration:.01s}.hot::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Card guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const two=n===2,h=n<4?'five':'four';return{
+ goal:'Hanabi is a team game. Together, you build five fireworks, one in each color. Each one starts with a one, and goes up in order, to five.',
+ view:'But there’s a catch. You never look at your own cards. Hold them facing away from you. You see the backs, and everyone else sees the fronts.',
+ tokens:'Put the eight blue clock tokens on the table. Stack the four black fuse tokens, with the longest fuse on top, and the explosion at the bottom. Keep the box lid nearby, for used tokens.',
+ deal:`Leave out the multicolor cards. Shuffle the other fifty, and deal ${h} to each player. Don’t look at yours. The rest is the draw pile.`,
+ first:`Whoever is wearing the most colorful clothes goes first. Here, that’s you. Then ${two?'you take turns':'play goes clockwise'}.`,
+ ready:'Now set up your own game, if you haven’t already. Tap the button when you’re ready to go on.',
+ turn:'On your turn, do one of three things. Give a clue, play a card, or discard a card. You can’t pass.',
+ clue:'To give a clue, put one clock token in the lid. Then tell one teammate about one color, or one number. Never both. Sam has two ones, and both can start a firework. So you point to them, and say, these are ones.',
+ every:'A clue has to be complete. If Sam has two green cards, point to both, never just one. And you can’t give a clue that matches nothing.',
+ talk:'Clues are the only way to share what you know. So don’t hint, don’t pull faces, and don’t comment on someone else’s turn.',
+ start:`Now Sam knows those two are ones, and plays one. It’s red, so it starts the red firework. Then Sam draws a new card.${two?'':' The others take their turns too.'}`,
+ discard:'Your turn. You know nothing about your cards, so playing one is risky. Say you’re discarding, and put one face up on the discard pile. That brings back one clock token. Then you draw a new card, without looking.',
+ limits:'If there are no clock tokens on the table, you can’t give a clue. And if all eight are there, you can’t discard.',
+ copies:'Discarded cards are out of the game. Each color has three ones, and two each of the twos, threes and fours. But there’s only one five. Lose it, and you can’t finish that color.',
+ told:'Then Sam gives you a clue. This card is a one. We’ll mark it here, but in the real game, you have to remember. You can move your cards around, to help.',
+ play:'Your turn. Only the red firework has been started, so a one is probably safe. You play it. It’s blue, so it starts the blue firework. Then you draw a new card.',
+ mistake:'Sam plays the other one. But it’s blue too, and blue already has its one. That’s a mistake. So the card is discarded, and the top fuse token goes in the lid. Then Sam draws, as usual.',
+ lose:'The third mistake uncovers the explosion. The game ends right away, and you all lose.',
+ five:'Let’s skip ahead. Blue is up to four, and you know this card is the blue five. So you play it, and finish the blue firework. That brings back a clock token, for free.',
+ perfect:'If you finish all five fireworks, the game ends right away, with a perfect twenty-five points.',
+ last:'Otherwise, it ends soon after somebody draws the last card. Everyone gets one more turn, including the player who drew it. There’s nothing left to draw.',
+ score:'Then add up the highest card of each firework. Here, that’s seventeen points, out of twenty-five.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askClue:'A clue costs one clock token. It tells one teammate about one color, or one number, never both. Sam has two ones, and both can start a firework. Which clue points to just those two?',
+ yesClue:'Yes. You point to both cards, and say, these are ones. And one clock token goes in the lid.',
+ noRed:'Red points to the red five as well, and it misses the blue card. Try another.',
+ noBlue:'Blue only points to one of them. One clue can do both.',
+ noFour:'That points to the green four, and a four can’t be played yet. Every firework starts with a one.',
+ hintClue:'What do those two cards have in common?',
+ askDiscard:'Your turn. You know nothing about your cards, so playing one is risky. Discard one instead, to get a clock token back. Tap the card that’s lit.',
+ yesDiscard:'It was a green three. It goes face up on the discard pile, and one clock token comes back. Then you draw a new card, without looking.',
+ askPlay:'Your turn. Only the red firework has been started, so a one is probably safe. Tap it, to play it.',
+ yesPlay:'It’s blue, so it starts the blue firework. Then you draw a new card.',
+ askFive:'Let’s skip ahead. You’ve been given more clues by now. Compare what you know with the fireworks. Which of your cards is sure to be right?',
+ yesFive:'Yes. The blue five finishes the blue firework. And that brings back a clock token, for free.',
+ noTwo:'Red is already up to three. A second red two would be a mistake.',
+ noFour2:'Green is only up to two. It needs a three before that four.',
+ noUnknown:'You don’t know anything about that card, so it could be a mistake.',
+ hintFive:'Look for a firework that’s one card away from finished.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:3,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Clues','Cards','Ending'];
+const NAMES=['You','Sam','Mia','Leo','Ana'];
+
+/* ================= the cards and tokens (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const K='#12153a',SUITS=['r','y','g','b','w'],COLOR={r:'Red',y:'Yellow',g:'Green',b:'Blue',w:'White'};
+const HUE={r:['#d92b2b','#f5695c'],y:['#f5b800','#ffdc5e'],g:['#1f9348','#55c274'],b:['#1f74dc','#64aaf6'],w:['#dcdcf0','#ffffff']};
+// each color has its own shape, so nobody has to rely on the color alone; drawn around 0,0, about 20 across
+const SHAPE={r:'<circle r="9"/>',y:'<path d="M0-12 3.5-4 12-3 5.500 3 7.500 11.500 0 7-7.500 11.500-5.500 3-12-3-3.500-4Z"/>',g:'<path d="M0-12 10 0 0 12-10 0Z"/>',b:'<path d="M0-11 11 8H-11Z"/>',w:'<path d="M-4-11H4V-4H11V4H4V11H-4V4H-11V-4H-4Z"/>'};
+const burst=(s,R,c,k=10,z=1)=>Array.from({length:k},(_,i)=>`<g transform="rotate(${i*360/k})"><path d="M0 ${-R*.3}V${-R*.78}" stroke="${c}" stroke-width="${R*.075}" stroke-linecap="round"/><g transform="translate(0 ${-R*.93}) scale(${R/100*z})" fill="${c}">${SHAPE[s]}</g></g>`).join('');
+const pip=(s,x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z})" fill="${HUE[s][0]}" stroke="${K}" stroke-width="3" stroke-linejoin="round">${SHAPE[s]}</g>`;
+const front=v=>{const s=v[0],n=v[1],[c,l]=HUE[s];return `<svg class="fr" viewBox="0 0 200 280" aria-hidden="true"><rect width="200" height="280" fill="${c}"/><g transform="translate(100 140)">${burst(s,118,l,12,1.2)}</g>
+<text class="big" x="100" y="190" text-anchor="middle" font-size="146">${n}</text>
+${['','rotate(180 100 140)'].map(t=>`<g transform="${t}"><rect x="12" y="12" width="82" height="44" rx="22" fill="#fff" stroke="${K}" stroke-width="5"/><text x="36" y="46" text-anchor="middle" font-size="34" fill="${K}">${n}</text>${pip(s,68,34,1.15)}</g>`).join('')}</svg>`};
+const backArt=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280"><rect width="200" height="280" fill="#fff"/><rect x="12" y="12" width="176" height="256" rx="12" fill="#aeb2c9"/><g stroke="#e9eaf4" stroke-width="7" stroke-linecap="round">${Array.from({length:14},(_,i)=>`<path d="M100 72V34" transform="rotate(${i*360/14} 100 112)"/>`).join('')}</g><path d="M100 236V160" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M80 108h40v66H80Z" fill="#fff" stroke="${K}" stroke-width="7" stroke-linejoin="round"/><path d="M80 126h40M80 150h40" stroke="${K}" stroke-width="7"/><path d="M72 110 100 62l28 48Z" fill="${K}" stroke="${K}" stroke-width="7" stroke-linejoin="round"/></svg>`;
+document.documentElement.style.setProperty('--backart',`url("data:image/svg+xml,${encodeURIComponent(backArt)}")`);
+const clockArt=`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#2f8bf0" stroke="${K}" stroke-width="5"/><circle cx="30" cy="30" r="17" fill="#e4f1ff" stroke="${K}" stroke-width="3"/><path d="M30 19v11l8 5" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// 0 is the explosion at the bottom of the stack; 3 has the longest fuse
+const fuseArt=k=>`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="${k?'#23252f':'#ff7a1a'}" stroke="#fff" stroke-width="3.500"/>${k?`<circle cx="21" cy="38" r="10" fill="#565a70" stroke="#fff" stroke-width="2.500"/><path d="${['','M28 31q4-5 8-4','M28 31q6-9 12-4t5-7','M28 31q5-12 12-6t7-4-5-9-13 1'][k]}" fill="none" stroke="#f1d9a8" stroke-width="4" stroke-linecap="round"/><path d="M0-7 2-2 7 0 2 2 0 7-2 2-7 0-2-2Z" transform="translate(${[0,38,45,29][k]} ${[0,26,18,12][k]})" fill="#ffd23c"/>`:`<path d="M30 6 35 20 48 12 42 26 55 30 42 35 48 49 35 41 30 55 25 41 12 49 18 35 5 30 18 26 12 12 25 20Z" fill="#ffd23c" stroke="${K}" stroke-width="2.500" stroke-linejoin="round"/><circle cx="30" cy="30" r="6" fill="#fff"/>`}</svg>`;
+
+/* ================= the example game =================
+   Cards are written color then number: r1 is the red 1. check-flows.mjs checks that all of it is legal. */
+const size=()=>S.n<4?5:4;
+const COPIES=[3,2,2,2,1],ALL=SUITS.flatMap(s=>COPIES.flatMap((k,i)=>Array(k).fill(s+(i+1))));
+const START=()=>S.n<4?[['y4','b1','w2','r4','g3'],['r1','g4','b1','r5','y3'],['w5','y1','g1','b3','r2']]:[['y4','b1','w2','g3'],['r1','g4','b1','r5'],['w5','y1','g1','b3'],['g2','w1','y3','b4'],['b2','w3','g1','y1']];
+// the cards drawn during the opening, in order: Sam, you, (Mia, Leo, Ana), you, Sam
+const DRAWS=()=>['w4','r3',...['g5','r3','w2'].slice(0,S.n-2),'b4','y5'];
+const DROP=[0,0,3,2,2]; // which card Mia, Leo and Ana discard in round 2
+const TELL=[0,0,[1,'5'],[2,'5'],[3,'1']]; // who they give a clue to in round 1, and what about
+const minus=(a,b)=>{const r=[...a];b.forEach(v=>{const i=r.indexOf(v);if(i<0)throw new Error('too many '+v);r.splice(i,1)});return r};
+const deckOrder=()=>{const n=S.n,h=size(),H=START().slice(0,n),top=[];for(let k=0;k<n*h;k++)top.push(H[k%n][k/n|0]);top.push(...DRAWS());
+ const rest=minus(ALL,top),out=[];for(let i=0;rest.length;i++)out.push(rest.splice((i*17+5)%rest.length,1)[0]);return[...top,...out]};
+const upTo=o=>SUITS.map(s=>Array.from({length:o[s]},(_,i)=>s+(i+1)));
+// two jumps forward: "later" and "near the end". Whatever isn't listed is discarded or still in the draw pile.
+const LATER=()=>{const fire={r:3,y:2,g:2,b:4,w:3},h=size(),hands=[['r2','g4','b5','w4','y1'],['r5','b1','y3','y4','w1'],['w5','r1','g1','r4','b2'],['g5','w2','r4','b4'],['y5','w1','y2','y1']].slice(0,S.n).map(x=>x.slice(0,h));
+ return{fire,hands,deck:[0,0,14,12,10,9][S.n],clocks:3,know:['r2','g4','b5']}};
+const NEAR=()=>{const fire={r:3,y:3,g:2,b:5,w:3},h=size(),five=['','r5','y5','w5','g5'],dead=['r1','b1','w1','y1','g1','r1','b1','w1','y1','g1','b2','y2','w2','r2','b3','g2'];
+ const hands=[['g3','g4']];for(let p=1;p<S.n;p++)hands.push([five[p]]);
+ for(let k=0;hands.some(x=>x.length<h);k++)hands[hands.reduce((b,x,i)=>x.length<hands[b].length?i:b,0)].push(dead[k]);
+ return{fire,hands,deck:1,clocks:2,know:['g3','g4']}};
+const WORD=['','one','two','three','four','five'];
+/* end of game */
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+stage.innerHTML=`<div class="sky">${[['r',17,34,66],['y',50,17,46],['b',84,30,62],['g',5,76,36],['w',96,76,36]].map(([s,x,y,R])=>`<svg viewBox="-110 -110 220 220" aria-hidden="true" style="left:${x}%;top:${y}%;width:min(${R*.58}%,${R*3.3}px)">${burst(s,100,HUE[s][s==='w'?1:0],12,1.1)}<g transform="rotate(15)">${burst(s,50,HUE[s][1],8,1.1)}</g></svg>`).join('')}</div><div id="cards"></div><div id="tags"></div><div id="chips" hidden></div><div id="veil"></div><div id="list" hidden></div>`;
+const mk=(i,spare)=>{const el=document.createElement('div');el.className='card';el.innerHTML=`<div class="in"><div class="bk"></div></div>`;$('#cards').append(el);const c={el,i,v:'r1',f:null,up:false,spare};if(!spare){el.onclick=()=>tapped(c);el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();tapped(c)}}}return c};
+const cards=Array.from({length:50},(_,i)=>mk(i)),spare=Array.from({length:25},(_,i)=>mk(i,true)); // spare: only for examples shown over the table
+const tok=art=>{const el=document.createElement('div');el.className='tok';el.innerHTML=art;$('#cards').append(el);return el};
+const clocks=Array.from({length:8},()=>tok(clockArt)),fuses=[0,1,2,3].map(k=>tok(fuseArt(k)));
+const seats=NAMES.map(()=>{const el=document.createElement('div');el.className='seat';$('#cards').append(el);return el});
+// fronts are drawn only when a card first turns face up
+const face=c=>{if(c.f===c.v)return;c.f=c.v;c.el.firstChild.querySelector('.fr')?.remove();c.el.firstChild.insertAdjacentHTML('beforeend',front(c.v))};
+let G,hot=[];
+const fresh=()=>{const d=deckOrder();cards.forEach((c,i)=>{c.v=d[i];c.up=false});G={deck:[...cards],hands:NAMES.map(()=>[]),fire:{r:[],y:[],g:[],b:[],w:[]},disc:[],clocks:8,fuses:4,know:{},turn:-1,play:false,tok:0,shuf:0,demo:null,point:null,opts:0,talk:0,skip:'',rule:0,oops:null,done:[],sum:false}};
+const hit=(p,key)=>G.hands[p].map((c,s)=>c&&c.v.includes(key)?s:-1).filter(s=>s>=0);
+const place=(c,k)=>{ // move everything to a later point in the same game, keeping cards where they are when possible
+ const want=[];SUITS.forEach((s,i)=>upTo(k.fire)[i].forEach(v=>want.push({v,z:'f'+s})));k.hands.forEach((h,p)=>h.forEach((v,s)=>want.push({v,z:'h'+p,s})));
+ const zone=new Map();SUITS.forEach(s=>G.fire[s].forEach(c=>zone.set(c,'f'+s)));G.hands.forEach((h,p)=>h.forEach(c=>c&&zone.set(c,'h'+p)));G.disc.forEach(c=>zone.set(c,'d'));
+ const pool=new Set(cards),grab=f=>want.forEach(w=>{if(w.c)return;const c=[...pool].find(c=>c.v===w.v&&f(c,w));if(c){w.c=c;pool.delete(c)}});
+ grab((c,w)=>zone.get(c)===w.z);grab(c=>zone.get(c)!=='d');grab(()=>true);
+ const top=k.fire,gone=c=>zone.get(c)==='d'?0:c.v==='g3'?9:+c.v[1]<=top[c.v[0]]?1:+c.v[1]===5?8:2+(+c.v[1])/10;
+ const rest=[...pool].sort((a,b)=>gone(b)-gone(a)||a.i-b.i);
+ const old=G.disc.filter(c=>pool.has(c));
+ G.deck=k.deck===1?[rest.find(c=>+c.v[1]<=top[c.v[0]]&&zone.get(c)!=='d')||rest[0]]:rest.slice(0,k.deck);
+ const inDeck=new Set(G.deck);G.disc=[...old,...rest.filter(c=>!old.includes(c))].filter(c=>!inDeck.has(c));
+ SUITS.forEach(s=>{G.fire[s]=want.filter(w=>w.z==='f'+s).map(w=>w.c)});G.hands=NAMES.map((_,p)=>want.filter(w=>w.z==='h'+p).map(w=>w.c));
+ G.know={};k.know.forEach((v,s)=>{G.know[G.hands[0][s].i]=v});G.clocks=k.clocks;
+ cards.forEach(c=>{c.up=true});G.deck.concat(G.hands[0]).forEach(c=>{c.up=false})};
+
+const V={ // verbs
+ demo:(k,n=0)=>()=>{G.demo={k,n}},
+ undemo(){G.demo=null},
+ tok:k=>()=>{G.tok=k},
+ deal:(p,s)=>()=>{const c=G.deck.shift();c.up=p>0;G.hands[p][s]=c},
+ table(){G.play=true},
+ turn:p=>()=>{G.turn=p;G.point=null;G.skip='';G.oops=null},
+ opts:k=>()=>{G.opts=k},
+ tell:(p,q,key)=>()=>{V.turn(p)();G.clocks--;const s=hit(q,key);G.point={p:q,s,key};s.forEach(i=>{const c=G.hands[q][i],k=G.know[c.i]||'';G.know[c.i]=/\d/.test(key)?(k.replace(/\d/,''))+key:key+k.replace(/[a-z]/,'')})},
+ unpoint(){G.point=null},
+ talk:k=>()=>{G.talk=k},
+ draw:(p,s)=>()=>{if(!G.deck.length)return;const c=G.deck.shift();c.up=p>0;G.hands[p][s]=c},
+ play:(p,s)=>()=>{V.turn(p)();const c=G.hands[p][s],f=G.fire[c.v[0]];c.up=true;delete G.know[c.i];G.hands[p][s]=null;if(+c.v[1]===f.length+1){f.push(c)}else G.oops=c},
+ fail(){G.disc.push(G.oops);G.oops=null;G.fuses--},
+ bonus(){G.clocks=Math.min(8,G.clocks+1)},
+ drop:(p,s)=>()=>{V.turn(p)();const c=G.hands[p][s];c.up=true;delete G.know[c.i];G.hands[p][s]=null;G.disc.push(c);if(G.clocks>7)throw new Error('cannot discard');G.clocks++},
+ rule:k=>()=>{G.rule=k},
+ skip:(t,f)=>()=>{G.point=null;G.oops=null;place(cards,f());G.skip=t;G.turn=0},
+ did:p=>()=>{G.done.push(p)},
+ sum(){G.sum=true;G.turn=-1;G.done=[]}
+};
+const shuffle=t=>[[t,()=>{G.shuf=1}],[t+280,()=>{G.shuf=2}],[t+560,()=>{G.shuf=1}],[t+840,()=>{G.shuf=0}]];
+const dealAll=(t,ms)=>{const n=S.n,k=n*size();return Array.from({length:k},(_,i)=>[t+i*ms/k,V.deal(i%n,i/n|0)])};
+const from=(tl,...ts)=>tl.map(([t,f],i)=>[ts[i]??t,f]); // the same moves, at other times
+const late=(tl,t)=>tl.map(([a,f])=>[a+t,f]);
+const extra=[2,3,4]; // the players after Sam
+const others=(f,t,gap)=>extra.slice(0,S.n-2).flatMap((p,i)=>f(p,t+i*gap));
+// Every move of the example game. Text and Audio both use these, so their tables always match.
+const M=()=>{const n=S.n,l=size()-1;return{
+ goal:[1,2,3,4,5].map(k=>[300+k*420,V.demo('goal',k)]),
+ view:[[0,V.demo('view',1)],[1400,V.demo('view',2)]],
+ tokens:[[0,V.undemo],[200,V.tok(1)],[1400,V.tok(2)],[2600,V.tok(3)],[3400,V.table]],
+ deal:[...shuffle(200),...dealAll(1500,2200)],
+ first:[[300,V.turn(0)]],
+ turn:[[300,V.opts(1)],[1100,V.opts(2)],[1900,V.opts(3)]],
+ clue:[[0,V.tell(0,1,'1')]],
+ every:[[300,V.demo('every')]],
+ talk:[[0,V.undemo],[0,V.unpoint],[500,V.talk(1)],[1300,V.talk(2)]],
+ start:[[0,V.talk(0)],[300,V.play(1,0)],[1300,V.draw(1,0)],...others((p,t)=>[[t,V.tell(p,...TELL[p])]],2300,1300)],
+ discard:[[0,V.drop(0,l)],[1100,V.draw(0,l)]],
+ limits:[[300,V.rule(1)],[1800,V.rule(2)]],
+ copies:[[0,V.rule(0)],[300,V.demo('copies')]],
+ told:[[0,V.undemo],[300,V.tell(1,0,'1')]],
+ play:[[0,V.play(0,1)],[1300,V.draw(0,1)]],
+ mistake:[[300,V.play(1,2)],[2000,V.fail],[3200,V.draw(1,2)]],
+ round2:others((p,t)=>[[t,V.drop(p,DROP[p])],[t+650,V.draw(p,DROP[p])]],300,1300),
+ lose:[[300,V.demo('boom',1)],[1100,V.demo('boom',2)],[1900,V.demo('boom',3)]],
+ later:[[0,V.undemo],[200,V.skip('Later in the game',LATER)]],
+ five:[[0,V.play(0,2)],[1000,V.bonus],[1700,V.draw(0,2)]],
+ perfect:[[300,V.demo('perfect')]],
+ last:[[0,V.undemo],[100,V.skip('Near the end',NEAR)],[1500,V.drop(1,1)],[2300,V.draw(1,1)],...others((p,t)=>[[t,V.drop(p,1)],[t+200,V.did(p)]],3500,1000),[3500+(n-2)*1000,V.play(0,0)],[3700+(n-2)*1000,V.did(0)],[4600+(n-2)*1000,V.drop(1,2)],[4800+(n-2)*1000,V.did(1)]],
+ score:[[300,V.sum]]
+}};
+
+let live=false; // false while silently replaying
+const keyArt=k=>{const s=k.match(/[a-z]/)?.[0],d=k.match(/\d/)?.[0];return(d?`<b>${d}</b>`:'')+(s?`<svg viewBox="-15 -15 30 30">${pip(s,0,0,1)}</svg>`:'')};
+const POINT={'01':'“This card is a 1.”','11':'“These two are 1s.”','15':'“This card is a 5.”'};
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const cx=W/2,n=S.n,o=n-1,h=size(),D=G.demo,home=S.view==='home';
+ stage.classList.toggle('dim',!!D&&G.play);
+ const put=(c,x,y,w,r,z,up,op=1)=>{const e=c.el,k=hot.includes(c);if(up)face(c);e.style.transform=`translate(${x-100}px,${y-140}px) rotate(${r}deg) scale(${w/200})`;e.style.zIndex=k&&!stage.classList.contains('quiet')?860+z%100:z;e.style.opacity=op;e.classList.toggle('up',!!up);e.classList.toggle('hot',k);
+  if(k){e.tabIndex=0;e.setAttribute('role','button');const s=G.hands[0].indexOf(c),t=G.know[c.i]||'';e.setAttribute('aria-label',`Your card ${s+1}: ${t?`${COLOR[t.match(/[a-z]/)?.[0]]||''} ${t.match(/\d/)?.[0]||''}`.trim():'nothing known'}`)}else['tabindex','role','aria-label'].forEach(a=>e.removeAttribute(a))};
+ const token=(e,x,y,w,z,op=1)=>{e.style.transform=`translate(${x-30}px,${y-30}px) scale(${w/60})`;e.style.zIndex=z;e.style.opacity=op};
+ const chips=$('#chips');chips.hidden=hot[0]!=='chips';
+ if(home){ // five cards under a sky full of fireworks
+  const w=Math.min(W*.25,H*.34,170),gap=Math.min(w*.8,W*.19);
+  cards.forEach(c=>put(c,cx,H+w*2,w,0,0,0,0));
+  spare.forEach((c,i)=>{if(i<5){c.v=SUITS[[0,1,2,3,4][i]]+(i+1);const a=i-2;put(c,cx+a*gap,H-w*.86+a*a*w*.07,w,a*8,10+i,1)}else put(c,cx,H+w*2,w,0,0,0,0)});
+  [...clocks,...fuses].forEach(e=>token(e,cx,H+80,30,0,0));seats.forEach(e=>e.style.opacity=0);$('#tags').innerHTML='';return}
+ // the other players at the top, in one row or two
+ const low=H<400,rows=o>3&&W<760||o>(low?2:1)&&W<620?2:1,per=Math.ceil(o/rows),cW=Math.min((W-8)/per,440);
+ const mh0=H*(rows>1?low?.1:.125:.19),mw=Math.min((cW-14)/h-4,mh0/1.4,96),mh=mw*1.4,cell=20+mh+(low?6:13),oy=2+cell*rows;
+ // then the draw pile, five fireworks and the discard pile; the tokens; and your hand
+ const pw=Math.min((W-16)/7-7,H*(low?.09:.105),88),ph=pw*1.4,step=Math.max(pw+(W>600?13:7),Math.min(47,(W-pw-6)/6)),fy=oy+4+ph/2,colX=i=>cx+(i-3)*step;
+ const tz=Math.min(27,W*.066,H*.055),ty=fy+ph/2+27+tz*.62,tx=cx-(tz*8*.98+tz*1.4+tz*3.6)/2+tz/2;
+ const free=H-26-(ty+tz*.62)-(low?30:40),w=Math.min((W-22)/h-6,free/1.4,118),hy=H-26-22-w*.7-Math.max(0,(free-w*1.4)*.4),hx=s=>cx+(s-(h-1)/2)*(w+6);
+ // cards on the table
+ const loose=!G.hands.some(x=>x.length),dx=loose&&!G.play?cx:colX(0),N=G.deck.length,dy=fy;
+ const deckOn=G.tok===3;
+ G.deck.forEach((c,i)=>{const d=Math.min(N-1-i,20)*.35,s=G.shuf?(i%2?1:-1)*(G.shuf===1?pw*.75:pw*.08):0,mid=loose&&G.shuf;put(c,(mid?cx:dx)+s,dy-d,pw*(mid?1.2:1),G.shuf===1?(i%2?7:-7):0,400-i,0,deckOn?1:0)});
+ SUITS.forEach((s,i)=>{const x=colX(i+1),f=G.fire[s];f.forEach((c,j)=>put(c,x,fy-(f.length-1-j)*-1.5,pw,0,410+j,1));
+  if(G.play&&deckOn){tags.push([COLOR[s],x,fy+ph/2+4,'lab']);if(!f.length)tags.push([`<svg viewBox="-15 -15 30 30">${pip(s,0,0,1)}</svg>`,x,fy-ph/2,'gap',`width:${pw}px;height:${ph}px`])}});
+ G.disc.forEach((c,i)=>{const t=G.disc.length-1-i;put(c,colX(6)+(t?((i*5)%5)-2:0),fy-Math.min(i,30)*.2,pw,t?(i*47%9)-4:0,410+i,1)});
+ if(G.play&&deckOn){tags.push([N?'Draw':'Empty',colX(0),fy+ph/2+4,'lab'],['Discard',colX(6),fy+ph/2+4,'lab']);if(!G.disc.length)tags.push(['',colX(6),fy-ph/2,'gap',`width:${pw}px;height:${ph}px`]);if(!N)tags.push(['',colX(0),fy-ph/2,'gap',`width:${pw}px;height:${ph}px`])}
+ if(G.oops){put(G.oops,cx,fy,pw*1.45,0,870,1);tags.push(['Mistake',cx,fy+pw*1.05,'b'])}
+ // tokens
+ const lidX=tx+tz*8*.98+tz*1.4+tz*2.2,big=G.tok&&G.tok<3;
+ if(big){const b=Math.min(W*.13,64);clocks.forEach((e,i)=>token(e,cx+(i%4-1.5)*b*1.2,H*.16+(i>>2)*b*1.2,b,500));
+  fuses.forEach((e,k)=>token(e,cx+(1.5-k)*b*1.45,H*.6,b*1.2,500+k,G.tok>1?1:0));
+  tags.push(['8 clock tokens',cx,H*.16+b*1.95,'n']);if(G.tok>1)tags.push(['Longest fuse',cx-1.5*b*1.45,H*.6+b*.75,'lab'],['Explosion',cx+1.5*b*1.45,H*.6+b*.75,'lab'],['4 fuse tokens',cx,H*.6+b*1.35,'n'])}
+ else if(D?.k==='boom'){const b=Math.min(W*.17,H*.15,84),r=4-D.n;clocks.forEach(e=>token(e,tx,ty,tz,200,0));
+  fuses.forEach((e,k)=>{const used=k>=r;token(e,used?cx+(k-2)*b*1.15:cx,used?H*.7:H*.36-k*5,used?b:b*1.9,900+k)});
+  tags.push(['Used, in the box lid',cx,H*.7+b*.62,'n']);if(D.n===3)tags.push(['Everybody loses',cx,H*.36+b*1.02,'b f'])}
+ else{const on=G.tok===3?1:0;clocks.forEach((e,i)=>{const used=i>=G.clocks,j=i-G.clocks;token(e,used?lidX+(j%5-1.700)*tz*.42:tx+i*tz*.98,ty+(used?(j>4?5:-3):0),used?tz*.82:tz,used?230+i:220,on)});
+  fuses.forEach((e,k)=>{const used=k>=G.fuses;token(e,used?lidX+tz*.95:tx+tz*8*.98+tz*.55,ty+(used?3:3-k*2),used?tz*.82:tz*1.12,240+k,on)});
+  if(on)tags.push([G.clocks===8&&G.fuses===4?'Lid':'',lidX,ty-tz*.72,'lid',`width:${tz*3}px;height:${tz*1.44}px`])}
+ // hands
+ for(let p=0;p<5;p++){const e=seats[p],g=G.hands[p],on=p<n&&g.length>0;let x=cx,y=hy;
+  if(p){const q=p-1,r=q/per|0,inRow=r<rows-1?per:o-per*(rows-1);x=cx+(q%per-(inRow-1)/2)*cW;y=2+r*cell+20+mh/2}
+  const cw=p?mw:w,gap=p?4:6;
+  for(let s=0;s<h;s++){const c=g[s];if(!c)continue;const sx=p?x+(s-(h-1)/2)*(cw+gap):hx(s),pt=G.point?.p===p&&G.point.s.includes(s),yy=y-(pt?p?-3:10:0);
+   put(c,sx,yy,cw*(pt&&p?1.06:1),0,(pt?120:20)+s,c.up);
+   const k=G.know[c.i];if(k&&!D)tags.push([keyArt(k),sx,p?yy+cw*.7-9:yy-cw*.7-13,'chip'+(p?' s':''),stage.classList.contains('quiet')?'z-index:870':'']);
+   if(pt&&!D)tags.push(['',sx,yy-cw*.7*(p?1.06:1)-4,'ring',`width:${cw*(p?1.06:1)+8}px;height:${cw*1.4*(p?1.06:1)+8}px`])}
+  if(G.point?.p===p&&!D){const t=POINT[G.point.key==='1'?(p===1?'11':'01'):'15'];const mid=G.point.s.reduce((a,s)=>a+(p?x+(s-(h-1)/2)*(cw+gap):hx(s)),0)/G.point.s.length;tags.push([p===3?'“This card is a 1.”':t,Math.max(82,Math.min(W-82,mid)),p?y+mh/2+13:y-4,'say'])}
+  e.style.opacity=on?1:0;e.classList.toggle('on',G.turn===p);e.classList.toggle('me',!p);
+  e.style.transform=p?`translate(${x}px,${y-mh/2-20}px)`:`translate(${x}px,${y+w*.7+3}px)`;
+  const txt=(p?`${NAMES[p]}’s cards`:'Your cards: you only see the backs')+(G.done.includes(p)?' ✓':'');if(e.textContent!==txt)e.textContent=txt}
+ // things to point out
+ if(G.opts){[['Give a clue',2+20+mh*.35],['Play a card',fy-17],['Discard a card',ty+tz*.4]].slice(0,G.opts).forEach(([t,y])=>tags.push([t,cx,y,'b f']))}
+ if(G.talk)[['Don’t play that one!',oy*.5-6],['Remember, that’s your five.',fy-12]].slice(0,G.talk).forEach(([t,y])=>tags.push([`<i>${ic('<path d="M12 12 36 36M36 12 12 36" stroke-width="9"/>')}</i>“${t}”`,cx,y,'say no']));
+ if(G.rule)[['No clock tokens left','Can’t give a clue'],['All 8 clock tokens there','Can’t discard']].slice(0,G.rule).forEach(([a,b],i)=>{tags.push([`<span>${Array.from({length:8},()=>clockArt).join('')}</span>${a}<br><b>${b}</b>`,cx,i?H*.5:H*.16,'rule'+(i?'':' none')])});
+ if(G.skip)tags.push([G.skip,cx,fy-22,'b f skip']);
+ if(G.sum){const t=SUITS.map(s=>G.fire[s].length);tags.push([`${t.join(' + ')} = ${t.reduce((a,b)=>a+b)}`,cx,ty-tz*.7,'b big f'])}
+ // examples, big in the middle
+ {const show=(i,v,x,y,cw,up=1,z=0,op=1)=>{const c=spare[i];if(up)c.v=v;put(c,x,y,cw,0,900+z+i,up,op);used.add(i)},used=new Set();
+  if(D?.k==='goal'){const cw=Math.min(W*.165,H*.2,120),dyy=Math.min(cw*.62,(H-cw*1.4-90)/4);SUITS.forEach((s,i)=>{const x=cx+(i-2)*(cw+Math.min(10,W*.02)),y0=H*.44-dyy*2;for(let j=0;j<D.n;j++)show(i*5+j,s+(j+1),x,y0+j*dyy,cw);tags.push([COLOR[s],x,y0+dyy*4+cw*.7+8,'lab'])})}
+  if(D?.k==='view'){const v=['r3','g1','b5','y2'],cw=Math.min(W*.2,H*.21,120);[0,1].forEach(r=>{if(r<D.n)v.forEach((x,i)=>show(r*5+i,x,cx+(i-1.5)*(cw+6),H*(r?.68:.25),cw,r));if(r<D.n)tags.push([r?'The same cards, as Sam sees them':'Your cards, as you see them',cx,H*(r?.68:.25)+cw*.7+8,r?'n good':'n'])})}
+  if(D?.k==='every'){const v=['g2','r3','g4','y1'],cw=Math.min(W*.17,H*.18,105);[0,1].forEach(r=>{const y=H*(r?.72:.27);v.forEach((x,i)=>{const pt=x[0]==='g'&&(!r||!i),X=cx+(i-1.5)*(cw+8),yy=y-(pt?12:0);show(r*5+i,x,X,yy,cw);if(pt)tags.push(['',X,yy-cw*.7-5,'ring',`width:${cw+10}px;height:${cw*1.4+10}px;z-index:940`])});tags.push([r?'Wrong: “This card is green.”':'Right: “These two are green.”',cx,y+cw*.7+9,r?'n bad':'n good'])})}
+  if(D?.k==='copies'){const cw=Math.min(W*.15,H*.125,84);let k=0;COPIES.forEach((m,r)=>{for(let j=0;j<m;j++)show(k++,'y'+(r+1),cx-W*.04+(j-1)*(cw+7)-0,H*.105+r*(cw*1.4+7),cw);tags.push([`${WORD[m][0].toUpperCase()+WORD[m].slice(1)}`,cx-W*.04+2*(cw+7)-6,H*.105+r*(cw*1.4+7),'l2 f'])})}
+  if(D?.k==='perfect'){const cw=Math.min(W*.17,H*.24,130);SUITS.forEach((s,i)=>show(i,s+5,cx+(i-2)*(cw+7),H*.4,cw));tags.push(['25 points',cx,H*.4+cw*.7+16,'b big f'])}
+  spare.forEach((c,i)=>{if(!used.has(i))put(c,cx,H*.42,40,0,890,c.up,0)})}
+ $('#tags').innerHTML=tags.map(([t,x,y,k,s])=>`<div class="tag ${k||''}" style="left:${x}px;top:${y}px;${s||''}">${t}</div>`).join('');
+ if(!chips.hidden){chips.style.top=fy-34+'px';if(!chips.firstChild)chips.innerHTML=['r','b','1','4'].map(k=>`<button data-clue="${k}" aria-label="${COLOR[k]||k}">${COLOR[k]?`<svg viewBox="-15 -15 30 30">${pip(k,0,0,1)}</svg>${COLOR[k]}`:`<span class="f">${k}</span>`}</button>`).join('')}
+}
+
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+const PACE=[49,322]; // ms for each letter, and for each pause: how fast the recorded voice speaks
+// Why a pick is wrong. Nothing means it is right.
+const whyClue=k=>({r:'red',b:'blue',4:'four'})[k]||'';
+const whyFive=c=>({0:'two',1:'four',2:''})[G.hands[0].indexOf(c)]??'unknown';
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const m=M(),two=S.n===2;return[
+{c:0,t:'goal',h:'Build five fireworks together',p:'You’re all on one team. Each color goes up in order, from 1 to 5.',on:m.goal},
+{c:0,t:'view',h:'You never look at your own cards',p:'Hold them facing away from you, so everyone else sees the fronts.',on:m.view,btn:'Set up the game'},
+{c:1,t:'tokens',h:'Put out 8 clock tokens and a stack of 4 fuse tokens',p:'Longest fuse on top, explosion at the bottom. Used tokens go in the box lid.',on:m.tokens},
+{c:1,t:'deal',h:`Shuffle the 50 cards, then deal ${size()} to each player`,p:'Leave out the multicolor cards. Don’t look at yours. The rest is the draw pile.',on:m.deal},
+{c:1,t:'first ready',h:'The most colorful clothes go first',p:two?'Here, that’s you. Then you take turns.':'Here, that’s you. Then play goes clockwise.',on:m.first,btn:'Take a turn'},
+{c:2,t:'turn',h:'On your turn, do one of three things',p:'You can’t pass.',on:m.turn},
+{c:2,t:'clue',h:'Which clue points to just Sam’s two 1s?',p:'They can both start a firework. A clue costs 1 clock token, and names one color or one number, never both.',on:[[0,V.opts(0)]],tap:'chips',why:whyClue,todo:'Pick a clue',also:{red:'Red points to the red 5 as well, and it misses the blue card.',blue:'Blue only points to one of them. One clue can do both.',four:'That points to the green 4, and a 4 can’t be played yet. Every firework starts with a 1.'},hint:'What do those two cards have in common?',tl:m.clue},
+{c:2,t:'every',h:'Point to every card that matches',p:'You can’t leave one out, or give a clue that matches nothing.',on:m.every},
+{c:2,t:'talk',h:'Clues are the only way to share what you know',p:'Don’t hint, don’t pull faces, and don’t comment on someone else’s turn.',on:m.talk},
+{c:3,t:'start',h:'Sam plays a 1, and it starts the red firework',p:`Then Sam draws a new card.${two?'':' The others take their turns too.'}`,on:m.start},
+{c:3,t:'discard',h:'You know nothing about your cards, so discard one',p:'It goes face up on the discard pile, and brings back 1 clock token. Then you draw, without looking.',on:[[0,V.turn(0)]],tap:'last',todo:'Tap the lit card',tl:m.discard},
+{c:3,t:'limits',h:'Clock tokens limit what you can do',p:'With none on the table, you can’t give a clue. With all 8 there, you can’t discard.',on:m.limits},
+{c:3,t:'copies',h:'Discarded cards are out of the game',p:'There’s only one 5 in each color. Lose it, and you can’t finish that firework.',on:m.copies},
+{c:3,t:'told',h:'Sam tells you this card is a 1',p:'We mark it here, but in the real game you have to remember. You can move your cards around to help.',on:[...m.told,...late(m.round2,1800)]},
+{c:3,t:'play',h:'Only red has been started, so a 1 is probably safe',p:'If it fits a firework, it stays. Then you draw a new card.',tap:1,todo:'Tap it to play it',tl:m.play},
+{c:3,t:'mistake',h:'Sam’s other 1 is also blue. That’s a mistake',p:'Discard the card, and put the top fuse token in the lid. Then draw as usual.',on:m.mistake},
+{c:3,t:'lose',h:'The third mistake loses the game for everyone',p:'It uncovers the explosion, and the game ends right away.',on:m.lose},
+{c:4,t:'five',h:'Which of your cards is sure to be right?',p:'It’s later in the game, and you’ve had more clues. Compare them with the fireworks.',on:m.later,tap:'mine',why:whyFive,todo:'Tap one of your cards',also:{two:'Red is already up to 3. A second red 2 would be a mistake.',four:'Green is only up to 2. It needs a 3 before that 4.',unknown:'You don’t know anything about that card, so it could be a mistake.'},hint:'Look for a firework that’s one card away from finished.',tl:m.five},
+{c:4,t:'five',h:'Finishing a firework brings back 1 clock token',p:'It’s free. You only miss out if all 8 are already on the table.'},
+{c:4,t:'perfect',h:'Finish all five, and you stop with a perfect 25',on:m.perfect},
+{c:4,t:'last',h:'After the last card is drawn, everyone gets one more turn',p:'That includes the player who drew it. There’s nothing left to draw.',on:m.last},
+{c:4,t:'score',h:'Add up the highest card of each firework',p:'17 out of 25 is a very good show.',on:m.score,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. Times are ms into the line; at() finds when a phrase is said.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const at=(k,phrase)=>{const s=SAY(S.n)[k],i=s.indexOf(phrase);if(i<0)throw new Error(`"${phrase}" is not in ${k}`);const b=s.slice(0,i);return Math.round(PACE[0]*b.length+PACE[1]*(b.match(/[,.!?]/g)||[]).length)};
+const AUDIO=()=>{const m=M(),or=(play,auto)=>S.hands?play:auto;return[
+{c:0,t:'goal',s:'goal',a:[[at('goal','Together'),m.goal[0][1]],...m.goal.slice(1).map(([,f],i)=>[at('goal','starts with')+i*750,f])]},
+{c:0,t:'view',s:'view',a:from(m.view,at('view','You never'),at('view','everyone else')-200)},
+{c:1,t:'tokens',s:'tokens',a:from(m.tokens,0,200,at('tokens','Stack'),at('tokens','Keep'),at('tokens','Keep')+700)},
+{c:1,t:'deal',s:'deal',a:[...shuffle(at('deal','Shuffle')),...dealAll(at('deal','deal '),2200)]},
+{c:1,t:'first',s:'first',a:from(m.first,at('first','Here'))},
+{c:1,t:'ready',s:'ready',wait:'We’re ready'},
+{c:2,t:'turn',s:'turn',a:from(m.turn,at('turn','Give'),at('turn','play'),at('turn','or discard'))},
+or({c:2,t:'clue',s:'askClue',a:[[0,V.opts(0)]],tap:'chips',why:whyClue,todo:'Pick a clue',also:{red:'noRed',blue:'noBlue',four:'noFour'},hint:'hintClue',r:'yesClue',tl:from(m.clue,300)},
+ {c:2,t:'clue',s:'clue',a:[[0,V.opts(0)],[at('clue','So you'),m.clue[0][1]]]}),
+{c:2,t:'every',s:'every',a:from(m.every,at('every','If Sam')-200)},
+{c:2,t:'talk',s:'talk',a:from(m.talk,0,0,at('talk','So don’t'),at('talk','and don’t'))},
+{c:3,t:'start',s:'start',a:(e=>[[0,m.start[0][1]],[at('start','plays one'),m.start[1][1]],[at('start','Then Sam')+500,m.start[2][1]],...m.start.slice(3).map(([,f],i)=>[e+i*1300,f])])(S.n>2?at('start','The others'):0)},
+or({c:3,t:'discard',s:'askDiscard',a:[[0,V.turn(0)]],tap:'last',todo:'Tap the lit card',r:'yesDiscard',tl:from(m.discard,0,at('yesDiscard','Then you'))},
+ {c:3,t:'discard',s:'discard',a:[[0,V.turn(0)],...from(m.discard,at('discard','put one'),at('discard','Then you')+300)]}),
+{c:3,t:'limits',s:'limits',a:from(m.limits,200,at('limits','And if'))},
+{c:3,t:'copies',s:'copies',a:from(m.copies,at('copies','Each')-300,at('copies','Each')-200)},
+{c:3,t:'told',s:'told',a:[[0,m.told[0][1]],[at('told','This card')-200,m.told[1][1]],...late(m.round2,at('told','You can')+1500)]},
+or({c:3,t:'play',s:'askPlay',tap:1,todo:'Tap it to play it',r:'yesPlay',tl:from(m.play,0,at('yesPlay','Then you')+300)},
+ {c:3,t:'play',s:'play',a:from(m.play,at('play','You play'),at('play','Then you')+300)}),
+{c:3,t:'mistake',s:'mistake',a:from(m.mistake,300,at('mistake','So the card'),at('mistake','Then Sam')+300)},
+{c:3,t:'lose',s:'lose',a:from(m.lose,0,500,at('lose','uncovers'))},
+or({c:4,t:'five',s:'askFive',a:m.later,tap:'mine',why:whyFive,todo:'Tap one of your cards',also:{two:'noTwo',four:'noFour2',unknown:'noUnknown'},hint:'hintFive',r:'yesFive',tl:from(m.five,0,at('yesFive','brings back'),at('yesFive','brings back')+1000)},
+ {c:4,t:'five',s:'five',a:[...m.later,...from(m.five,at('five','So you'),at('five','brings back'),at('five','brings back')+1000)]}),
+{c:4,t:'perfect',s:'perfect',a:m.perfect},
+{c:4,t:'last',s:'last',a:(e=>[[0,m.last[0][1]],[100,m.last[1][1]],[at('last','draws'),m.last[2][1]],[at('last','the last card')+300,m.last[3][1]],...m.last.slice(4).map(([t,f])=>[t-3500+e,f])])(at('last','Everyone')+300)},
+{c:4,t:'score',s:'score',a:from(m.score,at('score','Here'))}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[])}
+ live=true;
+}
+const caption=k=>{const e=$('#cap'),t=SAY(S.n)[k];e.textContent=t;e.classList.toggle('long',t.length>140)}; // long lines are set smaller, to clear the controls
+const asks=b=>b.tap!==undefined;
+const calm=()=>stage.classList.remove('pick','quiet');
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;calm();$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(asks(b))later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  caption(b.s);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(asks(b)){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (why) shows no hint of the answer
+function offer(b){const g=G.hands[0];hot=b.tap==='chips'?['chips']:b.why?g.filter(Boolean):[g[b.tap==='last'?g.length-1:b.tap]];
+ stage.classList.add(b.why?'quiet':'pick');layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];calm();if(b.r)caption(b.r);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0||asks(F[S.i])&&hot.length>0;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function wrong(text){if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();caption(text);$('#cap').classList.add('wrong');speak(SAY(S.n)[text],()=>{})}
+function tapped(c){ // c is a card, or the color or number of a clue
+ if(S.view!=='learn'||!hot.includes(typeof c==='string'?'chips':c))return;const b=F[S.i],no=b.why?.(c);
+ if(no)return wrong(misses++?b.hint:b.also[no]);
+ done(b)}
+function done(b){
+ if(S.mode==='audio'){$('#cap').classList.remove('wrong');return moved(b)}
+ hot=[];calm();$('.todo')?.replaceChildren();layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Put out the 8 clock tokens','Stack the 4 fuse tokens: longest fuse on top, explosion at the bottom','Keep the box lid nearby for used tokens','Leave out the multicolor cards, and shuffle the other 50',`Deal ${size()} to each player. Hold yours facing away, without looking`,'Put the rest face down as the draw pile','The most colorful clothes go first'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];calm();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Hanabi</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the card game Hanabi</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players"><span>How many players?</span>${[2,3,4,5].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${asks(b)?`<div class="todo" role="status">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const again=done===true;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${again?'You’re ready to play':'Card guide'}</h2><button class="pill" data-close>Close</button></div>
+ <h2>On your turn, do one of these</h2><table><tbody>${[
+ ['Give a clue','Put 1 clock token in the lid. Tell one teammate about one color or one number, and point to every card that matches. Not allowed with no clock tokens on the table.'],
+ ['Play a card','If it’s the next number in its color, add it to that firework. If not, discard it and put the top fuse token in the lid. Then draw.'],
+ ['Discard a card','Put it face up on the discard pile, and take 1 clock token back from the lid. Then draw. Not allowed with all 8 clock tokens on the table.']
+ ].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>The 50 cards</h2><p>Each color has these 10 cards. The colors are red, yellow, green, blue and white.</p>
+ <div class="cards">${COPIES.map((k,i)=>`<div class="mini">${front(SUITS[i]+(i+1))}${k} in each color</div>`).join('')}</div>
+ <h2>The tokens</h2><div class="toks"><div>${clockArt}<p><b>8 clock tokens.</b> Giving a clue uses one. Discarding, or finishing a firework with its 5, brings one back.</p></div><div>${fuseArt(3)}<p><b>4 fuse tokens.</b> Each mistake uses the top one. The third mistake uncovers the explosion.</p></div></div>
+ <h2>How the game ends</h2><table><tbody>${[['Third mistake','It ends right away, and everyone loses.'],['All 5 finished','It ends right away, with 25 points.'],['Last card drawn','Everyone gets one more turn, including the player who drew it. Then add up the highest card of each firework.']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>How good is your score?</h2><table><tbody>${[['0 to 5','Terrible'],['6 to 10','Poor'],['11 to 15','Decent'],['16 to 20','Very good'],['21 to 24','Amazing'],['25','Perfect']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>Questions that come up</h2><dl>${[
+ ['Can I name a color and a number in one clue?','No. Pick one or the other.'],
+ ['Can I point to just one of two matching cards?','No. Point to every card that matches.'],
+ ['Can I say “you have no red cards”?','Not in these rules, because there’s nothing to point to. The French Cocktail Games rules do allow it, so check your box.'],
+ ['Can I give a clue to more than one teammate?','No. Each clue is for one player.'],
+ ['Can I remind someone of an old clue?','Not if you play strictly: clues are the only way to talk about cards. The rules let your group agree on something looser, so decide before you start.'],
+ ['Can I move the cards in my hand?','Yes. Put the ones you know about where you’ll remember them. Just don’t look at the fronts.'],
+ ['Can I look through the discard pile?','Yes, at any time.'],
+ ['Can I start a second firework in the same color?','No. Each color has one firework, with one of each number.'],
+ ['Do I have to know what a card is before I play it?','No. You can take the risk. If it doesn’t fit, it counts as a mistake.'],
+ ['Do I draw after a mistake?','Yes. You draw after every play and every discard, as long as the draw pile has cards.'],
+ ['What if I play a 5 with all 8 clock tokens on the table?','The firework is finished, but you don’t get a token.'],
+ ['A color can’t be finished any more. Now what?','Keep going. Its cards still count up to where it stopped, and the leftover ones are safe to discard.'],
+ ['Someone saw one of their own cards','The rules don’t say what to do. Agree on it together.'],
+ ['What are the multicolor cards for?','Harder versions of the game. Leave them out until everyone knows the basic one.'],
+ ['Our box has red tokens instead of black ones','Some editions use 3 red tokens for mistakes. The third mistake still ends the game.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl><p class="fine">Follows R&amp;R Games’ English rules for Hanabi (2013), for 2 to 5 players. If your box says something different, follow your box. Unofficial, with original artwork.</p></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.clue)tapped(d.clue);
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

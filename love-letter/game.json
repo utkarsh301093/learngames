@@ -1,0 +1,10 @@
+{
+  "name": "Love Letter",
+  "aka": [],
+  "hook": "Draw one, play one, and work out what the others are holding.",
+  "players": [2,3,4,5,6],
+  "minutes": 20,
+  "level": 1,
+  "kinds": ["Cards","Deduction"],
+  "added": "2026-12-23"
+}

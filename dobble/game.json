@@ -1,0 +1,10 @@
+{
+  "name": "Dobble",
+  "aka": ["Spot It!"],
+  "hook": "Any two cards share exactly one symbol. Find it first.",
+  "players": [2,3,4,5,6,7,8],
+  "minutes": 15,
+  "level": 1,
+  "kinds": ["Party","Speed","Family"],
+  "added": "2026-12-23"
+}

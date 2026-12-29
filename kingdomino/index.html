@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Kingdomino</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the board game Kingdomino. A lilac table where dominoes of wheat, forest, lake, grass, swamp and mine grow into a small kingdom around a castle. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Six short chapters for 2 to 4 players, with a scoring guide and rules questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Germania+One&display=swap">
+<style>
+:root{color-scheme:light;--table:#cbb7f7;--ink:#2a1840;--paper:#fff;--soft:#5a4a70;--go:#c2263f;--goh:#9d1a31;--sun:#ffd83a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Germania One","Iowan Old Style",Georgia,serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b3fa8;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#2a184018}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+.chaps::-webkit-scrollbar{display:none}
+.chaps button{font-size:14px;font-weight:600;display:grid;gap:5px;align-content:center;flex:1 0 auto;min-width:62px;padding-inline:3px}
+.chaps i{height:6px;border-radius:3px;background:#2a184038;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-19px 0 auto;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2220%22%3E%3Cpath d=%22M0 20V16L6 4 18 13 30 2 42 13 54 4 60 16V20Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M0 16 6 4 18 13 30 2 42 13 54 4 60 16%22 fill=%22none%22 stroke=%22%232a1840%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(23px,6.3vw,35px);line-height:1.08;text-wrap:balance;max-width:26em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#a53310!important;font-weight:600}
+
+/* the table */
+#board{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.mv{transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .35s}
+.now .mv,.now .fc,.now .bk{transition:none!important;animation:none!important}
+.fc,.bk{transition:opacity .12s .2s}.bk{opacity:0}.down .bk{opacity:1}.down .fc{opacity:0}
+.held{filter:drop-shadow(0 5px 0 #2a184055)}
+.hit{position:absolute;transform:translate(-50%,-50%);z-index:700;min-height:0;border-radius:10px}
+.hit.open{border:3px dashed var(--ink);background:#ffffffc4}.hit.open:hover{background:#fff}
+.hit.clear,.hit.clear:hover{background:none;border:4px dashed #fff;box-shadow:0 0 0 3px var(--ink)}
+.hit.round{border-radius:50%;border-style:solid;background:#fff}
+.hit b{font-size:20px}.hit.tried{background:none}.hit.tried b{opacity:0}
+.hit.spot{background:#ffffffa0}
+.hit.ring::after{content:"";position:absolute;inset:0;border:6px solid var(--go);border-radius:inherit;animation:ring .9s infinite alternate;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff}
+@keyframes ring{to{inset:-7px;opacity:.55}}
+.seat{position:absolute;top:3px;z-index:290;transform:translateX(-50%);display:flex;align-items:center;gap:5px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:2px 5px;font-weight:700;font-size:15px;line-height:1.1;white-space:nowrap;height:46px}
+.seat svg{height:32px;flex:none}.seat .map{width:36px;height:36px}.seat.turn{background:var(--ink);color:#fff}
+.seat em{display:block;font-style:normal;background:var(--sun);color:var(--ink);border-radius:5px;text-align:center}
+.tag{position:absolute;transform:translate(-50%,-50%);z-index:300;font-weight:700;white-space:nowrap;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:1px 9px;font-size:17px}
+.tag.big{font-size:19px;padding:3px 11px}.tag.you{background:var(--sun);font-size:25px;z-index:310}
+.mark{position:absolute;transform:translate(-50%,-50%);z-index:720;width:42px;height:42px;border-radius:50%;background:#fff;border:4px solid #b3260f;color:#b3260f;display:grid;place-items:center}.mark svg{width:26px}.mark.yes{border-color:#1d6b3c;color:#1d6b3c}
+.note{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:720;background:var(--ink);color:#fff;font-size:24px;font-weight:700;padding:8px 22px;border-radius:24px;white-space:nowrap}
+.steps{z-index:715;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);margin:0;padding:0;list-style:none;counter-reset:a;display:grid;gap:9px;width:min(330px,90%);font-weight:700;font-size:19px}
+.steps li{counter-increment:a;display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;opacity:.45;transition:opacity .3s}.steps .lit{opacity:1}
+.steps li::before{content:counter(a);flex:none;width:32px;height:32px;border-radius:50%;background:var(--go);color:#fff;display:grid;place-items:center}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:10px 14px 26px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:470px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:17px;line-height:1.3}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+#hero{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:600}
+.home #hero{display:block}.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(38px,10.4vw,60px);line-height:1}
+.count{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--table);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:27px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(17px,4.5vw,21px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#a53310!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#efe7ff}
+dialog::backdrop{background:#2a1840b8}
+.guide{padding:18px;display:grid;gap:14px}.guide h2{font-size:29px;line-height:1.1}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{flex:none;background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px}.pics div{line-height:1.25}.pics svg{width:100%;max-width:150px;display:block;margin-bottom:6px}
+.guide table{border-collapse:collapse;width:100%;background:#fff;border:3px solid var(--ink)}.guide th,.guide td{border:2px solid var(--ink);padding:7px 9px;text-align:left;line-height:1.25;vertical-align:top}.guide thead{background:var(--ink);color:#fff}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}.guide ul,.guide ol{margin:0;padding-left:1.3em}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:36px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.mv{transition-duration:.01s!important}.hit.ring::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Rules guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const w=n===2?'seven':'five',over=n===2?'eight':'six',two=n===2;return{
+ goal:'In Kingdomino, you build a kingdom out of dominoes. Each one shows two squares of land, and they all grow out from your castle.',
+ crowns:'At the end, each territory scores points. That’s a group of matching squares, touching side to side. Count its squares, and multiply by its crowns. So this swamp, with three squares and two crowns, scores six.',
+ none:'A territory with no crowns scores nothing, however big it is. The highest total wins.',
+ castle:`To set up, everyone picks a color. Take the castle, the starting square, and ${two?'both kings':'one king'} in that color. Put the castle on your starting square, in front of you. In this lesson, you’re blue.`,
+ pile:'Shuffle all forty-eight dominoes, and stack them in the box with the numbers facing up.',
+ line:'Now take the first four. Line them up in number order, with the lowest number next to the box. Then flip each one over, in place.',
+ kings:two?'Mix up the kings, and draw one. That player puts their king on any domino. The other player puts both of theirs on two more. Then the first player’s other king goes on the last domino.'
+  :'Mix up the kings in one hand, and draw them one at a time. When your king comes out, stand it on any free domino. '+(n===3?'With three players, one domino is left over. Take it out of the game.':'The last player’s king goes on the domino that’s left.'),
+ second:'Then make a second line beside the first, in the same way. Four dominoes, in number order, flipped over.',
+ ready:'Now set up your own table. If your rulebook’s setup is different, follow your rulebook. Tap the button when you’re ready to go on.',
+ order:'Turns don’t go clockwise. The king nearest the box goes first, and then you work down the line. Right now, that’s you.',
+ two:'On your turn, you do two things, in this order. Place the domino your king is on. Then choose your next one.',
+ place:'So first, this domino goes into your kingdom. The castle matches any land, so your domino can go right beside the castle.',
+ choose:'Now move your king to any free domino in the new line. Where it stands is your place in the next round. So if you take the one nearest the box, you go first again.',
+ rest:'Then the next king down the line does the same. '+(two?'You have two kings each, so you each get two turns a round, even if they’re back to back. When that line is empty, draw four more dominoes to make a new one.'
+  :n===3?'When that line is empty, take the domino nobody chose out of the game. Then draw four more to make a new line, and start the next round.':'When that line is empty, draw four more dominoes to make a new one, and start the next round.'),
+ match:'In round two, you’re first again. You can turn a domino any way you like, but at least one half has to touch the same kind of land, side to side. Turned like this, it can’t go here, because the forest only touches wheat. Not here either, because corners don’t count. But here, wheat touches wheat.',
+ better:'Now choose again. Dominoes with crowns usually have higher numbers, so they’re further from the box. That means a better domino often gives you a later turn. This time, you take the one with two crowns.',
+ sides:'So in round three, that king goes last. This swamp can go below your castle, because the castle still matches any land. The swamp also touches wheat, and that’s fine. One match is all you need.',
+ size:`Your kingdom can be ${w} squares wide and ${w} squares tall at most, counting the castle. The castle doesn’t have to end up in the middle. But the further you build one way, the less room you have the other way.`,
+ limit:'Let’s jump ahead to round eleven. This domino matches the land up here, but it would make your kingdom too tall. The same goes for down here. This space still works.',
+ must:'If your domino fits anywhere, you have to place it, even if you’d rather not.',
+ end:`In round twelve, the box is empty, so there’s nothing new to choose. You just place your last ${two?'two dominoes':'domino'}.`,
+ discard:'But this one doesn’t fit anywhere, because your last two gaps are single squares. Any time a domino fits nowhere, take it out of the game. It scores nothing, and the gaps stay empty.',
+ count:'Now score your kingdom, one territory at a time. If two groups of the same land don’t touch, or only meet at a corner, they count separately.',
+ best:'This wheat has six squares, but no crowns, so it scores nothing. The swamp is three squares, times two crowns, so that’s six. And the lake is five squares, times two crowns, so that’s ten.',
+ total:`Score your other territories in the same way, and add them all up. That makes ${two?'thirty-seven':'twenty-one'} points.`,
+ win:'The highest score wins. If you tie, whoever has the most squares in one territory wins. Still tied? Then it’s whoever has the most crowns.',
+ bonus:'There are also two bonuses you can agree to use, before a game starts. Ten points if your castle is in the exact middle of your kingdom, and five if you filled every space.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askPlace:'So first, place your domino. The castle matches any land, so your domino can go right beside the castle. Tap the space.',
+ yesPlace:'That’s the start of your kingdom.',
+ askChoose:'Now move your king to any free domino in the new line. Where it stands is your place in the next round. So which one lets you go first again?',
+ yesChoose:'Yes. It’s nearest the box, so you go first next round.',
+ noFar:'That one is further from the box, so someone could go before you. Try another.',
+ noFarHint:'Find the box. The domino next to it goes first.',
+ askMatch:'In round two, you’re first again. You can turn a domino any way you like, but at least one half has to touch the same kind of land, side to side. Turned like this, which space works?',
+ yesMatch:'Yes. Wheat touches wheat, and one match is enough.',
+ noForest:'There, only the forest touches, and it touches wheat. Try another.',
+ noCorner:'That only meets your wheat at a corner, and corners don’t count. Try another.',
+ noMatchHint:'Look for the space where the wheat half sits right against your wheat.',
+ askLimit:'Let’s jump ahead to round eleven. Your domino matches the land in all three of these spaces. But which one can you still use?',
+ yesLimit:`Yes. Your kingdom stays inside ${w} by ${w}.`,
+ noTall:`That would make your kingdom ${over} squares tall. Try another.`,
+ noLimitHint:'Look for a gap inside your kingdom.',
+ askBest:'Which of these three territories scores the most?',
+ yesBest:'Yes. Five squares, times two crowns, makes ten.',
+ noWheat:'It’s big, but it has no crowns, so it scores nothing. Try another.',
+ noSwamp:'Three squares, times two crowns, is six. Another one beats that.',
+ noBestHint:'Multiply the squares by the crowns.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+/* ================= the example game =================
+   A full game for each player count: 12 rounds, one line each, in the order the dominoes lie from the box.
+   Each domino: number, its two squares (land and crowns), who takes it (0 you, 1 Sam, 2 Mia, 3 Leo, - nobody), then where it goes:
+   column and row of its first square, counted from the castle, and which way its second square lies (0 right, 1 down, 2 left, 3 up).
+   No place means it fits nowhere and is thrown out. W wheat, F forest, L lake, G grass, S swamp, M mine. */
+const GAME={
+2:`1 W0W0 0 1,0 0|12 L0F0 1 -1,1 3|20 F0F1 0 -1,0 3|35 F0S1 1 0,1 0
+2 W0F0 0 1,1 1|6 L0L0 0 0,-1 0|37 G0L1 1 0,-1 2|47 S0G2 1 1,-1 1
+21 L1L0 0 0,-2 0|23 F0W1 1 0,2 0|29 L1W0 1 -1,2 2|41 S2S0 0 0,1 1
+28 W1F0 1 -2,-1 1|34 L1G0 0 2,-1 3|42 W0M2 0 2,1 0|48 W0M3 1 -2,3 0
+3 W0W0 0 3,0 3|15 F0S0 0 -1,1 1|40 F1M0 1 0,3 0|43 M2W0 1 -3,3 3
+4 F0F0 0 -2,1 3|7 F0W0 0 -2,-1 3|24 W0F1 1 -2,1 2|44 W0M2 1 -3,-1 1
+5 F0F0 0 1,3 0|19 W0W1 0 -2,-3 0|27 W0F1 1 -2,4 2|31 W0L1 1 -1,4 0
+8 W0F0 1 -4,2 1|9 W0G0 0 0,-3 0|25 F1W0 1 -4,0 1|32 G0G1 0 2,-3 0
+13 F0G0 0 0,3 2|18 G0S0 0 4,-3 1|33 F1L0 1 2,4 2|45 L0S2 1 -1,-2 2
+17 S0L0 0 4,-1 1|22 L0L1 0 4,1 1|36 G1L0 1 1,-2 2|39 S1L0 1 2,-1 1
+14 F0G0 0 2,2 0|16 L0G0 0 4,3 2|26 W1F0 1 -4,-2 1|38 W0M1 1 2,2 3
+10 G0W0 0 -2,3 3|11 W0G0 0|30 W1L0 1|46 S0G2 1`,
+3:`1 W0W0 0 1,0 0|15 G0F0 2 0,2 3|16 F0G0 1 0,2 3|29 L1W0 -
+2 W0F0 0 1,1 1|31 F1G0 1 1,1 3|38 M1L0 2 -1,0 1|45 L0G2 -
+11 L0F0 2 1,1 3|12 L0F0 1 -1,0 1|40 L1M0 -|42 S2S0 0 0,1 1
+8 W0L0 1 -2,1 3|9 G0G0 -|37 L1S0 2 1,2 1|43 W0M2 0 2,1 0
+3 W0W0 0 3,0 3|6 F0W0 -|26 F1W0 1 -1,2 2|36 F0S1 2 -1,3 0
+5 L0L0 0 0,-1 0|7 W0L0 2 1,-1 2|25 F1W0 1 -3,0 1|44 G2L0 -
+22 F0F1 0 -1,0 3|27 F1W0 2 -1,2 2|46 W0M2 1 -2,3 0|47 L0M2 -
+21 W1W0 1 -3,3 3|23 L1L0 0 0,-2 0|33 W0S1 2 -2,1 3|48 F0M3 -
+4 F0F0 2 2,0 1|32 S0W1 1 -1,-1 0|34 L1G0 0 2,-1 3|41 S2W0 -
+17 F0S0 0 -1,1 1|19 W0W1 -|30 F0L1 1 0,3 0|39 G1S0 2 -1,-1 2
+13 F0G0 0 2,2 0|14 F0G0 -|24 W0F1 2 2,3 3|35 L0G1 1 -2,-1 2
+10 W0G0 0|18 S0G0 2|20 W1W0 1|28 W1F0 -`,
+4:`1 W0W0 0 1,0 0|5 W0W0 2 -1,0 3|23 W1F0 3 1,-1 1|47 S0M2 1 0,-1 0
+2 W0F0 0 1,1 1|24 F1W0 1 1,0 0|38 S0L1 2 1,-1 1|41 G0G2 3 0,-1 2
+26 W1L0 3 -2,0 0|33 W1S0 2 1,1 2|40 G0M1 1 2,-2 1|43 S2S0 0 0,1 1
+9 L0W0 1 -1,0 3|25 F0W1 3 -1,1 0|34 F0G1 2 0,-2 1|44 W0M2 0 2,1 0
+3 W0W0 0 3,0 3|4 W0W0 3 0,-2 0|18 S0L0 2 -1,1 2|45 W0M2 1 -1,-2 0
+6 L0L0 0 0,-1 0|28 L1F0 3 -2,2 3|42 F0G2 1 3,-1 3|46 S2L0 2 -2,-1 1
+11 F0L0 2 -1,-2 2|19 F0F1 0 -1,0 3|22 W0F1 3 1,2 3|39 S1L0 1 0,1 0
+8 L0W0 2 -2,2 0|14 W0G0 3 -2,-1 3|17 W0M0 1 3,0 1|21 L1L0 0 0,-2 0
+27 W1L0 1 2,2 3|30 L1F0 3 0,2 2|35 L1G0 0 2,-1 3|36 F0S1 2 1,2 2
+7 W0F0 1 1,2 2|16 F0S0 0 -1,1 1|29 L0F1 2 -3,2 3|48 M3F0 3 -3,0 1
+13 G0W0 3 -3,-2 1|15 F0G0 0 2,2 0|31 G1F0 2 -3,-1 1|32 G0F1 1 -1,1 1
+10 W0G0 0|12 W0G0 2|20 F0F1 1|37 L1G0 3`};
+const DIR=[[1,0],[0,1],[-1,0],[0,-1]];
+const S={view:'home',mode:'audio',hands:true,i:0,n:3,cc:true,fast:false};
+const NAMES=['You','Sam','Mia','Leo'];
+const lim=()=>S.n===2?7:5; // a kingdom's widest and tallest
+const deals={},deal=()=>deals[S.n]||=GAME[S.n].split('\n').flatMap((l,r)=>l.split('|').map((t,pos)=>{const [num,ab,o,xy,dir]=t.split(' '),[x,y]=xy?xy.split(',').map(Number):[];
+ return{id:r*4+pos,r,pos,num:+num,a:ab.slice(0,2),b:ab.slice(2),o:o==='-'?-1:+o,x,y,dir:+dir||0,ok:!!xy}}));
+const cellsOf=(d,x=d.x,y=d.y,dir=d.dir)=>[[x,y,d.a],[x+DIR[dir][0],y+DIR[dir][1],d.b]];
+const landOf=p=>{const K={'0,0':'C'};for(const d of deal())if(d.o===p&&G.at[d.id]==='home')for(const [x,y,t] of cellsOf(d))K[x+','+y]=t;return K};
+const span=(K,i)=>{const v=Object.keys(K).map(k=>+k.split(',')[i]);return[Math.min(...v),Math.max(...v)]};
+const free=(K,cs)=>cs.every(([x,y])=>!K[x+','+y]);
+const inside=(K,cs)=>{const Q={...K};cs.forEach(([x,y])=>Q[x+','+y]='-');return[0,1].every(i=>{const [a,b]=span(Q,i);return b-a<lim()})};
+const joins=(K,cs)=>cs.some(([x,y,t])=>DIR.some(([a,b])=>{const o=K[(x+a)+','+(y+b)];return o&&(o==='C'||o[0]===t[0])}));
+const fits=(K,d,x,y,dir)=>{const c=cellsOf(d,x,y,dir);return free(K,c)&&inside(K,c)&&joins(K,c)};
+const nowhere=(K,d)=>{for(let x=-9;x<10;x++)for(let y=-9;y<10;y++)for(let r=0;r<4;r++)if(fits(K,d,x,y,r))return false;return true};
+// every territory of a kingdom: its land, squares and crowns
+const lands=K=>{const seen=new Set(),out=[];for(const k in K){if(K[k]==='C'||seen.has(k))continue;const q=[k],c=[];seen.add(k);
+ while(q.length){const z=q.pop(),[x,y]=z.split(',').map(Number);c.push([x,y]);for(const [a,b] of DIR){const m=(x+a)+','+(y+b);if(K[m]&&K[m][0]===K[k][0]&&!seen.has(m)){seen.add(m);q.push(m)}}}
+ out.push({t:K[k][0],c,n:c.length,crowns:c.reduce((s,[x,y])=>s+ +K[x+','+y][1],0)})}return out};
+const score=K=>lands(K).reduce((s,l)=>s+l.n*l.crowns,0);
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every domino and king to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. Nothing is random, so replaying gives the same table.
+   G.at[id]: box, line, held (you're placing it), home (in its owner's kingdom) or out.
+   G.view: lines, both, or mine (your kingdom). G.cam: centre column, centre row, columns, rows. */
+let G;
+const bad=m=>console.error('ILLEGAL MOVE',S.n,S.mode,S.i,m);
+const fresh=()=>{G={at:Array(48).fill('box'),down:new Set(),r:0,kings:NAMES.flatMap((_,p)=>[0,1].map(k=>({p,k,z:'off',id:null}))),castle:true,seats:false,box:false,view:'mine',cam:'start',turn:-1,held:null,hover:null,frame:null,glow:[],sums:[],rings:[],show:0,steps:-1,note:'',final:false,fade:false}};
+const line=r=>deal().filter(d=>d.r===r),kingOn=d=>G.kings.find(k=>k.z==='line'&&k.id===d.id);
+const clear=()=>{G.glow=[];G.sums=[];G.rings=[];G.hover=null;G.note=''};
+// putting a domino down, or throwing it out if it fits nowhere
+const settle=d=>{const K=landOf(d.o);if(d.ok){if(!fits(K,d,d.x,d.y,d.dir))bad('domino '+d.num);G.at[d.id]='home'}else{if(!nowhere(K,d))bad(d.num+' could be placed');G.at[d.id]='out'}};
+const lift=d=>{const k=kingOn(d);if(!k||k.p!==d.o)bad('no king on '+d.num);if(line(d.r).some(e=>e.pos<d.pos&&G.at[e.id]==='line'))bad(d.num+' out of turn');G.turn=d.o;if(k){k.z='hand';k.id=null;G.now=k}};
+const choose=(k,d)=>{if(!d||kingOn(d)||G.at[d.id]!=='line'||G.down.has(d.id))return bad('that domino isn’t free');k.z='line';k.id=d.id};
+// which domino in the next line a king goes to. In round 2 you take the two crowns; otherwise the nearest one that's yours
+const target=k=>{const l=line(G.r+1).filter(d=>d.o===k.p&&!kingOn(d));return !k.p&&G.r===1&&l.some(d=>d.pos===3)?l.at(-1):l[0]};
+const mine=r=>line(r).filter(d=>!d.o);
+// the domino each lesson round is about, since you have two a round with 2 players
+const starId={0:()=>line(0)[0],1:()=>line(1)[0],2:()=>line(2)[3],10:()=>mine(10).find(d=>d.x===2&&d.y===2),11:()=>mine(11).find(d=>!d.ok)};
+const key=()=>starId[G.r]();
+const whole=d=>{lift(d);settle(d);if(G.r<11)choose(G.now,target(G.now));else G.now.z='off'};
+const waitingFor=stop=>line(G.r).filter(d=>d.o>=0&&G.at[d.id]==='line'&&(!stop||d.pos<key().pos));
+const toss1=r=>line(r).forEach(d=>{if(d.o<0&&G.at[d.id]==='line')G.at[d.id]='out'});
+const dealt=(r,down)=>line(r).forEach(d=>{G.at[d.id]='line';down?G.down.add(d.id):G.down.delete(d.id)});
+const seatKings=r=>{for(const k of G.kings){k.z='off';k.id=null}for(let p=0;p<S.n;p++)line(r).filter(d=>d.o===p).forEach((d,i)=>{const k=G.kings[p*2+i];k.z='line';k.id=d.id})};
+const inPlay=k=>k.p<S.n&&k.k<(S.n===2?2:1);
+const V={ // verbs
+ view:(v,c)=>()=>{G.view=v;if(c)G.cam=c},
+ bare(){fresh()},
+ grow:k=>()=>{deal().filter(d=>!d.o&&d.ok).slice(0,k).forEach(d=>{G.at[d.id]='home'})}, // your finished kingdom, a few dominoes at a time
+ empty(){fresh();G.castle=false},
+ castle(){G.castle=true;G.kings.forEach(k=>{if(!k.p&&inPlay(k))k.z='hand'})},
+ seats(){G.seats=true},
+ box(){G.box=true;G.view='lines'},
+ deal:r=>()=>dealt(r,true),
+ flip:r=>()=>line(r).forEach(d=>G.down.delete(d.id)),
+ mix(){G.kings.forEach(k=>{if(inPlay(k))k.z='mix'})},
+ first:i=>()=>{const L=line(0),o=S.n===2?[0,1,1,0]:S.n===3?[1,0,2]:[2,0,3,1],p=o[i];if(p===undefined)return;const k=G.kings.find(k=>k.p===p&&k.z==='mix');choose(k,L.find(d=>d.o===p&&!kingOn(d)))},
+ toss:d=>()=>toss1(G.r+d),
+ turn(){G.turn=key().o},
+ dark(){clear()},
+ steps:k=>()=>{G.steps=k},
+ lift(){clear();const d=key();lift(d);G.at[d.id]='held';G.held=d.id;G.dir=0},
+ spin(){G.dir=key().dir;G.hover=null},
+ hover:(j,mark)=>()=>{G.hover=[...OPT[G.r===1?'match':'limit']()[j],mark]},
+ put(){const d=deal()[G.held];G.held=null;G.hover=null;settle(d)},
+ out(){const d=deal()[G.held];G.held=null;settle(d);G.now.z='off'},
+ over(){G.turn=-1},
+ pick(){choose(G.now,target(G.now))},
+ other:(i,stop)=>()=>{const d=waitingFor(stop)[0];if(d)whole(d)},
+ all:stop=>()=>{waitingFor(stop).forEach(whole)},
+ next(){if(line(G.r).some(d=>G.at[d.id]==='line'))bad('line not empty');G.r++;G.turn=-1;if(G.r<11)dealt(G.r+1,true)},
+ show(){line(G.r+1).forEach(d=>G.down.delete(d.id))},
+ frame:(x,y)=>()=>{G.frame=x===undefined?null:[x,y]},
+ jump(){const n=G.seats;fresh();G.seats=n;G.box=true;deal().forEach(d=>{if(d.r<10)G.at[d.id]=d.o<0||!d.ok?'out':'home'});G.r=10;dealt(10);toss1(10);dealt(11);seatKings(10);waitingFor(true).forEach(whole);G.view='mine';G.cam='tall';G.note='Round 11'},
+ note:t=>()=>{G.note=t},
+ ring:(...a)=>()=>{G.rings=a},
+ glow:(...a)=>()=>{G.glow=a},
+ sum:(...a)=>()=>{G.sums=a},
+ finalSums(){G.glow=[];G.sums=lands(landOf(0)).filter(l=>l.crowns).map(l=>l.c[0].join());G.final=true},
+ scores(){G.final=true;G.scores=true;G.turn=-1}
+};
+// the spaces offered in the real choices: column, row and direction of the held domino
+const OPT={match:()=>[[1,-2,1],[1,1,1],[3,1,1]],limit:()=>{const e=S.n===2?4:3;return[[1,-e,0],[2,2,0],[1,e,0]]}};
+const LAKE='0,-1',WHEAT='1,0',SWAMP='0,1';
+/* end of game */
+
+/* ================= artwork (original) ================= */
+const INK='#2a1840',L=`stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`,FONT='font-family="Figtree,system-ui,sans-serif" font-weight="700" text-anchor="middle"';
+const COL=['#2f6fe0','#f0569b','#ffcf2e','#3aa655']; // you, Sam, Mia, Leo
+const LAND={W:['Wheat','#f7c62f'],F:['Forest','#2f7d4a'],L:['Lake','#3fa9ee'],G:['Grass','#a5dc52'],S:['Swamp','#a98a63'],M:['Mine','#5d5670']};
+const put=(d,x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${d}</g>`;
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ear=`<path d="M0 14V-6" ${L} stroke-width="3"/><path d="M0-20q6 5 0 11-6-6 0-11M0-7q8-6 9 1-3 6-9 5M0-7q-8-6-9 1 3 6 9 5" fill="#fff0a8" ${L} stroke-width="2.500"/>`;
+const tree=`<path d="M0 20V6" ${L} stroke-width="6"/><path d="M0-22C16-22 20 8 0 8S-16-22 0-22Z" fill="#57b368" ${L} stroke-width="3"/>`;
+const wave=`<path d="M-16 0q8-9 16 0t16 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+const tuft=`<path d="M-9 6Q-8-3-12-8M0 6V-12M9 6Q8-3 12-8" fill="none" stroke="#3f8a2c" stroke-width="4" stroke-linecap="round"/>`,bloom=`<circle r="6" fill="#fff" stroke="${INK}" stroke-width="2.500"/><circle r="2" fill="#e8455a"/>`;
+const reed=`<path d="M-7 16V-8M7 16V-14" ${L} stroke-width="3"/><path d="M-7-6V-16M7-12V-22" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M-7-6V-16M7-12V-22" stroke="#6d3f22" stroke-width="5" stroke-linecap="round"/>`;
+const gem=`<path d="M-13-4-6-13H6L13-4 0 13Z" fill="#8ff0e4" ${L} stroke-width="3"/><path d="M-13-4H13M-4-4 0 11 4-4" fill="none" stroke="${INK}" stroke-width="2"/>`;
+const crown=`<path d="M-13 9-16-9-7-2 0-13 7-2 16-9 13 9Z" fill="#ffd83a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+const DRAW={W:put(ear,-26,-8)+put(ear,2,12)+put(ear,28,-12)+put(ear,-22,34,.8)+put(ear,30,34,.8),F:put(tree,-26,-14)+put(tree,24,-20)+put(tree,2,8)+put(tree,-28,28,.85)+put(tree,30,26,.85),
+ L:put(wave,-18,-26)+put(wave,20,-4)+put(wave,-16,14)+put(wave,20,34),G:put(tuft,-24,-20)+put(tuft,22,6)+put(bloom,18,-28)+put(bloom,-22,20)+put(tuft,2,34),
+ S:`<path d="M-40 22q14-15 34-5t40-4q8 20-16 24t-42 0-16-15Z" fill="#5f8f86" stroke="${INK}" stroke-width="3"/>`+put(reed,-22,-6)+put(reed,24,-10,.9),M:`<path d="M-42 38-26-2-8 10 8-24 40 38Z" fill="#8d86a3" ${L} stroke-width="3"/>`+put(gem,-4,24,.9)+put(gem,22,22,.6)};
+const land=t=>`<rect x="-50" y="-50" width="100" height="100" fill="${LAND[t[0]][1]}"/>${DRAW[t[0]]}`;
+const crowns=k=>k?`<g transform="translate(0 -32) scale(${k>2?.82:1})"><rect x="${-k*17-5}" y="-17" width="${k*34+10}" height="33" rx="9" fill="#fff" stroke="${INK}" stroke-width="3"/>${Array.from({length:k},(_,i)=>put(crown,(i-(k-1)/2)*34,1,.9)).join('')}</g>`:'';
+const half=t=>land(t)+crowns(+t[1]);
+const face=d=>`<g clip-path="url(#dm)">${put(half(d.a),-50,0)}${put(half(d.b),50,0)}</g><path d="M0-50V50" stroke="${INK}" stroke-width="2.500" opacity=".55"/><rect x="-98" y="-48" width="196" height="96" rx="9" fill="none" ${L}/>`;
+const back=n=>`<rect x="-98" y="-48" width="196" height="96" rx="9" fill="#7b2d5b" ${L}/><rect x="-84" y="-35" width="168" height="70" rx="6" fill="none" stroke="#d98ab4" stroke-width="3"/><text y="21" ${FONT} font-size="60" fill="#fff">${n}</text>`;
+const king=(p,letter=true)=>`<path d="M-18 30Q-16 4-7-5A12 12 0 1 1 7-5Q16 4 18 30Z" fill="${COL[p]}" ${L}/><path d="M-11-22-13-37-5-31 0-41 5-31 13-37 11-22Z" fill="${COL[p]}" ${L} stroke-width="3.500"/>${letter?`<text y="23" ${FONT} font-size="19" fill="${p===2?INK:'#fff'}">${NAMES[p][0]}</text>`:''}`;
+const castle=(p,sq=true)=>`${sq?`<rect x="-48" y="-48" width="96" height="96" rx="7" fill="${COL[p]}" ${L}/>`:''}<path d="M-33 34V-12H33V34Z" fill="#fff4dc" ${L}/><path d="M-13 34V-28H13V34Z" fill="#fffaf0" ${L}/><path d="M-19-26 0-47 19-26Z" fill="${COL[p]}" ${L}/><path d="M-42-10-29-29-16-10ZM42-10 29-29 16-10Z" fill="${COL[p]}" ${L}/><path d="M-7 34V20q7-9 14 0V34Z" fill="${INK}"/><rect x="-3" y="-15" width="6" height="12" rx="3" fill="${INK}"/>`;
+
+const svg=(tag,html,cls)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);e.innerHTML=html;if(cls)e.setAttribute('class',cls);return e};
+stage.innerHTML=`<svg id="board" aria-label="The table" role="img"><defs><clipPath id="dm"><rect visibility="visible" x="-98" y="-48" width="196" height="96" rx="9"/></clipPath></defs><g id="boxy" class="mv"><rect x="-150" y="-46" width="300" height="92" rx="12" fill="#c2263f" ${L}/><rect x="-128" y="-30" width="256" height="62" rx="6" fill="#7d1429" ${L}/><g id="top1"></g></g><g id="doms"></g><g id="cas" class="mv">${castle(0)}</g><g id="over"></g><rect id="frame" class="mv" fill="#fff" fill-opacity=".22" stroke="${INK}" stroke-width="5" stroke-dasharray="12 9" rx="8"/><g id="kings"></g></svg><div id="seats"></div><div id="ui"></div><div id="hits"></div><div id="list" hidden></div>
+<svg id="hero" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="318" cy="84" r="40" fill="#ffd83a"/><path d="M-1400 250Q-60 150 110 206T1800 190V500H-1400Z" fill="#a78bea"/>
+<path d="M-1400 290Q-80 200 60 246T330 236 1800 260V500H-1400Z" fill="#2f7d4a" ${L}/>${[[18,232],[52,242],[340,236],[374,240],[300,232]].map(([x,y])=>put(tree,x,y,1.7)).join('')}
+<path d="M-1400 330Q40 236 200 268T1800 320V500H-1400Z" fill="#f7c62f" ${L}/>${[[70,300],[100,284],[318,300],[350,310],[34,316]].map(([x,y])=>put(ear,x,y,1.200)).join('')}
+<g transform="translate(200 176) scale(2.700)">${castle(0,false)}<path d="M0-47V-62l15 5-15 6" fill="#c2263f" ${L} stroke-width="2.500"/></g>
+<path d="M-1400 356Q0 262 210 312T1800 340V500H-1400Z" fill="#a5dc52" ${L}/>${put(tuft,150,330,1.200)}${put(bloom,186,346,1.300)}${put(bloom,372,338,1.300)}
+${put(face({a:'L0',b:'S2'}),268,364,.62,-7)}${put(king(0,false),84,334,1.950)}${put(king(1,false),352,318,1.300)}</svg>`;
+let hot=[],live=false; // live is false while silently replaying
+const domEl=Array.from({length:48},()=>{const e=svg('g','<g class="bk"></g><g class="fc"></g>','mv dom');$('#doms').append(e);return e});
+const kingEl=NAMES.flatMap((_,p)=>[0,1].map(()=>{const e=svg('g',king(p),'mv');$('#kings').append(e);return e}));
+let drawn=0; // which player count's dominoes are drawn
+const move=(e,x,y,s,r=0,o=1)=>{e.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;e.style.opacity=o};
+const edges=c=>{const has=new Set(c.map(q=>q.join()));return c.map(([x,y])=>[[0,-1,'M-50-50H50'],[1,0,'M50-50V50'],[0,1,'M50 50H-50'],[-1,0,'M-50 50V-50']].filter(([a,b])=>!has.has((x+a)+','+(y+b))).map(([,,d])=>`<path transform="translate(${x*100} ${y*100})" d="${d}"/>`).join('')).join('')};
+const terr=k=>lands(landOf(0)).find(l=>l.c.some(q=>q.join()===k));
+const middle=l=>{const mx=l.c.reduce((s,c)=>s+c[0],0)/l.n,my=l.c.reduce((s,c)=>s+c[1],0)/l.n;return[...l.c].sort((a,b)=>Math.hypot(a[0]-mx,a[1]-my)-Math.hypot(b[0]-mx,b[1]-my))[0]};
+const mini=p=>{const K=landOf(p),n=lim(),o=[0,1].map(i=>{const [a,b]=span(K,i);return a-(n-1-(b-a)>>1)});return `<svg class="map" viewBox="-.3 -.3 ${n+.6} ${n+.6}" aria-hidden="true"><rect x="-.1" y="-.1" width="${n+.2}" height="${n+.2}" fill="#dfd3fb"/>${Object.entries(K).map(([k,t])=>{const [x,y]=k.split(',');return `<rect x="${x-o[0]}" y="${y-o[1]}" width="1.02" height="1.02" fill="${t==='C'?INK:LAND[t[0]][1]}"/>`}).join('')}</svg>`};
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight;if(!W)return;
+ const isHome=S.view==='home',wide=W>700,D=deal();
+ if(drawn!==S.n){drawn=S.n;D.forEach(d=>{domEl[d.id].children[0].innerHTML=back(d.num);domEl[d.id].children[1].innerHTML=face(d)})}
+ for(const id of ['#board','#seats','#ui','#hits'])$(id).style.visibility=isHome?'hidden':'';
+ $('#hero').setAttribute('preserveAspectRatio','xMidYMax '+(wide?'meet':'slice')); // on a wide screen, show the whole picture
+ if(isHome)return;
+ const seat=G.seats?52:8,A=H-seat-22,v=G.view; // where the lines go, and where your kingdom goes
+ const top=G.cam==='early'?.58:.45;
+ const LN=v==='lines'?[0,seat,W,A-58]:v==='both'?(wide?[0,seat,W*.44,A]:[0,seat,W,A*top]):[0,seat-A*.8,W,A*top];
+ const MY=v==='lines'?[0,H+60,W,A*.6]:v==='both'?(wide?[W*.44,seat,W*.56,A]:[0,seat+A*top,W,A*(1-top)]):[0,seat,W,A];
+ const h=Math.min(LN[3]/5.45,LN[2]/4.6,96),cx=LN[0]+LN[2]/2,ly=LN[1]+(LN[3]-h*5.4)/2+4;
+ const spot=d=>[cx+(d.r-G.r?1:-1)*h*1.120,ly+h*(1.5+d.pos*1.09)];
+ const l1=lim(),cam={start:[.9,0,4.6,4],early:[.9,.5,5,3.7],match:[1.1,0,4.9,5.3],all:[1,0,l1+.4,l1+.4],tall:[1,0,l1+.5,l1+2.3],frame:S.n===2?[1,0,9.3,9.3]:[1,1,7.3,7.3]}[G.cam];
+ const D0=G.held===null?null:D[G.held],up=G.dir===1,strip=D0&&G.held!==null?(up?94:58):0;
+ const k=Math.min(MY[2]/cam[2],(MY[3]-strip)/cam[3],115),ox=MY[0]+MY[2]/2-cam[0]*k,oy=MY[1]+(MY[3]-strip)/2-cam[1]*k,scr=(x,y)=>[ox+x*k,oy+y*k];
+ const at2=(x,y,dir)=>scr(x+DIR[dir][0]/2,y+DIR[dir][1]/2);
+ const seatX=p=>S.n===2?W/2:(p-.5)*W/(S.n-1);
+ // the box, with the next number on top
+ const nextUp=D.find(d=>G.at[d.id]==='box');$('#top1').innerHTML=nextUp?put(back(nextUp.num),0,-4,.86):'';
+ move($('#boxy'),cx,ly+h*.42,h/100,0,G.box?1:0);
+ D.forEach(d=>{const e=domEl[d.id],z=G.at[d.id];e.classList.toggle('down',z==='box'||G.down.has(d.id));e.classList.toggle('held',z==='held');
+  if(z==='box')move(e,cx,ly+h*.4,h/100*.86,0,0);
+  else if(z==='line'){const [x,y]=spot(d);move(e,x,y,h/100)}
+  else if(z==='held'){const hv=G.hover;if(hv){const [x,y]=at2(...hv);move(e,x,y,k/100*.94,hv[2]*90)}else move(e,MY[0]+MY[2]/2,H-24-strip/2,(up?42:48)/100,G.dir*90)}
+  else if(z==='home'){if(!d.o){const [x,y]=at2(d.x,d.y,d.dir);move(e,x,y,k/100,d.dir*90)}else move(e,seatX(d.o)+34,24,.1,d.dir*90,0)}
+  else move(e,W+140,seat+A*.4,h/100*.8,30,0)});
+ {const [x,y]=scr(0,0);move($('#cas'),x,y,k/100,0,G.castle?1:0)}
+ // kings: on a domino, being drawn, or with their owner
+ let mixed=0;const mix=G.kings.filter(q=>q.z==='mix').length;
+ G.kings.forEach((q,i)=>{const e=kingEl[i];
+  if(q.z==='line'&&inPlay(q)){const [x,y]=spot(D[q.id]);move(e,x,y+h*.05,h/100*.98,0,v==='mine'?0:1)}
+  else if(q.z==='mix'){const j=mixed++;move(e,W/2+(j-(mix-1)/2)*44,H-54,.72)}
+  else if(q.z==='hand')q.p?move(e,seatX(q.p)-40,26,.3,0,0):move(e,MY[0]+28+q.k*34,Math.min(H-54,MY[1]+MY[3]-30),.66,0,v==='lines'?0:1);
+  else move(e,W/2,H+80,.5,0,0)});
+ {const f=$('#frame'),[x,y]=G.frame?[ox+(G.frame[0]-.5)*k,oy+(G.frame[1]-.5)*k]:[ox+(cam[0]-l1/2)*k,oy+(cam[1]-l1/2)*k];f.setAttribute('width',l1*k);f.setAttribute('height',l1*k);move(f,x,y,1,0,G.frame?1:0)}
+ // outlines, rings and marks
+ const on=(x,y,d)=>{const [a,b]=scr(x,y);return `<g transform="translate(${a} ${b}) scale(${k/100})">${d}</g>`},gl=G.glow.map(terr).filter(Boolean);
+ let o='';
+ if(gl.length){const lit=new Set(gl.flatMap(l=>l.c.map(c=>c.join())));o+=Object.keys(landOf(0)).filter(q=>!lit.has(q)).map(q=>on(...q.split(',').map(Number),'<rect x="-51" y="-51" width="102" height="102" fill="#cbb7f7" opacity=".68"/>')).join('');o+=gl.map(l=>on(0,0,`<g fill="none" stroke-linecap="round" stroke="${INK}" stroke-width="16">${edges(l.c)}</g><g fill="none" stroke-linecap="round" stroke="#fff" stroke-width="8">${edges(l.c)}</g>`)).join('')}
+ o+=G.rings.map(([x,y])=>on(x,y,`<rect x="-44" y="-44" width="88" height="88" rx="10" fill="none" stroke="#fff" stroke-width="13"/><rect x="-44" y="-44" width="88" height="88" rx="10" fill="none" stroke="#c2263f" stroke-width="7"/>`)).join('');
+ $('#over').innerHTML=o;
+ // names, small kingdoms and scores
+ $('#seats').innerHTML=!G.seats?'':NAMES.slice(1,S.n).map((nm,i)=>{const p=i+1;return `<div class="seat${G.turn===p?' turn':''}" style="left:${seatX(p)}px"><svg viewBox="-26 -44 52 78" aria-hidden="true">${king(p,false)}</svg><span>${nm}${G.scores?`<em>${score(landOf(p))}</em>`:''}</span>${mini(p)}</div>`}).join('');
+ const tag=(x,y,t,c='')=>`<div class="tag sum ${c}" style="left:${x}px;top:${y}px">${t}</div>`;
+ let u=G.sums.map(q=>{const l=terr(q);if(!l)return '';const [x,y]=scr(...middle(l));return tag(Math.max(62,Math.min(W-62,x)),y,G.final?l.n*l.crowns:`${l.n} × ${l.crowns} = ${l.n*l.crowns}`,G.final?'':'big')}).join('');
+ if(G.final&&!G.frame){const [x,y]=scr(0,0);u+=tag(x,y+k*.1,score(landOf(0)),'big you')}
+ if(G.hover?.[3]){const [x,y]=at2(...G.hover);u+=`<div class="mark ${G.hover[3]}" style="left:${x}px;top:${y}px">${ic(G.hover[3]==='no'?'<path d="M12 12 36 36M36 12 12 36"/>':'<path d="M9 25 20 36 39 13"/>')}</div>`}
+ if(G.note)u+=`<div class="note">${G.note}</div>`;
+ if(G.steps>=0)u+=`<ol class="steps">${['Place your domino','Choose your next one'].map((s,i)=>`<li class="${G.steps>i?'lit':''}">${s}</li>`).join('')}</ol>`;
+ $('#ui').innerHTML=u;
+ // what can be tapped
+ $('#hits').innerHTML=hot.map((q,j)=>{const [a,b]=q.split(':'),open=!!F[S.i]?.opts;let x,y,w,hh,nm,cl=open?'open':'ring',t=open?'ABC'[j]:'';
+  if(a==='dom'){const d=line(G.r+1)[+b];[x,y]=spot(d);w=h*2;hh=h;t='';cl+=' clear';nm=`Domino ${+b+1} from the box: ${LAND[d.a[0]][0]} and ${LAND[d.b[0]][0]}`}
+  if(a==='put'){const d=key();[x,y]=at2(d.x,d.y,d.dir);w=k*2;hh=k;nm='Place your domino beside the castle';cl+=' spot'}
+  if(a==='opt'){const q2=OPT[G.r===1?'match':'limit']()[+b];[x,y]=at2(...q2);w=q2[2]%2?k:2*k;hh=q2[2]%2?2*k:k;nm='Space '+t;if(G.hover&&G.hover[0]===q2[0]&&G.hover[1]===q2[1])cl+=' tried'}
+  if(a==='land'){const l=terr(b);[x,y]=scr(...middle(l));w=hh=Math.max(46,k*.8);nm=`${LAND[l.t][0]}, ${l.n} squares, ${l.crowns} crowns`;cl+=' round'}
+  return `<button class="hit ${cl}" data-hit="${q}" aria-label="${nm}" style="left:${x}px;top:${y}px;width:${w-4}px;height:${hh-4}px"><b>${t}</b></button>`}).join('');
+}
+const still=fn=>{const was=live;live=false;stage.classList.add('now');fn();live=false;layout();void stage.offsetWidth;live=was||S.view==='learn';requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= shared moves =================
+   The same example game runs under Text, Play along and Auto. */
+const CH=['Goal','Set up','Turns','Connect','Limits','Score'];
+const count=(r,stop)=>{const k=starId[r]();return line(r).filter(d=>d.o>=0&&(stop?d.pos<k.pos:d.pos>k.pos)).length};
+// everyone still to go in a round (or only those before you), one after another
+const others=(t,r,stop=false,gap=900)=>Array.from({length:count(r,stop)},(_,i)=>[t+i*gap,V.other(i,stop)]);
+const FR=()=>S.n===2?[[-3,-4],[-1,-2],[-2,-3]]:[[-2,-2],[0,0],[-1,-2]];
+const M={
+ goal:t=>[[t,V.bare],...Array.from({length:11},(_,i)=>[t+500+i*330,V.grow((i+1)*(S.n===2?3:1))])],
+ line:(t,r)=>[[t,V.deal(r)],[t+1500,V.flip(r)]],
+ kings:t=>[0,1,2,3].slice(0,S.n===3?3:4).map(i=>[t+i*900,V.first(i)]),
+ // the rest of a round, then the next line
+ rest:(t,r)=>{const e=t+count(r)*900;return[...others(t,r),[e+100,V.toss(1)],[e+700,V.next],[e+1800,V.show]]},
+ lift:(t,cam,spin)=>[[t,V.view('mine',cam)],[t+500,V.lift],...(spin?[[t+1300,V.spin]]:[])],
+ size:t=>{const f=FR();return[[t,V.view('mine','frame')],[t+300,V.frame(...f[0])],[t+2300,V.frame(...f[1])],[t+4300,V.frame(...f[2])]]}
+};
+const restTime=r=>count(r)*900+1800;
+const PICK={ // the real choices: the right answer, all answers, the reply to each wrong one
+ choose:{tap:'dom:0',opts:['dom:0','dom:1','dom:2','dom:3'],no:()=>'noFar',hint:'noFarHint',todo:'Tap a domino'},
+ match:{tap:'opt:1',opts:['opt:0','opt:1','opt:2'],no:k=>k==='opt:0'?'noForest':'noCorner',hint:'noMatchHint',todo:'Tap a space'},
+ limit:{tap:'opt:1',opts:['opt:0','opt:1','opt:2'],no:()=>'noTall',hint:'noLimitHint',todo:'Tap a space'},
+ best:{tap:'land:'+LAKE,opts:['land:'+WHEAT,'land:'+LAKE,'land:'+SWAMP],no:k=>k==='land:'+WHEAT?'noWheat':'noSwamp',hint:'noBestHint',todo:'Tap a territory'}};
+
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const n=S.n,two=n===2,w=two?7:5;return[
+{c:0,t:'goal',h:'Build a kingdom of dominoes around your castle',p:'Each domino shows two squares of land.',on:M.goal(0)},
+{c:0,t:'crowns',h:'A territory scores its squares times its crowns',p:'It’s a group of matching squares, touching side to side. 3 squares × 2 crowns = 6.',on:[[0,V.grow(99)],[300,V.glow(SWAMP)],[1000,V.sum(SWAMP)]]},
+{c:0,t:'none',h:'No crowns, no points',p:'It doesn’t matter how big the territory is. The highest total wins.',on:[[0,V.dark],[300,V.glow(WHEAT)],[900,V.sum(WHEAT)]],btn:'Set up the game'},
+{c:1,t:'castle',h:`Take a castle, its starting square and ${two?'2 kings':'1 king'} in your color`,p:'Put the castle on the square, in front of you. You’re blue.',on:[[0,V.empty],[400,V.castle],[1100,V.seats]]},
+{c:1,t:'pile',h:'Shuffle all 48 dominoes into the box, numbers up',on:[[0,V.box]]},
+{c:1,t:'line',h:'Line up 4 in number order, then flip them over',p:'The lowest number goes next to the box.',on:M.line(200,0)},
+{c:1,t:'kings',h:two?'Draw a king. That player picks 1 domino, the other picks 2':'Draw the kings one at a time. Each goes on a free domino',p:two?'The first player’s other king goes on the last domino.':n===3?'One domino is left over. Take it out of the game.':'The last king goes on the domino that’s left.',on:[[0,V.mix],...M.kings(900),[4000,V.toss(0)]]},
+{c:1,t:'second',h:'Make a second line beside the first',p:'If your rulebook’s setup is different, follow your rulebook.',on:M.line(200,1),btn:'Take a turn'},
+{c:2,t:'order',h:'The king nearest the box goes first',p:'Then work down the line, not clockwise. Right now, that’s you.',on:[[200,V.turn]]},
+{c:2,t:'two',h:'On your turn, place your domino, then choose the next',p:'Always in that order.',on:[[200,V.steps(0)],[600,V.steps(1)],[1500,V.steps(2)]]},
+{c:2,t:'place',h:'The castle matches any land',p:'So your domino can go right beside it.',on:[[0,V.steps(-1)],...M.lift(0,'start')],tap:'put:',todo:'Tap the space',tl:[[0,V.put],[900,()=>{}]]},
+{c:2,t:'choose',h:'Now choose. Which one lets you go first again?',p:'Where your king stands is your place in the next round.',on:[[0,V.view('lines')]],...PICK.choose,tl:[[0,V.pick],[1000,()=>{}]]},
+{c:2,t:'rest',h:two?'Then the next king down the line does the same':'Then the next king down the line does the same',p:two?'You each get 2 turns a round, even back to back. When the line is empty, deal a new one.':n===3?'When the line is empty, throw out the domino nobody chose, and deal a new line.':'When the line is empty, deal a new one and start the next round.',on:[[0,V.view('both','early')],...M.rest(600,0)],btn:'Next round'},
+{c:3,t:'match',h:'One half has to touch the same land. Which space works?',p:'You can turn a domino any way you like. It’s turned like this for now.',on:M.lift(0,'match',1),...PICK.match,tl:[[0,V.put],[900,()=>{}]]},
+{c:3,t:'better',h:'More crowns usually means a later turn',p:'Those dominoes have higher numbers, so they’re further from the box. This time, you take 2 crowns.',on:[[0,V.view('lines')],[1300,V.pick]]},
+{c:3,t:'sides',h:'One match is enough. Other sides can touch anything',p:'So that king goes last. The swamp matches your castle, so touching wheat is fine.',on:(()=>{const a=600+restTime(1),b=a+500+count(2,true)*900;return[[0,V.view('both','early')],...M.rest(600,1),...others(a+500,2,true),...M.lift(b+300,'match',1),[b+2500,V.put]]})(),btn:'What’s the limit?'},
+{c:4,t:'size',h:`Never more than ${w} squares wide or ${w} tall`,p:'That includes the castle, which doesn’t have to be in the middle.',on:[[0,V.view('lines')],[600,V.pick],[1300,V.toss(1)],...M.size(1900)],btn:'Jump to round 11'},
+{c:4,t:'limit',h:'All three spaces match. Which can you still use?',on:[[0,V.jump],[1400,V.note('')],[1500,V.lift]],...PICK.limit,tl:[[0,V.put],[900,()=>{}]]},
+{c:4,t:'must',h:'If your domino fits anywhere, you have to place it',p:'Even if you’d rather not.',on:[[0,V.view('both','all')],[900,V.pick],...others(1700,10)]},
+{c:4,t:'end',h:`In round 12, the box is empty. Just place your last ${two?'2 dominoes':'domino'}`,p:'There’s nothing new to choose.',on:[[200,V.toss(1)],[700,V.next],...others(1600,11,true)]},
+{c:4,t:'discard',h:'If a domino fits nowhere, it’s out of the game',p:'Your last two gaps are single squares. The domino scores nothing, and the gaps stay empty.',on:[...M.lift(0,'all'),[1000,V.ring([-1,-2],[3,-2])],[2900,V.out],[3500,V.dark],...others(3700,11,false,500)],btn:'Score it'},
+{c:5,t:'count',h:'Score one territory at a time',p:'These two forests don’t touch, so they count separately. Meeting at a corner doesn’t join them either.',on:[[0,V.over],[300,V.glow('-1,0','1,2')]]},
+{c:5,t:'best',h:'Which of these three scores the most?',p:'Multiply the squares by the crowns.',on:[[0,V.dark],[300,V.glow(WHEAT,LAKE,SWAMP)]],...PICK.best,tl:[[0,V.glow(LAKE)],[0,V.sum(LAKE)],[1500,()=>{}]]},
+{c:5,t:'total',h:`Add up all your territories: ${two?37:21} points`,on:[[300,V.finalSums]]},
+{c:5,t:'win',h:'The highest score wins',p:'If you tie, the most squares in one territory wins. Then the most crowns.',on:[[200,V.scores]]},
+{c:5,t:'bonus',h:'Two bonuses you can agree on before a game',p:'10 points for a castle in the exact middle, and 5 if you filled every space.',on:[[0,V.dark],[300,V.frame(...FR()[2])],[600,V.ring([0,0],[-1,-2],[3,-2])]],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Like a short video: every phrase is acted out as it is spoken. Times are ms into the line.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r).
+   at(line, words, ms) is when those words are heard in that line, so moves follow the script if it changes. */
+const PACE=54; // ms a letter, measured from the recorded clips
+const at=(k,ph,d=0)=>{const s=SAY(S.n)[k],i=s?s.indexOf(ph):-1;if(i<0){console.error('no words',k,ph);return 0}const b=s.slice(0,i);return Math.max(0,b.length*PACE+(b.match(/,/g)||[]).length*110+(b.match(/[.?]/g)||[]).length*330+d)};
+const AUDIO=()=>{const H=S.hands,or=(play,auto)=>H?play:auto,n=S.n,w=at;return[
+{c:0,t:'goal',s:'goal',a:M.goal(0)},
+{c:0,t:'crowns',s:'crowns',a:[[0,V.grow(99)],[w('crowns','That’s a group'),V.glow(SWAMP)],[w('crowns','three squares'),V.sum(SWAMP)]]},
+{c:0,t:'none',s:'none',a:[[0,V.dark],[200,V.glow(WHEAT)],[w('none','scores nothing'),V.sum(WHEAT)]]},
+{c:1,t:'castle',s:'castle',a:[[0,V.empty],[w('castle','Take the'),V.castle],[w('castle','in front'),V.seats]]},
+{c:1,t:'pile',s:'pile',a:[[600,V.box]]},
+{c:1,t:'line',s:'line',a:[[w('line','Line them'),V.deal(0)],[w('line','Then flip'),V.flip(0)]]},
+{c:1,t:'kings',s:'kings',a:[[0,V.mix],...(n===2?[[w('kings','That player'),V.first(0)],[w('kings','The other'),V.first(1)],[w('kings','two more'),V.first(2)],[w('kings','goes on'),V.first(3)]]
+ :[[w('kings','one at a time'),V.first(0)],[w('kings','stand it'),V.first(1)],[w('kings',n===3?'With three':'The last',-900),V.first(2)],...(n===3?[[w('kings','Take it'),V.toss(0)]]:[[w('kings','goes on'),V.first(3)]])])]},
+{c:1,t:'second',s:'second',a:[[600,V.deal(1)],[w('second','flipped'),V.flip(1)]]},
+{c:1,t:'second',s:'ready',wait:'Our table is ready'},
+{c:2,t:'order',s:'order',a:[[w('order','The king'),V.turn]]},
+{c:2,t:'two',s:'two',a:[[0,V.steps(0)],[w('two','Place the'),V.steps(1)],[w('two','Then choose'),V.steps(2)]]},
+or({c:2,t:'place',s:'askPlace',a:[[0,V.steps(-1)],...M.lift(0,'start')],tap:'put:',todo:'Tap the space',r:'yesPlace',tl:[[0,V.put]]},
+{c:2,t:'place',s:'place',a:[[0,V.steps(-1)],...M.lift(0,'start'),[w('place','can go right'),V.put]]}),
+or({c:2,t:'choose',s:'askChoose',a:[[0,V.view('lines')]],...PICK.choose,r:'yesChoose',tl:[[0,V.pick]]},
+{c:2,t:'choose',s:'choose',a:[[0,V.view('lines')],[w('choose','So if you'),V.pick]]}),
+{c:2,t:'rest',s:'rest',a:[[0,V.view('both','early')],...M.rest(600,0)]},
+or({c:3,t:'match',s:'askMatch',a:M.lift(0,'match',1),...PICK.match,r:'yesMatch',tl:[[0,V.put]]},
+{c:3,t:'match',s:'match',a:[...M.lift(0,'match',1),[w('match','it can’t go here'),V.hover(0,'no')],[w('match','Not here'),V.hover(2,'no')],[w('match','But here'),V.hover(1,'yes')],[w('match','But here',1400),V.put]]}),
+{c:3,t:'better',s:'better',a:[[0,V.view('lines')],[w('better','you take'),V.pick]]},
+{c:3,t:'sides',s:'sides',a:(()=>{const r=count(1)*450,q=count(2,true)*450;return[[0,V.view('both','early')],...others(100,1,false,450),[r+200,V.toss(1)],[r+400,V.next],[r+1000,V.show],...others(r+1500,2,true,450),...M.lift(r+q+1600,'match',1),[Math.max(r+q+3700,w('sides','because')),V.put],[Math.max(r+q+5200,w('sides','One match')),V.view('lines')],[Math.max(r+q+5900,w('sides','is all')),V.pick]]})()},
+{c:4,t:'size',s:'size',a:[[0,V.toss(1)],...M.size(100)]},
+or({c:4,t:'limit',s:'askLimit',a:[[0,V.jump],[1900,V.note('')],[2000,V.lift]],...PICK.limit,r:'yesLimit',tl:[[0,V.put]]},
+{c:4,t:'limit',s:'limit',a:[[0,V.jump],[1900,V.note('')],[2000,V.lift],[w('limit','up here'),V.hover(0,'no')],[w('limit','down here'),V.hover(2,'no')],[w('limit','This space'),V.hover(1,'yes')],[w('limit','This space',900),V.put]]}),
+{c:4,t:'must',s:'must',a:[[0,V.view('both','all')],[900,V.pick],...others(1700,10)]},
+{c:4,t:'end',s:'end',a:[[0,V.toss(1)],[500,V.next],...others(w('end','You just'),11,true)]},
+{c:4,t:'discard',s:'discard',a:[...M.lift(0,'all'),[w('discard','your last two'),V.ring([-1,-2],[3,-2])],[w('discard','take it out'),V.out],[w('discard','the gaps',300),V.dark],...others(w('discard','the gaps',400),11,false,350)]},
+{c:5,t:'count',s:'count',a:[[0,V.over],[w('count','If two'),V.glow('-1,0','1,2')]]},
+or({c:5,t:'best',s:'askBest',a:[[0,V.dark],[300,V.glow(WHEAT,LAKE,SWAMP)]],...PICK.best,r:'yesBest',tl:[[0,V.glow(LAKE)],[0,V.sum(LAKE)]]},
+{c:5,t:'best',s:'best',a:[[0,V.dark],[200,V.glow(WHEAT)],[w('best','so it scores'),V.sum(WHEAT)],[w('best','The swamp'),V.glow(SWAMP)],[w('best','so that’s six'),V.sum(SWAMP)],[w('best','And the lake'),V.glow(LAKE)],[w('best','so that’s ten'),V.sum(LAKE)]]}),
+{c:5,t:'total',s:'total',a:[[w('total','add them'),V.finalSums]]},
+{c:5,t:'win',s:'win',a:[[200,V.scores]]},
+{c:5,t:'bonus',s:'bonus',a:[[0,V.dark],[w('bonus','Ten points'),V.frame(...FR()[2])],[w('bonus','Ten points',200),V.ring([0,0])],[w('bonus','and five'),V.ring([-1,-2],[3,-2])]]}
+]};
+/* end of lessons */
+
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+const tapsOf=b=>[].concat(b.tap||[]);
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i)){all((S.mode==='audio'?b.a:b.on)||[]);all(b.tl||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  layout();panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[],b.tap&&(()=>offer(b)));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  $('#cap').textContent=SAY(S.n)[b.s];playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();layout();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.tap){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a choice (opts) shows no hint of the answer
+function offer(b){hot=b.opts||tapsOf(b);layout();if(S.mode==='text'&&$('.todo'))$('.todo').textContent=b.todo}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];if(b.r)$('#cap').textContent=SAY(S.n)[b.r];controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the pieces where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();go(S.i+1,{jump:jump||timers.size>0||hot.length>0})}
+let misses=0;
+function tapped(k){
+ if(S.view!=='learn'||!hot.includes(k))return;const b=F[S.i],aud=S.mode==='audio',line=aud?$('#cap'):$('#panel p');
+ if(!tapsOf(b).includes(k)){const w=misses++?b.hint:b.no(k),say=SAY(S.n)[w];if(k.startsWith('opt:')){V.hover(+k.slice(4),'no')();layout()} // show it not fitting
+  line.textContent=say;line.className='wrong';if(aud){halt();speak(say,()=>{})}return}
+ line.className='';if(!aud)line.textContent=b.p||'';
+ if(aud)return moved(b);
+ hot=[];$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list'),two=S.n===2;e.hidden=false;
+ e.innerHTML=`<ol>${[`${S.n} players: a castle on its starting square, and ${two?'2 kings':'1 king'} each`,'All 48 dominoes shuffled in the box, numbers up','4 dominoes in number order, lowest next to the box, then flipped',two?'Kings on dominoes: 1 for the first player, 2 for the other, then the first player’s last':S.n===3?'A king on 3 of the dominoes, and the 4th domino out of the game':'A king on each domino, drawn one at a time','A second line of 4 beside it, in number order, then flipped'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Kingdomino</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the current edition (2024 rules)</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',BOOK='<path d="M24 12Q14 6 5 9v28q9-3 19 3 10-6 19-3V9q-9-3-19 3v28"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button>`;return}
+ const at=F[S.i].c,x=$('.chaps')?.scrollLeft||0;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`;
+ const n=$('.chaps'),c=n.children[at];n.scrollLeft=x;n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.tap?`<div class="todo">${b.on?.length?'Watch':b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return} // Play along: waiting for the learner's move
+ c.innerHTML=waiting?`<button class="go" data-next>${b.wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button>${back}<button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button>${fwd.replace('Skip this','Next')}<button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const sq=(k,t)=>`<div><svg viewBox="-54 -54 108 108" aria-hidden="true">${half(k)}<rect x="-49" y="-49" width="98" height="98" rx="1" fill="none" ${L}/></svg><b>${LAND[k[0]][0]}.</b> ${t}</div>`,pic=(d,t,v='-54 -54 108 108')=>`<div><svg viewBox="${v}" aria-hidden="true">${d}</svg>${t}</div>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Rules guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Place your domino, then choose the next. Keep this open for scoring and questions as you play.</p>':''}
+ <h2>Your turn</h2><ol><li>Place the domino your king is on. One half has to touch the same land, side to side, or your castle.</li><li>Move your king to a free domino in the new line. Nearer the box means an earlier turn.</li></ol><p>Work down the line from the box. When the line is empty, deal 4 more. In round 12 there is no new line, so you only place.</p>
+ <h2>Players</h2><table><thead><tr><th>Players</th><th>Kings each</th><th>Largest kingdom</th><th>Each line of 4</th></tr></thead><tbody><tr><th>2</th><td>2</td><td>7 × 7</td><td>2 each</td></tr><tr><th>3</th><td>1</td><td>5 × 5</td><td>1 each, 1 out</td></tr><tr><th>4</th><td>1</td><td>5 × 5</td><td>1 each</td></tr></tbody></table>
+ <h2>Scoring</h2><p>A territory is a group of the same land, touching side to side. Each one scores its squares × its crowns. No crowns, no points. Add them all up.</p>
+ <p><b>If you tie:</b> the most squares in one territory wins. Then the most crowns. After that, you share the win.</p>
+ <h2>The six lands</h2><p>These drawings are ours, so your dominoes will look different. Match them by color.</p><div class="pics">${sq('W1','Yellow. Lots of squares, few crowns.')}${sq('F1','Dark green, with trees.')}${sq('L1','Blue water.')}${sq('G2','Light green.')}${sq('S2','Brown.')}${sq('M3','Black or dark gray. Few squares, many crowns.')}</div>
+ <h2>The other pieces</h2><div class="pics">${pic(castle(0),'<b>Castle</b> on its starting square. Matches any land, all game. Scores nothing itself.')}${pic(king(0),'<b>King.</b> Marks the domino you chose, and your place in the next round.','-44 -50 88 88')}${pic(back(27),'<b>Domino back.</b> The number only sets the order of the line. Higher ones usually have more crowns.','-104 -104 208 208')}</div>
+ <h2>Bonuses</h2><p>Optional. Agree on them before you start. You can use either one, or both.</p><ul><li><b>Middle Kingdom, 10 points:</b> your castle is in the exact middle. Gaps are fine.</li><li><b>Harmony, 5 points:</b> your kingdom is full, and you never threw out a domino.</li></ul>
+ <h2>Questions that come up</h2><dl>${[
+ ['Do all the sides that touch have to match?','No. One match is enough. The rest can touch anything.'],
+ ['Do corners count?','No. Not for placing, and not for scoring.'],
+ ['Can I turn my domino?','Yes, any way you like.'],
+ ['Can I place next to my castle later in the game?','Yes. It matches any land all game, on all four sides.'],
+ ['Can I throw out a domino I don’t want?','No. If it fits anywhere, you have to place it.'],
+ ['Can I choose a domino I can’t place?','Yes. You may have to, if it’s the last one free. If it still doesn’t fit on your turn, it’s out of the game.'],
+ ['Can I move a domino later, or put one on top of another?','No. Nothing in the rules lets you, so once it’s down, it stays there.'],
+ ['Does my castle have to be in the middle?','No. It can end up anywhere, even in a corner.'],
+ ['Can I leave gaps?','Yes. They cost nothing, but a gap of one square can never be filled.'],
+ ['I have two forests that don’t touch. Do I add them together?','No. Each one is multiplied by its own crowns.'],
+ ['Two players: can I take two turns in a row?','Yes, if your two kings are next to each other in the line.'],
+ ['My 3-player rules take out 12 dominoes.','That’s an older box. It uses 36 dominoes at random, in lines of 3, so none are left over.'],
+ ['My 2-player rules say 24 dominoes.','That’s an older box. It uses 24 at random, for a 5 × 5 kingdom and 6 rounds, and lists 7 × 7 as an extra.'],
+ ['My rules mention Dynasty.','An option in older boxes: play three games and add up the scores.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.hit)tapped(d.hit);
+ else if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t;setWay(d.mode);go(flow().findIndex(x=>x.t===t))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

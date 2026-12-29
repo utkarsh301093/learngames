@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Wingspan</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the board game Wingspan (base game). Cartoon birds, eggs, food tokens and dice move around a player mat with a forest, grassland and wetland as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Covers 2 to 5 players, with a card and symbol guide and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#8fd6da;--ink:#2a1f3d;--paper:#fff;--soft:#564a68;--go:#6a35b8;--goh:#542797}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60'%3E%3Cpath d='M8 20q8-9 14 0 6-9 14 0M54 48q8-9 14 0 6-9 14 0' fill='none' stroke='%2381cbd0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Londrina Solid",Impact,"Arial Narrow",sans-serif;font-weight:900;letter-spacing:.01em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#2a1f3d14}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#2a1f3d30;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:#54209c}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-25px 0 auto;height:27px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='27'%3E%3Cpath d='M-2 27V17Q4 14 4 3q8 8 7 13 4-8 11-11-3 9 0 13 3-9 3-15 9 8 8 15 5-6 11-8-4 7-1 10 1-9 6-14 5 8 4 14 5-6 10-8-2 6 0 9 2-10 6-16 6 9 5 16 4-4 8-3v12Z' fill='%23f2b92c' stroke='%232a1f3d' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M-2 27v-3h88v3Z' fill='%232a1f3d'/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-family:Figtree,system-ui,sans-serif;font-weight:700;letter-spacing:0;font-size:clamp(19px,5.2vw,29px);line-height:1.16;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b3163c!important;font-weight:600}
+
+/* pieces: each is drawn at a fixed size, then moved and scaled */
+.pc{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .55s cubic-bezier(.3,.85,.3,1),opacity .35s;opacity:0;pointer-events:none}
+.now .pc,.now .in{transition:none!important}
+.card{width:200px;height:280px;perspective:900px}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 5px var(--ink);background:#fff}
+.bk{transform:rotateY(180deg);border:8px solid #fff;background:#2f9c9a}.bk.bo{background:#5a8f3c}.bk svg{width:100%;height:100%;display:block}
+.fr .tab{position:absolute;left:7px;top:0;width:62px;height:88px;background:#e4dff0;border-radius:0 0 12px 12px;display:grid;justify-items:center;align-content:center;gap:4px}
+.hb{display:flex}.hb svg{width:42px}.hb svg+svg{margin-left:-20px}.hb:has(svg:nth-child(3)) svg{width:32px}.hb:has(svg:nth-child(3)) svg+svg{margin-left:-17px}
+.co{display:flex;align-items:center;font-weight:700;font-size:20px;line-height:1}.co svg{width:32px}.co:has(svg:nth-of-type(2)) svg{width:26px}
+.fr h3{position:absolute;left:74px;right:5px;top:9px;height:58px;display:grid;place-items:center;text-align:center;font:400 22px/1 "Londrina Solid",Impact,sans-serif}
+.fr .art{position:absolute;left:52px;top:68px;width:146px;height:134px}
+.fr .pt{position:absolute;left:8px;top:94px;width:52px}.fr .nst{position:absolute;left:14px;top:135px;width:34px}
+.fr .lim{position:absolute;left:11px;top:170px;width:42px;display:flex;flex-wrap:wrap;gap:1px 1px;justify-content:center}.lim svg{width:13px}
+.fr .ws{position:absolute;right:9px;top:184px;font-size:13px;font-weight:600}
+.pw{position:absolute;inset:auto 0 0;height:77px;padding:4px 9px;background:#fff;border-top:4px solid var(--ink);display:flex;align-items:center;gap:6px;font-size:14.500px;line-height:1.16;font-weight:600}
+.pw.br{background:#d99254}.pw.pk{background:#ffb3c4}.pw .i{width:21px;vertical-align:-5px}.pw .sym{width:29px;flex:none}
+.fr.bon{display:grid;align-content:center;justify-items:center;gap:9px;padding:14px;text-align:center;background:#e5f3d5;font-weight:700;font-size:20px;line-height:1.2}.bon svg{width:62px}.bon b{font:400 27px/1 "Londrina Solid",Impact,sans-serif}.bon small{font-size:15px;font-weight:600}
+#mat{width:1340px;height:990px;z-index:1}#mat>svg{width:100%;height:100%;display:block;overflow:visible}
+.spot{width:200px;height:280px;border-radius:17px}
+.tok,.die,.cube,.egg{width:60px;height:60px}.pc>svg{display:block;width:100%;height:100%;overflow:visible}
+.hud{position:absolute;left:0;right:0;background:#bfe9ea;z-index:27;border:0 solid var(--ink);transition:opacity .3s;opacity:0}
+#hudT{top:0;border-bottom-width:4px}#hudB{bottom:0;border-top-width:4px}
+#feed{width:360px;height:104px;z-index:28}#dish{width:70px;height:70px;z-index:28}
+#goal{width:340px;height:240px;z-index:50;background:#fffdf4;border-radius:18px;box-shadow:0 0 0 5px var(--ink)}
+#goal .gr{position:absolute;left:10px;right:10px;height:50px;display:flex;align-items:center;gap:4px}
+#goal .rn{width:22px;font:400 24px "Londrina Solid",Impact,sans-serif;text-align:center}
+#goal .tl{width:66px;height:48px;border:3px dashed #2a1f3d66;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-right:6px}#goal .tl.on{border:3px solid var(--ink);background:#e4dff0}#goal .tl svg{width:25px}
+#goal .c{flex:1;height:42px;background:#63c3e6;border:3px solid var(--ink);border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:19px;line-height:1}#goal.green .c{background:#94cf62}#goal .c small{font-size:11px;font-weight:700}
+#swift{width:210px;height:150px;z-index:60;background:#fffdf4;border-radius:14px;box-shadow:0 0 0 5px var(--ink);display:grid;place-content:center;justify-items:center;font-weight:600;font-size:16px}#swift b{font:400 34px/1.1 "Londrina Solid",Impact,sans-serif}
+#seats{position:absolute;top:3px;left:0;right:0;display:flex;justify-content:center;gap:5px;z-index:70;font-size:13px;font-weight:700;line-height:1}
+#seats span{display:flex;align-items:center;gap:4px;height:23px;padding:0 9px;border-radius:12px;background:#ffffffb0;border:2px solid transparent}#seats .cur{background:#fff;border-color:var(--ink)}#seats svg{width:17px}
+.hot{cursor:pointer;pointer-events:auto}
+.hot::after{content:"";position:absolute;inset:-9px;border:11px solid var(--go);border-radius:25px;animation:ring 1.1s infinite alternate}
+.egg.hot::after,.die.hot::after{border-width:6px;border-radius:50%}
+.quiet .hot::after{display:none}.quiet .spot.hot{background:#ffffff55;box-shadow:0 0 0 7px #fff}
+@keyframes ring{to{opacity:.25;inset:-15px}}
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.dim #veil{opacity:.9}
+.tag{position:absolute;transform:translate(-50%,-50%);z-index:960;white-space:nowrap;text-align:center;font-weight:700;font-size:15px;line-height:1.15;pointer-events:none}
+.tag.n{background:var(--ink);color:#fff;padding:4px 11px;border-radius:14px}.tag.w{background:#fff;border:3px solid var(--ink);padding:3px 10px;border-radius:14px}.tag.r{transform:translate(0,-50%);text-align:left}.tag.l{transform:translate(-100%,-50%);text-align:right}.tag.s{font-size:13px}
+.tag.big{font:900 40px/1 "Londrina Solid",Impact,sans-serif}.tag svg{width:25px;vertical-align:middle}
+.mark{position:absolute;z-index:950;border:5px solid var(--go);border-radius:14px;pointer-events:none}
+#sheet{position:absolute;left:50%;transform:translateX(-50%);z-index:700;width:min(94%,560px);background:#fff;border-radius:16px;box-shadow:0 0 0 4px var(--ink);padding:4px 8px;font-size:15px}
+#sheet table{width:100%;border-collapse:collapse}#sheet td,#sheet th{padding:2.500px 3px;text-align:center;font-weight:700}#sheet td:first-child{text-align:left;font-weight:600}#sheet tr+tr{border-top:2px solid #2a1f3d1f}#sheet td{transition:opacity .3s}#sheet .un td:not(:first-child){opacity:0}#sheet .sum{font-size:17px}#sheet .top{background:#ffd95a;border-radius:8px}
+#list{position:absolute;inset:34px 0 30px;z-index:970;display:grid;place-items:center;padding:0 16px;overflow:auto}#list ol{background:#fff;border:4px solid var(--ink);border-radius:18px;margin:auto;padding:12px 16px 12px 38px;display:grid;gap:6px;max-width:500px;font-weight:600;font-size:16px;line-height:1.25}
+#turns{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:55}#turns div{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:3px 10px;text-align:center;font-size:13px;font-weight:600;line-height:1.1}#turns b{display:block;font:400 30px/1 "Londrina Solid",Impact,sans-serif}
+
+.host{position:absolute;inset:0;width:100%;height:100%}body:not(.home) .host{display:none}.home #table,.home #seats,.home #tags{display:none}
+.home #top{display:flex;justify-content:flex-end}.home #panel{height:auto;gap:11px;padding-top:12px}.home h1{font-size:clamp(36px,10vw,54px);line-height:1}
+.count{display:flex;align-items:center;gap:6px;font-weight:600}.count button{width:44px;border-radius:50%;font-weight:700;border:3px solid transparent}.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:18px;padding:10px 12px;font-size:15px;line-height:1.2;display:grid;justify-items:center;align-content:center;gap:2px;background:#fff}.modes .f{display:block;font-size:25px;line-height:1.05}.modes svg{width:30px}
+.modes button:first-child{grid-column:1/-1;background:var(--go);color:#fff;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{width:40px}
+.modes button:hover{filter:brightness(.95)}
+#panel .fine,.fine{font-size:13px;color:var(--soft)}
+#cap{font-weight:700;font-size:clamp(18px,4.900vw,27px);line-height:1.2;color:var(--ink)!important}#cap.long{font-size:clamp(16px,4.250vw,23px)}#cap.wrong{color:#b3163c!important}
+.ctl{max-width:420px;justify-content:space-between}.play{width:62px;height:62px;background:var(--go);color:#fff;border:3px solid var(--ink)}.play:hover{background:var(--goh)}.txt{width:44px;font-weight:700;border-radius:12px;font-size:15px}.txt[aria-pressed=true]{background:var(--ink);color:#fff}
+dialog{border:4px solid var(--ink);border-radius:22px;padding:0;width:min(94vw,760px);max-height:90vh;color:var(--ink);background:#fff}
+dialog::backdrop{background:#2a1f3db8}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:29px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.mini{width:150px;height:210px;position:relative;justify-self:center;margin:4px auto}.mini .fr{width:200px;height:280px;inset:auto;transform:scale(.75);transform-origin:0 0}
+.cap{font-size:14px;text-align:center}.syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;font-size:14px;font-weight:600;text-align:center;line-height:1.2}.syms svg{width:44px;height:44px;display:block;margin:0 auto 3px}
+.guide table{border-collapse:collapse;width:100%}.guide td,.guide th{padding:7px 6px;border-top:2px solid #2a1f3d1f;vertical-align:top;text-align:left}.guide td:first-child{font-weight:700;width:34%}.guide .num td{width:auto;text-align:center}.guide .num td:first-child{text-align:left}.guide .num th{text-align:center}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:16px;font-size:16px}#seats{font-size:15px}.tag{font-size:17px}}
+@media(max-height:680px){#cap.long{font-size:15.500px}#panel{height:190px;gap:5px}.home h1{font-size:34px}.modes svg{display:none}.home #panel{gap:7px;padding-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.pc,.in{transition-duration:.01s}.hot::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Card guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'In Wingspan, you fill a nature preserve with birds. You play four rounds, and then the most points wins.',
+ points:'Birds are worth points. So are eggs, and any food or cards stored on your birds. You also score for goals, and for a bonus card of your own.',
+ live:'This is a bird card. The top corner shows where the bird can live. This one lives in the forest. Below that is the food it costs. The worm means one invertebrate.',
+ worth:'The feather shows its points. Below that is its nest type, which matters for some goals and bonus cards. Then its egg limit. This bird can hold three.',
+ power:'The box at the bottom is the bird’s power. We’ll use one soon.',
+ table:'Shuffle the bird cards, and put three face up in the tray. Put the food and eggs where everyone can reach them. Then drop the five dice into the birdfeeder.',
+ goals:'Put out the goal board, with the blue side up. It’s simpler for a first game. Then add four goal tiles at random, one for each round.',
+ mat:'Give each player a mat and eight cubes. Then five bird cards, two bonus cards, and one of each food.',
+ swift:'If your box has Swift-Start guides, hand them out now. They tell you which birds and food to start with. Otherwise, choose your own.',
+ keep:'Look at your birds and bonus cards together. For each bird you keep, discard one food. So if you keep three birds, you’ll have two foods left. Try to keep the foods your birds cost.',
+ bonus:'Keep one bonus card too, and discard the other. It scores at the end of the game.',
+ ready:'Then choose a first player at random, and give them the first player token. Now set up your own game, and tap the button when you’re ready.',
+ turn:'On your turn, use one cube to do one of four actions. Play a bird, gain food, lay eggs, or draw bird cards. You can do the same action again on your next turn.',
+ play:'Let’s play a bird. The Gnatcatcher lives in the forest, so it goes in the first empty space there, from the left. Put a cube above that column. Pay one invertebrate, and place the bird.',
+ brown:'Its power is brown, so you don’t use it yet. Slide the cube to the left end of the top row, and your turn is over. Play goes clockwise.',
+ habitats:'Some birds can live in more than one habitat. Then you choose which row to put them in.',
+ swap:'If you’re missing a food, you can pay any two foods instead. But only when you’re playing a bird.',
+ food:'Next, gain food. Put a cube on the first open space in the forest row. It shows one die. Take a die out of the birdfeeder, and leave it out. Then take one matching food. The split side means an invertebrate or a seed. You get one of them, not both.',
+ extra:'Some spaces also show an optional trade. Here, you could discard one bird card to take one more die. In the other rows, you can trade a food for an egg, or an egg for a card. You can only do it once each turn.',
+ activate:'Now slide the cube left, across your birds. When it reaches a brown power, you can use it. The Gnatcatcher gives you an invertebrate from the supply. At the left end, your turn is over.',
+ draw:'To draw bird cards, use the wetland row. This space shows one card. Take one from the tray, or the top of the deck. Don’t refill the tray until your turn ends. There’s no hand limit.',
+ eggs:'To lay eggs, use the grassland row. This space shows two eggs. Put them on any of your birds, in any row. The Gnatcatcher can hold three, so both fit. Eggs that don’t fit are lost.',
+ eggcost:'Now play the Nuthatch, in the second forest space. There’s an egg above that column, so pay one egg from any of your birds. Then pay the food. The slash means one or the other, so one invertebrate is enough.',
+ columns:'You only pay eggs when you play a bird. Columns two and three cost one egg. Four and five cost two.',
+ further:'Each bird covers a space. So the next time you use this row, your cube goes further right, and you get more.',
+ reroll:'Before you take food, check the dice. Other players have been taking them too. If every die left shows the same thing, you can roll all five again first. And whenever the birdfeeder is empty, roll all five.',
+ row:'This space gives you two dice. Then use your birds’ powers, from right to left. The Nuthatch takes a seed from the supply, and keeps it on its card. Then the Gnatcatcher gives you an invertebrate.',
+ cache:'Keeping food on a bird is called caching. It’s worth one point at the end, but you can’t spend it. Some birds tuck cards underneath them instead. Each tucked card is worth a point too.',
+ kinds:'Brown powers work each time you use that row. White powers work once, when you play the bird. Pink powers work on other players’ turns, but only once before your next turn. And every power is optional.',
+ round:'Keep taking turns until everyone has used all their cubes. In round one, that’s eight turns each.',
+ goalscore:'Then take the cubes off your mat, and score this round’s goal. This one counts birds in the forest. You have two, so put a cube on the two. The most you can score is five. Even if you score zero, put a cube on the zero.',
+ fewer:'That cube stays on the goal board. So you get one fewer turn each round. Eight, then seven, six, and five.',
+ refresh:'Replace the three birds in the tray, and pass the first player token to the left. You keep your birds, eggs, food and cards.',
+ green:'When you know the game, try the green side of the goal board. There, you compete for first, second and third place.',
+ score:'After round four, add up your points. First the points on your birds. Then your bonus card, and your goals. Then one point for each egg, each cached food, and each tucked card.',
+ win:'The highest total wins. If it’s a tie, the most unused food wins. If that’s a tie too, share the win.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askPlay:'Let’s play a bird. The Gnatcatcher costs one invertebrate, and you have one. Tap the space on your mat where it can go.',
+ yesPlay:'Right. It lives in the forest, and you fill each row from the left. Put a cube above that column. Pay the food, and place the bird.',
+ noHabitat:'It can’t live there. Check the symbol in the corner of the card.',
+ noGap:'That’s the right row, but you can’t leave a gap. Fill it from the left.',
+ hintPlay:'It lives in the forest. So tap the first space in the top row.',
+ askFood:'Next, gain food. Put a cube on the first open space in the forest row. It shows one die. Your other birds cost invertebrates. That’s the worm. Which die should you take?',
+ yesFood:'Yes. The split side means an invertebrate or a seed. You get one of them, not both. Leave that die out of the birdfeeder.',
+ noDie:'That one isn’t an invertebrate. Try another.',
+ hintDie:'Look for the die that shows two foods.',
+ askActivate:'Now slide the cube left, across your birds. When it reaches a brown power, you can use it. Tap the Gnatcatcher.',
+ yesActivate:'You get an invertebrate from the supply. At the left end, your turn is over.',
+ askDraw:'To draw bird cards, use the wetland row. This space shows one card. Take one from the tray, or the top of the deck. We want the Nuthatch, so tap that.',
+ yesDraw:'Don’t refill the tray until your turn ends. And there’s no hand limit.',
+ askEggs:'To lay eggs, use the grassland row. This space shows two eggs. Put them on any of your birds, in any row. You only have one so far, so tap the Gnatcatcher.',
+ yesEggs:'It can hold three, so both fit. Eggs that don’t fit are lost.',
+ askCost:'Now play the Nuthatch, in the second forest space. There’s an egg above that column, so you also pay one egg, from any of your birds. Tap an egg to pay it.',
+ yesCost:'Then pay the food. The slash means one or the other, so one invertebrate is enough.',
+ askRow:'This space gives you two dice. Then you use your birds’ powers. Which bird goes first? Tap it.',
+ yesRow:'Right. The cube moves from right to left. The Nuthatch takes a seed from the supply, and keeps it on its card. Then the Gnatcatcher gives you an invertebrate.',
+ noFirst:'That one goes last. The cube starts on the right.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:3,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Birds','Rows','Powers','Rounds','Score'];
+const seated=n=>['You','Sam','Leo','Ana'].slice(0,n-1).concat(n>1?'Mia':[]).slice(0,n); // clockwise from you
+
+/* ================= the pieces (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const K='#2a1f3d',ST=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`,ST2=ST.replace('"3"','"2.200"');
+const FOOD={w:['invertebrate','#7ad0a4'],s:['seed','#ffc45a'],f:['fish','#8bcdf5'],b:['fruit','#ff9aa5'],r:['rodent','#d2cbc4']};
+const DRAW={ // each in a 40 x 40 box
+ w:'<path d="M7 17q0-7 7-7 6 0 7 7t7 7q5 0 5-5" fill="none" stroke-width="11"/><path d="M7 17q0-7 7-7 6 0 7 7t7 7q5 0 5-5" fill="none" stroke="#1f9d6b" stroke-width="6"/><circle cx="33" cy="17" r="1" stroke-width="2.500"/>',
+ s:'<path d="M9 33 31 9" fill="none"/><path d="M29 6q7 5 1 11-6-4-1-11ZM21 11q8 3 4 10-7-2-4-10ZM14 18q8 3 4 10-7-2-4-10ZM31 19q-3 8-9 5 2-7 9-5ZM24 27q-3 8-9 5 2-7 9-5Z" fill="#f08c1e"/>',
+ f:'<path d="M5 20q8-11 21-6l8-6q-2 12 0 23l-8-6Q13 31 5 20Z" fill="#2583d0"/><circle cx="13" cy="18" r="1" stroke-width="2.500"/>',
+ b:'<path d="M13 24Q15 11 27 6q1 9 3 15" fill="none"/><circle cx="12" cy="27" r="7" fill="#d3203f"/><circle cx="29" cy="26" r="7" fill="#d3203f"/><path d="M27 6q-9-2-12 5 8 2 12-5Z" fill="#6bb544"/>',
+ r:'<path d="M31 26q6 0 6-7" fill="none"/><path d="M4 26q4-10 12-10 13-3 15 11Z" fill="#7b6a60"/><circle cx="16" cy="14" r="4.500" fill="#b89a8a"/><circle cx="10" cy="22" r="1" stroke-width="2.500"/>'};
+const TREE='<path d="M20 34V22M13 25q-7-2-4-8 0-6 6-6 5-6 10 0 7 0 6 6 3 6-4 8Z" fill="#fff" stroke="none"/><path d="M20 34V21" stroke="#fff" stroke-width="4"/>';
+const SYM={...Object.fromEntries(Object.keys(DRAW).map(k=>[k,`<g ${ST2}>${DRAW[k]}</g>`])),
+ x:`<g ${ST2}><g transform="translate(-1 -2) scale(.6)">${DRAW.w}</g><g transform="translate(17 16) scale(.6)">${DRAW.s}</g><path d="M33 7 7 33"/></g>`,
+ any:`<g ${ST2}><circle cx="20" cy="20" r="15" fill="#fff"/><path d="M20 20V5a15 15 0 0 1 14.300 10.400Z" fill="#1f9d6b"/><path d="M20 20l14.300-4.600A15 15 0 0 1 28.800 32Z" fill="#f08c1e"/><path d="M20 20l8.800 12a15 15 0 0 1-17.600 0Z" fill="#2583d0"/><path d="M20 20l-8.800 12a15 15 0 0 1-5.500-16.600Z" fill="#d3203f"/><path d="M20 20 5.700 15.400A15 15 0 0 1 20 5Z" fill="#7b6a60"/></g>`,
+ no:`<g ${ST2}><circle cx="20" cy="20" r="13" fill="#fff"/><path d="M11 29 29 11"/></g>`,
+ egg:`<path d="M20 4q12 12 12 21a12 12 0 0 1-24 0Q8 16 20 4Z" fill="#fff" ${ST2}/>`,
+ lim:`<path d="M20 4q12 12 12 21a12 12 0 0 1-24 0Q8 16 20 4Z" fill="${K}"/>`,
+ die:`<rect x="5" y="5" width="30" height="30" rx="7" fill="#fff" ${ST2}/><g transform="translate(20 20) scale(.62) translate(-20 -20)"><g ${ST2}><circle cx="20" cy="20" r="15" fill="#fff"/><path d="M20 20V5a15 15 0 0 1 14.300 10.400Z" fill="#1f9d6b"/><path d="M20 20l14.300-4.600A15 15 0 0 1 28.800 32Z" fill="#f08c1e"/><path d="M20 20l8.800 12a15 15 0 0 1-17.600 0Z" fill="#2583d0"/><path d="M20 20l-8.800 12a15 15 0 0 1-5.500-16.600Z" fill="#d3203f"/><path d="M20 20 5.700 15.400A15 15 0 0 1 20 5Z" fill="#7b6a60"/></g></g>`,
+ crd:`<rect x="9" y="3" width="23" height="34" rx="4" fill="#2f9c9a" ${ST2}/><path d="M13 22q4-8 7.500-2Q24 12 28 18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+ F:`<path d="M20 1 39 20 20 39 1 20Z" fill="#23704f" ${ST2}/>${TREE}`,
+ G:`<path d="M20 1 39 20 20 39 1 20Z" fill="#f2a71b" ${ST2}/><path d="M20 31Q17 18 20 8q4 10 0 23M17 31q-1-9-7-12 0 9 7 12M23 31q1-9 7-12 0 9-7 12" fill="#fff"/>`,
+ W:`<path d="M20 1 39 20 20 39 1 20Z" fill="#2272c8" ${ST2}/><path d="M9 16q4-4 7 0t7 0 8 0M8 23q4-4 8 0t8 0 8 0" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round"/>`,
+ bowl:`<circle cx="20" cy="20" r="18" fill="${K}"/><path d="M7 17h26q0 14-13 14T7 17Z" fill="#fff"/><path d="M12 17q8-5 16 0" fill="#c9c2d6"/>`,
+ cav:`<circle cx="20" cy="20" r="18" fill="${K}"/><path d="M12 5q4 15 0 30 8 4 16 0-4-15 0-30-8-4-16 0Z" fill="#fff"/><ellipse cx="20" cy="19" rx="4" ry="5.500" fill="${K}"/>`,
+ gro:`<circle cx="20" cy="20" r="18" fill="${K}"/><g fill="#fff"><ellipse cx="13" cy="24" rx="5.500" ry="4"/><ellipse cx="27" cy="24" rx="5.500" ry="4"/><ellipse cx="20" cy="17" rx="5.500" ry="4"/><ellipse cx="20" cy="29" rx="5" ry="3.500"/></g>`,
+ pla:`<circle cx="20" cy="20" r="18" fill="${K}"/><path d="M9 28h22M8 22l24-5M9 16l23 7" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+ star:`<circle cx="20" cy="20" r="18" fill="${K}"/><path d="M20 7l4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1Z" fill="#fff"/>`,
+ bird:`<path d="M5 17l6-4q2-6 8-6 7 0 8 8l9 3-6 3q-1 9-12 9Q9 30 11 19Z" fill="#fff" ${ST2}/><circle cx="17" cy="13" r="1" ${ST2}/><path d="M18 30v6M23 30v6" ${ST2}/>`,
+ skull:`<rect x="1" y="1" width="38" height="38" rx="7" fill="${K}"/><path d="M8 18q0-12 12-12t12 12q0 6-5 8v6H13v-6q-5-2-5-8Z" fill="#fff"/><circle cx="15" cy="18" r="3.500" fill="${K}"/><circle cx="25" cy="18" r="3.500" fill="${K}"/><path d="M18 27v5M22 27v5" stroke="${K}" stroke-width="2"/>`,
+ flock:`<rect x="14" y="9" width="22" height="29" rx="4" fill="#2f9c9a" ${ST2}/><rect x="4" y="2" width="22" height="29" rx="4" fill="#fff" ${ST2}/><path d="M8 18q3-6 7-2 3-6 7-3-3 8-14 5Z" fill="${K}"/>`,
+ wing:`<path d="M20 25Q13 11 2 13q4 13 18 14 14-1 18-14-11-2-18 12Z" fill="${K}"/>`,
+ cube:`<path d="M5 12 20 5l15 7v17l-15 7-15-7Z" fill="#3a63e0" ${ST2}/><path d="M5 12l15 6 15-6-15-7Z" fill="#83a3ff" ${ST2}/><path d="M20 18v18" ${ST2}/>`,
+ first:`<circle cx="20" cy="20" r="17" fill="#ffd95a" ${ST2}/><path d="M20 26Q15 13 6 15q3 10 14 13 11-3 14-13-9-2-14 11Z" fill="#fff" ${ST2}/>`,
+ feather:`<path d="M10 37q3-8 8-13Q12 10 32 3q3 21-14 21" fill="#c9b8ec" ${ST2}/>`};
+const I=(k,c='i')=>`<svg class="${c}" viewBox="0 0 40 40" aria-hidden="true"><use href="#s-${k}"/></svg>`;
+const U=(k,x,y,s)=>`<use href="#s-${k}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`;
+const defs=`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(SYM).map(([k,v])=>`<symbol id="s-${k}" viewBox="0 0 40 40">${v}</symbol>`).join('')}</svg>`;
+
+// Birds, all drawn from the same few shapes: body, belly, wing, cap, then extra marks
+const perch=(b,u,w,h,x='',bk=17)=>`<path d="M4 112q60-14 138-6" fill="none" stroke="${K}" stroke-width="13"/><path d="M4 112q60-14 138-6" fill="none" stroke="#a8652f" stroke-width="7"/><path d="M58 100v9M72 100v8" fill="none"/>
+<path d="M92 72 136 98l-10 11-36-18Z" fill="${w}"/><path d="M30 50Q34 22 60 24 80 26 86 48 106 62 104 84 92 106 62 104 32 98 32 74 28 62 30 50Z" fill="${b}"/><path d="M31 62Q48 56 56 74 68 92 95 94 82 105 62 104 32 98 32 74Z" fill="${u}" stroke="none"/><path d="M30 51Q34 22 60 24 78 26 85 45 56 38 30 51Z" fill="${h}"/>${x}<path d="M58 60Q88 52 114 88 92 100 72 88 57 78 58 60Z" fill="${w}"/><path d="M78 80q12 6 24 6M74 70q12 4 21 6" fill="none" stroke-width="2.200"/><path d="M31 46 ${31-bk} 53 32 58Z" fill="#ffb02e"/><circle cx="46" cy="47" r="4.500" fill="${K}"/><circle cx="44.500" cy="45.500" r="1.400" fill="#fff" stroke="none"/>`;
+const ART={
+ GN:perch('#8fb2dc','#f3f7ff','#5d7fae','#6f95c8'),
+ NU:perch('#6f97c4','#f0924f','#4c6f9c','#26233a','<path d="M31 56 78 44" stroke="#26233a" stroke-width="7"/><path d="M34 49 74 40" stroke="#fff" stroke-width="4"/>',22),
+ YE:perch('#a89c33','#ffdc3d','#857a22','#a89c33','<path d="M30 58Q32 38 48 38 64 40 66 50 50 62 30 58Z" fill="#26233a"/><circle cx="46" cy="47" r="6" fill="#fff" stroke="none"/>'),
+ KE:perch('#cf6f3e','#f7dfb8','#6f8fc0','#86a5d2','<path d="M44 54v14M60 50v12" stroke-width="5"/><g fill="#26233a" stroke="none"><circle cx="48" cy="78" r="2.500"/><circle cx="58" cy="88" r="2.500"/><circle cx="46" cy="90" r="2.500"/></g>',12),
+ ME:perch('#b38d58','#ffdc3d','#8a673a','#7a5a34','<path d="M36 68q12 16 24 2" fill="none" stroke-width="7"/><path d="M34 47 76 38" stroke="#fff" stroke-width="4"/>',24),
+ KI:perch('#565b70','#ffffff','#3b3f52','#24223a'),
+ MB:perch('#3fb0f2','#bfe6fb','#1b80cc','#2a97de'),
+ RE:perch('#29273c','#ffffff','#ff8c2b','#1c1a2b','<path d="M100 78 130 96" stroke="#ff8c2b" stroke-width="5"/>'),
+ HA:`<path d="M66 70 34 12Q62 14 82 58ZM80 66 108 8q18 26-8 62Z" fill="#b98a5d"/><path d="M42 20l26 40M50 20l22 34M108 22 90 60" fill="none" stroke-width="2.200"/><path d="M112 62q14-4 18 10-8 12-22 12-20 16-52 14L22 108l6-18 34-20q24-14 50-8Z" fill="#f3e2c4"/><path d="M34 94l8 10M46 88l8 12" fill="none"/><path d="M92 64q22-10 36 2-8 12-24 10Z" fill="#8a5a34"/><path d="M129 68q12 4 6 13-6-2-9-6Z" fill="#ffb02e"/><circle cx="117" cy="68" r="4" fill="${K}"/><path d="M74 98v12M86 95v12" fill="none"/>`,
+ PE:`<path d="M2 112q30-9 60 0t78-2" fill="none" stroke="#2583d0" stroke-width="6"/><path d="M8 98Q6 66 48 62q24-2 34 8 10-10 0-26-6-22 14-24 18 0 18 14-2 12-12 14 16 40-12 54Q50 116 8 98Z" fill="#fff"/><path d="M8 97q6-28 44-28 22 2 26 14-20 20-70 14Z" fill="#dfe4f0"/><path d="M108 28 142 58q-26 6-38-14Z" fill="#ffb02e"/><path d="M106 42l36 16" fill="none"/><circle cx="101" cy="32" r="4" fill="${K}"/>`,
+ SW:`<path d="M62 60Q66 16 100 4q0 36-14 58ZM62 74q0 40 28 54 6-34-6-56Z" fill="#403b57"/><path d="M14 66q10-14 30-10l58 4 34-6-12 14 12 12-34-4Q44 84 14 66Z" fill="#fff"/><path d="M22 58q10-6 24-4l56 6 34-6-12 14-22-4-40-4Z" fill="#2d2942"/><path d="M14 66l-8 0 10-5Z" fill="#ffb02e"/><circle cx="26" cy="63" r="3.500" fill="${K}"/>`,
+ BR:`<path d="M2 116q30-9 60 0t78-2" fill="none" stroke="#2583d0" stroke-width="6"/><path d="M52 100v14M66 100v14" fill="none" stroke-width="5"/><path d="M4 78q32-28 70-22 22-4 20-28Q98 8 116 12q14 6 10 20-6 6-10 6 4 58-40 66Q30 108 4 78Z" fill="#cfc4bb"/><path d="M74 56q22-4 20-28Q98 8 116 12q14 6 10 20-6 6-10 6 2 26-6 42-20 0-36-24Z" fill="#29273c"/><path d="M126 22l14 8-15 4Z" fill="${K}"/><path d="M4 78q32-28 66-22 16 10 14 24-42 14-80-2Z" fill="#7b6557"/><path d="M98 42l14 4" stroke="#fff" stroke-width="4"/><circle cx="114" cy="22" r="2.500" fill="#fff" stroke="none"/>`};
+/* cards: name, where it can live, food, points, nest, egg limit, wingspan, colour of the power, its text (letters in {} are symbols).
+   Numbers are the printed ones, read from pictures in the publisher's rulebook and Swift-Start guides. */
+const CARD={
+ GN:['Blue-Gray Gnatcatcher','F','w',1,'bowl',3,15,'br','Gain 1 {w} from the supply.'],
+ NU:['Red-Breasted Nuthatch','F','w/s',2,'cav',3,23,'br','Put 1 {s} from the supply on this bird.'],
+ YE:['Common Yellowthroat','W','w',1,'bowl',4,18,'br','Draw 2 {crd}. Then discard 1 when your turn ends.'],
+ KE:['American Kestrel','G','w+r',5,'cav',3,56,'br','{skull}Roll the dice that are out. Any {r}? Cache 1 {r}.'],
+ PE:['American White Pelican','W','f+f',5,'gro',1,274,'br','{flock}Discard 1 {f} to tuck 2 {crd} from the deck here.'],
+ ME:['Western Meadowlark','G','w+s',2,'gro',4,38,'br','Everyone lays 1 {egg} on a {gro} bird. You may lay 1 more.'],
+ KI:['Eastern Kingbird','FGW','w/b',2,'bowl',2,38,'pk','When another player plays a bird in their {F}, gain 1 {w}.'],
+ MB:['Mountain Bluebird','G','w+b',4,'cav',5,36,'wh','Play another bird in your {G}. Pay its normal cost.'],
+ HA:['Broad-Winged Hawk','F','r',4,'pla',2,85,'br','{skull}Roll the dice that are out. Any {r}? Cache 1 {r}.'],
+ RE:['American Redstart','F','w+b',4,'bowl',2,20,'br','Gain 1 {die} from the birdfeeder.'],
+ SW:['White-Throated Swift','G','w',2,'cav',2,38,'br','{flock}Tuck 1 {crd} from your hand here. If you do, lay 1 {egg}.'],
+ BR:['Brant','W','s+any',3,'gro',2,114,'wh','Take the 3 face-up {crd} from the tray.']};
+const WHEN={br:'When activated:',wh:'When played:',pk:'Once between turns:'};
+const costs=c=>c.split(/([/+])/).map(x=>'/+'.includes(x)?`<b>${x}</b>`:I(x)).join('');
+const front=t=>{const [n,h,c,p,nest,e,w,k,txt]=CARD[t],lead=txt.match(/^\{(skull|flock)\}/);
+ return `<div class="fr"><div class="tab"><div class="hb">${[...h].map(x=>I(x)).join('')}</div><div class="co">${costs(c)}</div></div><h3>${n}</h3><svg class="pt" viewBox="0 0 52 40" aria-hidden="true"><use href="#s-feather" x="20" y="0" width="34" height="38"/><text x="1" y="33" font-family="Londrina Solid,Impact,sans-serif" font-size="37" fill="${K}">${p}</text></svg>${I(nest,'nst')}<div class="lim">${I('lim').repeat(e)}</div><svg class="art" viewBox="0 0 146 134" aria-hidden="true"><g ${ST}>${ART[t]}</g></svg><span class="ws">${w}cm</span><div class="pw ${k}">${lead?I(lead[1],'sym'):''}<span>${WHEN[k]} ${txt.replace(/^\{(skull|flock)\}/,'').replace(/\{(\w+)\}/g,(_,x)=>I(x))}</span></div></div>`};
+const BONUS={B0:`<div class="fr bon"><b>Example bonus</b>${I('bowl')}<span>Birds with this nest</span><small>2 points each</small></div>`,B1:`<div class="fr bon"><b>Example bonus</b>${I('f')}<span>Birds that eat fish</span><small>2 points each</small></div>`};
+const backArt='<svg viewBox="0 0 184 264" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M22 150q34-68 70-8 36-60 70 8M44 90q24-46 48-6 24-40 48 6M44 206q24-46 48-6 24-40 48 6"/></g></svg>';
+
+/* the player mat: 1340 x 990, five columns, three rows */
+const ROWS=['F','G','W'],MX=170,MY=78,CW=216,RH=304;
+const colX=c=>c>4?1296:MX+CW*c+108,rowY=r=>MY+RH*r+RH/2;
+const FREE={F:[1,1,2,2,3,3],G:[2,2,3,3,4,4],W:[1,1,2,2,3,3]},GIVES={F:'die',G:'egg',W:'crd'},TRADE={F:['crd','die'],G:['any','egg'],W:['egg','crd']},EGGS=[0,1,1,2,2];
+const DO={F:['Gain','food'],G:['Lay','eggs'],W:['Draw bird','cards']};
+const matArt=()=>{const f='font-family="Londrina Solid,Impact,sans-serif" fill="#fff"',tree=(x,y,s,c)=>`<path d="M${x} ${y}l${-34*s} ${70*s}h${20*s}l${-32*s} ${64*s}h${92*s}l${-32*s} ${-64*s}h${20*s}Z" fill="${c}"/>`;
+ return `<svg viewBox="0 0 1340 990" aria-hidden="true"><rect x="-6" y="-6" width="1352" height="1002" rx="34" fill="${K}"/><clipPath id="mc"><rect width="1340" height="990" rx="28"/></clipPath><g clip-path="url(#mc)"><path d="M0 0h1340v78H0Z" fill="#6a35b8"/>
+ <path d="M0 78h1340v304H0Z" fill="#3f9a78"/>${[60,190,330,470,560,700,840,930,1080,1200,1300].map((x,i)=>tree(x,110+i%3*26,1.5+i%2*.4,i%2?'#33876a':'#2b7359')).join('')}
+ <path d="M0 382h1340v304H0Z" fill="#f7bd35"/><path d="M0 440q300-60 670-6t670-20v60q-400 40-700 4T0 500Z" fill="#fbcd58"/>${Array.from({length:26},(_,i)=>`<path d="M${i*54+10} 686q-4-60-18-84 28 26 26 84 4-70 20-96-4 50-10 96Z" fill="#e09a14"/>`).join('')}
+ <path d="M0 686h1340v304H0Z" fill="#3f98dc"/>${[730,800,870,940].map((y,j)=>`<path d="M${-40-j*30} ${y}${'q30-26 60 0t60 0'.repeat(12)}" fill="none" stroke="#64b2ec" stroke-width="9"/>`).join('')}
+ <path d="M0 78h1340M0 382h1340M0 686h1340" stroke="${K}" stroke-width="6"/><path d="M0 78h160v912H0Z" fill="${K}" opacity=".3"/></g>
+ <text x="12" y="31" ${f} font-size="31">Play a bird</text>
+ ${EGGS.map((k,c)=>k?`<rect x="${colX(c)-46}" y="6" width="92" height="66" rx="14" fill="${K}"/>${Array.from({length:k},(_,i)=>U('egg',colX(c)+(i-(k-1)/2)*40,39,48)).join('')}`:'').join('')}
+ ${ROWS.map((h,r)=>`${U(h,46,MY+RH*r+46,62)}<text x="14" y="${MY+RH*r+116}" ${f} font-size="38">${DO[h][0]}</text><text x="14" y="${MY+RH*r+152}" ${f} font-size="38">${DO[h][1]}</text>
+ ${FREE[h].map((k,c)=>{const x=colX(c),y=MY+RH*r,t=c>4,s=t?38:k>3?46:60;return (t?'':`<rect x="${x-100}" y="${y+12}" width="200" height="280" rx="17" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="5"/>${U(h,x,y+54,58)}`)+Array.from({length:k},(_,i)=>U(GIVES[h],t?x:x+(i-(k-1)/2)*s,t?y+44+i*42:y+126,s)).join('')+(c%2?t?'':`<rect x="${x-74}" y="${y+168}" width="148" height="54" rx="27" fill="#fff" stroke="${K}" stroke-width="4"/>${U(TRADE[h][0],x-42,y+195,42)}<path d="M${x-12} ${y+195}h22m-9-9 9 9-9 9" fill="none" ${ST} stroke-width="5"/>${U(TRADE[h][1],x+42,y+195,42)}`:'')}).join('')}`).join('')}</svg>`};
+const feedArt=`<svg viewBox="0 0 300 104" aria-hidden="true"><g ${ST}><path d="M54 8h238v56H54Z" fill="#c98a4b"/><path d="M60 14h226v44H60Z" fill="#7b4d26"/><path d="M8 32h46v66H8Z" fill="#8fae4a"/><path d="M2 36 31 4l29 32Z" fill="#d9552b"/><circle cx="31" cy="50" r="8" fill="${K}"/><path d="M20 98V78q11-11 22 0v20Z" fill="${K}"/></g></svg>`;
+const dishArt=`<svg viewBox="0 0 70 70" aria-hidden="true"><g ${ST}><ellipse cx="35" cy="38" rx="33" ry="28" fill="#fff"/><ellipse cx="35" cy="34" rx="26" ry="20" fill="#e4dff0"/></g>${U('w',22,30,20)}${U('b',46,30,20)}${U('egg',34,22,20)}${U('f',28,43,20)}${U('egg',44,44,18)}</svg>`;
+/* end of the pieces */
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+const HOME=`<svg class="host" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="86" cy="86" r="40" fill="#fff3b8"/><path d="M-200 250q120-70 260-26t220-30 320 40v140H-200Z" fill="#4fae86"/><path d="M-200 290q160-50 330-14t470-22v120H-200Z" fill="#2f8a66"/><g ${ST} stroke-width="4">
+<path d="M126 340q-6-50 74-52t74 52Z" fill="#b8783c"/><path d="M118 320q80 24 164 0M124 334q70-22 150 0M132 306q60 20 136 0" fill="none" stroke-width="3"/><path d="M152 304q-4-38 20-46 24 8 20 46ZM186 306q-2-42 22-50 24 10 20 50ZM222 304q-2-36 20-44 22 8 18 44Z" fill="#fff"/><path d="M110 312q90 40 180 0l-6 28H116Z" fill="#c98a4b"/><path d="M116 326q84 26 168-2" fill="none" stroke-width="3"/>
+<path d="M190 126Q120 34 14 40q8 24 26 30-10 2-16 0 10 22 30 24-8 5-16 4 14 20 36 18-6 6-12 6 24 18 60 10l64 22Z" fill="#1b80cc"/><path d="M210 126Q280 34 386 40q-8 24-26 30 10 2 16 0-10 22-30 24 8 5 16 4-14 20-36 18 6 6 12 6-24 18-60 10l-64 22Z" fill="#1b80cc"/>
+<path d="M186 122Q130 62 62 58q50 10 64 34-20-6-30-4 30 10 44 34l46 16ZM214 122Q270 62 338 58q-50 10-64 34 20-6 30-4-30 10-44 34l-46 16Z" fill="#54bdf7" stroke-width="3"/>
+<path d="M180 196l-18 48 24-10 14 16 14-16 24 10-18-48Z" fill="#1b80cc"/><path d="M164 142Q160 92 200 90t36 52q2 66-36 72-38-6-36-72Z" fill="#3fb0f2"/><path d="M174 152q26 18 52 0 2 50-26 58-28-8-26-58Z" fill="#ffa95c"/><path d="M187 124l13 20 13-20q-13-9-26 0Z" fill="#ffc933"/><circle cx="180" cy="116" r="6.500" fill="${K}"/><circle cx="220" cy="116" r="6.500" fill="${K}"/><circle cx="178" cy="114" r="1.500" fill="#fff" stroke="none"/><circle cx="218" cy="114" r="1.500" fill="#fff" stroke="none"/></g></svg>`;
+stage.innerHTML=defs+HOME+'<div id="table"></div><div id="seats"></div><div id="turns"></div><div id="tags"></div><div id="sheet" hidden></div><div id="veil"></div><div id="list" hidden></div>';
+const make=(cls,html,w,h,id)=>{const el=document.createElement('div');el.className=cls;if(id)el.id=id;el.innerHTML=html;$('#table').append(el);return {el,w,h}};
+const key=(c,id)=>{c.id=id;c.el.onclick=()=>tapped(c);c.el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();tapped(c)}};return c};
+const mat=make('pc',matArt(),1340,990,'mat'),hudT=make('hud','',0,0,'hudT'),hudB=make('hud','',0,0,'hudB'),feed=make('pc',feedArt,300,104,'feed'),dish=make('pc',dishArt,70,70,'dish'),board=make('pc','',340,240,'goal'),swift=make('pc','<b>Swift-Start</b><span>Your birds and food,<br>and what to do first</span>',210,150,'swift');
+const card=(id,f)=>make('pc card',`<div class="in"><div class="bk${id[0]==='B'&&id!=='BR'?' bo':''}">${backArt}</div>${f}</div>`,200,280);
+const cards=Object.fromEntries([...Object.keys(CARD).map(t=>[t,key(card(t,front(t)),t)]),...Object.keys(BONUS).map(t=>[t,card(t,BONUS[t])]),...[0,1,2,3,4,5].map(i=>['X'+i,card('X','')])]);
+const shows=[0,1,2].map(()=>card('S',''));
+const spots=['F0','F1','G0','G1','W0','W1'].map(id=>key(make('pc spot','',200,280),id));
+const toks=Array.from({length:24},()=>make('pc tok','',60,60)),eggs=Array.from({length:20},(_,i)=>key(make('pc egg',`<svg viewBox="0 0 40 40"><path d="M20 3q12 13 12 22a12 12 0 0 1-24 0Q8 16 20 3Z" fill="${['#8fd6da','#c9b8ec','#f6b9cf'][i%3]}" ${ST}/><path d="M15 17q-2 4-2 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,60,60),'egg')),cubes=Array.from({length:8},()=>make('pc cube',I('cube'),60,60)),dice=Array.from({length:5},(_,i)=>key(make('pc die','',60,60),'d'+i));
+const tokArt=k=>`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="${FOOD[k][1]}" ${ST}/>${U(k,30,30,40)}</svg>`;
+const dieArt=k=>`<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="3" y="3" width="54" height="54" rx="13" fill="#fff" ${ST}/>${U(k,30,30,44)}</svg>`;
+const put=(e,html,k)=>{if(e.was!==k){e.was=k;e.el.innerHTML=html}};
+let G,hot=[],WHO=[];
+const blank=()=>({mode:'show',cam:'all',top:'',nohand:false,hand:[],tray:[],disc:[],mat:{F:[],G:[],W:[]},tuck:{},bonus:[],lift:'',toks:[],eggs:[],cubes:Array(8).fill('pool'),used:0,dice:[0,0,0,0,0].map(()=>({f:'s',at:'house'})),tiles:0,green:false,cur:-1,first:-1,demo:[],look:'',tip:'',mark:null,sheet:-1,swift:false,turns:0,kit:false});
+const fresh=()=>{WHO=seated(S.n);G=blank()};
+const gone=(l,x)=>{const i=l.indexOf(x);if(i<0)throw new Error(x+' is not there');l.splice(i,1)};
+const TILES=[`${I('bird')}${I('F')}`,`${I('bird')}${I('W')}`,`${I('cav')}${I('egg')}`,`<b>All</b>${I('bird')}`],BLUE=[5,4,3,2,1,0],GREEN=[[4,1,0,0],[5,2,1,0],[6,3,2,0],[7,4,3,0]];
+/* ================= the example game ================= */
+const DEAL=['GN','YE','KE','ME','PE'],TRAY=['NU','MB','KI'],LATE={F:['GN','NU','RE'],G:['KE','SW'],W:['YE','BR']};
+const LEGGS={GN:3,NU:2,RE:1,KE:3,SW:1,YE:3,BR:1},LCACHE={NU:4,KE:1},LTUCK={SW:4},LGOAL=[2,2,3,5];
+const END={You:[18,6,12,14,5,4],Sam:[22,4,9,11,2,3],Leo:[20,3,11,9,4,0],Ana:[17,0,8,13,6,2],Mia:[15,7,10,16,0,5]}; // birds, bonus, goals, eggs, cached food, tucked cards
+/* end of game */
+const V={ // the single changes that every lesson is made of
+ set:o=>()=>Object.assign(G,o),
+ clean:()=>{G=blank()},
+ tray:t=>()=>G.tray.push(t),swap:(a,b)=>()=>{G.tray[G.tray.indexOf(a)]=b},
+ deal:t=>()=>G.hand.push(t),bon:t=>()=>G.bonus.push(t),
+ drop:t=>()=>{gone(G.hand,t);G.disc.push(t)},dropB:t=>()=>{gone(G.bonus,t);G.disc.push(t)},
+ roll:s=>()=>{G.dice=[...s].map(f=>({f,at:'in'}))},out:i=>()=>{if(G.dice[i].at!=='in')throw new Error('that die is out');G.dice[i].at='out'},
+ gain:(k,to='me')=>()=>G.toks.push({k,at:to}),
+ pay:k=>()=>{const t=G.toks.find(t=>t.at==='me'&&t.k===k);if(!t)throw new Error('no '+k+' to pay');t.at='gone'},
+ egg:t=>()=>G.eggs.push({at:t}),payEgg:t=>()=>{const e=G.eggs.findLast(e=>e.at===t);if(!e)throw new Error('no egg on '+t);e.at='gone'},
+ cube:p=>()=>{if(G.used>7)throw new Error('no cubes left');G.cubes[G.used++]=p},slide:p=>()=>{G.cubes[G.used-1]=p},
+ play:(t,r)=>()=>{gone(G.hand,t);G.mat[r].push(t);G.lift=''},land:(t,r)=>()=>G.mat[r].push(t),
+ take:t=>()=>{G.tray[G.tray.indexOf(t)]='';G.hand.push(t)},
+ tuck:(x,t)=>()=>(G.tuck[t]||=[]).push(x),
+ cur:i=>()=>{G.cur=i},
+ back:()=>{G.cubes=G.cubes.map(()=>'pool');G.used=0},
+ goalCube:(r,v)=>()=>{G.cubes[7]=`goal:${r}:${v}`},
+ late:()=>{G=blank();Object.assign(G,{mode:'mat',cam:'all',used:4});for(const r in LATE)G.mat[r]=[...LATE[r]];for(const t in LEGGS)for(let i=0;i<LEGGS[t];i++)G.eggs.push({at:t});for(const t in LCACHE)for(let i=0;i<LCACHE[t];i++)G.toks.push({k:t==='KE'?'r':'s',at:t});G.tuck={SW:['X0','X1','X2','X3']}}};
+const clamp=(a,x,b)=>Math.max(a,Math.min(b,x));
+const CAM={all:[0,0,1340,990],left:[0,0,620,990],F:[0,0,830,382],FG:[0,0,620,686],W:[0,686,830,304],strip:[0,0,1260,382]};
+const place=(e,x,y,s,z,o=1)=>{const l=e.el.style;l.transform=`translate(${x-e.w*s/2}px,${y-e.h*s/2}px) scale(${s})`;l.zIndex=z;l.opacity=o};
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,cx=W/2,tags=[],mode=G.mode,on=mode==='mat',done={};
+ const T0=30,foot=24;
+ // zones: seats, supplies, the mat, your food and cubes, your hand
+ const k=Math.min((W-14)/384,H*.21/104,1.7),topH=!on||!G.top?0:G.top==='dish'?74*k+4:104*k+6;
+ const handOn=on&&G.kit&&!G.nohand&&G.hand.length,hs=Math.min(H*.23,210,W*.31*1.4)/280,rowH=on&&G.kit?46:0,handH=handOn?280*hs+8:0;
+ const sheet=G.sheet>=0,sm=Math.max(50,Math.min(H*.42,H-T0-256)),bot=sheet?H-T0-sm:rowH+handH+(on&&G.kit?foot:foot+4),my=T0+topH,mh=H-my-bot;
+ hudT.el.style.cssText=`height:${my}px;opacity:${topH?1:0}`;hudB.el.style.cssText=`height:${bot}px;opacity:${on&&G.kit?1:0}`;
+ const [vx,vy,vw,vh]=CAM[G.cam],s=Math.min((W-10)/vw,(mh-10)/vh,1.15),ox0=cx-(vx+vw/2)*s,ox=1340*s>W-10?clamp(W-5-1340*s,ox0,5):cx-670*s,oy=my+mh/2-(vy+vh/2)*s,P=(x,y)=>[ox+x*s,oy+y*s];
+ {const [x,y]=P(670,495);place(mat,x,y,s,1,on?1:0)}
+ const see=(x,y)=>on&&y>my-8&&y<my+mh+8?1:0;
+ // the birdfeeder and the supply
+ const big=mode==='set',fk=big?Math.min((W-20)/384,H*.24/104,1.7):k,fy=big?H*.68:T0+54*fk,fx=big||G.top==='dice'?cx-38*fk:cx,showF=big||on&&G.top==='dice',showD=showF||on&&G.top==='dish',dx=G.top==='dish'&&!big?cx:cx+152*fk,dy=G.top==='dish'&&!big?T0+38*fk:fy-8*fk;
+ place(feed,fx,fy,fk,28,showF?1:0);place(dish,dx,dy,fk,28,showD?1:0);if(showD)G.top==='dish'&&!big?tags.push(['Supply',dx+40*fk,dy,'s r']):tags.push(['Supply',dx,dy+44*fk,'s']);
+ G.dice.forEach((d,i)=>{const e=dice[i];put(e,dieArt(d.f),d.f);const out=G.dice.slice(0,i).filter(x=>x.at==='out').length;
+  d.at==='in'?place(e,fx+(-150+79+i*47)*fk,fy-16*fk,fk*46/60,32,showF?1:0):d.at==='out'?place(e,fx+(-60+out*34)*fk,fy+32*fk,fk*28/60,31,showF?1:0):place(e,fx-119*fk,fy+20*fk,fk*.3,29,0)});
+ if(showF&&G.dice.some(d=>d.at==='out'))tags.push(['Out',fx-90*fk,fy+32*fk,'s']);
+ const sup=showD?[dx,dy]:[W+40,T0+30];
+ // the tray and deck
+ const showT=big||on&&G.top==='tray',tw=big?Math.min(W*.205,H*.21):topH/280*200*.92,ty=big?H*.24:T0+topH/2-2,tx=i=>cx+(i-1.5)*tw*1.13;
+ const deck=[showT?tx(0):-60,showT?ty:60];
+ const show=(c,x,y,z,sc,o,up)=>{place(c,x,y,sc,z,o);c.el.classList.toggle('up',up)};
+ G.tray.forEach((t,i)=>{if(t){done[t]=1;show(cards[t],tx(i+1),ty,34,tw/200,showT?1:0,true)}});
+ // your mat
+ ROWS.forEach((r,ri)=>G.mat[r].forEach((t,c)=>{done[t]=1;const [x,y]=P(colX(c),rowY(ri));show(cards[t],x,y,10+c,s,see(x,y),true);
+  (G.tuck[t]||[]).forEach((q,i)=>{done[q]=1;show(cards[q],x+(8+i*7)*s,y+(12+i*9)*s,9-i,s,see(x,y),false)})}));
+ spots.forEach(e=>{const [x,y]=P(colX(+e.id[1]),rowY(ROWS.indexOf(e.id[0])));place(e,x,y,s,26,see(x,y))});
+ const spotOf=t=>{const r=ROWS.findIndex(r=>G.mat[r].includes(t));return [colX(G.mat[ROWS[r]].indexOf(t)),rowY(r)]};
+ {const n={};G.eggs.forEach((e,i)=>{if(e.at==='gone')return place(eggs[i],...sup,.3,29,0);const j=n[e.at]=(n[e.at]||0)+1,[a,b]=spotOf(e.at),[x,y]=P(a-46+(j-1)%3*46,b+22+Math.floor((j-1)/3)*46);place(eggs[i],x,y,s*1.05,21+j,see(x,y))});
+ for(let i=G.eggs.length;i<20;i++)place(eggs[i],...sup,.3,29,0)}
+ // your food, cubes and bonus card
+ const bw=Math.min(W,640),bx=cx-bw/2,fr=H-bot+24,mine=G.toks.filter(t=>t.at==='me');
+ const sel=mode==='sel',items=sel?[...G.hand,...G.bonus]:[],cols=items.length>6?4:3,iw=Math.min((W-16)/cols/1.08,(H-120)/2/1.48,210),selY=T0+8+iw*.7;
+ const colOf=i=>{const k=Math.min(cols,items.length-(i/cols|0)*cols);return cx+(i%cols-(k-1)/2)*iw*1.08};
+ const homeOn=(on&&G.kit)||sel,rowYy=sel?Math.min(H-foot-26,selY+iw*2.3+34):fr;
+ {const n={};toks.forEach((e,i)=>{const t=G.toks[i];if(!t||t.at==='gone')return place(e,...sup,.35,t?45:29,0);put(e,tokArt(t.k),t.k);
+  if(t.at==='me'){const j=mine.indexOf(t),st=sel?42:Math.min(37,(bw-100-44)/Math.max(1,mine.length));return place(e,sel?cx+(j-(mine.length-1)/2)*44:bx+106+j*st,rowYy,sel?.68:.58,41+j,homeOn?1:0)}
+  const j=n[t.at]=(n[t.at]||0)+1,[a,b]=spotOf(t.at),[x,y]=P(a+68,b-44+(j-1)*27);place(e,x,y,s*.85,22+j,see(x,y))})}
+ const gk=Math.min((W-34)/340,(H-T0-foot-90)/240,1.8),gy=T0+12+120*gk+(G.turns?0:20);
+ {const left={};cubes.forEach((e,i)=>{const p=G.cubes[i],[a,b,c]=p.split(':');
+  if(a==='pool')return place(e,bx+18+i%4*19,rowYy-10+(i>>2)*20,.31,42,on&&G.kit?1:0);
+  if(a==='goal'){return place(e,cx+(-170+10+102+37*BLUE.indexOf(+c)+17)*gk,gy+(-120+12+55*b+25)*gk,gk*.52,52,mode==='goal'&&!G.green?1:0)}
+  let q;if(a==='P')q=[colX(+b)-74,40];else if(a==='L'){const j=left[b]=(left[b]||0)+1;q=b==='P'?[24+(j-1)*37,56]:[34+(j-1)%3*46,MY+RH*ROWS.indexOf(b)+190+Math.floor((j-1)/3)*46]}else q=[colX(+b),rowY(ROWS.indexOf(a))+(G.mat[a][+b]?-10:104)];
+  const [x,y]=P(...q);place(e,x,y,s*(a==='L'?b==='P'?.62:.78:1.05),25,see(x,y))})}
+ // hand
+ const n=G.hand.length;G.hand.forEach((t,i)=>{done[t]=1;const c=cards[t];
+  if(sel)return show(c,colOf(i),selY+(i/cols|0)*iw*1.48,42+i,iw/200,1,true);
+  const up=G.lift===t,w=200*hs,st=Math.min(w*1.06,(W-20-w)/Math.max(1,n-1));show(c,cx+(i-(n-1)/2)*st,H-foot-140*hs-4-(up?5:0),up?60:42+i,hs*(up?1.06:1),handOn?(G.lift&&!up?.45:1):0,true)});
+ G.bonus.forEach((t,i)=>{done[t]=1;const j=G.hand.length+i;sel?show(cards[t],colOf(j),selY+(j/cols|0)*iw*1.48,42+j,iw/200,1,true):show(cards[t],bx+bw-22,fr,43,.145,on&&G.kit?1:0,true)});
+ for(const t in cards)if(!done[t]){const d=G.disc.includes(t);show(cards[t],d?-70:deck[0],d?H*.3:deck[1],d?30:33,(showT?tw:80)/200,!d&&showT&&t[0]==='X'?1:0,d)}
+ if(showT)tags.push(['Deck',deck[0],deck[1],'n s']);
+ // goal board
+ put(board,[0,1,2,3].map(r=>`<div class="gr" style="top:${12+55*r}px"><span class="rn">${r+1}</span><span class="tl${G.tiles>r?' on':''}">${G.tiles>r?TILES[r]:''}</span>${G.green?GREEN[r].map((v,i)=>`<span class="c"><span>${v}</span><small>${['1st','2nd','3rd','rest'][i]}</small></span>`).join(''):BLUE.map(v=>`<span class="c">${v}</span>`).join('')}</div>`).join(''),G.tiles+'/'+G.green);
+ board.el.classList.toggle('green',G.green);place(board,cx,gy,gk,50,mode==='goal'?1:0);
+ $('#turns').style.top=gy+120*gk+12+'px';$('#turns').innerHTML=mode==='goal'&&G.turns?[8,7,6,5].slice(0,G.turns).map((t,i)=>`<div>Round ${i+1}<b>${t}</b>turns</div>`).join(''):'';
+ place(swift,cx,H*.42,Math.min(1.35,W/300),900,G.swift?1:0);
+ // example cards, big in the middle
+ {const m=G.demo.length,w=Math.min(m>1?W*.31:W*.55,H*(m>1?.33:.5)*.92,270),y=H*.46;
+ shows.forEach((c,i)=>{const t=G.demo[i];if(t&&c.t!==t){c.t=t;c.el.firstChild.querySelector('.fr')?.remove();c.el.firstChild.insertAdjacentHTML('beforeend',front(t))}
+  const x=cx+(i-(m-1)/2)*w*1.06;show(c,t?x:cx,y,900+i,(t?w:w*.6)/200,t?1:0,true);if(t&&m>1)tags.push([['Brown','White','Pink'][i],x,y-w*.7-18,'n'])});
+ if(m===1&&G.look){const u=w/200,X=a=>cx+(a-100)*u,Y=b=>y+(b-140)*u,box=(a,b,c,d)=>`<div class="mark" style="left:${X(a)-4}px;top:${Y(b)-4}px;width:${c*u+8}px;height:${d*u+8}px"></div>`,L=(x,b)=>tags.push([x,X(0)-9,Y(b),'l']);
+  if(G.look==='live'){L('Forest',24);L('Costs<br>1 worm',66);G.rings=box(9,2,58,86)}
+  else if(G.look==='worth'){L('Points',112);L('Nest type',152);L('Egg limit',182);G.rings=box(6,92,54,108)}
+  else if(G.look==='power')G.rings=box(0,204,200,76);
+  else if(G.look==='any'){L('Lives in<br>any row',26);G.rings=box(9,2,58,52)}
+  else if(G.look==='tuck'){const q=cards.X5;show(q,cx+16*u,y+26*u,899,u,1,false);G.rings='';tags.push(['Tucked card: 1 point',cx,y+w*.7+44,'n'])}}else G.rings=''}
+ stage.classList.toggle('dim',G.demo.length>0||G.swift);
+ if(G.tip&&!G.swift)tags.push([G.tip,cx,on?my+16:H-foot-26,'w']);
+ let mark=G.rings||'';if(G.mark&&on){const [a,b,c,d]=G.mark,[x,y]=P(a,b);mark+=`<div class="mark" style="left:${x-3}px;top:${y-3}px;width:${c*s+6}px;height:${d*s+6}px;z-index:24"></div>`}
+ $('#tags').innerHTML=mark+tags.map(([t,x,y,c])=>`<div class="tag ${c||''}" style="left:${x}px;top:${y}px${/\bs\b/.test(c||'')?';z-index:36':''}">${t}</div>`).join('');
+ $('#seats').innerHTML=G.cur<0?'':WHO.map((w,i)=>`<span class="${i===G.cur?'cur':''}">${i===G.first?I('first'):''}${w}</span>`).join('');
+ $('#sheet').hidden=!sheet;
+ if(sheet){const tot=WHO.map(w=>END[w].reduce((a,b)=>a+b)),hi=Math.max(...tot);$('#sheet').style.top=T0+sm+2+'px';
+  $('#sheet').innerHTML=`<table><tr><th></th>${WHO.map(w=>`<th>${w}</th>`).join('')}</tr>${['Birds','Bonus cards','Goals','Eggs','Cached food','Tucked cards'].map((r,i)=>`<tr${i<G.sheet?'':' class="un"'}><td>${r}</td>${WHO.map(w=>`<td>${END[w][i]}</td>`).join('')}</tr>`).join('')}<tr class="sum${G.sheet>6?'':' un'}"><td>Total</td>${tot.map(v=>`<td${v===hi&&G.sheet>6?' class="top"':''}>${v}</td>`).join('')}</tr></table>`}
+ const tapset=new Set(hot);[...Object.values(cards),...spots,...eggs,...dice].forEach(e=>{const h=tapset.has(e);if(e.hot===h)return;e.hot=h;e.el.classList.toggle('hot',h);h?(e.el.tabIndex=0,e.el.setAttribute('role','button'),e.el.setAttribute('aria-label',nameOf(e))):['tabindex','role','aria-label'].forEach(a=>e.el.removeAttribute(a))});
+}
+const nameOf=e=>CARD[e.id]?CARD[e.id][0]:e.id==='egg'?'An egg':/^d\d/.test(e.id)?{x:'Die: invertebrate or seed'}[G.dice[+e.id[1]].f]||'Die: '+FOOD[G.dice[+e.id[1]].f][0]:`${{F:'Forest',G:'Grassland',W:'Wetland'}[e.id[0]]}, space ${+e.id[1]+1}`;
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* ================= the moves, shared by all three modes ================= */
+const from=(l,...t)=>l.map(([,f],i)=>[t[i]??t.at(-1)+350*(i-t.length+1),f]); // the same moves at other times
+const others=(t,after)=>[...seated(S.n).slice(1).map((_,i)=>[t+i*420,V.cur(i+1)]),[t+(S.n-1)*420,()=>{G.cur=0;G.tip='';after?.()}]]; // everyone else takes a turn
+const SPACE=(r,c)=>[MX+CW*c+8,MY+RH*ROWS.indexOf(r)+12,200,280];
+const M=()=>({
+ goal:[[0,V.set({mode:'mat',cam:'all'})],...ROWS.flatMap(r=>LATE[r].map(t=>[t,r])).map(([t,r],i)=>[500+i*600,V.land(t,r)])],
+ points:[[0,V.late],[0,V.set({tip:'Birds'})],[1200,V.set({tip:'Eggs'})],[2400,V.set({tip:'Stored food and cards'})],[4200,V.set({mode:'goal',tiles:4,tip:'Goals'})],[5600,V.set({mode:'sel',bonus:['B0'],tip:'Your bonus card'})]],
+ live:[[0,V.clean],[0,V.set({demo:['GN'],look:'live'})]],
+ worth:[[0,V.set({look:'worth'})]],power:[[0,V.set({look:'power'})]],
+ table:[[0,V.clean],[0,V.set({mode:'set'})],...TRAY.map((t,i)=>[600+i*300,V.tray(t)]),[2400,V.roll('fssbx')]],
+ goals:[[0,V.set({mode:'goal'})],...[1,2,3,4].map(i=>[1200+i*350,V.set({tiles:i})])],
+ mat:[[0,V.set({mode:'mat',cam:'all',kit:true})],...DEAL.map((t,i)=>[900+i*200,V.deal(t)]),[2100,V.bon('B0')],[2300,V.bon('B1')],...[...'wsfbr'].map((k,i)=>[2700+i*150,V.gain(k)])],
+ swift:[[0,V.set({swift:true})]],
+ keep:[[0,V.set({swift:false,mode:'sel'})],[900,V.drop('ME')],[1100,V.drop('PE')],[1900,V.pay('s')],[2100,V.pay('f')],[2300,V.pay('b')]],
+ bonus:[[600,V.dropB('B1')]],
+ ready:[[0,V.set({mode:'mat',cam:'all'})],[300,()=>{G.cur=0;G.first=0}]],
+ turn:[[0,V.set({mark:[0,0,1340,78]})],...ROWS.map((r,i)=>[1200+i*800,V.set({mark:[0,MY+RH*i,1340,RH]})]),[4000,V.set({mark:null})]],
+ want:[[0,V.set({cam:'left',lift:'GN',mark:null})]],
+ play:[[0,V.cube('P:0')],[900,V.pay('w')],[1500,V.play('GN','F')]],
+ brown:[[0,V.set({cam:'F',mark:null})],[900,V.slide('L:P')],...others(1900)],
+ habitats:[[0,V.set({demo:['KI'],look:'any'})]],
+ swap:[[0,V.set({demo:[],look:'',tip:`${I('any')}${I('any')} = any 1 food`})]],
+ slot:[[0,V.set({cam:'F',top:'dice',tip:''})],[700,V.cube('F:1')]],
+ food:[[0,V.out(4)],[500,V.gain('w')]],
+ extra:[[0,V.set({mark:[MX+CW+24,MY+162,166,66]})]],
+ activate:[[0,V.set({mark:null})],[0,V.slide('F:0')],[600,V.gain('w')],[1600,V.slide('L:F')],...others(2400)],
+ slotW:[[0,V.set({cam:'W',top:'tray'})],[700,V.cube('W:0')]],
+ draw:[[0,V.take('NU')]],
+ drawEnd:[[1200,V.slide('L:W')],[1900,V.swap('','HA')],...others(2600,()=>{G.dice[0].at='out'})],
+ slotG:[[0,V.set({cam:'FG',top:'dish',nohand:true})],[700,V.cube('G:0')]],
+ eggs:[[0,V.egg('GN')],[350,V.egg('GN')]],
+ eggsEnd:[[1400,V.slide('L:G')],...others(2200,()=>{G.dice[3].at='out'})],
+ slotP:[[0,V.set({cam:'F',top:'',nohand:false,lift:'NU',mark:SPACE('F',1)})],[800,V.set({mark:[colX(1)-46,4,92,70]})],[1100,V.cube('P:1')]],
+ payEgg:[[0,V.payEgg('GN')],[200,V.set({mark:null})]],
+ payFood:[[800,V.pay('w')],[1300,V.play('NU','F')],[2200,V.slide('L:P')],...others(2900)],
+ columns:[[0,V.set({cam:'strip',mark:[MX+CW,0,CW*2,78]})],[1500,V.set({mark:[MX+CW*3,0,CW*2,78]})]],
+ further:[[0,V.set({cam:'F',nohand:true,top:'dice',mark:SPACE('F',2)})],[800,V.set({mark:null})],[800,V.cube('F:2')]],
+ reroll:[[0,V.set({mark:null,tip:'The last 2 dice match'})],[1500,V.roll('bfswr')],[1500,V.set({tip:'All 5 rolled again'})]],
+ two:[[0,V.set({tip:''})],[0,V.out(0)],[300,V.gain('b')],[700,V.out(1)],[1000,V.gain('f')]],
+ row:[[0,V.slide('F:1')],[700,V.gain('s','NU')],[1700,V.slide('F:0')],[2300,V.gain('w')],[3200,V.slide('L:F')],...others(3900)],
+ cache:[[0,V.set({mark:[colX(1)+36,rowY(0)-78,66,66]})],[2000,V.set({mark:null,demo:['PE'],look:'tuck'})]],
+ kinds:[[0,V.set({demo:['GN'],look:''})],[900,V.set({demo:['GN','MB']})],[1800,V.set({demo:['GN','MB','KI']})]],
+ round:[[0,V.set({demo:[],look:'',top:'',cam:'all',nohand:false,mark:null})],[500,V.cube('P:0')],[900,V.pay('w')],[1000,V.play('YE','W')],[1500,V.slide('L:P')],...others(1800),[4000,V.cube('P:0')],[4400,V.pay('w')],[4400,V.pay('r')],[4500,V.play('KE','G')],[5000,V.slide('L:P')],...others(5300)],
+ goalscore:[[0,V.set({nohand:true,cam:'F'})],[300,V.back],[1200,V.set({mark:[MX,MY,CW*2,RH],tip:'2 birds in the forest'})],[3000,V.set({mark:null,mode:'goal',tip:''})],[3700,V.goalCube(0,2)]],
+ fewer:[1,2,3,4].map(i=>[i*400,V.set({turns:i})]),
+ refresh:[[0,V.set({mode:'mat',cam:'all',top:'tray',turns:0,nohand:false})],[900,()=>{G.disc.push(...G.tray);G.tray=[]}],...['RE','SW','BR'].map((t,i)=>[1500+i*200,V.tray(t)]),[2600,()=>{G.first=1;G.cur=1}]],
+ green:[[0,V.set({mode:'goal',top:''})],[900,V.set({green:true})]],
+ score:[[0,V.late],[0,V.set({sheet:0,cur:-1,first:-1,tiles:4})],...[1,2,3,4,5,6].map(i=>[600+i*600,V.set({sheet:i})])],
+ win:[[300,V.set({sheet:7})]]
+});
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+const PACE=[49,322]; // ms for each letter, and for each pause: how fast the recorded voice speaks
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const NOPLAY={G0:'It can’t live there. Check the symbol in the corner of the card.',G1:'It can’t live there. Check the symbol in the corner of the card.',W0:'It can’t live there. Check the symbol in the corner of the card.',W1:'It can’t live there. Check the symbol in the corner of the card.',F1:'That’s the right row, but you can’t leave a gap. Fill it from the left.'};
+const NODIE=x=>({d0:x,d1:x,d2:x,d3:x});
+const TEXT=()=>{const m=M(),z=l=>l.map(([,f])=>[0,f]);return[
+{c:0,t:'goal',h:'Fill your nature preserve with birds',p:'You play 4 rounds, and then the most points wins.',on:m.goal},
+{c:0,t:'points',h:'Birds, eggs, and food or cards stored on birds are all worth points',p:'You also score for goals, and for a bonus card of your own.',on:m.points},
+{c:0,t:'live',h:'The top corner shows where a bird can live, and the food it costs',p:'This one lives in the forest and costs 1 invertebrate, the worm.',on:m.live},
+{c:0,t:'worth',h:'Then its points, its nest type, and its egg limit',p:'This bird can hold 3 eggs. The nest type matters for some goals and bonus cards.',on:m.worth},
+{c:0,t:'power',h:'The box at the bottom is the bird’s power',p:'You’ll use one soon.',on:m.power,btn:'Set up the game'},
+{c:1,t:'table',h:'Shuffle the bird cards, and put 3 face up in the tray',p:'Put the food and eggs within reach. Then drop the 5 dice into the birdfeeder.',on:m.table},
+{c:1,t:'goals',h:'Put out the goal board, blue side up',p:'It’s simpler for a first game. Add 4 goal tiles at random, one for each round.',on:m.goals},
+{c:1,t:'mat',h:'Give each player a mat and 8 cubes',p:'Then 5 bird cards, 2 bonus cards, and 1 of each food.',on:m.mat},
+{c:1,t:'swift',h:'Got Swift-Start guides in your box? Hand them out now',p:'They tell you which birds and food to start with. Otherwise, choose your own.',on:m.swift},
+{c:1,t:'keep',h:'For each bird you keep, discard 1 food',p:'Look at your birds and bonus cards together. Try to keep the foods your birds cost.',on:m.keep},
+{c:1,t:'bonus',h:'Keep 1 bonus card, and discard the other',p:'It scores at the end of the game.',on:m.bonus},
+{c:1,t:'ready',h:'Choose a first player at random',p:'Give them the first player token.',on:m.ready,btn:'Start playing'},
+{c:2,t:'turn',h:'On your turn, use 1 cube to do 1 of 4 actions',p:'Play a bird, gain food, lay eggs, or draw bird cards. You can do the same one again next turn.',on:m.turn},
+{c:2,t:'play',h:'Where can the Gnatcatcher go?',p:'It costs 1 invertebrate, and you have one.',on:m.want,tap:'F0',todo:'Tap a space on your mat',also:NOPLAY,hint:'It lives in the forest. So tap the first space in the top row.',tl:m.play},
+{c:2,t:'play',h:'Birds go in their own habitat, filling the row from the left',p:'You put a cube above the column, paid the food, and placed the bird.'},
+{c:2,t:'brown',h:'Its power is brown, so you don’t use it yet',p:'Slide the cube to the left end of the top row to end your turn. Play goes clockwise.',on:m.brown},
+{c:2,t:'habitats',h:'Some birds can live in more than one habitat',p:'Then you choose which row to put them in.',on:m.habitats},
+{c:2,t:'swap',h:'Missing a food? Pay any 2 foods instead',p:'You can only do this when you’re playing a bird.',on:m.swap},
+{c:3,t:'food',h:'Gain food: the forest row',p:'Put a cube on the first open space. It shows 1 die, so you’ll take 1.',on:m.slot},
+{c:3,t:'food',h:'Your other birds cost invertebrates. Which die should you take?',p:'Invertebrates are the worm.',tap:'d4',todo:'Tap a die',also:NODIE('That one isn’t an invertebrate. Try another.'),hint:'Look for the die that shows two foods.',tl:m.food},
+{c:3,t:'food',h:'The split side is one food or the other, not both',p:'Leave the die out of the birdfeeder.'},
+{c:3,t:'extra',h:'Some spaces show an optional trade, once each turn',p:'Here, it’s a bird card for 1 more die. In the other rows, it’s a food for an egg, or an egg for a card.',on:m.extra},
+{c:3,t:'activate',h:'Now slide the cube left. When it reaches a brown power, you can use it',p:'',on:[[0,V.set({mark:null})]],tap:'GN',todo:'Tap the Gnatcatcher',tl:m.activate},
+{c:3,t:'activate',h:'You got an invertebrate from the supply',p:'When the cube reaches the left end, your turn is over.'},
+{c:3,t:'draw',h:'Draw bird cards: the wetland row',p:'This space shows 1 card. Take it from the tray, or the top of the deck.',on:m.slotW,tap:'NU',todo:'Tap the Nuthatch',tl:m.draw},
+{c:3,t:'draw',h:'Refill the tray when your turn ends, not before',p:'There’s no hand limit.',on:m.drawEnd},
+{c:3,t:'eggs',h:'Lay eggs: the grassland row',p:'This space shows 2 eggs. Put them on any of your birds, in any row.',on:m.slotG,tap:'GN',todo:'Tap the Gnatcatcher',tl:m.eggs},
+{c:3,t:'eggs',h:'It can hold 3 eggs, so both fit',p:'Eggs that don’t fit are lost.',on:m.eggsEnd},
+{c:3,t:'eggcost',h:'Play the Nuthatch in the second space. That column costs an egg too',p:'You can pay it from any of your birds.',on:m.slotP,tap:'egg',todo:'Tap an egg',tl:m.payEgg},
+{c:3,t:'eggcost',h:'Then pay the food',p:'The slash means one or the other, so 1 invertebrate is enough.',on:m.payFood},
+{c:3,t:'columns',h:'Columns 2 and 3 cost 1 egg. Columns 4 and 5 cost 2',p:'You only pay eggs when you play a bird.',on:m.columns},
+{c:4,t:'further',h:'Each bird covers a space, so your next cube goes further right',p:'That gives you more each time.',on:m.further},
+{c:4,t:'reroll',h:'If every die left is the same, you can roll all 5 before you take food',p:'And whenever the birdfeeder is empty, roll all 5.',on:m.reroll},
+{c:4,t:'row',h:'Take 2 dice. Then use your birds’ powers. Which bird goes first?',p:'',on:m.two,tap:'NU',todo:'Tap a bird',also:{GN:'That one goes last. The cube starts on the right.'},hint:'That one goes last. The cube starts on the right.',tl:m.row},
+{c:4,t:'row',h:'The cube moves from right to left',p:'The Nuthatch kept a seed on its card. Then the Gnatcatcher gave you an invertebrate.'},
+{c:4,t:'cache',h:'Food kept on a bird is cached. It’s worth 1 point, but you can’t spend it',p:'Some birds tuck cards underneath them instead. Those are worth 1 point each too.',on:m.cache},
+{c:4,t:'kinds',h:'A power’s color tells you when you can use it',p:'Brown: each time you use that row. White: once, when played. Pink: others’ turns, once before yours. All are optional.',on:m.kinds},
+{c:5,t:'round',h:'Keep taking turns until everyone has used all their cubes',p:'In round 1, that’s 8 turns each.',on:m.round},
+{c:5,t:'goalscore',h:'Take the cubes off your mat, and put one on the goal board',p:'You have 2 birds in the forest, so that’s 2 points. The most is 5. If you score zero, put a cube on the 0.',on:m.goalscore},
+{c:5,t:'fewer',h:'That cube stays there, so you get 1 fewer turn each round',p:'8 turns, then 7, 6 and 5.',on:m.fewer},
+{c:5,t:'refresh',h:'Replace the 3 birds in the tray, and pass the first player token left',p:'You keep your birds, eggs, food and cards.',on:m.refresh},
+{c:5,t:'green',h:'When you know the game, try the green side',p:'There, you compete for first, second and third place.',on:m.green},
+{c:6,t:'score',h:'After round 4, add up your points',p:'Birds, your bonus card and goals. Then 1 point for each egg, cached food and tucked card.',on:m.score},
+{c:6,t:'win',h:'The highest total wins',p:'If it’s a tie, the most unused food wins. If that’s a tie too, share the win.',on:m.win,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. Times are ms into the line; at() finds when a phrase is said.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for the learner, then the move (tl) runs under the reply (r). */
+const at=(k,phrase)=>{const s=SAY(S.n)[k],i=s.indexOf(phrase);if(i<0)throw new Error(`"${phrase}" is not in ${k}`);const b=s.slice(0,i);return Math.round(PACE[0]*b.length+PACE[1]*(b.match(/[,.!?]/g)||[]).length)};
+const AUDIO=()=>{const m=M(),or=(play,auto)=>S.hands?play:auto,A=k=>p=>at(k,p),n=S.n,late=(l,t)=>l.map(([x,f])=>[x+t,f]);
+const p=A('points'),b=A('table'),y=A('mat'),k=A('keep'),t=A('turn'),pl=A('play'),f=A('food'),ac=A('activate'),d=A('draw'),e=A('eggs'),q=A('eggcost'),w=A('row'),c=A('score'),g=A('goalscore');return[
+{c:0,t:'goal',s:'goal',a:m.goal},
+{c:0,t:'points',s:'points',a:from(m.points,0,0,p('So are'),p('and any'),p('goals'),p('and for a'))},
+{c:0,t:'live',s:'live',a:m.live},
+{c:0,t:'worth',s:'worth',a:m.worth},
+{c:0,t:'power',s:'power',a:m.power},
+{c:1,t:'table',s:'table',a:from(m.table,0,0,b('and put three'),b('and put three')+300,b('and put three')+600,b('Then drop')+500)},
+{c:1,t:'goals',s:'goals',a:from(m.goals,0,at('goals','Then add'))},
+{c:1,t:'mat',s:'mat',a:from(m.mat,0,...[0,1,2,3,4].map(i=>y('five bird')+i*180),y('two bonus'),y('two bonus')+250,...[0,1,2,3,4].map(i=>y('and one of')+i*150))},
+{c:1,t:'swift',s:'swift',a:m.swift},
+{c:1,t:'keep',s:'keep',a:from(m.keep,0,k('So if'),k('So if')+250,k('you’ll'),k('you’ll')+200,k('you’ll')+400)},
+{c:1,t:'bonus',s:'bonus',a:from(m.bonus,at('bonus','and discard'))},
+{c:1,t:'ready',s:'ready',a:from(m.ready,0,at('ready','and give')),wait:'We’re ready'},
+{c:2,t:'turn',s:'turn',a:from(m.turn,t('Play'),t('gain'),t('lay eggs'),t('or draw'),t('You can'))},
+...or([
+{c:2,t:'play',s:'askPlay',a:m.want,tap:'F0',todo:'Tap a space on your mat',also:{G0:'noHabitat',G1:'noHabitat',W0:'noHabitat',W1:'noHabitat',F1:'noGap'},hint:'hintPlay',r:'yesPlay',tl:from(m.play,at('yesPlay','Put a cube'),at('yesPlay','Pay the'),at('yesPlay','and place'))}
+],[
+{c:2,t:'play',s:'play',a:[...m.want,[pl('so it goes'),V.set({mark:SPACE('F',0)})],...from(m.play,pl('Put a cube'),pl('Pay one'),pl('and place'))]}
+]),
+{c:2,t:'brown',s:'brown',a:[[0,V.set({cam:'F',mark:null})],[at('brown','Slide'),V.slide('L:P')],...others(at('brown','Play goes'))]},
+{c:2,t:'habitats',s:'habitats',a:m.habitats},
+{c:2,t:'swap',s:'swap',a:m.swap},
+...or([
+{c:3,t:'food',s:'askFood',a:from(m.slot,0,at('askFood','Put a cube')),tap:'d4',todo:'Tap a die',also:NODIE('noDie'),hint:'hintDie',r:'yesFood',tl:m.food}
+],[
+{c:3,t:'food',s:'food',a:[...from(m.slot,0,f('Put a cube')),...from(m.food,f('Take a die')+400,f('Then take')+300)]}
+]),
+{c:3,t:'extra',s:'extra',a:m.extra},
+...or([
+{c:3,t:'activate',s:'askActivate',a:[[0,V.set({mark:null})]],tap:'GN',todo:'Tap the Gnatcatcher',r:'yesActivate',tl:from(m.activate,0,0,500,at('yesActivate','At the left'),...others(0).map((_,i)=>at('yesActivate','your turn')+700+i*420))},
+{c:3,t:'draw',s:'askDraw',a:from(m.slotW,0,at('askDraw','This space')),tap:'NU',todo:'Tap the Nuthatch',r:'yesDraw',tl:[...m.draw,...late(m.drawEnd,300)]},
+{c:3,t:'eggs',s:'askEggs',a:from(m.slotG,0,at('askEggs','This space')),tap:'GN',todo:'Tap the Gnatcatcher',r:'yesEggs',tl:[...m.eggs,...late(m.eggsEnd,1500)]},
+{c:3,t:'eggcost',s:'askCost',a:from(m.slotP,0,at('askCost','There’s an egg'),at('askCost','Tap an egg')),tap:'egg',todo:'Tap an egg',r:'yesCost',tl:[...m.payEgg,...from(m.payFood,at('yesCost','pay the food')+200,at('yesCost','so one'),at('yesCost','so one')+1300,...others(0).map((_,i)=>at('yesCost','so one')+2000+i*420))]}
+],[
+{c:3,t:'activate',s:'activate',a:from(m.activate,0,ac('When it'),ac('The Gnat'),ac('At the left'),...others(0).map((_,i)=>ac('your turn')+700+i*420))},
+{c:3,t:'draw',s:'draw',a:[...from(m.slotW,0,d('This space')),[d('Take one'),V.take('NU')],...from(m.drawEnd,d('until'),d('until')+700,...others(0).map((_,i)=>d('There’s')+i*420))]},
+{c:3,t:'eggs',s:'eggs',a:[...from(m.slotG,0,e('This space')),...from(m.eggs,e('Put them'),e('Put them')+400),...from(m.eggsEnd,e('Eggs that'),...others(0).map((_,i)=>e('Eggs that')+700+i*420))]},
+{c:3,t:'eggcost',s:'eggcost',a:[...from(m.slotP,0,q('There’s an'),q('so pay')-200),...from(m.payEgg,q('so pay')+300,q('so pay')+500),...from(m.payFood,q('Then pay')+300,q('The slash'),q('so one'),...others(0).map((_,i)=>q('so one')+700+i*420))]}
+]),
+{c:3,t:'columns',s:'columns',a:from(m.columns,at('columns','Columns two'),at('columns','Four'))},
+{c:4,t:'further',s:'further',a:from(m.further,0,at('further','your cube'),at('further','your cube'))},
+{c:4,t:'reroll',s:'reroll',a:from(m.reroll,at('reroll','If every'),at('reroll','you can roll')+300,at('reroll','you can roll')+300)},
+...or([
+{c:4,t:'row',s:'askRow',a:from(m.two,0,300,600,1100,1400),tap:'NU',todo:'Tap a bird',also:{GN:'noFirst'},hint:'noFirst',r:'yesRow',tl:from(m.row,at('yesRow','The Nuthatch')-300,at('yesRow','a seed'),at('yesRow','Then the')-200,at('yesRow','gives you'),at('yesRow','gives you')+1100,...others(0).map((_,i)=>at('yesRow','gives you')+1700+i*420))}
+],[
+{c:4,t:'row',s:'row',a:[...from(m.two,0,300,600,1000,1300),...from(m.row,w('The Nuthatch')-300,w('a seed'),w('Then the Gnat')-200,w('gives you an'),w('gives you an')+1100,...others(0).map((_,i)=>w('gives you an')+1700+i*420))]}
+]),
+{c:4,t:'cache',s:'cache',a:from(m.cache,0,at('cache','Some birds'))},
+{c:4,t:'kinds',s:'kinds',a:from(m.kinds,0,at('kinds','White'),at('kinds','Pink'))},
+{c:5,t:'round',s:'round',a:m.round},
+{c:5,t:'goalscore',s:'goalscore',a:from(m.goalscore,0,300,g('This one'),g('so put a')-300,g('so put a')+500)},
+{c:5,t:'fewer',s:'fewer',a:from(m.fewer,...['Eight','then seven','six','and five'].map(A('fewer')))},
+{c:5,t:'refresh',s:'refresh',a:from(m.refresh,0,300,900,1100,1300,at('refresh','and pass'))},
+{c:5,t:'green',s:'green',a:from(m.green,0,at('green','try the'))},
+{c:6,t:'score',s:'score',a:from(m.score,0,0,...['the points on','your bonus','and your goals','each egg','each cached','and each tucked'].map(c))},
+{c:6,t:'win',s:'win',a:m.win}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[])}
+ live=true;
+}
+const caption=k=>{const e=$('#cap'),t=SAY(S.n)[k];e.textContent=t;e.classList.toggle('long',t.length>140)}; // long lines are set smaller, to clear the controls
+const asks=b=>!!b.tap;
+const calm=()=>stage.classList.remove('pick','quiet','whole');
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;calm();$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(asks(b))later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  caption(b.s);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(asks(b)){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (also) shows no hint of the answer
+
+function offer(b){hot=[...Object.values(cards),...spots,...dice,...eggs.filter((e,i)=>G.eggs[i]&&G.eggs[i].at!=='gone')].filter(e=>e.id&&(e.id===b.tap||b.also?.[e.id]));
+ stage.classList.toggle('quiet',!!b.also);layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];calm();if(b.r)caption(b.r);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0||asks(F[S.i])&&hot.length>0;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function wrong(text){if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();caption(text);$('#cap').classList.add('wrong');speak(SAY(S.n)[text],()=>{})}
+function tapped(c){
+ if(S.view!=='learn'||!hot.includes(c))return;const b=F[S.i];
+ if(c.id!==b.tap)return wrong(misses++?b.hint:b.also[c.id]);
+ done(b)}
+function done(b){
+ if(S.mode==='audio'){$('#cap').classList.remove('wrong');return moved(b)}
+ hot=[];calm();$('.todo')?.replaceChildren();layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Shuffle the bird cards. Put 3 face up in the tray','Food and eggs in reach, and 5 dice in the birdfeeder','Goal board, blue side up, with 4 random tiles',`Each of the ${S.n} players: a mat, 8 cubes, 5 birds, 2 bonus cards, 1 of each food`,'Keep the birds you want. Discard 1 food for each','Keep 1 bonus card','Swift-Start guides? Use their birds and food instead','Choose a first player at random'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];calm();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Wingspan</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the Wingspan base game</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4,5].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${asks(b)?`<div class="todo" role="status">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();const T=(rows,c='')=>`<table class="${c}"><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`,Y=l=>`<div class="syms">${l.map(([k,x])=>`<div>${I(k)}${x}</div>`).join('')}</div>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Card guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Use one cube, do one action, then slide it left. Keep this open if you need to look something up.</p>':''}
+ <h2>The four actions</h2>${T([['Play a bird','Put a cube above the column. Pay the eggs shown there, then the bird’s food. Put it in the first empty space of a row it can live in.'],['Gain food','Forest row. Take that many dice out of the birdfeeder, and 1 matching food for each.'],['Lay eggs','Grassland row. Put that many eggs on any of your birds with room.'],['Draw bird cards','Wetland row. Take that many from the tray or the deck.']])}
+ <p>For the last three, use the first open space in the row. Then slide the cube left, and use any brown powers it reaches.</p>
+ <h2>What each space gives you</h2><table class="num"><tbody><tr><th>Birds in the row</th>${[0,1,2,3,4,5].map(x=>`<th>${x}</th>`).join('')}</tr>${[['Food','F'],['Eggs','G'],['Cards','W']].map(([a,r])=>`<tr><td>${a}</td>${FREE[r].map((v,i)=>`<td>${v}${i%2?'+':''}</td>`).join('')}</tr>`).join('')}<tr><td>Eggs to play the next bird</td>${EGGS.map(v=>`<td>${v}</td>`).join('')}<td>Full</td></tr></tbody></table><p>+ means there’s also an optional trade for 1 more, once each turn.</p>
+ <h2>The three kinds of power</h2><div class="cards">${[['NU','Brown: each time you use that row'],['MB','White: once, when you play the bird. On some older cards, it just says “When played”'],['KI','Pink: on other players’ turns, once before your next turn']].map(([t,x])=>`<div><div class="mini">${front(t)}</div><p class="cap">${x}</p></div>`).join('')}</div>
+ <h2>Food and habitats</h2>${Y([['w','Invertebrate'],['s','Seed'],['f','Fish'],['b','Fruit'],['r','Rodent'],['any','Any food'],['no','No food cost'],['x','One or the other'],['F','Forest'],['G','Grassland'],['W','Wetland']])}<p>In a food cost, + means you pay both, and / means you pay one or the other.</p>
+ <h2>Nests and other symbols</h2>${Y([['pla','Platform'],['bowl','Bowl'],['cav','Cavity'],['gro','Ground'],['star','Star: counts as any nest'],['skull','Predator: it hunts for food or a card'],['flock','Flock: it tucks cards'],['crd','A bird card']])}
+ ${T([['Cache','Put food from the supply on that bird. 1 point each at the end. You can’t spend it.'],['Tuck','Slide a card face down under that bird. 1 point each at the end.'],['Wingspan','The size in cm. Some predators compare it with a card from the deck. Some bonus cards count it too.'],['Roll the dice outside the birdfeeder','Roll them on the table, not into the birdfeeder. If the food you need comes up, cache just 1.']])}
+ <h2>Rounds</h2>${T([['Turns','8 in round 1, then 7, 6 and 5.'],['After each round','Take the cubes off your mat, score the goal, replace the 3 birds in the tray, and pass the first player token left.'],['Goals, blue side','1 point for each thing it counts, up to 5.'],['Goals, green side','First, second and third place score 4, 1 and 0 in round 1. Then 5, 2, 1. Then 6, 3, 2. Then 7, 4, 3. You need at least one of the thing it counts.'],['Goals that show a nest and an egg','Count the birds with that nest that have at least 1 egg.']])}
+ <h2>Final scoring</h2>${T([['Birds','The number by the feather.'],['Bonus cards','What’s printed on the card.'],['Goals','Your points on the goal board.'],['Eggs, cached food, tucked cards','1 point each.'],['Tie','The most unused food wins. Then share the win.']])}
+ <h2>Questions that come up</h2><dl>${[
+ ['Do I use a brown power when I play the bird?','No. Only when you use that bird’s row later. Playing a bird only uses a white power.'],
+ ['Can I leave a gap in a row, or move a bird?','No gaps. And birds stay where they are, unless a power moves them.'],
+ ['Can I get rid of a bird I’ve played?','No. A row holds 5 birds, and they stay for the whole game.'],
+ ['Do I get both foods from the split side?','No, just one of them.'],
+ ['Can I use 2 foods as 1 for a power or a trade?','No. Only when you’re playing a bird.'],
+ ['Do eggs have to go on birds in the grassland?','No. They can go on any of your birds, in any row, up to each bird’s limit.'],
+ ['Which bird do I take an egg from when I pay?','Any bird on your mat.'],
+ ['Do I have to choose all my dice or cards at once?','No. Take them one at a time, and look at each one before you choose the next.'],
+ ['When do we refill the tray?','At the end of your turn, not in the middle.'],
+ ['When can I roll the dice again?','When you’re about to take food and every die left shows the same thing, or there’s only one. The split side only matches another split side. If the birdfeeder is empty, always roll all 5.'],
+ ['Do I have to use a power?','No. Every power is optional. But if you use it, you pay its cost.'],
+ ['A brown power says “all players”. Who gets it?','Everyone, but only when the owner of that bird uses it.'],
+ ['Can I use a pink power after my last turn?','Yes, once, if someone sets it off.'],
+ ['Two of us tie for a goal on the green side. What now?','Add the points for your place and the next one, split them, and round down. Nobody takes the next place.'],
+ ['Do I need to keep my cards secret?','That’s up to you. Your food is always on show.'],
+ ['We ran out of eggs or food.','They aren’t limited. Use something else to stand in.'],
+ ['What about the Swift-Start guides?','There are 4. A fifth player sets up as normal. Shuffle those 10 birds into the deck after you’ve learned the game.'],
+ ['Can I play alone?','Yes, but solo play has its own rulebook in the box. This guide doesn’t cover it.'],
+ ['We have an expansion, or Wyrmspan or Finspan.','This guide only covers the base game. Wyrmspan and Finspan are different games.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl><p class="fine">Follows the rules of the current English edition of the Wingspan base game, for 2 to 5 players. Unofficial, with original artwork and wording. The bonus cards shown are examples of our own. If your box says something different, follow your box.</p></div>`;
+$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

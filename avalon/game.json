@@ -1,0 +1,10 @@
+{
+  "name": "The Resistance: Avalon",
+  "aka": ["Avalon","Resistance"],
+  "hook": "Find the hidden traitors before they ruin three quests.",
+  "players": [5,6,7,8,9,10],
+  "minutes": 30,
+  "level": 2,
+  "kinds": ["Party","Bluffing","Deduction","Teams"],
+  "added": "2026-12-23"
+}

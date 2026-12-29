@@ -1,0 +1,10 @@
+{
+  "name": "The Chameleon",
+  "aka": [],
+  "hook": "Everyone knows the secret word except one player, who is faking it.",
+  "players": [3,4,5,6,7,8],
+  "minutes": 15,
+  "level": 1,
+  "kinds": ["Party","Bluffing","Words"],
+  "added": "2026-12-23"
+}

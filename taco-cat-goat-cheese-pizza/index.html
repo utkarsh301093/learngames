@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Taco Cat Goat Cheese Pizza</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the card game Taco Cat Goat Cheese Pizza. On a bright pink table with melted cheese along the edge, cards turn over in time with a spoken chant, and cartoon hands race to slap the pile. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Includes dealing for 2 to 8 players, the gorilla, groundhog and narwhal moves, and a card guide. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light;--table:#ff9cc4;--ray:#ffb0d0;--ink:#24122b;--paper:#fff;--soft:#5f4a63;--go:#b3125f;--cheese:#ffd93b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Lilita One","Arial Rounded MT Bold",Figtree,system-ui,sans-serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#24122b14}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#24122b30;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:#6b0038}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:238px;padding:28px 20px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-16px 0 auto;height:42px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%2242%22%3E%3Cpath d=%22M-4 2H244V14H240C232 14 228 14 220 14S208 32 196 32 188 14 176 14 160 24 150 24 142 14 130 14 118 39 106 39 98 13 84 13 70 23 60 23 54 14 42 14 32 31 20 31 10 14 0 14H-4Z%22 fill=%22%23ffd93b%22 stroke=%22%2324122b%22 stroke-width=%223%22/%3E%3Cpath d=%22M15 21q0 5 4 6M101 27q1 6 4 7M191 22q1 5 4 6%22 fill=%22none%22 stroke=%22%23fff3b0%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(25px,6.9vw,38px);line-height:1.04;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:#8f0c4a}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#8f0c4a!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+button.todo{background:none}button:disabled{opacity:.45;cursor:default}
+.picks{display:flex;gap:8px;width:100%;max-width:520px;justify-content:center}
+.picks button{flex:1 1 0;max-width:230px;border:3px solid var(--ink);border-radius:16px;min-height:54px;padding:4px;font-weight:700;font-size:17px;background:var(--cheese);line-height:1.1}
+.picks button:hover{filter:brightness(.95)}.picks .solo{background:var(--go);color:#fff}
+.picks.figs button{font-size:14px;padding:2px 2px 6px}.picks.figs svg{height:54px;display:block;margin:0 auto}
+
+/* cards: drawn at 200x280 and scaled */
+.card{position:absolute;left:0;top:0;width:200px;height:280px;transition:transform .42s cubic-bezier(.3,.85,.3,1),opacity .3s;perspective:900px;border-radius:15px}
+.now .card,.now .seat,.now .hand{transition:none}.now .in{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .36s;transform:rotateX(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:15px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 4px var(--ink)}
+.bk{background:repeating-linear-gradient(90deg,#ffe97a 0 20px,#ffcf24 20px 40px);transform:rotateX(180deg);border:9px solid #fff}
+.fr{background:var(--b);color:var(--ink);padding:12px;display:flex;flex-direction:column;font-family:"Lilita One","Arial Rounded MT Bold",Figtree,sans-serif;font-size:32px;line-height:1}
+.fr.long{font-size:27px}
+.fr i{font-style:normal}.fr i:last-child{transform:rotate(180deg)}.fr svg{flex:1;min-height:0;width:100%;display:block;overflow:visible}
+.hot{cursor:pointer}
+.ring::after{content:"";position:absolute;inset:-9px;border:10px solid var(--go);border-radius:24px;animation:ring .8s infinite alternate}
+@keyframes ring{to{opacity:.25;inset:-16px}}
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.pick #veil{opacity:.5}.pick .say,.pick #strip{z-index:810}
+.seat{position:absolute;left:0;top:0;transition:transform .5s,opacity .3s;width:80px;margin-left:-40px;font-weight:700;font-size:14px;z-index:290;text-align:center}
+.seat span{padding:2px 8px;border-radius:14px}
+.seat.turn span{background:var(--ink);color:#fff}
+@keyframes pop{from{transform:scale(0)}}
+.tag{position:absolute;transform:translate(-50%,0);font-size:14px;font-weight:700;white-space:nowrap;z-index:700}
+.tag.n{background:var(--ink);color:#fff;border-radius:14px;padding:3px 12px;font-size:15px;animation:pop .3s}.tag.b{background:var(--go)}.tag.c{font-size:13px;z-index:500;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:0 6px}
+.say{position:absolute;transform:translate(-50%,0);background:#fff;border:3px solid var(--ink);border-radius:16px;padding:3px 12px 4px;font-size:24px;line-height:1.1;white-space:nowrap;z-index:720}
+.say b{font-weight:400;display:block;position:relative;animation:pop .22s}
+.say::before{content:"";position:absolute;left:calc(50% - 8px + var(--k,0px));width:13px;height:13px;background:#fff;border:solid var(--ink);border-width:3px 0 0 3px;transform:rotate(45deg);top:-9px}
+.say.me::before{top:auto;bottom:-9px;transform:rotate(225deg)}
+#strip{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:4px;z-index:280;transition:opacity .3s}
+#strip span{border:2.500px solid var(--ink);border-radius:15px;background:#ffe3ef;font-weight:700;font-size:15px;padding:2px 9px;}
+#strip .on{background:var(--ink);color:#fff;transform:scale(1.12)}
+.hand{position:absolute;left:0;top:0;width:100px;height:150px;transition:transform .2s cubic-bezier(.4,0,.6,1.3),opacity .15s;pointer-events:none;opacity:0}
+.hand svg{width:100%;height:100%;overflow:visible}
+#pose{position:absolute;z-index:690;pointer-events:none}#pose svg{width:100%;height:100%;overflow:visible}
+.beat{animation:beat .24s infinite alternate ease-in}.beat.b2{animation-delay:-.24s}@keyframes beat{from{transform:translate(var(--x,0),var(--y,0))}}
+#fx{position:absolute;inset:0;z-index:850;pointer-events:none;display:grid;place-items:center}
+#fx svg{width:min(120vw,900px);max-width:none;animation:burst .75s forwards cubic-bezier(.1,.9,.3,1)}
+@keyframes burst{0%{transform:scale(0)}45%{opacity:1}100%{transform:scale(1.25) rotate(8deg);opacity:0}}
+.quake{animation:quake .3s}
+@keyframes quake{20%{transform:translate(-9px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,3px)}}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:9px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:17px;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+.home{background:repeating-linear-gradient(90deg,#ffe97a 0 34px,#ffcf24 34px 68px)}
+.home #panel{height:auto;gap:11px;padding-bottom:22px}.home #top{justify-items:end}.home #panel::before{display:none}.home #panel{border-top:3px solid var(--ink);padding-top:16px}
+.host{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}.home .host{display:block}
+.home #strip,.home #pose,.home .hand{display:none}
+h1{font-size:clamp(31px,8.3vw,54px);line-height:1;text-wrap:balance}
+.count{display:flex;gap:4px;align-items:center;justify-content:center;font-weight:600;flex-wrap:wrap}.count em{font-style:normal;margin-right:4px}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+@media(max-width:460px){.count em{width:100%;margin:0}}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--cheese);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:29px;line-height:1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#8f0c4a!important}#cap.slide{min-height:0;width:100%;gap:6px;justify-items:center}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#8f0c4a}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:var(--table)}
+dialog::backdrop{background:#24122bb8}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:34px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+.mini{width:124px;height:174px;position:relative;justify-self:center}.mini .fr{width:200px;height:280px;inset:auto;transform:scale(.62);transform-origin:0 0}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+.pill{flex:none}.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.mini{width:84px;height:118px}.mini .fr{transform:scale(.42)}@media(max-width:460px){.guide h2{font-size:28px}}
+.poses{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;font-weight:600;line-height:1.2}.poses svg{width:min(100%,130px)}
+@media(min-width:800px){.chaps button{font-size:15px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:216px;gap:4px;padding-top:24px;padding-bottom:10px}.home h1{font-size:27px}.modes svg{display:none}.home #panel{gap:7px;padding-bottom:12px}.modes .f{font-size:24px}#cap{min-height:3em;font-size:17px}}
+@media(prefers-reduced-motion:reduce){.card,.in,.seat,.hand{transition-duration:.01s}.ring::after,.quake,.beat,#fx svg,.say b,.tag.n{animation:none}#fx svg{display:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Card guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const w=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],d=n<6?12:Math.floor(64/n),x=64-d*n;return{
+ w0:'Taco!',w1:'Cat!',w2:'Goat!',w3:'Cheese!',w4:'Pizza!', // the chant: played on the cards, never under the narrator
+ goal:'In Taco Cat Goat Cheese Pizza, you win by getting rid of all your cards, and then being the first to slap the pile.',
+ set1:`To set up, shuffle, and deal ${w[d]} cards to each player.${x>1?' The rest go back in the box.':x?' The one left over goes back in the box.':''}`,
+ set2:'Keep your cards in a pile in front of you, face down. Don’t look at them.',
+ set3:'Now deal your own cards. Tap the button when you’re ready to go on.',
+ order:'As you play, you’ll take turns saying five words, always in this order.',
+ order2:'Then it goes back to taco, over and over.',
+ start:'The player on the dealer’s left starts. They turn over their top card, put it in the middle, and say the first word.',
+ away:'Always turn the card away from you, so you don’t see it before everyone else.',
+ round:'Then it goes clockwise. Each player turns over one card, and says the next word. Keep a steady beat.',
+ match:'If the card matches the word said with it, that’s a match, and everyone races to slap the pile.',
+ last:'The last player to slap takes all those cards, and puts them face down under their own.',
+ restart:'Whoever takes the pile starts the next round, and the words always go back to taco.',
+ call1:'If the card and the word don’t match, leave it alone. The next player just goes.',
+ call2:'Watch out. This is a goat, but the word was cat. So nobody slaps.',
+ call3:'Goat, on goat. Slap!',
+ flinch:'If you slap by mistake, you take the whole pile. Even if you only start to slap, and pull your hand back.',
+ pace:'You also take the pile if you forget your word, miss your turn, or peek at your card first.',
+ gorilla:'This is a gorilla, a special card. Whatever the word was, everyone beats their chest, and then slaps the pile.',
+ hog:'A groundhog. Everyone knocks on the table with both hands, and then slaps.',
+ nar:'A narwhal. Everyone claps their hands together above their head, to make a horn, and then slaps.',
+ special:'Do the wrong move, or slap last, and you take the pile.',
+ empty:'Now it’s later in the game, and you’re down to your last card. Playing it doesn’t win the game yet.',
+ say:'With no cards left, you still say the next word on your turn. And you still have to slap.',
+ win:'A match! With no cards left, you win if you’re the first to slap. A special card counts too, after its move.',
+ beaten:'But if somebody else is first, you play on. And if you’re last, you take the pile, and you have cards again.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askStart:'The player on the dealer’s left starts. This time, that’s you. Turn your top card over, away from you, and say the first word. Tap your pile.',
+ yesStart:'Turning it away means you don’t see it before everyone else.',
+ askAgain:'Your turn again. Turn over your next card, and say the next word.',
+ askMatch:'The card is the same as the word. That’s a match, and everyone races to slap the pile. Tap the pile in the middle.',
+ askCall2:'Now you decide. The word was cat, and the card is a goat. Slap, or don’t slap?',
+ yesCall2:'Right. Goat is the next word, but it isn’t the word that was just said.',
+ noCall2:'It’s a goat, but the word was cat. Slap now, and you’d take the whole pile.',
+ askCall3:'And this one?',
+ yesCall3:'Yes. Goat, on goat.',
+ noCall3:'Look again. The word was goat, and the card is a goat.',
+ askGorilla:'This is a gorilla, a special card. Whatever the word was, everyone does a move first. For a gorilla, beat your chest.',
+ askSlap:'And then slap the pile.',
+ yesSlap:'As usual, the last one to slap takes the pile.',
+ askHog:'A groundhog. Everyone knocks on the table with both hands, and then slaps. Do the move first.',
+ askNar:'A narwhal. Everyone claps their hands together above their head, to make a horn, and then slaps. Do the move first.',
+ askSpecial:'Another special card. What do you do first?',
+ yesSpecial:'Yes. Knock first, and then slap. If you do the wrong move, you take the pile.',
+ noChest:'That’s the move for a gorilla. Try another.',
+ noHorn:'That’s the move for a narwhal. Try another.',
+ noSlap:'Not yet. The move comes first, and then the slap.',
+ hintSpecial:'It’s a groundhog. Knock on the table.',
+ askEmpty:'Now it’s later in the game, and you’re down to your last card. Turn it over.',
+ yesEmpty:'You’re out of cards, but you haven’t won yet.',
+ askSay:'It’s your turn, but you have no cards. So just say the next word.',
+ yesSay:'And you still have to slap, too.',
+ askWin:'A match! With no cards left, you win if you’re the first to slap. Tap the pile.',
+ yesWin:'You were first, so you win. A special card counts too, but do its move first.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Chant','Slap','Specials','Win'];
+const NAMES=['You','Sam','Mia','Leo','Ana','Max','Zoe','Ben'];
+const W5=['taco','cat','goat','cheese','pizza'],BEAT=850; // ms from one card to the next
+const each5=n=>n<6?12:Math.floor(64/n);
+
+/* ================= artwork (original) ================= */
+const K='#24122b',L=`stroke="${K}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
+const face=(x,y,s=1,m='M-5 6q5 6 10 0')=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-9" r="2.800" fill="${K}"/><circle cx="9" r="2.800" fill="${K}"/><path d="${m}" fill="none" ${L}/></g>`;
+const star=(a,b)=>`<path fill="${a}" d="M50-6l11 26 24-19-2 30 30-5-20 24 24 13-27 9 14 28-29-8 0 31-22-22-19 26-7-32-30 13 9-31-31-6 25-19-19-26 32 4-1-32 23 20Z"/><path fill="${b}" d="M50 14l8 17 16-12-1 20 20-3-13 16 16 9-18 6 9 19-20-6 0 21-15-15-13 18-5-22-20 9 6-21-20-4 16-13-13-17 22 3-1-21 16 13Z"/>`;
+const ART={
+ taco:`<path d="M12 62Q14 26 52 22q34 0 40 36Z" fill="#c8742a" ${L}/><path d="M14 52q-6-12 6-14 0-12 12-10 4-12 15-6 9-10 17 1 12-3 13 8 12 1 10 13Z" fill="#6cc24a" ${L}/><circle cx="33" cy="34" r="6" fill="#ea4335" ${L}/><circle cx="62" cy="29" r="6" fill="#ea4335" ${L}/><path d="M6 74Q8 36 48 34q40 2 44 40 0 6-6 6H12q-6 0-6-6Z" fill="#ffc24d" ${L}/><path d="M18 58l3-5M78 56l-3-5M30 46l4-3" ${L} stroke="#c8742a"/>${face(49,60)}`,
+ cat:`<path d="M72 78q24 0 18-26" fill="none" stroke="${K}" stroke-width="13" stroke-linecap="round"/><path d="M72 78q24 0 18-26" fill="none" stroke="#ff9a3d" stroke-width="7" stroke-linecap="round"/><path d="M26 94q-4-36 24-36t24 36Z" fill="#ff9a3d" ${L}/><path d="M37 94q-2-20 13-20t13 20Z" fill="#fff" stroke="none"/><path d="M20 40 21 8q1-4 5-1l13 11q11-3 22 0L74 7q4-3 5 1l1 32q0 27-30 27T20 40Z" fill="#ff9a3d" ${L}/><path d="M44 18l2 9M56 18l-2 9M50 17v11" ${L} stroke="#b8520f"/>${face(50,41,1.15,'M-7 6q3.500 5 7 0 3.500 5 7 0')}<path d="M10 42l13 2M10 53l13-3M90 42l-13 2M90 53l-13-3" ${L} stroke-width="2"/>`,
+ goat:`<path d="M38 24Q30 14 32-2q12 8 14 23M62 24q8-10 6-26-12 8-14 23" fill="#c39a4a" ${L}/><path d="M28 94q-6-36 22-36t22 36Z" fill="#fff" ${L}/><path d="M28 34Q10 26 8 40q8 12 22 6ZM72 34q18-8 20 6-8 12-22 6Z" fill="#f3c9d4" ${L}/><path d="M27 34q2-16 23-16t23 16q2 34-23 36-25-2-23-36Z" fill="#fff" ${L}/><path d="M44 69q6 22 12 0" fill="#e8dfe6" ${L}/><ellipse cx="50" cy="56" rx="13" ry="9" fill="#f3c9d4"/><path d="M46 53v3M54 53v3" ${L}/>${face(50,38,1.1,'M-5 21q5 4 10 0')}<path d="M40 18q4 9 10 3 6 6 10-3" fill="#fff" ${L}/>`,
+ cheese:`<path d="M6 60 68 18q26 6 26 34L8 66Z" fill="#ffe883" ${L}/><path d="M8 62 94 50v34q0 4-4 4L12 86q-4 0-4-4Z" fill="#ffc928" ${L}/><circle cx="24" cy="77" r="6" fill="#e39a10" ${L}/><path d="M94 62a8 8 0 0 0 0 16Z" fill="#e39a10" ${L}/><ellipse cx="62" cy="36" rx="9" ry="5" fill="#ffc928" ${L}/><ellipse cx="38" cy="50" rx="6" ry="3.500" fill="#ffc928" ${L}/>${face(56,69)}`,
+ pizza:`<path d="M16 22Q50 4 84 22L55 92q-5 8-10 0Z" fill="#ffcf4a" ${L}/><path d="M10 24q-2-10 8-13Q50-3 82 11q10 3 8 13-3 7-12 3-28-12-56 0-9 4-12-3Z" fill="#c8742a" ${L}/><circle cx="36" cy="36" r="8" fill="#ea4335" ${L}/><circle cx="66" cy="37" r="7" fill="#ea4335" ${L}/><circle cx="50" cy="75" r="6" fill="#ea4335" ${L}/><path d="M49 28q5-4 8 1M37 62l3 5M62 60l-2 6" ${L} stroke="#3c8f34" stroke-width="4"/>${face(50,51)}`,
+ gorilla:`<path d="M10 92Q2 52 26 48h48q24 4 16 44Z" fill="#5a4a68" ${L}/><path d="M34 92q-4-28 16-28t16 28Z" fill="#a08fb0"/><circle cx="20" cy="32" r="8" fill="#a08fb0" ${L}/><circle cx="80" cy="32" r="8" fill="#a08fb0" ${L}/><path d="M22 34Q22 4 50 4t28 30q2 28-28 28T22 34Z" fill="#5a4a68" ${L}/><path d="M30 30q2-13 12-11 8 1 8 5 0-4 8-5 10-2 12 11 6 28-20 28T30 30Z" fill="#c9b8d6" ${L}/><path d="M46 38l-2 3M54 38l2 3" ${L}/>${face(50,31,1.1,'M-9 17q9 6 18 0')}<path d="M30 22l15 4M70 22l-15 4" ${L} stroke-width="5"/>`,
+ hog:`<path d="M76 84q20-4 16-26-14 2-20 14Z" fill="#8a4b1c" ${L}/><path d="M22 92Q16 46 50 46t28 46Z" fill="#b8692b" ${L}/><path d="M34 92q-2-28 16-28t16 28Z" fill="#f3cf9c"/><circle cx="26" cy="18" r="8" fill="#b8692b" ${L}/><circle cx="74" cy="18" r="8" fill="#b8692b" ${L}/><path d="M20 38Q20 8 50 8t30 30q0 26-30 26T20 38Z" fill="#b8692b" ${L}/><ellipse cx="50" cy="46" rx="18" ry="13" fill="#f3cf9c"/><path d="M45 50h10v11q-5 3-10 0Z" fill="#fff" ${L}/><path d="M50 50v11" ${L} stroke-width="2"/><ellipse cx="50" cy="38" rx="6" ry="4" fill="${K}"/><circle cx="36" cy="32" r="3.500" fill="${K}"/><circle cx="64" cy="32" r="3.500" fill="${K}"/><path d="M36 76q8 2 8 8M64 76q-8 2-8 8" fill="none" ${L}/>`,
+ nar:`<path d="M28 36 14-4l24 32Z" fill="#ffd93b" ${L}/><path d="M20 12l8-3M25 24l9-5" ${L} stroke-width="2"/><path d="M78 60q0-18-10-26 14-2 18 8 4-10 14-8 0 18-14 28 0 30-40 30-36 0-40-30Q6 32 38 30q28 2 34 34Z" fill="#6fb7e0" ${L}/><path d="M9 70q16 12 34 4 12-4 24 8-8 10-24 10Q12 90 9 70Z" fill="#fff"/><path d="M46 76q10 4 8 14-12 0-14-10Z" fill="#4a93c4" ${L}/>${face(27,56,1.1)}`
+};
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const T={taco:['Taco','#a6dd8d'],cat:['Cat','#7fd3d6'],goat:['Goat','#ffe77d'],cheese:['Cheese','#c9a4e6'],pizza:['Pizza','#ff9d86'],gorilla:['Gorilla','#c9a4e6'],hog:['Groundhog','#ff9d86'],nar:['Narwhal','#c4ecef']};
+const front=t=>`<div class="fr${T[t][0].length>7?' long':''}" style="--b:${T[t][1]}"><i>${T[t][0]}</i><svg viewBox="-4 -6 108 108" aria-hidden="true">${ART[t]}</svg><i aria-hidden="true">${T[t][0]}</i></div>`;
+// a person doing a special card's move
+const limb=d=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#c98a5b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+const fist=(x,y)=>`<circle cx="${x}" cy="${y}" r="8.500" fill="#c98a5b" ${L}/>`;
+const person=(back,fore,m='M-6 6q6 7 12 0')=>`<svg viewBox="-6 -8 112 122" aria-hidden="true">${back}<path d="M24 104q-4-42 26-42t26 42Z" fill="#1f9e97" ${L}/><path d="M44 56h12v9q-6 5-12 0Z" fill="#c98a5b" ${L}/><circle cx="50" cy="40" r="20" fill="#c98a5b" ${L}/><path d="M29 38q-3-22 21-22t21 22q-8-2-12-10-12 10-30 10Z" fill="${K}"/>${face(50,42,1,m)}${fore}</svg>`;
+const mv=(x,y,d,k='')=>`<g class="beat ${k}" style="--x:${x}px;--y:${y}px">${d}</g>`,dash=d=>`<path d="${d}" fill="none" stroke="#b3125f" stroke-width="4" stroke-linecap="round"/>`;
+const POSE={
+ chest:['Beat your chest',person('',mv(-9,2,limb('M29 74 12 92 40 83')+fist(41,82))+mv(9,2,limb('M71 74 88 92 60 83')+fist(59,82),'b2')+dash('M4 72l-7-5M2 84h-8M96 72l7-5M98 84h8'),'M-7 5q7 10 14 0Z')],
+ knock:['Knock on the table',person('',`<path d="M-4 98h108v14H-4Z" fill="#8a4b1c" ${L}/>`+mv(0,-10,limb('M30 74 14 86 28 92')+fist(29,92))+mv(0,-10,limb('M70 74 86 86 72 92')+fist(71,92),'b2')+dash('M8 90l-8-4M10 82l-5-7M92 90l8-4M90 82l5-7'))],
+ horn:['Hands above your head',person(mv(-7,3,limb('M30 74 10 44 45 6'))+mv(7,3,limb('M70 74 90 44 55 6')),mv(-7,3,`<path d="M36 18 50-7l1 22Z" fill="#c98a5b" ${L}/>`)+mv(7,3,`<path d="M64 18 50-7l-1 22Z" fill="#c98a5b" ${L}/>`)+dash('M32-2l-6-5M68-2l6-5'))]
+};
+const TONES=[['#e8b48c','#1f9e97'],['#8d5a3b','#ffd93b'],['#f3cfae','#7a4fc0'],['#c98a5b','#e8483b'],['#a56b43','#4a93c4'],['#f0c39c','#6cc24a'],['#7a4a2e','#ff9a3d'],['#e2a878','#ffffff']];
+const handArt=([skin,cuff])=>{const f='M29 72V34M43 66V20M57 66V22M71 72V36',t='M28 98 9 74';return `<svg viewBox="0 0 100 150" aria-hidden="true"><path d="M27 118h48v34H27Z" fill="${cuff}" ${L}/><path d="${f}" stroke="${K}" stroke-width="20" stroke-linecap="round"/><path d="${t}" stroke="${K}" stroke-width="20" stroke-linecap="round"/><rect x="19" y="62" width="62" height="60" rx="20" fill="${skin}" ${L}/><path d="${f}" stroke="${skin}" stroke-width="14" stroke-linecap="round"/><path d="${t}" stroke="${skin}" stroke-width="14" stroke-linecap="round"/><path d="M36 66v8M50 64v9M64 66v8" ${L} stroke-width="2.500"/></svg>`};
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every card and hand to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+const DECK=[...W5.map(t=>[t,11]),['gorilla',3],['hog',3],['nar',3]].flatMap(([t,k])=>Array(k).fill(t)); // 64 cards
+const ORDER=[...DECK.keys()].map(i=>(i*27+5)%64);
+const HOST=`<svg class="host" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(205 128) scale(1.75) rotate(168) translate(-50 -66)">${handArt(TONES[0]).replace(/<\/?svg[^>]*>/g,'')}</g><g stroke="${K}" stroke-width="9" stroke-linecap="round"><path d="M84 92 40 62M78 140l-52-4M320 92l42-30M326 140l50-4"/></g></svg>`;
+stage.innerHTML=HOST+'<div id="strip"></div><div id="cards"></div><div id="tags"></div><div id="pose"></div><div id="veil"></div><div id="fx"></div><div id="list" hidden></div>';
+const cards=ORDER.map((o,i)=>{const el=document.createElement('div');el.className='card';el.innerHTML='<div class="in"><div class="bk"></div></div>';$('#cards').append(el);const c={el,i,t:''};el.onclick=()=>tapped(c);el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();e.stopPropagation();tapped(c)}};return c});
+const seats=NAMES.map(()=>{const el=document.createElement('div');el.className='seat';$('#cards').append(el);return el});
+const palms=NAMES.map((_,p)=>{const el=document.createElement('div');el.className='hand';el.innerHTML=handArt(TONES[p]);$('#cards').append(el);return el});
+const setT=(c,t)=>{if(c.t===t)return;c.t=t;c.el.firstChild.querySelector('.fr')?.remove();c.el.firstChild.insertAdjacentHTML('beforeend',front(t))};
+let G,hot=[];
+const fresh=()=>{cards.forEach((c,i)=>setT(c,DECK[ORDER[i]]));G={deck:[...cards],hands:NAMES.map(()=>[]),mid:[],box:[],turn:0,beat:0,lit:-1,said:null,slaps:[],reach:-1,badge:{},pose:'',strip:false,shuf:0,late:false}};
+// face-down cards can quietly swap identities so the demo always shows the right thing
+const rig=(c,t)=>{if(!c||c.t===t)return;const o=[...G.box,...[...G.deck].reverse(),...G.hands.flat().reverse()].find(x=>x!==c&&x.t===t);if(o){const k=c.t;setT(c,t);setT(o,k)}};
+const cap1=t=>t[0].toUpperCase()+t.slice(1);
+
+const V={ // verbs
+ show(){rig(G.deck[0],'pizza');G.mid.push(G.deck.shift())},
+ back(){G.deck.unshift(...G.mid.splice(0));G.slaps=[]},
+ deal:p=>()=>{G.hands[p].push(G.deck.shift())},
+ boxUp(){G.box.push(...G.deck.splice(0))},
+ light:i=>()=>{G.strip=true;G.lit=i;if(i>=0)word(i)},
+ // the next player turns over a card and says the next word. off: how far the card is from that word (0 is a match)
+ flip:off=>()=>{const p=G.turn,w=G.beat%5,c=G.hands[p].shift();if(c){rig(c,typeof off==='string'?off:W5[(w+off)%5]);G.mid.push(c)}
+  G.strip=true;G.said={p,w};G.lit=w;G.beat++;G.turn=(p+1)%S.n;G.badge={};word(w)},
+ pose:k=>()=>{G.pose=k},
+ slap:p=>()=>{G.pose='';G.said=null;G.slaps.push(p);thump(p)},
+ mark:(p,t)=>()=>{G.badge={[p]:t}},
+ reach:p=>()=>{G.reach=p},
+ take:p=>()=>{G.hands[p].push(...G.mid.splice(0).reverse());G.slaps=[];G.reach=-1;G.pose='';G.said=null;G.lit=-1;G.badge={};G.turn=p;G.beat=0},
+ late(){const all=[...G.mid.splice(0),...G.hands.flatMap(h=>h.splice(0))];G.hands[0].push(all.pop());all.forEach((c,i)=>G.hands[1+i%(S.n-1)].push(c));V.take(0)();G.late=true},
+ won(){G.badge={0:'You win!'};boom()},
+ unslap(){G.slaps=[];G.badge={}}
+};
+
+const shuffle=t=>[[t,()=>{G.shuf=1}],[t+300,()=>{G.shuf=2}],[t+600,()=>{G.shuf=1}],[t+900,()=>{G.shuf=0}]];
+const dealAll=t=>{const k=each5(S.n)*S.n,gap=Math.min(75,3000/k);return Array.from({length:k},(_,i)=>[t+i*gap,V.deal((i+1)%S.n)])};
+const chant=(t=0)=>W5.map((_,i)=>[t+i*BEAT,V.light(i)]);
+// cards going round until it is player p's turn, never matching
+const others=(k,t=0)=>Array.from({length:k},(_,i)=>[t+i*BEAT,V.flip(2+i%2)]);
+const slaps=(last,t=0,first=0)=>{const o=[first,...NAMES.keys()].filter((p,i,a)=>p<S.n&&p!==last&&a.indexOf(p)===i);return[...o.map((p,i)=>[t+i*130,V.slap(p)]),[t+o.length*130+260,V.slap(last)],[t+o.length*130+420,V.mark(last,'Last')]]};
+const slapsEnd=(t=0)=>t+S.n*130+420;
+
+let shown='';
+let live=false; // false while silently replaying
+function boom(){if(!live)return;$('#fx').innerHTML=`<svg viewBox="-20 -20 140 140">${star('#b3125f','#ffd93b')}</svg>`;shake()}
+const shake=()=>{stage.classList.remove('quake');void stage.offsetWidth;stage.classList.add('quake')};
+
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[],n=S.n;if(!W)return;
+ const put=(c,x,y,w,r,z,up,o=1)=>{const e=c.el;e.style.transform=`translate(${x-100}px,${y-140}px) rotate(${r}deg) scale(${w/200})`;e.style.zIndex=z;e.style.opacity=o;e.style.pointerEvents=o?'':'none';e.classList.toggle('up',!!up);
+  const h=hot.includes(c);e.classList.toggle('hot',h);e.classList.toggle('ring',h&&ringed);if(h&&ringed)e.style.zIndex=870;
+  if(h&&ringed){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',up?'The pile in the middle':'Your pile')}else{e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}};
+ palms.forEach(e=>e.style.opacity=0);
+ if(S.view==='home'){ // five cards waiting for the slap
+  const u=Math.min(W/400,H/340),w=112*u,f=[0,4,1,3,2],X=[-146,146,-78,78,0];
+  cards.forEach((c,i)=>{if(i<5){setT(c,W5[f[i]]);const a=X[i]/73;put(c,W/2+X[i]*u,H-92*u+a*a*6*u,w*(i===4?1.18:1),a*7,10+i,1)}else put(c,W/2,H-60*u,w,0,0,0,0)});
+  seats.forEach(e=>e.style.opacity=0);$('#tags').innerHTML=shown='';return}
+ const sw=Math.min(W/(n-1)*.6,H*.105,58),seatY=26+sw*.7,sayY=seatY+sw*.7+13,low=H<430,stripY=sayY+(low?40:48); // low: on a short screen your pile sits beside the middle one
+ const mw=Math.min(W*.18,H*.155,104),myY=H-mw*.7-24,top=stripY+(low?36:42),cw=Math.min(W*.36,((low?H-14:myY-mw*.7-14)-top)/1.46,230),cy=top+cw*.72,cx=W/2-(G.pose?cw*.62:0);
+ const seatX=p=>p?W*(p-.5)/(n-1):low?W/2-Math.max(cw*1.25,Math.min(W*.39,cw*2)):W/2;
+ // before the deal
+ const dw=Math.min(W*.3,H*.26,170),dx=G.mid.length?W/2-dw*.62:W/2,dy=H*.5,N=G.deck.length;
+ G.deck.forEach((c,i)=>{const s=G.shuf?(i%2?1:-1)*(G.shuf===1?dw*.62:dw*.05):0;put(c,dx+s,dy-(N-1-i)*.35,dw,G.shuf===1?(i%2?7:-7):0,200-i,0)});
+ const pre=N&&G.mid.length,px=pre?W/2+dw*.62:cx,py=pre?dy:cy,pw=pre?dw:cw;
+ G.box.forEach(c=>put(c,W+cw,dy,cw*.6,0,1,0,0));
+ // the pile in the middle
+ const M=G.mid.length;G.mid.forEach((c,i)=>put(c,px,py-i*.6,pw,i===M-1?0:(i*53%15)-7,400+i,1,i<M-7?0:1));
+ // everyone's own pile
+ for(let p=0;p<8;p++){const h=G.hands[p],k=h.length,w=p?sw:mw,x=seatX(p),y=p?seatY:myY,e=seats[p];
+  h.forEach((c,i)=>put(c,x,y-(k-1-i)*.45,w,0,300-i,0));
+  if(k&&p<n)tags.push([k,Math.min(W-15,x+w*.5),y+w*.7-14,'c']);
+  const on=G.said?.p===p;
+  if(p){e.style.opacity=p<n?1:0;e.style.transform=`translate(${x}px,1px)`;e.classList.toggle('turn',on);e.innerHTML=`<span>${NAMES[p]}</span>`}else e.style.opacity=0;
+  if(!p&&G.late&&!k)tags.push(['No cards left',Math.max(66,x),myY-14,'n']);
+  if(G.badge[p])tags.push([G.badge[p],Math.max(46,Math.min(W-34,x)),p?sayY:myY-mw*.7-34,'n b'])}
+ if(G.said){const {p,w}=G.said,x=seatX(p),t=T[W5[w]][0],hw=t.length*7+22,sx=Math.max(hw,Math.min(W-hw,x));tags.push([`<b class="f">${t}</b>`,p?sx:x,p?sayY:myY-mw*.7-46,p?'say':'say me',x-sx])}
+ if(G.late&&!G.mid.length&&!G.said)tags.push(['Later in the game',W/2,cy-14,'n']);
+ // hands
+ const hw=Math.min(cw*.68,96);
+ for(let p=0;p<n;p++){const at=G.slaps.indexOf(p),r=G.reach===p;const x0=seatX(p),y0=p?seatY:myY,a=Math.atan2(py-y0,px-x0),rot=a*57.3+90;
+  const d=r?pw*1.02:pw*(n>4?.42:.36),x=at>=0||r?px-Math.cos(a)*d:x0,y=at>=0||r?py-Math.sin(a)*d*1.15:y0,e=palms[p];
+  e.style.transform=`translate(${x-50}px,${y-75}px) rotate(${rot}deg) scale(${hw/100*(at>=0?1:1.15)})`;e.style.zIndex=600+at;e.style.opacity=at>=0||r?1:0}
+ // a special card's move
+ const P=$('#pose'),fw=Math.min(cw*1.25,W*.46);if(P.dataset.k!==G.pose){P.dataset.k=G.pose;P.innerHTML=G.pose?POSE[G.pose][1]:''}
+ P.style.cssText=`width:${fw}px;height:${fw*1.09}px;left:${W/2+cw*.02}px;top:${cy-fw*.56}px`;
+ // the chant
+ const st=$('#strip');st.style.opacity=G.strip?1:0;st.style.top=stripY+'px';st.innerHTML=W5.map((w,i)=>`<span class="${i===G.lit?'on':''}">${T[w][0]}</span>`).join('');
+ const html=tags.map(([t,x,y,k,o])=>`<div class="${/say/.test(k)?k:'tag '+k}" style="left:${x}px;top:${y}px;${o?`--k:${o}px`:''}">${t}</div>`).join('');if(html!==shown){shown=html;$('#tags').innerHTML=html} // rewriting it replays the pop
+}
+let ringed=true;
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; carries on when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const pace=()=>S.fast&&S.mode==='audio'?1.2:1;
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms/pace(),fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{if(!tl?.length)return done?.();const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+BEAT,done)};
+const all=tl=>[...tl||[]].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* The demo game. The last player deals, so you start. Who takes each pile, in order:
+   Sam, last player, Sam, the player after Sam, then Sam, last, Sam, last through the specials. */
+const FIGS=[['chest','Beat your chest','Beat chest'],['knock','Knock on the table','Knock'],['horn','Hands above your head','Hands up'],['slap','Just slap','Just slap']];
+const CALL=[['slap','Slap'],['leave','Don’t slap']];
+
+/* ================= TEXT: you play the cards =================
+   One short sentence at a time. on: as the step opens. tap or pick: the learner's move. tl: after it. */
+const TEXT=()=>{const n=S.n,X=n-1,q=2%n,d=each5(n),x=64-d*n,w=i=>T[W5[i%5]][0];return[
+{c:0,t:'goal',h:'Get rid of all your cards, then be first to slap the pile',p:'You need to do both to win.',on:[[500,V.show],[1300,V.slap(0)]],btn:'Set up the game'},
+{c:1,t:'deal',h:`Shuffle, and deal ${d} cards to each player`,p:x>1?`Put the other ${x} back in the box.`:x?'Put the one left over back in the box.':'That uses every card.',on:[[0,V.back],...shuffle(300),...dealAll(1500),[4900,V.boxUp]]},
+{c:1,t:'pile',h:'Keep your cards in a pile in front of you, face down',p:'Don’t look at them.',btn:'Learn the chant'},
+{c:2,t:'order',h:'You’ll take turns saying these five words, in this order',p:'After “Pizza”, go back to “Taco”.',on:[...chant(400),[400+5*BEAT,V.light(-1)]]},
+{c:2,t:'start away',h:'The player on the dealer’s left starts. This time, that’s you',p:'Turn your top card away from you, so you don’t see it first, and say “Taco”.',tap:'mine',todo:'Tap your pile',tl:[[0,V.flip(2)]]},
+{c:2,t:'round',h:'Then it goes clockwise: one card, and the next word',p:'Keep a steady beat.',on:others(n-1,300)},
+{c:2,t:'again',h:'Your turn again',p:`Turn over your next card, and say “${w(n)}”.`,tap:'mine',todo:'Tap your pile',tl:[[0,V.flip(2)]]},
+{c:3,t:'match',h:'The card is the same as the word. Everyone slaps the pile!',p:'It has to match the word said with that card.',on:[[200,V.flip(0)]],tap:'pile',todo:'Tap the pile',tl:slaps(1)},
+{c:3,t:'last',h:'The last player to slap takes the whole pile',p:'They put it face down under their own cards.',on:[[900,V.take(1)]]},
+{c:3,t:'restart',h:'Whoever takes the pile starts the next round, back at “Taco”',on:[[500,V.flip('pizza')]]},
+{c:3,t:'call1',h:'Sam said “Taco”, but it’s a pizza. Leave it alone',p:'No match, so the next player just goes.'},
+{c:3,t:'call2',h:'The word was “Cat”, and the card is a goat. What do you do?',on:[[200,V.flip('goat')]],pick:CALL,ok:'leave',no:{slap:'Goat is the next word, but the word just said was “Cat”.'}},
+{c:3,t:'call3',h:'Right, goat was only the next word. And now?',on:[[200,V.flip('goat')]],pick:CALL,ok:'slap',no:{leave:'Look again. The word was “Goat”, and the card is a goat.'},tl:[...slaps(X),[slapsEnd()+900,V.take(X)]]},
+{c:3,t:'flinch',h:'Slap by mistake, and you take the whole pile',p:'It counts even if you only start to slap, then pull back.',on:[[200,V.flip(3)],[200+BEAT,V.flip(4)],[2100,V.reach(1)],[2700,V.reach(-1)],[2750,V.mark(1,'Oops')],[3700,V.take(1)]]},
+{c:3,t:'pace',h:'You also take it if you forget your word, miss your turn or peek at your card',on:[[200,V.flip(3)],[1700,V.mark(q,'Um…')],[3300,V.take(q)]],btn:'Special cards'},
+{c:4,t:'gorilla',h:'Gorilla is a special card. Beat your chest, then slap',p:'It counts whatever word was said with it.',on:[[200,V.flip(3)],[200+BEAT,V.flip('gorilla')]],pick:[FIGS[0]],ok:'chest',tl:[[0,V.pose('chest')],[900,()=>{}]]},
+{c:4,t:'gorilla',h:'Now slap!',p:'The last one to slap takes the pile, as usual.',tap:'pile',todo:'Tap the pile',tl:[...slaps(1),[slapsEnd()+900,V.take(1)]]},
+{c:4,t:'hog',h:'Groundhog: knock on the table with both hands, then slap',p:'Try it on your real table.',on:[[200,V.flip('hog')],[900,V.pose('knock')]],pick:[FIGS[1]],ok:'knock',tl:[...slaps(X,900),[slapsEnd(900)+900,V.take(X)]]},
+{c:4,t:'nar',h:'Narwhal: clap your hands above your head, then slap',p:'Your arms make its horn.',on:[[200,V.flip('nar')],[900,V.pose('horn')]],pick:[FIGS[2]],ok:'horn',tl:[...slaps(1,900),[slapsEnd(900)+900,V.take(1)]]},
+{c:4,t:'special',h:'What do you do first?',p:'Do the wrong move, and you take the pile.',on:[[200,V.flip('hog')]],pick:FIGS,ok:'knock',no:{chest:'That’s the move for a gorilla.',horn:'That’s the move for a narwhal.',slap:'Not yet. The move comes first, then the slap.'},hint:'It’s a groundhog. Knock on the table.',tl:[[0,V.pose('knock')],...slaps(X,1300),[slapsEnd(1300)+900,V.take(X)]]},
+{c:5,t:'empty',h:'Later in the game, you’re down to your last card',p:'Turn it over, and say “Taco”.',on:[[0,V.late]],tap:'mine',todo:'Tap your pile',tl:[[0,V.flip(2)],[700,()=>{}]]},
+{c:5,t:'say',h:'No cards left, but you haven’t won yet',p:'Keep saying your word on your turn, and keep slapping.',on:others(n-1,500),pick:[['say',`Say “${w(n)}”`]],ok:'say',tl:[[0,V.flip(0)]]},
+{c:5,t:'win',h:'A match! Be first to slap, and you win',p:'A special card counts too, after its move.',on:[[200,V.flip(0)]],tap:'pile',todo:'Tap the pile',tl:[...slaps(X),[slapsEnd()+200,V.won]]},
+{c:5,t:'beaten',h:'If somebody else is first, you play on',p:'If you’re last, you take the pile, and you have cards again.',on:[[700,V.unslap],[1300,V.slap(1)],[1350,V.mark(1,'First')],...slaps(0,1500,1).filter(([,],i)=>i>0),[slapsEnd(1500)+1300,V.take(0)]],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Each step runs in order: pre (cards played before the line, so the chant is never under the narrator),
+   then the line s with a timed to it (ms), then end (more cards), then the learner's move if there is one.
+   After the move: go (with the chant), then the reply r with tl timed to it.
+   Auto never asks for a move; its one stop is for the table to deal its own cards.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves. */
+const AUDIO=()=>{const n=S.n,X=n-1,q=2%n,or=(play,auto)=>S.hands?play:auto,w=i=>T[W5[i%5]][0];
+ const slapTake=(last,t,wait=1500)=>[...slaps(last,t),[slapsEnd(t)+wait,V.take(last)]];
+return[
+{c:0,t:'goal',s:'goal',a:[[4600,V.show],[6100,V.slap(0)]]},
+{c:1,t:'deal',s:'set1',a:[[0,V.back],...shuffle(700),...dealAll(2100),[5700,V.boxUp]]},
+{c:1,t:'pile',s:'set2',a:[]},
+{c:1,t:'pile',s:'set3',wait:'Our cards are dealt'},
+{c:2,t:'order',s:'order',a:[[1200,V.light(-1)]],end:chant()},
+{c:2,t:'order',s:'order2',a:[[900,()=>{G.lit=0}],[2600,V.light(-1)]]},
+...or([
+{c:2,t:'start away',s:'askStart',tap:'mine',todo:'Tap your pile',go:[[0,V.flip(2)]],r:'yesStart'}
+],[
+{c:2,t:'start',s:'start',end:[[0,V.flip(2)]]},
+{c:2,t:'away',s:'away'}
+]),
+{c:2,t:S.hands?'round':'round again',s:'round',end:or(others(n-1),[...others(n-1),[(n-1)*BEAT,V.flip(2)]])},
+...or([
+{c:2,t:'again',s:'askAgain',tap:'mine',todo:`Tap your pile and say “${w(n)}”`,go:[[0,V.flip(2)]]},
+{c:3,t:'match last',s:'askMatch',pre:[[0,V.flip(0)]],tap:'pile',todo:'Tap the pile',r:'last',tl:slapTake(1,0)},
+{c:3,t:'restart',s:'restart',end:[[0,V.flip('pizza')]]},
+{c:3,t:'call1',s:'call1'},
+{c:3,t:'call2',s:'askCall2',pre:[[0,V.flip('goat')]],pick:CALL,ok:'leave',no:{slap:'noCall2'},r:'yesCall2'},
+{c:3,t:'call3',s:'askCall3',pre:[[0,V.flip('goat')]],pick:CALL,ok:'slap',no:{leave:'noCall3'},r:'yesCall3',tl:slapTake(X,0,900)}
+],[
+{c:3,t:'match',s:'match',pre:[[0,V.flip(0)]],a:slaps(1,3700)},
+{c:3,t:'last',s:'last',a:[[2100,V.take(1)]]},
+{c:3,t:'restart',s:'restart',end:[[0,V.flip('pizza')]]},
+{c:3,t:'call1',s:'call1'},
+{c:3,t:'call2',s:'call2',pre:[[0,V.flip('goat')]]},
+{c:3,t:'call3',s:'call3',pre:[[0,V.flip('goat')]],a:slapTake(X,1300,900)}
+]),
+{c:3,t:'flinch',s:'flinch',pre:[[0,V.flip(3)],[BEAT,V.flip(4)]],a:[[3700,V.reach(1)],[5000,V.reach(-1)],[5050,V.mark(1,'Oops')],[6300,V.take(1)]]},
+{c:3,t:'pace',s:'pace',pre:[[0,V.flip(3)]],a:[[1700,V.mark(q,'Um…')],[4800,V.take(q)]]},
+...or([
+{c:4,t:'gorilla',s:'askGorilla',pre:[[0,V.flip(3)],[BEAT,V.flip('gorilla')]],pick:[FIGS[0]],ok:'chest',go:[[0,V.pose('chest')],[500,()=>{}]]},
+{c:4,t:'gorilla',s:'askSlap',tap:'pile',todo:'Tap the pile',r:'yesSlap',tl:slapTake(1,0)},
+{c:4,t:'hog',s:'askHog',pre:[[0,V.flip('hog')]],a:[[1300,V.pose('knock')]],pick:[FIGS[1]],ok:'knock',go:slapTake(X,900,700)},
+{c:4,t:'nar',s:'askNar',pre:[[0,V.flip('nar')]],a:[[1300,V.pose('horn')]],pick:[FIGS[2]],ok:'horn',go:slapTake(1,900,700)},
+{c:4,t:'special',s:'askSpecial',pre:[[0,V.flip('hog')]],pick:FIGS,ok:'knock',no:{chest:'noChest',horn:'noHorn',slap:'noSlap'},hint:'hintSpecial',r:'yesSpecial',tl:[[0,V.pose('knock')],...slapTake(X,1500)]},
+{c:5,t:'empty',s:'askEmpty',a:[[0,V.late]],tap:'mine',todo:'Tap your pile',go:[[0,V.flip(2)]],r:'yesEmpty'},
+{c:5,t:'say',s:'askSay',pre:others(n-1),pick:[['say',`Say “${w(n)}”`]],ok:'say',go:[[0,V.flip(0)]],r:'yesSay'},
+{c:5,t:'win',s:'askWin',pre:[[0,V.flip(0)]],tap:'pile',todo:'Tap the pile',r:'yesWin',tl:[...slaps(X),[slapsEnd()+200,V.won]]}
+],[
+{c:4,t:'gorilla',s:'gorilla',pre:[[0,V.flip(3)],[BEAT,V.flip('gorilla')]],a:[[3900,V.pose('chest')],...slapTake(1,5700,900)]},
+{c:4,t:'hog',s:'hog',pre:[[0,V.flip('hog')]],a:[[1300,V.pose('knock')],...slapTake(X,3900,900)]},
+{c:4,t:'nar',s:'nar',pre:[[0,V.flip('nar')]],a:[[1300,V.pose('horn')],...slapTake(1,5100,900)]},
+{c:4,t:'special',s:'special',pre:[[0,V.flip('hog')],[900,V.pose('knock')]],a:slapTake(X,800,1000)},
+{c:5,t:'empty',s:'empty',a:[[0,V.late]],end:[[0,V.flip(2)]]},
+{c:5,t:'say',s:'say',pre:others(n-1),end:[[0,V.flip(0)]]},
+{c:5,t:'win',s:'win',pre:[[0,V.flip(0)]],a:[...slaps(X,3300),[slapsEnd(3300)+200,V.won]]}
+]),
+{c:5,t:'beaten',s:'beaten',a:[[300,V.unslap],[900,V.slap(1)],[950,V.mark(1,'First')],...slaps(0,1100,1).slice(1),[slapsEnd(1100)+2200,V.take(0)]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+// a hand landing on the pile
+const thump=p=>{if(!live)return;if(!p)shake();if(S.mode!=='audio')return;try{ac||=new (window.AudioContext||webkitAudioContext)();ac.resume();const t=ac.currentTime,L=ac.sampleRate*.12|0,b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*(1-i/L)**4;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=p?900:1500;v.gain.value=p?.18:.4;s.connect(f).connect(v).connect(ac.destination);s.start()}catch{}};
+// one word of the chant, on its card. It uses the narrator's player, so pausing holds both.
+function word(i){if(!live||S.mode!=='audio'||mute)return;const id=run,text=SAY(S.n)['w'+i];
+ const device=()=>{if(id!==run)return;noClips=true;voice='device';const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=S.fast?1.3:1.1;window._u=u;window.speechSynthesis?.speak(u)};
+ if(noClips)return device();
+ const fail=e=>{if(id===run&&e?.name!=='AbortError')e?.name==='NotAllowedError'?(halt(),controls()):device()};
+ voice='clip';retry=fail;clip.onended=()=>{voice=''};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail)}
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[],misses=0; // current flow, wrong picks in this step
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))for(const k of ['pre','on','a','end','go','tl'])all(b[k]);
+ live=true;
+}
+const quiet=()=>{hot=[];ringed=true;stage.classList.remove('pick')};
+function go(i,{jump=true,auto=true}={}){
+ halt();quiet();misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;$('#fx').innerHTML='';$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on);
+  if(b.tap||b.pick)later(Math.max(0,...(b.on||[]).map(x=>x[0]))+450,()=>offer(b));
+ }else{
+  const had=$('#panel').contains(document.activeElement);
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  const line=SAY(S.n)[b.s];if(!b.pre||!auto)$('#cap').textContent=line;playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls(had);if(!auto)return;
+  act(b.pre,()=>{$('#cap').textContent=line;tell(b.a,line,()=>act(b.end,()=>{if(b.wait)playing=false;else if(b.tap||b.pick){playing=false;waiting=true;offer(b);controls(true)}else onward()}))});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260,next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act((tl||[]).map(([t,...f])=>[newTime(text,t),...f]),part);if(text)speak(text,part)}
+// light up what can be tapped. A real choice gives no hint, but tapping the pile counts as a slap
+function offer(b){const slap=b.pick?.some(o=>o[0]==='slap');ringed=!!b.tap;hot=b.tap==='mine'?[G.hands[0][0]]:b.tap||slap?[G.mid.at(-1)]:[];stage.classList.toggle('pick',!!b.tap);$('#panel').querySelectorAll('.picks button').forEach(x=>x.disabled=false);layout()}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();go(S.i+1,{jump:jump||timers.size>0})}
+const tapped=c=>{if(S.view==='learn'&&hot.includes(c))F[S.i].pick?choose('slap'):moved()};
+// a button in the panel: the right one moves on, a wrong one gets its reason
+function choose(k){const b=F[S.i],aud=S.mode==='audio';if(!b.pick||aud&&!waiting)return;if(k===b.ok)return moved();
+ let w=misses++&&b.hint||b.no[k];if(aud)w=SAY(S.n)[w];const e=$(aud?'#cap':'#panel p');e.textContent=w;e.className='wrong';if(aud){halt();speak(w,()=>{})}}
+function moved(){const b=F[S.i],had=$('#panel').contains(document.activeElement);
+ if(S.mode==='text'){quiet();$('.todo')?.replaceChildren();$('#panel').querySelectorAll('.picks button').forEach(x=>x.disabled=true);layout();return b.tl?act(b.tl,next):next()}
+ // Play along: the move first, then the narrator's reply over what follows
+ halt();waiting=false;playing=true;quiet();$('#cap').className='';controls(had);layout();
+ act(b.go,()=>{const r=b.r&&SAY(S.n)[b.r];if(r)$('#cap').textContent=r;r||b.tl?tell(b.tl,r,onward):onward()})}
+const setUp=()=>{const d=each5(S.n),x=64-d*S.n;return['Shuffle all 64 cards',`Deal ${d} to each player`,x?`Put the ${x===1?'one':x} left over in the box`:'Check that every card is dealt','Keep your pile face down, and don’t look at it']};
+function checklist(){const e=$('#list');e.hidden=false;e.innerHTML=`<ol>${setUp().map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){home();openGuide(true)}
+function home(){halt();quiet();S.view='home';S.i=0;$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Taco Cat Goat Cheese Pizza</h1><div class="count" role="group" aria-label="Number of players"><em>Players</em>${[2,3,4,5,6,7,8].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div><div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the original edition</p>`;
+ later(0,layout)}
+const CARDS=ic('<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>');
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Card guide">${CARDS}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic('<path d="M10 10 38 38M38 10 10 38"/>')}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Card guide">${CARDS}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+const picks=(b,off)=>{const f=b.pick.length>2;return `<div class="picks${f?' figs':''}">${b.pick.map(([k,t,short])=>`<button data-pick="${k}" class="${b.pick.length<2?'solo':''}" ${off?'disabled':''}>${f?POSE[k]?.[1]||`<svg viewBox="-20 0 140 150">${handArt(TONES[0]).replace(/<\/?svg[^>]*>/g,'')}</svg>`:''}${f?short:t}</button>`).join('')}</div>`};
+function panel(){const b=F[S.i],back=S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:'';
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${back}${b.pick?picks(b,true):b.tap?`<button class="todo" data-do>${b.todo}</button><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(focus){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="${ask?'Skip this':'Next'}">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask)c.innerHTML=back+(b.pick?picks(b):`<button class="todo" data-do>${b.todo}</button>`)+fwd; // Play along: waiting for the learner's move
+ else c.innerHTML=waiting?`<button class="go" data-next>${b.wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button>${back}<button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button>${fwd}<button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`;
+ $('#panel').classList.toggle('wide',ask&&b.pick?.length>2);
+ if(focus)c.querySelector('[data-do],[data-pick],[data-play],.go')?.focus({preventScroll:true})}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls(true)}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls(true)}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Card guide'}</h2><button class="pill" data-close>Close</button></div>
+ <p>${done===true?'Start slowly, and speed up once everyone has the words. ':''}Slap when the card matches the word said with it. The last to slap takes the pile.</p>
+ <div class="cards">${W5.map(t=>`<div class="mini">${front(t)}</div>`).join('')}</div>
+ <h2>Special cards: do the move, then slap</h2><div class="poses">${[['gorilla','chest'],['hog','knock'],['nar','horn']].map(([t,p])=>`<div><div class="mini" style="margin:auto">${front(t)}</div>${POSE[p][1]}<div>${POSE[p][0]}</div></div>`).join('')}</div>
+ <h2>Questions that come up</h2><dl>${[
+ ['I ran out of cards. Did I win?','Not yet. Keep saying your word on your turn. You win by being first to slap the next match or special card.'],
+ ['Can an older card in the pile make a match?','No. Only the card that was just put down counts, with the word said as it landed.'],
+ ['What makes you take the pile?','Slapping last, slapping by mistake, starting to slap and pulling back, doing the wrong move, forgetting your word, missing your turn, or peeking at your card.'],
+ ['I did the wrong move, then fixed it. Is that OK?','The 2017 rules say you take the pile. The 2021 rules let you fix it before you slap. Check the sheet in your box.'],
+ ['Two people slapped last. Who takes the pile?','The rules don’t say. Look for the hand on top, or agree on a tie-break before you start.'],
+ ['My rules say something different','Some editions deal different numbers with 7 players, or let the dealer start. Follow the sheet in your box.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('do' in d){if(hot.length)moved()}
+ else if(d.pick)choose(d.pick);
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

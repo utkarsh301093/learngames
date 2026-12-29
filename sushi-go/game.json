@@ -1,0 +1,10 @@
+{
+  "name": "Sushi Go!",
+  "aka": [],
+  "hook": "Pick one card, pass the rest, and build the best-scoring meal.",
+  "players": [2,3,4,5],
+  "minutes": 15,
+  "level": 1,
+  "kinds": ["Cards","Family"],
+  "added": "2026-12-23"
+}

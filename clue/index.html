@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Clue</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for Clue (Cluedo), the murder mystery board game of suggestions and accusations. In an original illustrated mansion, tokens walk between rooms, cards are shown in secret, and a detective sheet is crossed off as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. For 2 to 6 players, with a piece guide. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:light;--table:#8cc7b5;--ink:#1c2430;--paper:#fff;--soft:#47505c;--go:#b8294a;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:Shrikhand,"Cooper Black",Georgia,serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px;position:relative;z-index:3}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#1c243018}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.chaps button{font-size:13px;font-weight:600;white-space:nowrap;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#1c243030;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:800}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:216px;padding:16px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper);border-top:3px solid var(--ink)}
+/* the panel is a page from the detective's notebook */
+#panel::before{content:"";position:absolute;left:0;right:0;top:-13px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2226%22 height=%2224%22%3E%3Ccircle cx=%2213%22 cy=%2219%22 r=%224%22 fill=%22%231c2430%22/%3E%3Crect x=%2210.500%22 y=%221.500%22 width=%225%22 height=%2218%22 rx=%222.500%22 fill=%22%23ffd23f%22 stroke=%22%231c2430%22 stroke-width=%222%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel>*{position:relative;z-index:1}
+#panel h2{font:800 clamp(22px,5.900vw,34px)/1.1 Figtree,system-ui,sans-serif;text-wrap:balance;max-width:24em;letter-spacing:-.01em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:14px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:#8f1c37}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:800;color:var(--go)}
+#panel .wrong{color:#8f1d08;font-weight:700}
+
+/* pieces: every one is there all the time; layout() moves them */
+#frame{position:absolute;overflow:hidden;border:3px solid var(--ink);border-radius:14px;background:#2e6e68;transition:left .55s,width .55s,top .55s,height .55s,opacity .3s}
+#frame::after{content:"";position:absolute;inset:0;background:#1c2430;opacity:0;transition:opacity .35s;pointer-events:none}#frame.dim::after{opacity:.62}
+#map{position:absolute;left:0;top:0;width:340px;height:340px;transform-origin:0 0;transition:transform .8s cubic-bezier(.4,.1,.2,1)}#map>svg{position:absolute;left:0;top:0;width:340px;height:340px;overflow:visible}
+.tok,.wep{position:absolute;left:0;top:0;transition:transform .32s cubic-bezier(.3,.7,.3,1),opacity .3s}.tok{width:19px;height:30px;margin:-17px 0 0 -9.500px}.wep{width:19px;height:19px;margin:-9.500px 0 0 -9.500px}.tok svg,.wep svg{width:100%;height:100%;display:block;overflow:visible}
+.where::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 7px var(--sun);border-radius:8px}.tunnel .pass rect{stroke:var(--sun);stroke-width:5}
+#cards>*{position:absolute;left:0;top:0;transition:transform .55s cubic-bezier(.3,.85,.3,1),opacity .3s;pointer-events:none}
+.now *,.now #cards>*,.now #frame,.now #map{transition:none!important}
+.card{width:62px;height:86px;margin:-43px 0 0 -31px;perspective:700px}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s;transform:rotateY(180deg)}.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:2px solid var(--ink);background:#fff9e8}
+.fr{display:grid;grid-template-rows:17px 1fr 14px;text-align:center}.fr b{font:800 11px/17px Figtree,system-ui,sans-serif;white-space:nowrap}.fr b.l{font-size:9.500px;letter-spacing:-.02em}.fr small{font:700 9.500px/12px Figtree,system-ui,sans-serif}
+.art{display:grid;place-items:center;min-height:0;background:#d8c7a8}.art svg{height:44px;width:44px;display:block}.k0{background:#c9dcf4}.k1{background:#f4dba6}.k2{background:#cfe8d6}
+.bk{transform:rotateY(180deg);background:#b8294a;display:grid;place-items:center}.bk i{width:44px;height:68px;border:2px solid #ffd23f;border-radius:4px;background:repeating-linear-gradient(45deg,#ffffff2b 0 4px,transparent 4px 9px)}
+.clue .bk{background:#2b3f73}.clue .bk svg{width:42px}
+.card.hot,.env.hot,.hit.hot,.opt.hot,.sheet .hot{pointer-events:auto!important;cursor:pointer}.card.hot .fr{box-shadow:0 0 0 3px var(--sun)}
+.env{width:132px;height:92px;margin:-46px 0 0 -66px}.env svg{width:100%;height:100%;display:block;overflow:visible}.env.hot svg{border-radius:8px;animation:ring 1s infinite alternate}
+.die{width:48px;height:48px;margin:-24px 0 0 -24px;background:#fff;border:3px solid var(--ink);border-radius:11px}.die svg{width:100%;height:100%;display:block}
+.sug{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 13px 8px;font-weight:600;font-size:16px;line-height:1.25;text-align:center;width:max-content}.sug small{display:block;font-size:13px;font-weight:600}.sug b{font-weight:800;box-shadow:inset 0 -.45em #ffe89a}.sug.acc{background:var(--sun)}.sug.acc b{box-shadow:none}
+.opt{background:#fff;border:3px solid var(--ink);border-radius:14px;font-weight:700;font-size:16px;line-height:1.15;min-height:0;padding:0 10px}.opt.hot:hover{background:#ffe89a}.opt.bad{background:#ffd3d6;text-decoration:line-through}
+.hit{border:4px solid var(--sun);border-radius:10px;padding:0;min-height:0;background:none;outline:3px solid var(--ink);transition:none!important}.hit.hot{animation:ring 1s infinite alternate}@keyframes ring{to{box-shadow:0 0 0 7px #ffd23f99}}
+.sheet{background:#fffbea;border:3px solid var(--ink);border-radius:14px;padding:6px 8px;overflow:hidden}.cols{display:grid;grid-template-columns:.95fr 1fr 1.18fr;gap:9px;height:100%}.sheet h3{font:800 17px/30px Figtree,system-ui,sans-serif;border-bottom:3px solid var(--ink);margin-bottom:3px}
+.sheet button{position:relative;display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%;height:var(--r);min-height:0;font-size:var(--f);line-height:1;font-weight:700;border-bottom:1.500px solid #cfc7a8;color:var(--ink);text-align:left;white-space:nowrap}.sheet svg{width:calc(var(--f) + 5px);height:calc(var(--f) + 5px);flex:none}
+.sheet svg path{stroke-dasharray:36;stroke-dashoffset:36;transition:stroke-dashoffset .4s}.sheet .x svg path{stroke-dashoffset:0}.sheet .x span{opacity:.62;text-decoration:line-through}.sheet .o{background:var(--sun);border-radius:6px;box-shadow:0 0 0 2px var(--ink);z-index:1}.sheet .o span{padding-left:4px}.pick .sheet .hot{animation:ring 1s infinite alternate;background:#ffe89a}.sheet .hot:hover{background:#ffe89a}
+.t{position:absolute;transform:translate(-50%,0);white-space:nowrap;font-weight:700;font-size:14px;line-height:20px;z-index:720}
+.t.pill,.view{background:var(--ink);color:#fff;border-radius:11px;padding:0 9px}.view{position:absolute;transform:translateX(-50%);font-size:14px;line-height:24px;font-weight:700;z-index:720;white-space:nowrap}
+.t.say{background:#fff;border:2.500px solid var(--ink);border-radius:12px;padding:1px 9px;z-index:640}.t.no{background:#ffd3d6}.live .t.say{animation:say .3s}@keyframes say{from{transform:translate(-50%,0) scale(.7)}}
+.t.big{font:400 clamp(30px,9vw,44px)/1.1 Shrikhand,"Cooper Black",Georgia,serif;background:var(--sun);border:3px solid var(--ink);border-radius:18px;padding:5px 20px 8px;z-index:730}
+.chip{position:absolute;height:43px;display:flex;align-items:center;gap:4px;padding:0 6px;border:3px solid transparent;border-radius:13px;font-weight:700;font-size:15px;z-index:320;background:#ffffff80}.chip svg{height:31px;width:20px;flex:none}.chip.on{background:var(--sun);border-color:var(--ink)}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:12px 18px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:9px;max-width:500px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:16.500px;line-height:1.3;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+.host{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}.home .host{display:block}
+.home{background:#2e6e68}.home #panel{height:auto;gap:12px;padding-bottom:22px}.home #top{justify-items:end}.home #top .ico{background:#fff;border:3px solid var(--ink)}
+h1{font-size:clamp(40px,12vw,64px);line-height:1}
+.count{display:flex;gap:5px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:14px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--table);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:26px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}.piece{display:grid;grid-template-columns:96px 1fr;gap:4px 14px;align-content:start}.piece>div{grid-row:span 2}.piece p{font-size:16px}
+.mini{position:relative;height:92px;display:flex;align-items:center;justify-content:center;gap:4px}.mini>*{position:relative;margin:0;flex:none}.mini .env{width:92px;height:64px}.mini .two{display:flex;gap:6px}.mini .two svg{height:62px;width:42px}.mini .sq svg{width:44px;height:44px}
+.guide td:first-child{font-weight:800;width:8em}
+
+/* audio */
+#panel #cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.800vw,22px);line-height:1.3;font-weight:600;color:var(--ink)}
+#panel #cap.wrong{color:#8f1d08}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#8f1c37}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+#panel #cap.long{font-size:16px;line-height:1.25}
+
+dialog{border:3px solid var(--ink);border-radius:20px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:var(--table)}
+dialog::backdrop{background:#1c2430b8}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:32px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill2{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+.guide table{border-collapse:collapse;width:100%;background:#fff;border:3px solid var(--ink)}.guide th,.guide td{padding:8px 10px;text-align:left;border-top:2px solid var(--ink);font-size:16px;line-height:1.3;vertical-align:top}.guide tr:first-child td{border-top:0}.guide td:first-child{font-weight:800;width:3.500em}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:226px}.modes button{padding:16px;font-size:16px}#panel #cap.long{font-size:19px}}
+@media(max-height:680px){#panel{height:184px;gap:4px;padding-top:14px}#panel h2{font-size:21px}#panel p{line-height:1.25;font-size:16px}#panel #cap{min-height:3.7em;font-size:17px;line-height:1.22}#panel #cap.long{font-size:15px}.home h1{font-size:33px}.modes svg{display:none}.modes button:first-child svg{display:block}.home #panel{gap:8px;padding-bottom:14px}.modes .f{font-size:23px}.modes button{padding:7px 10px;font-size:14px}.ctl .play{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){#cards>*,#map,#map *,.in{transition-duration:.01s!important}.hit.hot,.live .t.say,.hop,.card.hot,.env.hot{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Piece guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'There’s been a murder in the mansion. One of six characters did it, in one of nine rooms, with one of six weapons. To win, be the first to work out all three.',
+ answer:'The answer is three cards, hidden in this envelope. One character, one weapon, and one room. If you see a card anywhere else, it can’t be the answer.',
+ names:'We made up this mansion, so the names in your box are different. The game works the same way.',
+ tokens:`Put all six character tokens on their matching starting spaces.${n<6?` Use all six, even with ${['two','three','four','five'][n-2]} players, because anyone could be the murderer.`:''} Then each player picks one.`,
+ weapons:'Put each weapon in a different room. Any six rooms are fine.',
+ deck:'Find the Clue cards. They have a magnifying glass on the back. Shuffle them, and leave them facedown by the board.',
+ envelope:'Sort the other cards into characters, weapons, and rooms. Shuffle each pile facedown. Without looking, slide the top card of each pile into the envelope. Then put the envelope in the middle of the board.',
+ deal:n===2?'Shuffle the rest together. With two players, put four of them facedown in four different rooms. Then deal out the others, seven each.':`Shuffle the rest together, and deal them all out. With ${['three','four','five','six'][n-3]} players, ${['that’s six each.','two of you get five cards, and two get four. That’s fine.','three of you get four cards, and two get three. That’s fine.','that’s three each.'][n-3]}`,
+ mark:'Take a sheet and a pen each. Look at your cards in secret, and cross them off. If you’re holding a card, it can’t be in the envelope. Keep your sheet hidden too.',
+ ready:'Now set up your own table in the same way. Tap the button when you’re ready to go on.',
+ first:'Everyone rolls a die, and the highest goes first. After that, turns go to the left. Here, you’re first.',
+ roll:'On your turn, roll both dice. You can move your token up to that many squares. This is five and three, so up to eight.',
+ limits:'You can’t move diagonally, or use the same square twice in one turn. And you can’t go through another token, even in a doorway.',
+ enter:'Try to get into a room. You don’t need the exact number, so you go into the Gallery, and stop there. If you can’t reach a room, just get closer, and your turn ends.',
+ peek:'With two players, some rooms have a facedown card. Look at it in secret. It’s the Umbrella, so cross that off. Then put the card back.',
+ suggest:'Now make a suggestion. Name any character, any weapon, and the room you’re in. You say, I suggest Moss, in the Gallery, with the Hammer.',
+ bring:'Move that character and that weapon into the room with you, from anywhere on the board. They stay there afterwards, even if the token belongs to another player.',
+ ask:n===2?'Now Sam tries to prove you wrong. If Sam has any of those three cards, Sam must show you one.':'Now the player on your left tries to prove you wrong. If they have any of those three cards, they must show you one. Sam has none, so Mia is next.',
+ show:n===2?'Sam shows you the Hammer. Sam has more than one of the cards, but only shows you one, and chooses which.':'Mia has the Hammer, and shows it only to you. If a player has more than one of the cards, they choose which one to show. Once you’ve seen a card, nobody else is asked.',
+ cross:'So the Hammer isn’t in the envelope. Don’t say what you saw. Just cross it off, and your turn is over.',
+ glass:'It’s Sam’s turn. One die shows a magnifying glass. That counts as one square, and it means Sam draws a Clue card. Sam reads it out, does what it says, and puts it under the deck. A Clue card might get someone to show a card. If you see a new one, cross it off.',
+ moved:'Sam goes into the Theater, and suggests Finch, in the Theater, with the Shears. Finch is you, so your token moves to the Theater too.',
+ reveal:n===2?'Now Sam asks you. You have two of those cards, Finch and the Theater. You must show one, so you choose Finch. Only Sam sees it, and then you take it back.':'Nobody before you can show Sam a card. You have two of them, Finch and the Theater. You must show one, so you choose Finch. Only Sam sees it, and then you take it back.',
+ turns:n===2?'Sam crosses that off, and it’s your turn again. If Sam looks at a facedown card in a room, you don’t get to see it.':'The others take their turns too. When somebody else is shown a card, you don’t get to see which one.',
+ stay:'It’s your turn again. You’re already in a room, so you don’t have to roll. You can stay, and make another suggestion.',
+ own:'You’re allowed to name your own cards. You have the Theater, so nobody can show it to you. That way, you’ll find out about the other two. You suggest Thorne, in the Theater, with the Oar.',
+ proof:n===2?'Sam can’t show you a card, and you don’t have Thorne or the Oar. So each one is in the envelope, or facedown on the board.':'Nobody can show you a card. You don’t have Thorne or the Oar, and neither does anyone else. So both of them must be in the envelope.',
+ narrow:n===2?'Several turns later, you’ve looked at all four facedown cards. None of them was Thorne or the Oar, so both must be in the envelope. And only two rooms are left. The Greenhouse and the Laundry.':'Several turns later. In each new room, you named Thorne and the Oar again. So the only card anyone could show you was the room. Now, two rooms are left. The Greenhouse and the Laundry.',
+ passage:'You’re in the Workshop. It has a secret passage to the opposite corner, and you can take that instead of rolling. So you go straight to the Greenhouse.',
+ last:'You suggest Thorne, in the Greenhouse, with the Oar. Sam shows you the Greenhouse, so you cross it off.',
+ decide:'That leaves just one room, the Laundry. Now you know all three.',
+ accuse:'A suggestion is only a question. To win, you make an accusation, and you only get one in the whole game. Do it on your turn, from inside any room. You can even do it right after a suggestion.',
+ say:'You can name any room, not just the one you’re in. You say, I accuse Thorne, in the Laundry, with the Oar.',
+ check:'Now look in the envelope, without showing anyone. All three match. So show everyone, and you win.',
+ wrong:'But what if you’d said the Shears? Then you’d be wrong. Put the cards back, and don’t say what they are. You take no more turns, but you still have to show cards when you’re asked.',
+ nobody:'The game goes on until somebody gets it right. If nobody does, the murderer gets away.',
+ /* Play along: what the narrator asks, and the replies */
+ askEnter:'Try to get into a room. You don’t need the exact number, and the Gallery is close enough. Tap the Gallery to go in.',
+ yesEnter:'You stop as soon as you’re in. If you can’t reach a room, just get closer, and your turn ends.',
+ askSuggest:'Now make a suggestion. Name any character, any weapon, and the room you’re in. Tap a suggestion you can make.',
+ yesSuggest:'You say, I suggest Moss, in the Gallery, with the Hammer.',
+ noRoom:'You’re in the Gallery, so that’s the room you have to name. Try again.',
+ noHalf:'A suggestion always has a character, a weapon, and a room. Try again.',
+ hintSuggest:'Look for a character, a weapon, and the Gallery.',
+ askCross:'So the Hammer isn’t in the envelope. Don’t say what you saw. Just tap the Hammer on your sheet to cross it off.',
+ yesCross:'That’s one less to worry about. Your turn is over.',
+ askReveal:n===2?'Now Sam asks you. If you have one of those cards, you must show it. Tap a card to show Sam.':'Nobody before you can show Sam a card, so it’s up to you. If you have one, you must show it. Tap a card to show Sam.',
+ yesReveal:'Only Sam sees it, and then you take it back. You had two of the cards, so you could choose.',
+ noReveal:'Sam didn’t name that card. Try again.',
+ hintReveal:'Sam named Finch, the Theater, and the Shears. Tap one of those.',
+ askProof:n===2?'Sam can’t show you a card. And remember, you have the Theater. So where are Thorne and the Oar?':'Nobody can show you a card. And remember, you have the Theater. So what does that prove?',
+ yesProof:n===2?'Right. If Sam had one, Sam would have to show it. But there are still facedown cards on the board.':'Right. If somebody had one, they’d have to show it.',
+ noTheater:'You’re holding the Theater, so it can’t be in the envelope. Try again.',
+ noNothing:'It does prove something. If anyone had Thorne or the Oar, they’d have to show you. Try again.',
+ noSure:'Not yet. They could be facedown on the board, where Sam can’t show them. Try again.',
+ noSam:'If Sam had one of those cards, Sam would have to show it. Try again.',
+ hintProof:n===2?'You don’t have them, and neither does Sam. What does that leave?':'You don’t have Thorne or the Oar, and neither does anyone else. Where does that leave them?',
+ askDecide:'So which room is in the envelope? Tap it on your sheet.',
+ yesDecide:'Yes, it’s the only one left. Now you know all three.',
+ noDecide:'That one’s crossed off, so you’ve already seen that card. Try again.',
+ hintDecide:'Look for the only room that isn’t crossed off.',
+ askCheck:'Now look in the envelope, without showing anyone. Tap the envelope.',
+ yesCheck:'All three match. So show everyone, and you win.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false,shown:0};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Turn','Others','Solve it','Accuse'];
+
+/* ================= the example game: an original mansion, characters and weapons ================= */
+/* game data */
+const CARDS='Finch Vale Moss Lake Thorne Snow Oar Trophy Hammer Umbrella Shears Poker Greenhouse Gallery Den Cellar Pantry Laundry Music_Room Theater Workshop'.split(' ').map(s=>s.replace('_',' '));
+const id=s=>CARDS.indexOf(s.replace('_',' ')),ids=s=>s.split(' ').map(id),type=i=>i<6?0:i<12?1:2;
+const SOL=ids('Thorne Oar Laundry');
+const NAMES=['You','Sam','Mia','Leo','Zoe','Kai'],TOKEN=[0,3,1,2,4,5]; // which character each player is
+const HANDS={
+2:['Finch Theater Trophy Snow Den Poker Vale','Shears Greenhouse Hammer Moss Gallery Pantry Music_Room'],
+3:['Finch Theater Trophy Snow Den Poker','Shears Greenhouse Vale Pantry Music_Room Umbrella','Hammer Moss Gallery Cellar Workshop Lake'],
+4:['Finch Theater Trophy Snow Den','Shears Greenhouse Vale Pantry Music_Room','Hammer Cellar Lake Poker','Moss Gallery Workshop Umbrella'],
+5:['Finch Theater Trophy Snow','Shears Greenhouse Vale Pantry','Hammer Cellar Lake Poker','Moss Gallery Workshop','Umbrella Den Music_Room'],
+6:['Finch Theater Trophy','Shears Greenhouse Vale','Hammer Cellar Lake','Moss Gallery Workshop','Umbrella Den Music_Room','Snow Pantry Poker']};
+const ONBOARD={Umbrella:'Gallery',Cellar:'Den',Workshop:'Pantry',Lake:'Cellar'}; // 2 players only: card, and the room it lies in
+// rooms in squares: x, y, width, height; doors: room square, then the corridor square outside it
+const ROOM={Greenhouse:[0,0,4,4],Gallery:[5,0,3,4],Den:[9,0,3,4],Cellar:[13,0,4,4],Pantry:[0,6,4,5],Laundry:[13,6,4,5],'Music Room':[0,13,4,4],Theater:[6,13,5,4],Workshop:[13,13,4,4]};
+const DOORS=[[2,3,2,4],[6,3,6,4],[10,3,10,4],[14,3,14,4],[3,8,4,8],[13,8,12,8],[2,13,2,12],[8,13,8,12],[10,15,11,15],[14,13,14,12]];
+const PASSAGE={Greenhouse:'Workshop',Workshop:'Greenhouse',Cellar:'Music Room','Music Room':'Cellar'};
+const START=[[4,0],[12,0],[8,0],[12,16],[0,11],[16,5]];
+const HOME=['Pantry','Greenhouse','Workshop','Laundry','Cellar','Den']; // where each weapon starts
+const WALK={me:[[4,1],[4,2],[4,3],[4,4],[5,4],[6,4]],sam:[[12,15],[11,15]],mia:[[12,1],[12,2],[12,3],[12,4],[13,4],[14,4]]};
+const holds=(p,i)=>ids(HANDS[S.n][p]).includes(i);
+const first=(from,sug)=>{for(let k=1;k<S.n;k++){const p=(from+k)%S.n;if(sug.some(i=>holds(p,i)))return p}return -1}; // who shows a card
+/* end of game data */
+
+/* ================= artwork (original) ================= */
+const K='#1c2430',INK=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const COL=['#ff7f6b','#f5b52e','#5fae57','#4f9be0','#a873d1','#f7f3ea'];
+// plain wooden tokens, told apart by hat and initial as well as color
+const HAT=['M12 12Q20 0 32 6L26 13Z','M9 13h22M14 12V3h12v9Z','M10 13Q12 3 20 3t10 10Z','M8 14q12-6 24 0M14 11q6-12 12 0','M11 13 20 0 29 13Z','M12 13V4l4 4 4-6 4 6 4-4v9Z'];
+const tok=(p,k='')=>`<g ${INK}><path d="M7 52q-1-6 5-7 5-10 4-20h8q-1 10 4 20 6 1 5 7Z" fill="${COL[p]}"/><circle cx="20" cy="19" r="9" fill="${COL[p]}"/><path d="${HAT[p]}" fill="${K}"/></g><text x="20" y="${k||48}" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="14" fill="${K}">${CARDS[p][0]}</text>`;
+const pawn=p=>`<svg viewBox="2 -3 36 58" aria-hidden="true">${tok(p)}</svg>`;
+const WEP=[
+`<path d="M10 40 30 16" stroke="${K}" stroke-width="9"/><path d="M10 40 30 16" stroke="#c98b4b" stroke-width="4"/><path d="M27 20q-2-12 12-16 6 14-5 20Z" fill="#e7b777"/><path d="M6 38l7 6" stroke-width="6"/>`,
+`<path d="M14 10H6q0 12 10 13M34 10h8q0 12-10 13" fill="none"/><path d="M13 6h22q0 22-11 23T13 6Z" fill="#ffd23f"/><path d="M24 29v8M14 42h20l-3-6H17Z" fill="#9a6a3c"/>`,
+`<path d="M16 42 27 18l6 3-11 24Z" fill="#c98b4b"/><path d="M17 8q8-6 22 3l3 7-6 3-20-8Z" fill="#aeb9c4"/>`,
+`<path d="M24 22v16q0 6 6 5 4-1 3-5" fill="none" stroke-width="4"/><path d="M4 24Q6 6 24 6t20 18q-5-5-10 0-5-5-10 0-5-5-10 0-5-5-10 0Z" fill="#d6455d"/><path d="M24 6V3"/>`,
+`<path d="M20 26 32 4l3 2-9 23ZM28 26 16 4l-3 2 9 23Z" fill="#cfd8e0"/><circle cx="16" cy="36" r="7" fill="none" stroke-width="5"/><circle cx="32" cy="36" r="7" fill="none" stroke-width="5"/>`,
+`<path d="M12 42 32 12" stroke="${K}" stroke-width="8"/><path d="M12 42 32 12" stroke="#7d8894" stroke-width="3"/><path d="M29 16q9 2 11-6M32 12l3-8" fill="none" stroke-width="5"/><circle cx="11" cy="42" r="4" fill="#ffd23f"/>`];
+const wepArt=w=>`<svg viewBox="0 0 48 48" aria-hidden="true"><g ${INK}>${WEP[w]}</g></svg>`;
+const RART={
+Greenhouse:`<path d="M15 30h18l-3 14H18Z" fill="#d9774a"/><path d="M24 30V12M24 24Q8 24 8 10q14 0 16 14ZM24 20q0-14 16-14 0 14-16 14Z" fill="#5fae57"/>`,
+Gallery:`<rect x="6" y="8" width="36" height="32" fill="#ffd23f"/><rect x="12" y="14" width="24" height="20" fill="#bfe3f2"/><path d="M12 34 21 21l6 8 4-4 5 9Z" fill="#5fae57"/>`,
+Den:`<path d="M10 24V12q0-6 6-6h16q6 0 6 6v12" fill="#d6455d"/><path d="M4 24q6-5 9 3v5h22v-5q3-8 9-3 2 12-6 16H10Q2 36 4 24Z" fill="#e8697c"/><path d="M13 41v4M35 41v4"/>`,
+Cellar:`<path d="M12 6h24q6 18 0 36H12Q6 24 12 6Z" fill="#b97a45"/><path d="M9 15h30M9 33h30" stroke-width="5"/><circle cx="24" cy="24" r="3" fill="${K}"/>`,
+Pantry:`<path d="M13 14h22q5 4 5 12v14q0 4-4 4H12q-4 0-4-4V26q0-8 5-12Z" fill="#fff6df"/><path d="M8 28h32v16H12q-4 0-4-4Z" fill="#e0564b"/><path d="M13 5h22v9H13Z" fill="#4f9be0"/>`,
+Laundry:`<path d="M14 8 4 15l5 9 5-3v21h20V21l5 3 5-9-10-7q-4 6-10 6t-10-6Z" fill="#fff"/><path d="M14 30h20" stroke="#4f9be0"/>`,
+'Music Room':`<path d="M18 36V10l22-5v26" fill="none" stroke-width="5"/><ellipse cx="13" cy="37" rx="6" ry="5" fill="${K}"/><ellipse cx="35" cy="32" rx="6" ry="5" fill="${K}"/>`,
+Theater:`<rect x="5" y="6" width="38" height="36" fill="#ffe9a8"/><path d="M5 6h16q0 22-10 26v10H5ZM43 6H27q0 22 10 26v10h6Z" fill="#c93550"/><path d="M5 6h38v7q-5 5-9 0-5 5-10 0-5 5-10 0-4 5-9 0Z" fill="#e8697c"/>`,
+Workshop:`<path d="M4 18h29l9 18H4Z" fill="#cfd8e0"/><path d="M4 36l4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 2-5"/><path d="M4 12h12v24H4Z" fill="#c98b4b"/><path d="M8 19v10" stroke-width="5"/>`};
+const roomArt=r=>`<svg viewBox="0 0 48 48" aria-hidden="true"><g ${INK}>${RART[r]}</g></svg>`;
+const icon=i=>[pawn,w=>wepArt(w-6),r=>roomArt(CARDS[r])][type(i)](i);
+const GLASS=(c='#bfe3f2')=>`<path d="M31 31 42 42" stroke="${K}" stroke-width="10"/><path d="M31 31 42 42" stroke="#ffd23f" stroke-width="4"/><circle cx="20" cy="20" r="14" fill="${c}" ${INK}/><path d="M11 19q1-7 8-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+const glass=`<svg viewBox="0 0 48 48" aria-hidden="true">${GLASS()}</svg>`;
+const FLOOR={Greenhouse:'#cfe8b9',Gallery:'#f7c9c0',Den:'#e9b98a',Cellar:'#c9c3d6',Pantry:'#f9dc86',Laundry:'#bfe0ee','Music Room':'#dcc3ea',Theater:'#f2a7a7',Workshop:'#d8c7a8'};
+const inRoom=(x,y)=>Object.values(ROOM).some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)||(x>5&&x<11&&y>5&&y<11);
+const boardArt=(()=>{let s='';for(let y=0;y<17;y++)for(let x=0;x<17;x++)if(!inRoom(x,y))s+=`<rect x="${x*20+.7}" y="${y*20+.7}" width="18.600" height="18.600" rx="2.500" fill="${(x+y)%2?'#fbe7b8':'#f3d79a'}"/>`;
+ for(const [r,[x,y,w,h]] of Object.entries(ROOM)){s+=`<rect x="${x*20+1}" y="${y*20+1}" width="${w*20-2}" height="${h*20-2}" rx="3" fill="${FLOOR[r]}" stroke="${K}" stroke-width="2.500"/><g transform="translate(${(x+w/2)*20-12} ${y*20+h*20-31}) scale(.5)" opacity=".28" ${INK}>${RART[r]}</g><text x="${(x+w/2)*20}" y="${y*20+16}" text-anchor="middle" font-size="${r.length>8?11.500:13}" font-weight="800">${r}</text>`;
+  if(PASSAGE[r]){const px=x?x*20+w*20-22:4,py=y?y*20+h*20-22:h*20-22;s+=`<g class="pass"><rect x="${px}" y="${py}" width="18" height="18" rx="2" fill="${K}"/><path d="M${px+3} ${py+14.500}h4v-4h4v-4h4" fill="none" stroke="#ffd23f" stroke-width="2.500"/></g>`}}
+ for(const [a,b,c,d] of DOORS){const v=a===c,x=(a+c)/2*20+10,y=(b+d)/2*20+10;s+=v?`<rect x="${x-8}" y="${y-3}" width="16" height="6" fill="#ffd23f" stroke="${K}" stroke-width="1.500"/>`:`<rect x="${x-3}" y="${y-8}" width="6" height="16" fill="#ffd23f" stroke="${K}" stroke-width="1.500"/>`}
+ START.forEach(([x,y],p)=>s+=`<rect x="${x*20+2}" y="${y*20+2}" width="16" height="16" rx="8" fill="${COL[p]}" stroke="${K}" stroke-width="1.500"/>`);
+ return `<svg viewBox="0 0 340 340" font-family="Figtree,system-ui,sans-serif" fill="${K}" aria-hidden="true"><rect x="-5" y="-5" width="350" height="350" rx="8" fill="${K}"/>${s}<rect x="122" y="122" width="96" height="96" rx="4" fill="#2e6e68" stroke="${K}" stroke-width="2.500"/><rect x="129" y="129" width="82" height="82" rx="2" fill="none" stroke="#ffd23f" stroke-width="1.500"/><g id="over"></g></svg>`})();
+const ENV=`<svg viewBox="0 0 132 92" aria-hidden="true"><g ${INK}><rect x="3" y="3" width="126" height="86" rx="6" fill="#e9c27c"/><path d="M4 88 52 46M128 88 80 46" fill="none"/><path d="M4 5 66 58 128 5Z" fill="#f6d797"/><circle cx="66" cy="52" r="17" fill="#c22f4b"/></g><text x="66" y="61" text-anchor="middle" font-family="Shrikhand,Georgia,serif" font-size="25" fill="#fff">?</text></svg>`;
+const KINDS=['Character','Weapon','Room'];
+const face=i=>`<b${CARDS[i].length>8?' class="l"':''}>${CARDS[i]}</b><div class="art k${type(i)}">${icon(i)}</div><small>${KINDS[type(i)]}</small>`;
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=v=>v==='g'?`<svg viewBox="0 0 48 48">${GLASS()}</svg>`:`<svg viewBox="0 0 48 48">${PIPS[v].map(k=>`<circle cx="${11+k%3*13}" cy="${11+(k/3|0)*13}" r="4.800" fill="${K}"/>`).join('')}</svg>`;
+const HOST=`<svg class="host" viewBox="0 0 400 330" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-1200" y="-400" width="2800" height="660" fill="#2e6e68"/>${Array.from({length:70},(_,i)=>`<path d="M${-1180+i*40}-400V262" stroke="#286058" stroke-width="14"/>`).join('')}<rect x="-1200" y="246" width="2800" height="18" fill="#6b3f2a" ${INK}/><rect x="-1200" y="262" width="2800" height="90" fill="#a8623a"/>
+<path d="M214 262 246 262 250 330 60 340Z" fill="#ffd23f" opacity=".9"/><rect x="196" y="16" width="128" height="248" fill="#4b2b22" stroke="${K}" stroke-width="5"/><rect x="208" y="28" width="104" height="234" fill="#ffd23f" stroke="${K}" stroke-width="4"/>
+<g transform="translate(206 92) scale(2.350 3.150)"><path d="M8 54q0-8 5-9 4-10 3-20h8q-1 10 3 20 5 1 5 9Z" fill="${K}"/><circle cx="20" cy="19" r="9" fill="${K}"/><path d="M8 13h24M13 12V2h14v10Z" fill="${K}" stroke="${K}" stroke-width="3"/></g><path d="M288 262 296 120" stroke="${K}" stroke-width="7"/><path d="M288 124q-4-34 12-44 12 14 6 46Z" fill="${K}"/>
+<path d="M312 28 372 6V292L312 262Z" fill="#8c4a35" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M324 48 358 37V130L324 128ZM324 152 358 156V262L324 246Z" fill="#a8623a" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><circle cx="321" cy="141" r="6" fill="#ffd23f" stroke="${K}" stroke-width="3"/>
+<g fill="${K}"><path d="M176 286q12-8 20-2-2 9-19 8ZM168 288l-7 2 2 5 7-2ZM132 304q14-8 22-1-2 10-21 8ZM123 307l-8 2 2 6 8-3Z"/></g>
+<g transform="translate(6 92) scale(3.900)"><path d="M31 31 46 48" stroke="${K}" stroke-width="10" stroke-linecap="round"/><path d="M31 31 46 48" stroke="#c22f4b" stroke-width="6" stroke-linecap="round"/><circle cx="20" cy="20" r="16" fill="#d9f0f5" stroke="${K}" stroke-width="3"/><circle cx="20" cy="20" r="14" fill="none" stroke="#ffd23f" stroke-width="2.500"/><g transform="rotate(-24 20 20)" fill="${K}"><path d="M15 10q5-5 9 0 2 5-1 11l-6 1q-4-6-2-12Z"/><path d="M17 24.500l6-1q1 6-2 7-4 0-4-6Z"/></g><path d="M9 17q2-7 8-9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>`;
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+stage.innerHTML=HOST+`<div id="frame"><div id="map">${boardArt}</div></div><div id="cards"></div><div id="tags"></div><div id="list" hidden></div>`;
+const mk=(tag,cls,html,tap,to='#cards')=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;if(tap)el.dataset.tap=tap;$(to).append(el);return el};
+const flipper=(f,b)=>`<div class="in"><div class="fr">${f}</div><div class="bk">${b}</div></div>`;
+const cards=CARDS.map((_,i)=>mk('div','card',flipper(face(i),'<i></i>'),'c:'+i));
+const clues=[0,1,2,3].map(()=>mk('div','card clue',flipper(`<b>Clue card</b><div class="art">${glass}</div><small>Do what it says</small>`,glass)));
+const toks=[0,1,2,3,4,5].map(p=>mk('div','tok',pawn(p),'','#map')),weps=[0,1,2,3,4,5].map(w=>mk('div','wep',wepArt(w),'','#map'));
+const envEl=mk('div','env',ENV,'env'),dice=[0,1].map(()=>mk('div','die','')),sug=mk('div','sug','');
+const opts=[0,1,2].map(k=>mk('button','opt','','o:'+k)),hit=mk('button','hit','','room');
+const sheet=mk('div','sheet',`<div class="cols">${['Who?','What?','Where?'].map((h,t)=>`<div><h3>${h}</h3>${CARDS.map((c,i)=>type(i)===t?`<button data-tap="r:${i}"><span>${c}</span><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#fff" stroke="${K}" stroke-width="2.500"/><path d="M6 6 18 18M18 6 6 18" stroke="#c22f4b" stroke-width="4" stroke-linecap="round"/></svg></button>`:'').join('')}</div>`).join('')}</div>`);
+const rows=[...sheet.querySelectorAll('button')].sort((a,b)=>a.dataset.tap.slice(2)-b.dataset.tap.slice(2));
+let G,hot=[];
+const ALL=[8.5,8.5,1];
+const fresh=()=>{G={map:false,look:ALL,tok:{},wep:{},ring:'',lit:[],no:0,cards:0,dealt:0,env:'',in:0,open:0,clue:0,draw:0,seats:false,seen:false,up:false,sheet:false,x:[],o:[],dice:null,sug:null,opts:null,bad:[],reply:{},show:null,pass:null,peek:-1,turn:-1,pill:'',big:null,demo:-1,mis:-1}};
+// the order cards are dealt in: with 2 players, four go on the board first
+const order=()=>{const h=HANDS[S.n].map(ids),r=S.n===2?Object.keys(ONBOARD).map(id):[];for(let k=0;k<7;k++)h.forEach(c=>k<c.length&&r.push(c[k]));return r};
+const say=(p,verb,c)=>[p,verb,c];
+const V={ // verbs
+ set:o=>()=>{Object.assign(G,o)},
+ board(){G.map=true},
+ look:(x,y,z)=>()=>{G.look=x===undefined?ALL:[x,y,z]},
+ toks:k=>()=>{for(let p=0;p<k;p++)G.tok[p]=START[p]},weps:k=>()=>{for(let w=0;w<k;w++)G.wep[w]=HOME[w]},
+ clear(){const m=G.map;fresh();G.map=m},
+ rev:p=>()=>{G.show=null;G.reply={...G.reply,[p]:'No'}},
+ deal:k=>()=>{G.cards=4;G.dealt=k},
+ cross:(...a)=>()=>{G.x=[...new Set([...G.x,...a])]},circle:(...a)=>()=>{G.o=[...new Set([...G.o,...a])]},
+ step:(p,x,y)=>()=>{G.tok[p]=[x,y]},room:(p,r)=>()=>{G.tok[p]=r;G.lit=[]},wep:(w,r)=>()=>{G.wep[w]=r},
+ sug:(who,c,verb='suggest')=>()=>{G.opts=null;G.dice=null;G.sug=[who,c,verb]},
+ bring:(p,w,r)=>()=>{G.tok[p]=r;G.wep[w]=r},
+ end(){G.sug=null;G.reply={};G.dice=null;G.show=null;G.lit=[]},
+ turn:p=>()=>{V.end();G.turn=p},
+ bad:k=>()=>{G.bad=[...G.bad,k]}
+};
+let live=false; // false while silently replaying
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const cx=W/2,home=S.view==='home',side=W>=760,short=H<430;
+ const put=(e,x,y,s,z,op=1,r=0)=>{e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e.style.zIndex=z;e.style.opacity=op};
+ const tag=(c,t,x,y)=>tags.push(`<div class="t ${c}" style="left:${x}px;top:${y}px">${t}</div>`);
+ // the board, seen through a frame; the camera is the middle square and a zoom
+ const top=G.seats?56:10,peekH=G.cards>3||G.clue===2?46:18,beside=side&&G.sheet,fw=Math.min(W-16,side?(beside?Math.min(620,W-450):760):560),fh=H-top-peekH,fx=beside?Math.max(8,(W-1060)/2):cx-fw/2,fcx=fx+fw/2;
+ const whole=Math.min(fw-6,fh-6)/354,[lx,ly,z]=G.look,sc=whole*z,zz=z>1&&fh>fw?Math.min(1.25,fh/fw):1,ms=sc*zz,mx=fw/2-3-lx*20*ms,my=fh/2-3-ly*20*ms;
+ const scr=(x,y)=>[fx+3+mx+x*20*ms,top+3+my+y*20*ms];
+ const fr=$('#frame'),mp=$('#map');fr.style.cssText=`left:${fx}px;top:${top}px;width:${fw}px;height:${fh}px;opacity:${G.map&&!home?1:0}`;mp.style.transform=`translate(${mx}px,${my}px) scale(${ms})`;
+ fr.classList.toggle('dim',!!G.dimmed||(G.cards>0&&G.cards<4&&G.env!=='board')||G.open>0||G.show!==null&&!!G.show.me||G.peek>=0);
+ const occ={};for(const p in G.tok)if(typeof G.tok[p]==='string')(occ[G.tok[p]]??=[[],[]])[0].push(+p);for(const w in G.wep)(occ[G.wep[w]]??=[[],[]])[1].push(+w);
+ const spot=(r,row,j)=>{const [x,y,w,h]=ROOM[r],k=occ[r][row].length,two=occ[r][1-row].length,gap=Math.min(21,(w*20-20)/Math.max(1,k-1||1));return [(x+w/2)*20+(j-(k-1)/2)*gap,y*20+(row?h*20-14:h*20-(two?38:24)+(h>4?0:2))]};
+ toks.forEach((e,p)=>{const t=G.tok[p];if(!t)return put(e,170,-60,1,1,0);const [x,y]=typeof t==='string'?spot(t,0,occ[t][0].indexOf(p)):[t[0]*20+10,t[1]*20+5];put(e,x,y,G.ring==='who'?1.5:1,20+Math.round(y),1);e.classList.toggle('hop',G.ring==='who')});
+ weps.forEach((e,w)=>{const r=G.wep[w];if(!r)return put(e,170,-60,1,1,0);const [x,y]=spot(r,1,occ[r][1].indexOf(w));put(e,x,y,G.ring==='what'?1.6:1,20+Math.round(y),1)});
+ mp.classList.toggle('where',G.ring==='where');mp.classList.toggle('tunnel',G.ring==='pass');
+ const NO=(x,y)=>`<path d="M${x-6} ${y-6} ${x+6} ${y+6}M${x+6} ${y-6} ${x-6} ${y+6}" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M${x-6} ${y-6} ${x+6} ${y+6}M${x+6} ${y-6} ${x-6} ${y+6}" stroke="#ff4a4a" stroke-width="3.500" stroke-linecap="round"/>`,LN=d=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+ const over=G.lit.map(([x,y])=>`<rect x="${x*20+2}" y="${y*20+2}" width="16" height="16" rx="2" fill="#ffd23f" stroke="${K}" stroke-width="1.800"/>`).join('')+(G.no===1?LN('M90 72 108 90')+NO(110,92):G.no===2?LN('M90 70V110H110V90H94')+NO(90,90):G.no===3?LN('M170 90V44')+NO(170,38):'');
+ const ov=$('#over');if(ov.dataset.h!==over){ov.dataset.h=over;ov.innerHTML=over}
+ // the other players, clockwise from your left
+ const others=S.n-1,cw=Math.min(118,(W-12)/others),chip=p=>p?[fcx+(p-(others+1)/2)*cw,27]:[cx,H-60];
+ if(G.seats&&!home)for(let p=1;p<S.n;p++){const [x,y]=chip(p),c=S.n>4&&W<500;tags.push(`<div class="chip ${G.turn===p?'on':''}" style="left:${x-cw/2+2}px;top:${y-21}px;width:${cw-5}px">${c?'':pawn(TOKEN[p])}<span>${NAMES[p]}</span></div>`);if(G.reply[p])tag('say',G.reply[p],x,y+22)}
+ // cards
+ const ord=order(),mine=ids(HANDS[S.n][0]),hw=W-(G.clue===2?96:24),gap=Math.min(68,(Math.min(hw,560)-62)/(mine.length-1)),hx=j=>(G.clue===2?cx-34:cx)+(j-(mine.length-1)/2)*gap,lift=G.up&&!G.opts,two=lift&&!G.sheet&&mine.length>5,hy=lift?H-52:H+3; // six or seven cards spread over two rows when it's time to pick one
+ const hp=j=>{if(!two)return [hx(j),hy];const n1=Math.ceil(mine.length/2),up=j<n1,k=up?n1:mine.length-n1;return [cx+((up?j:j-n1)-(k-1)/2)*70,hy-(up?92:0)]};
+ const eb=G.env==='board',ep=eb?scr(8.5,8.5):[cx,G.cards?H*(short?.76:.7):H*(short?.6:.56)],es=eb?ms*.64:G.env==='open'?1.45:Math.min(1.4,H/330),mid=G.open?top+(short?152:178):short?H*.42:H*.4,bs=short?1.45:1.75;
+ cards.forEach((e,i)=>{const t=type(i),j=SOL.indexOf(i),k=ord.indexOf(i),h=hot.includes('c:'+i);let up=false,a=[cx,H+90,.8,1,0];
+  if(home);
+  else if(i===G.demo)a=[cx+(side?190:0),side?H*.45:H*.2,short?.85:1.15,300],up=true;
+  else if(j>=0&&G.open){const s=short?1.25:Math.min(1.7,W/235);a=[cx+(j-1)*68*s,G.open===3?ep[1]:mid,G.open===3?.6:s,G.open===3?40:320+j,G.open===3?0:1];up=G.open===2}
+  else if(G.in&&j>=0)a=G.in===1?[cx+(j-1)*70,H*.2,.9,60]:[ep[0],ep[1],.5*es,40,0];
+  else if(!G.cards);
+  else if(j>=0&&G.cards>1)a=[ep[0],ep[1],.5*es,40,0];
+  else if(G.cards<3)a=[cx+(t-1)*Math.min(110,W*.29)+(i%6)*.8,H*(short?.34:.32)-(i%6)*1.2,short?.95:1.2,60+i+(j>=0?30:0)];
+  else if(G.cards===3||k>=G.dealt)a=[cx+k*.3,H*.45-k*.5,1.1,100-k];
+  else{const p=HANDS[S.n].findIndex(q=>ids(q).includes(i));
+   if(p===0)a=[...hp(mine.indexOf(i)),1,420+mine.indexOf(i)],up=G.seen;
+   else if(p<0){const [x,y,w]=ROOM[ONBOARD[CARDS[i]]];a=[...scr(x+w/2,y+1.75),.34*ms,G.look===ALL||CARDS[i]==='Umbrella'&&G.look[1]<7?50:10,eb||G.env?1:1];const [X,Y]=a;if(X<fx+8||X>fx+fw-8||Y<top+8||Y>top+fh-8)a[4]=0}
+   else{const [x,y]=chip(p);a=[x+cw/2-15,y+3,.26,330,1]}}
+  if(G.show?.i===i){up=true;a=G.show.me?[fcx,mid,bs,700]:[chip(1)[0],124,1.15,700]}
+  if(G.pass?.i===i)a=[chip(G.pass.to)[0],96,.7,700,1];
+  if(G.peek===i)up=true,a=[fcx,mid,bs,700];
+  if(h)a[1]-=8;
+  put(e,...a);e.classList.toggle('up',up);e.classList.toggle('hot',h);a11y(e,h&&CARDS[i])});
+ clues.forEach((e,k)=>{const top1=k===3;let a=G.clue===1?[cx-k,H*.45-k*1.5,1.5,300+k]:G.clue===2?[(side?cx+320:W-34)-k,two?H+90:H+3-k*1.5,1,300+k]:[cx,H+90,1,1,0];if(top1&&G.draw)a=G.draw===1?[fcx,mid,bs,700]:[side?cx+320:W-34,H+3,1,299];put(e,...(home?[cx,H+90,1,1,0]:a));e.classList.toggle('up',top1&&G.draw===1)});
+ const eh=hot.includes('env');if(G.env==='open')ep[1]=G.open===2||G.open===1?H-(short?52:78):H*.5;
+ const ein=!eb||(ep[0]>fx+30&&ep[0]<fx+fw-30&&ep[1]>top+20&&ep[1]<top+fh-20);put(envEl,ep[0],ep[1],es,eb?45:310,G.env&&!home&&ein?1:0);envEl.classList.toggle('hot',eh);a11y(envEl,eh&&'Look in the envelope');
+ // sheet
+ const shH=side?Math.min(H-24,470):Math.min(H-(lift?112:14),410),shW=side?420:Math.min(W-12,440),rh=(shH-52)/9;sheet.style.width=shW+'px';sheet.style.height=shH+'px';sheet.style.setProperty('--r',rh+'px');sheet.style.setProperty('--f',Math.min(16,rh*.5,W<400?14:16)+'px');
+ const shx=side?Math.min(W-shW/2-12,fx+fw+shW/2+18):cx,shy=side?H/2:lift?6+shH/2:H/2;put(sheet,shx-shW/2,(G.sheet&&!home?shy:H+shH/2+80)-shH/2,1,430,G.sheet&&!home?1:0);sheet.inert=!G.sheet;
+ rows.forEach((e,i)=>{const h=hot.includes('r:'+i);e.classList.toggle('x',G.x.includes(i));e.classList.toggle('o',G.o.includes(i));e.classList.toggle('hot',h);e.disabled=!h;e.setAttribute('aria-label',CARDS[i]+(G.x.includes(i)?', crossed off':''))});
+ // choices, then what was said, then the dice
+ const o=G.opts,oh=short?46:52,ow=Math.min(W-24,480),oy=k=>H-8-(o.length-k)*(oh+6);
+ opts.forEach((e,k)=>{const w=o?.[k],h=w&&hot.includes('o:'+k);e.style.cssText=`width:${ow}px;height:${oh}px;transform:translate(${fcx-ow/2}px,${w?oy(k):H+30}px);opacity:${w&&!home?1:0};z-index:645`;if(w&&e.textContent!==w)e.textContent=w;e.classList.toggle('bad',G.bad.includes(k));e.classList.toggle('hot',!!h);e.disabled=!h});
+ if(G.sug){const [p,c,v]=G.sug,q=`<small>${p?`${NAMES[p]} says`:'You say'}</small>“I ${v} <b>${CARDS[c[0]]}</b>, in the <b>${CARDS[c[2]]}</b>, with the <b>${CARDS[c[1]]}</b>”`;if(sug.dataset.h!==q){sug.dataset.h=q;sug.innerHTML=q}sug.classList.toggle('acc',v==='accuse')}
+ sug.style.maxWidth=Math.min(fw-16,460)+'px';const sw=sug.offsetWidth,sh=sug.offsetHeight,sy=G.sugTop?top+6:o?oy(0)-sh-6:lift?H-128-(two?92:0)-sh:H-peekH-sh-8;put(sug,fcx-sw/2,sy,G.sug?1:.6,G.sheet&&!side?400:640,G.sug&&!home?1:0);
+ dice.forEach((e,k)=>{const v=G.dice?.[k],one=G.dice?.length===1;if(v&&e.dataset.v!==''+v){e.dataset.v=v;e.innerHTML=die(v)}put(e,one?fcx:fcx+(k?30:-30),v?H-peekH-34:H+60,v?1:.5,640,v&&!home?1:0,v?(k?8:-7):200)});
+ // a room to tap
+ const rr=hot.includes('room')&&ROOM.Gallery;if(rr){const [a,b]=scr(rr[0],rr[1]);hit.style.cssText=`left:${a}px;top:${b}px;width:${rr[2]*20*ms}px;height:${rr[3]*20*ms}px;opacity:1;z-index:600`}else hit.style.cssText='opacity:0';hit.classList.toggle('hot',!!rr);hit.disabled=!rr;hit.setAttribute('aria-label','The Gallery');
+ // labels
+ if(!home){if(G.show)tag('pill',G.show.me?'Only you see this':'Only Sam sees this',G.show.me?fcx:Math.max(chip(1)[0],72),G.show.me?mid+43*bs+8:182);
+  if(G.peek>=0)tag('pill','Only you see this',fcx,mid+43*bs+8);
+  if(G.demo>=0)tag('pill','Somebody has this, so it’s not the answer',cx+(side?190:0),side?H*.45+58:H*.2+(short?42:56));
+  if(G.cards===1||G.cards===2)KINDS.forEach((k,t)=>tag('pill',k+'s',cx+(t-1)*Math.min(110,W*.29),H*(short?.34:.32)+(short?44:56)));
+  if(G.in&&G.env==='big')tag('pill','The answer',cx,ep[1]+46*es+4);
+  if(lift&&!G.show)tag('pill','Your cards',two||G.clue!==2?cx:cx-34,H-120-(two?92:0));
+  if(G.mis>=0)tag('say no','Wrong',cx,mid-43*(short?1.25:Math.min(1.7,W/235))-23);
+  if(G.pill)tags.push(`<div class="view" style="left:${fcx}px;top:${G.open?mid+43*(short?1.25:Math.min(1.7,W/235))+8:top+8}px">${G.pill}</div>`);
+  if(G.big)tag('big',G.big,fcx,top+(short?10:18))}
+ const T=$('#tags'),h=home?'':tags.join('');if(T.dataset.h!==h){T.dataset.h=h;T.innerHTML=h}
+}
+const a11y=(e,l)=>{if(l){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',l)}else{e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}};
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+
+/* ================= moves shared by all three modes ================= */
+const FI=0,VA=1,MO=2,LA=3,TH=4,OA=6,HA=8,UM=9,SH=10,GR=12,GA=13,CE=15,LN_=17,TE=19,WO=20;
+const seq=(t,gap,list)=>list.map((f,i)=>[t+i*gap,f]);
+const walk=(p,path,t,gap)=>seq(t,gap,path.map(([x,y])=>V.step(p,x,y)));
+const setup=[V.board,V.toks(6),V.weps(6)];
+const shower=()=>first(0,[MO,HA,GA]); // Sam with 2 players, otherwise Mia
+const S1=[MO,HA,GA],S2=[FI,SH,TE],S3=[TH,OA,TE],S4=[TH,OA,GR],MIA=[VA,UM,CE];
+const M={
+ toks:(t,g=170)=>seq(t,g,[1,2,3,4,5,6].map(V.toks)),
+ weps:(t,g=170)=>seq(t,g,[1,2,3,4,5,6].map(V.weps)),
+ deal:(t,g)=>seq(t,g,Array.from({length:18},(_,k)=>V.deal(k+1))),
+ mark:(a,b)=>[[a,V.set({seen:true,up:true})],[b,V.set({sheet:true})],...ids(HANDS[S.n][0]).map((c,k)=>[b+700+k*200,V.cross(c)])],
+ enter:t=>[...walk(FI,WALK.me,t,210),[t+1350,V.room(FI,'Gallery')]],
+ show:t=>[[t,V.set({show:{i:HA,me:1},reply:shower()>1?{1:'No'}:{}})]],
+ take:t=>[[t,V.set({show:null})]],
+ glassIn:t=>[[t,V.look(9.5,17,1.8)],...walk(LA,WALK.sam,t+700,260),[t+1300,V.room(LA,'Theater')]],
+ no:(t,g=450)=>[...Array.from({length:S.n-2},(_,k)=>[t+k*g,()=>{G.reply={...G.reply,[k+2]:'No'}}])],
+ none:(t,g=450)=>Array.from({length:S.n-1},(_,k)=>[t+k*g,()=>{G.reply={...G.reply,[k+1]:'No'}}]),
+ reveal:(i,t,back)=>[[t,V.set({show:{i},up:false})],[back,V.set({show:null})]]
+};
+const others=(t,k=1)=>S.n===2?[]:(()=>{const w=first(2,MIA);return [[t,V.turn(2)],[t,V.look(14.5,4,1.9)],...walk(VA,WALK.mia,t+500*k,190),[t+1700*k,V.room(VA,'Cellar')],[t+2100*k,V.sug(2,MIA)],[t+2100*k,V.bring(VA,3,'Cellar')],...Array.from({length:w>2?w-3:0},(_,q)=>[t+2900*k,()=>{G.reply={...G.reply,[q+3]:'No'}}]),[t+3300*k,V.set({pass:{i:MIA.find(i=>holds(w,i)),to:2}})],[t+4700*k,V.set({pass:null})]]})();
+const jump=()=>{V.end();Object.assign(G,{turn:0,sheet:true,up:false,look:ALL});for(const [p,r] of [[FI,'Workshop'],[TH,'Workshop'],[LA,'Den'],[VA,'Pantry'],[MO,'Gallery'],[5,'Music Room']])G.tok[p]=r;[['Workshop'],['Den'],['Gallery'],['Cellar'],['Theater'],['Pantry']].forEach(([r],w)=>G.wep[w]=r);V.circle(TH,OA)()};
+const crossed=[GA,14,CE,16,18,WO];
+const proofs=()=>S.n===2?['Both must be in the envelope','Each is in the envelope or on the board','Sam might have one']:['The Theater is in the envelope','Thorne and the Oar are in the envelope','It doesn’t prove anything'];
+const known=()=>{if(S.n>2)V.circle(TH,OA)()};
+const SUGS=['Moss, in the Den, with the Hammer','Moss, with the Hammer','Moss, in the Gallery, with the Hammer'];
+// the learner's moves are the same in Text and Play along
+const PICK={
+ enter:{tap:'room',todo:'Tap the Gallery'},
+ suggest:{hot:()=>[0,1,2].map(k=>'o:'+k),ok:['o:2'],also:x=>x==='o:0'?'noRoom':'noHalf',hint:'hintSuggest',miss:x=>V.bad(+x.slice(2))(),todo:'Tap a suggestion'},
+ cross:{tap:'r:'+HA,todo:'Tap the Hammer'},
+ reveal:{hot:()=>ids(HANDS[S.n][0]).map(i=>'c:'+i),ok:['c:'+FI,'c:'+TE],also:()=>'noReveal',hint:'hintReveal',save:'shown',todo:'Tap a card'},
+ proof:{hot:()=>[0,1,2].map(k=>'o:'+k),ok:['o:1'],also:x=>S.n===2?(x==='o:0'?'noSure':'noSam'):x==='o:0'?'noTheater':'noNothing',hint:'hintProof',miss:x=>V.bad(+x.slice(2))(),todo:'Tap your answer'},
+ decide:{hot:()=>[12,13,14,15,16,17,18,19,20].map(i=>'r:'+i),ok:['r:'+LN_],also:()=>'noDecide',hint:'hintDecide',todo:'Tap a room'},
+ check:{tap:'env',todo:'Tap the envelope'}
+};
+const HOLD=ms=>[ms,()=>{}]; // Text: time to see the result before moving on
+
+/* ================= TEXT: you play the game =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const DEALT={2:'With 2 players, first put 4 facedown in 4 different rooms. Then deal 7 each.',3:'With 3 players, that’s 6 each.',4:'With 4 players, two of you get 5 and two get 4. That’s fine.',5:'With 5 players, three of you get 4 and two get 3. That’s fine.',6:'With 6 players, that’s 3 each.'};
+const TEXT=()=>{const two=S.n===2;return[
+{c:0,t:'goal',h:'Who did it, where, and with what? Work it out first to win',p:'6 characters, 9 rooms, 6 weapons.',on:[...setup.map(f=>[0,f]),[500,V.set({ring:'who'})],[1700,V.set({ring:'where'})],[2900,V.set({ring:'what'})],[4100,V.set({ring:''})]]},
+{c:0,t:'answer',h:'The answer is 3 cards, hidden in an envelope',p:'If you see a card anywhere else, it can’t be the answer.',on:[[0,V.set({ring:'',env:'big',in:1,dimmed:1})],[1000,V.set({in:2})],[2200,V.set({demo:HA})]]},
+{c:0,t:'names',h:'We made up this mansion, so your box has different names',p:'The game works the same way.',on:[[0,V.set({demo:-1,env:'',in:0,dimmed:0})]],btn:'Set up the game'},
+{c:1,t:'tokens',h:'Put all 6 character tokens on their matching starting spaces',p:S.n<6?`All 6, even with ${S.n} players. Anyone could be the murderer. Then each pick one.`:'Then each player picks one.',on:[[0,V.clear],...M.toks(400)]},
+{c:1,t:'weapons',h:'Put each weapon in a different room',p:'Any 6 rooms are fine.',on:M.weps(300)},
+{c:1,t:'deck',h:'Shuffle the Clue cards and leave them by the board',p:'They have a magnifying glass on the back. Older boxes don’t have them.',on:[[200,V.set({clue:1})],[1700,V.set({clue:2})]]},
+{c:1,t:'envelope',h:'Put 1 character, 1 weapon and 1 room in the envelope',p:'Shuffle each pile first, and don’t look. The envelope goes in the middle of the board.',on:[[100,V.set({cards:1,env:'big'})],[1700,V.set({cards:2})],[3300,V.set({cards:3})],[3300,V.set({env:'board'})]]},
+{c:1,t:'deal',h:two?'Shuffle the rest together and deal them out':'Shuffle the rest together and deal them all out',p:DEALT[S.n],on:[[0,V.set({seats:true})],...M.deal(500,110)]},
+{c:1,t:'mark ready',h:'Cross off your own cards on your sheet, in secret',p:'If you’re holding a card, it can’t be in the envelope. Keep your sheet hidden too.',on:M.mark(200,1000),btn:'Take a turn'},
+{c:2,t:'first',h:'Everyone rolls a die. The highest goes first',p:'After that, turns go to the left. Here, you’re first.',on:[[0,V.set({sheet:false,up:false})],[200,V.set({dice:[6]})],[1200,V.set({turn:0})]]},
+{c:2,t:'roll',h:'Roll both dice, and move up to that many squares',p:'This is 5 and 3, so up to 8.',on:[[0,V.look(6.5,3.5,1.9)],[300,V.set({dice:[5,3]})]]},
+{c:2,t:'limits',h:'No diagonal moves, and no square twice in one turn',p:'You can’t go through another token either, even in a doorway.',on:[[200,V.set({no:1})],[1900,V.set({no:2})],[3600,V.set({no:3})]]},
+{c:2,t:'enter',h:'Go into the Gallery. You don’t need the exact number',p:'You have to be in a room to ask about it.',on:[[0,V.set({no:0})],[200,V.set({lit:WALK.me})]],...PICK.enter,tl:[...M.enter(0),HOLD(2200)]},
+{c:2,t:'enter',h:'You stop as soon as you’re in',p:'If you can’t reach a room, just get closer, and your turn ends.',on:[[0,V.set({dice:null})]]},
+...(two?[{c:2,t:'peek',h:'With 2 players, look at any facedown card in the room',p:'It’s the Umbrella, so cross that off. Then put the card back.',on:[[300,V.set({peek:UM})],[600,V.cross(UM)],[6000,V.set({peek:-1})]]}]:[]),
+{c:2,t:'suggest',h:'Make a suggestion: a character, a weapon, and the room you’re in',p:'Which of these can you make?',on:[[0,V.set({peek:-1})],[0,V.set({opts:SUGS,bad:[]})]],...PICK.suggest,tl:[[0,V.sug(0,S1)],HOLD(1900)]},
+{c:2,t:'bring',h:'Bring that character and weapon into the room',p:'They stay there afterwards, even if the token is another player’s.',on:[[400,V.bring(MO,2,'Gallery')]]},
+{c:2,t:'ask',h:two?'If Sam has any of those 3 cards, Sam must show you one':'The player on your left must show you one of those cards',p:two?'':'Sam has none of the 3, so Mia is next.',on:two?[]:[[700,V.rev(1)]]},
+{c:2,t:'show',h:two?'Sam shows you the Hammer':'Mia shows the Hammer, and only to you',p:two?'Sam has more than one of the cards, but only shows you one, and chooses which.':'If they have more than one, they choose which. Then nobody else is asked.',on:M.show(300)},
+{c:2,t:'cross',h:'So it isn’t the Hammer. Cross it off',p:'Don’t say what you saw.',on:[...M.take(0),[300,V.set({sheet:true})]],...PICK.cross,tl:[[0,V.cross(HA)],HOLD(1100),[1100,V.set({sheet:false})]],btn:''},
+{c:3,t:'glass',h:'A magnifying glass counts as 1, and you draw a Clue card',p:'Read it out, do what it says, then put it under the deck. If you see a new card, cross it off.',on:[[0,V.turn(1)],[0,V.look()],[200,V.set({dice:[4,'g']})],[1700,V.set({draw:1})],[4600,V.set({draw:0})]]},
+{c:3,t:'moved',h:'Sam suggests Finch. That’s you, so your token moves',p:'It goes to the room Sam is in.',on:[[0,V.set({draw:0})],...M.glassIn(0),[2000,V.sug(1,S2)],[3300,V.bring(FI,4,'Theater')]]},
+{c:3,t:'reveal',h:'It’s up to you. Show Sam a card that Sam named',p:two?'If you have one, you must show it.':'Nobody before you has one. If you do, you must show it.',on:[...M.no(100,250),[400,V.set({up:true})]],...PICK.reveal,tl:[...M.reveal(S.shown,0,2300),HOLD(2700)]},
+{c:3,t:'reveal',h:'Only Sam sees it, and then you take it back',p:'You had two of the cards, so you could choose.'},
+{c:3,t:'turns',h:two?'If Sam looks at a card in a room, you don’t see it':'The others take their turns too',p:two?'You each keep your own notes.':'When somebody else is shown a card, you don’t get to see which one.',on:others(200),btn:'Solve it'},
+{c:4,t:'stay',h:'Already in a room? You can stay, and suggest again',p:'You don’t have to roll. Older boxes have limits on this.',on:[[0,V.set({pass:null})],[0,V.turn(0)],[0,V.look(8.5,16.5,1.9)]]},
+{c:4,t:'own',h:'You can name your own cards',p:'You have the Theater, so nobody can show it. You’ll find out about the other two.',on:[[600,V.sug(0,S3)],[1300,V.bring(TH,0,'Theater')]]},
+{c:4,t:'proof',h:two?'Sam has none of them. So where are Thorne and the Oar?':'Nobody can show you a card. What does that prove?',p:'Remember, you have the Theater.',on:[...M.none(100,250),[1300,V.set({opts:proofs(),bad:[]})]],...PICK.proof,tl:[[0,V.set({opts:null})],[0,known],HOLD(500)]},
+{c:4,t:'proof',h:two?'Right. They’re in the envelope, or facedown on the board':'Right. Thorne and the Oar are both in the envelope',p:two?'If Sam had one, Sam would have to show it.':'If somebody had one, they’d have to show it.'},
+{c:4,t:'narrow',h:two?'Later, you’ve seen all 4 facedown cards. Two rooms are left':'You keep naming those two in new rooms. Two rooms are left',p:two?'None was Thorne or the Oar, so both are in the envelope.':'The only card anyone could show you was the room.',on:[[0,jump],...(two?[[300,V.cross(LA)]]:[]),...seq(500,220,crossed.map(i=>V.cross(i)))]},
+{c:4,t:'passage',h:'Some rooms have a secret passage',p:'Take it instead of rolling. You go straight to the opposite corner, the Greenhouse.',on:[[0,V.set({sheet:false})],[600,V.set({ring:'pass'})],[2000,V.room(FI,'Greenhouse')],[3200,V.set({ring:''})]]},
+{c:4,t:'last',h:'You name Thorne and the Oar again. Sam shows the Greenhouse',p:'So you cross it off.',on:[[0,V.set({ring:''})],[0,V.look(2.5,3,1.9)],[500,V.sug(0,S4)],[1100,V.bring(TH,0,'Greenhouse')],[2400,V.set({show:{i:GR,me:1}})],[4300,V.set({show:null,sheet:true})],[4900,V.cross(GR)]]},
+{c:4,t:'decide',h:'So which room is in the envelope?',p:'Tap it on your sheet.',on:[[0,V.set({show:null,sheet:true})]],...PICK.decide,tl:[[0,V.circle(LN_)],HOLD(1500)]},
+{c:5,t:'accuse',h:'To win, make an accusation. You only get one all game',p:'Do it on your turn, from inside any room. Right after a suggestion is fine.',on:[[0,V.set({sheet:false})],[0,V.end],[0,V.look()]]},
+{c:5,t:'say',h:'You can name any room, not just the one you’re in',p:'A suggestion is only a question. This is your final answer.',on:[[300,V.sug(0,SOL,'accuse')]]},
+{c:5,t:'check',h:'Look in the envelope, without showing anyone',on:[[0,V.set({env:'open',sugTop:1,dimmed:1})]],...PICK.check,tl:[[0,V.set({open:1})],[800,V.set({open:2})],HOLD(2100)]},
+{c:5,t:'check',h:'All three match, so you win. Show everyone',on:[[0,V.set({big:'You win!',sug:null})]]},
+{c:5,t:'wrong',h:'One card wrong? Put them all back, and don’t say what they are',p:'You take no more turns, but you still have to show cards.',on:[[0,V.set({big:null,pill:'What if you’d been wrong?'})],[300,V.sug(0,[TH,SH,LN_],'accuse')],[900,V.set({mis:1})],[3600,V.set({mis:-1,open:3})]]},
+{c:5,t:'nobody',h:'The game goes on until somebody gets it right',p:'If nobody does, the murderer gets away.',on:[[0,V.set({mis:-1,pill:'',open:0,sug:null,sugTop:0,env:'board',dimmed:0})]],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken: at(line, phrase) is when that phrase starts, in ms.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for a tap, then the move (tl) runs under the reply (r). */
+const at=(k,p,add=0)=>{const s=SAY(S.n)[k],i=s.indexOf(p);if(i<0)throw Error(`"${p}" is not in ${k}`);
+ const b=s.slice(0,i),m=re=>(b.match(re)||[]).length;return Math.max(0,b.length*PACE.ch+m(/,/g)*PACE.comma+m(/[.?]/g)*PACE.stop)+add};
+const PACE={ch:50,comma:320,stop:300}; // measured from the recorded clips
+const AUDIO=()=>{const H=S.hands,two=S.n===2,or=(play,auto)=>H?play:auto;return[
+{c:0,t:'goal',s:'goal',a:[...setup.map(f=>[0,f]),[at('goal','six characters'),V.set({ring:'who'})],[at('goal','nine rooms'),V.set({ring:'where'})],[at('goal','six weapons'),V.set({ring:'what'})],[at('goal','To win'),V.set({ring:''})]]},
+{c:0,t:'answer',s:'answer',a:[[0,V.set({env:'big',in:1,dimmed:1})],[at('answer','hidden'),V.set({in:2})],[at('answer','If you see'),V.set({demo:HA})]]},
+{c:0,t:'names',s:'names',a:[[0,V.set({demo:-1,env:'',in:0,dimmed:0})]]},
+{c:1,t:'tokens',s:'tokens',a:[[0,V.clear],...M.toks(300,320)]},
+{c:1,t:'weapons',s:'weapons',a:M.weps(200,330)},
+{c:1,t:'deck',s:'deck',a:[[0,V.set({clue:1})],[at('deck','leave'),V.set({clue:2})]]},
+{c:1,t:'envelope',s:'envelope',a:[[0,V.set({cards:1,env:'big'})],[at('envelope','slide'),V.set({cards:2})],[at('envelope','Then put'),V.set({cards:3})],[at('envelope','Then put'),V.set({env:'board'})]]},
+{c:1,t:'deal',s:'deal',a:[[0,V.set({seats:true})],...(two?[...seq(at('deal','put four'),420,[1,2,3,4].map(V.deal)),...seq(at('deal','Then deal'),170,Array.from({length:14},(_,k)=>V.deal(k+5)))]:M.deal(at('deal','deal them'),190))]},
+{c:1,t:'mark',s:'mark',a:M.mark(at('mark','Look at'),at('mark','cross them'))},
+{c:1,t:'ready',s:'ready',wait:'Our table is ready'},
+{c:2,t:'first',s:'first',a:[[0,V.set({sheet:false,up:false})],[300,V.set({dice:[6]})],[at('first','Here'),V.set({turn:0})]]},
+{c:2,t:'roll',s:'roll',a:[[0,V.set({dice:null})],[0,V.look(6.5,3.5,1.9)],[at('roll','roll both'),V.set({dice:[5,3]})]]},
+{c:2,t:'limits',s:'limits',a:[[at('limits','move diag'),V.set({no:1})],[at('limits','use the same'),V.set({no:2})],[at('limits','go through'),V.set({no:3})]]},
+...or([{c:2,t:'enter',s:'askEnter',a:[[0,V.set({no:0})],[at('askEnter','the Gallery is'),V.set({lit:WALK.me})]],...PICK.enter,r:'yesEnter',tl:[...M.enter(0),[2300,V.set({dice:null})]]}],
+[{c:2,t:'enter',s:'enter',a:[[0,V.set({no:0})],[at('enter','You don’t'),V.set({lit:WALK.me})],...M.enter(at('enter','so you go')),[at('enter','If you'),V.set({dice:null})]]}]),
+...(two?[{c:2,t:'peek',s:'peek',a:[[at('peek','Look at'),V.set({peek:UM})],[at('peek','cross that'),V.cross(UM)],[at('peek','Then put'),V.set({peek:-1})]]}]:[]),
+...or([{c:2,t:'suggest',s:'askSuggest',a:[[at('askSuggest','Tap'),V.set({opts:SUGS,bad:[]})]],...PICK.suggest,r:'yesSuggest',tl:[[0,V.sug(0,S1)]]}],
+[{c:2,t:'suggest',s:'suggest',a:[[at('suggest','You say'),V.sug(0,S1)]]}]),
+{c:2,t:'bring',s:'bring',a:[[at('bring','that character'),V.bring(MO,2,'Gallery')]]},
+{c:2,t:'ask',s:'ask',a:two?[]:[[at('ask','Sam has none'),V.rev(1)]]},
+{c:2,t:'show',s:'show',a:M.show(two?at('show','shows'):at('show','has the'))},
+...or([{c:2,t:'cross',s:'askCross',a:[...M.take(0),[at('askCross','Just'),V.set({sheet:true})]],...PICK.cross,r:'yesCross',tl:[[0,V.cross(HA)],[2200,V.set({sheet:false})]]}],
+[{c:2,t:'cross',s:'cross',a:[...M.take(0),[at('cross','Don’t'),V.set({sheet:true})],[at('cross','cross it'),V.cross(HA)],[at('cross','your turn is over',900),V.set({sheet:false})]]}]),
+{c:3,t:'glass',s:'glass',a:[[0,V.turn(1)],[0,V.look()],[at('glass','One die'),V.set({dice:[4,'g']})],[at('glass','Sam draws'),V.set({draw:1})],[at('glass','puts it'),V.set({draw:0})]]},
+{c:3,t:'moved',s:'moved',a:[...M.glassIn(0),[at('moved','suggests',300),V.sug(1,S2)],[at('moved','so your'),V.bring(FI,4,'Theater')]]},
+...or([{c:3,t:'reveal',s:'askReveal',a:[...M.no(0),[at('askReveal','If you'),V.set({up:true})]],...PICK.reveal,r:'yesReveal',tl:M.reveal(S.shown,0,2300)}],
+[{c:3,t:'reveal',s:'reveal',a:[...M.no(0),[at('reveal','You have two'),V.set({up:true})],...M.reveal(FI,at('reveal','so you choose'),at('reveal','then you take'))]}]),
+{c:3,t:'turns',s:'turns',a:others(0,1.15)},
+{c:4,t:'stay',s:'stay',a:[[0,V.set({pass:null})],[0,V.turn(0)],[0,V.look(8.5,16.5,1.9)]]},
+{c:4,t:'own',s:'own',a:[[at('own','You suggest'),V.sug(0,S3)],[at('own','in the Theater, with'),V.bring(TH,0,'Theater')]]},
+...or([{c:4,t:'proof',s:'askProof',a:[...M.none(0,350),[at('askProof','So w'),V.set({opts:proofs(),bad:[]})]],...PICK.proof,r:'yesProof',tl:[[0,V.set({opts:null})],[0,known]]}],
+[{c:4,t:'proof',s:'proof',a:[...M.none(0,350),[at('proof',two?'So each':'So both'),V.set({bad:[]})],[at('proof',two?'So each':'So both'),known]]}]),
+{c:4,t:'narrow',s:'narrow',a:[[0,jump],...(two?[[300,V.cross(LA)]]:[]),...seq(two?500:at('narrow','In each'),two?350:600,crossed.map(i=>V.cross(i)))]},
+{c:4,t:'passage',s:'passage',a:[[0,V.set({sheet:false})],[at('passage','It has'),V.set({ring:'pass'})],[at('passage','So you go'),V.room(FI,'Greenhouse')],[at('passage','to the Greenhouse',700),V.set({ring:''})]]},
+{c:4,t:'last',s:'last',a:[[0,V.look(2.5,3,1.9)],[0,V.sug(0,S4)],[at('last','in the Greenhouse'),V.bring(TH,0,'Greenhouse')],[at('last','Sam shows'),V.set({show:{i:GR,me:1}})],[at('last','so you cross'),V.set({show:null,sheet:true})],[at('last','so you cross',700),V.cross(GR)]]},
+...or([{c:4,t:'decide',s:'askDecide',...PICK.decide,r:'yesDecide',tl:[[0,V.circle(LN_)]]}],
+[{c:4,t:'decide',s:'decide',a:[[at('decide','the Laundry'),V.circle(LN_)]]}]),
+{c:5,t:'accuse',s:'accuse',a:[[0,V.set({sheet:false})],[0,V.end],[0,V.look()]]},
+{c:5,t:'say',s:'say',a:[[at('say','You say'),V.sug(0,SOL,'accuse')]]},
+...or([{c:5,t:'check',s:'askCheck',a:[[0,V.set({env:'open',sugTop:1,dimmed:1})]],...PICK.check,r:'yesCheck',tl:[[0,V.set({open:1})],[500,V.set({open:2})],[at('yesCheck','and you win'),V.set({big:'You win!',sug:null})]]}],
+[{c:5,t:'check',s:'check',a:[[0,V.set({env:'open',sugTop:1,dimmed:1})],[at('check','without'),V.set({open:1})],[at('check','All three',-500),V.set({open:2})],[at('check','and you win'),V.set({big:'You win!',sug:null})]]}]),
+{c:5,t:'wrong',s:'wrong',a:[[0,V.set({big:null,pill:'What if you’d been wrong?'})],[at('wrong','you’d said'),V.sug(0,[TH,SH,LN_],'accuse')],[at('wrong','Then you’d'),V.set({mis:1})],[at('wrong','Put the'),V.set({mis:-1,open:3})]]},
+{c:5,t:'nobody',s:'nobody',a:[[0,V.set({mis:-1,pill:'',open:0,sug:null,sugTop:0,env:'board',dimmed:0})]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+const cap=t=>{const e=$("#cap");e.textContent=t;e.classList.toggle("long",t.length>130)}; // long lines get smaller captions
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[]);all(b.out||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;stage.classList.remove('pick');stage.classList.add('live');$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(b.todo)later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  cap(SAY(S.n)[b.s]);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.todo){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (hot) lights up every option, so it doesn't give the answer away
+function offer(b){hot=b.hot?b.hot():[b.tap];stage.classList.toggle('pick',!b.hot);layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];stage.classList.remove('pick');if(b.r)cap(SAY(S.n)[b.r]);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){const b=F[S.i];if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0;if(S.mode==='text'&&b.out&&!jump){all(b.out);layout()}
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function tapped(id){
+ if(S.view!=='learn'||!hot.includes(id))return;let b=F[S.i];const aud=S.mode==='audio';
+ if(b.ok&&!b.ok.includes(id)){ // a wrong pick: say why, then a clearer hint the second time
+  const again=misses++>0,w=SAY(S.n)[again?b.hint:b.also(id)],e=aud?$('#cap'):$('#panel p');
+  if(aud)halt();b.miss?.(id);if(again)b.help?.();layout();e.className='wrong';
+  if(!aud){e.textContent=w.replace(/,? and try again\.$/,'.').replace(/ Try (again|another)\.$/,'');return}
+  cap(w);return speak(w,()=>{})}
+ if(b.save){S[b.save]=+id.slice(2);F=flow();b=F[S.i]}
+ if(aud){$('#cap').className='';return moved(b)}
+ hot=[];stage.classList.remove('pick');$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){
+ const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['All 6 character tokens on their starting spaces. Each player picks one','6 weapons in 6 different rooms','Clue cards shuffled, facedown by the board (older boxes don’t have them)','1 character, 1 weapon and 1 room card in the envelope, without looking. Envelope in the middle of the board',S.n===2?'4 cards facedown in 4 different rooms, and 7 cards each':`The rest of the cards dealt out: ${['6 each','5, 5, 4 and 4','4, 4, 4, 3 and 3','3 each'][S.n-3]}`,'A sheet and a pen each. Cross off your own cards in secret'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];stage.classList.remove('pick');$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Clue</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Also called Cluedo. Unofficial guide, with a made-up mansion</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4,5,6].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',DECKS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Piece guide">${ic(DECKS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Piece guide">${ic(DECKS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.todo?`<div class="todo">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const mini=h=>`<div class="mini">${h}</div>`,card=i=>`<div class="card up">${cards[i].innerHTML}</div>`,table=r=>`<table>${r.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Piece guide'}</h2><button class="pill2" data-close>Close</button></div>${done===true?'<p>Get your sheets and pens, and roll to see who starts. Keep this open if you need to look something up.</p>':''}
+ <h2>A turn</h2>${table([['1. Move','Roll both dice and move up to that many squares. Or take a secret passage, or stay in the room you’re in'],['2. Suggest','If you’re in a room, name a character, a weapon, and that room. Bring the token and the weapon in'],['3. See a card','Starting on your left, the first player who has one of the three shows you one in secret'],['4. Cross it off','It can’t be in the envelope. If you’re sure of all three, you can make your accusation now']])}
+ <h2>Suggestion or accusation?</h2>${table([['Suggestion','A question. Make one on every turn you’re in a room. You must name the room you’re in'],['Accusation','Your final answer. One per game, on your turn, from inside any room. You can name any room, and no tokens move']])}
+ <h2>Pieces</h2><p>The names and pictures here are made up. Your box has its own.</p>
+ <div class="pieces">${[
+ [mini(card(4)),'Character cards','6 of them, one for each token.'],
+ [mini(card(6)),'Weapon cards','6 of them, one for each weapon.'],
+ [mini(card(15)),'Room cards','9 of them, one for each room on the board.'],
+ [mini(`<div class="card clue">${clues[0].innerHTML}</div>`),'Clue cards','29 of them. Draw one when you roll a magnifying glass, read it out, do it, and put it under the deck. Put any card you show back in your hand.'],
+ [mini(`<div class="env">${ENV}</div>`),'Envelope','Holds the answer: one character, one weapon, and one room.'],
+ [mini(`<div class="two">${pawn(0)}${pawn(3)}</div>`),'Character tokens','All 6 are always on the board. Unused ones can still be named and moved.'],
+ [mini(`<div class="two sq">${wepArt(0)}${wepArt(5)}</div>`),'Weapon tokens','They mark which weapon was named. Where they are is never a clue.'],
+ [mini(`<div class="die">${die(4)}</div><div class="die">${die('g')}</div>`),'Dice','A magnifying glass counts as 1 square. If you roll two, still draw only one Clue card.']
+ ].map(([m,t,d])=>`<div class="piece">${m}<h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+ <h2>Questions that come up</h2><dl>${[
+ ['Does everybody show a card?','No. Only the first player who can. After one card has been shown, stop.'],
+ ['I have two of the cards. Do I show both?','No, just one, and you choose which.'],
+ ['Can I pretend I don’t have a card?','No. If you have one, you must show it. If you notice a mistake later, tell the player who asked.'],
+ ['Can I make a suggestion in a corridor?','No. You have to be in a room, and you can only name that room.'],
+ ['Does the doorway count as a square?','The 2023 rulebook doesn’t say. The classic one says no: count the corridor squares, then step in.'],
+ ['Can two tokens share a space?','In a room, yes, any number. In a corridor, no.'],
+ ['Can I name myself, or a card I’m holding?','Yes. It can hide what you know, and it helps you find out about the other cards.'],
+ ['Does my token go back after somebody moves it?','No. You start your next turn from the new room.'],
+ ['Can I stay in the same room turn after turn?','In the 2023 rules, yes, if you make a suggestion. In older ones, only if somebody moved you there, or not at all.'],
+ ['What if every door is blocked?','You can’t pass a token in a doorway, so stay and make a suggestion, or take a secret passage if there is one.'],
+ ['Can the murderer be one of the players?','Yes, even your own character. You don’t win or lose anything for it. If you’re holding that card, it isn’t you.'],
+ ['Can I suggest and accuse on the same turn?','Yes, the accusation comes after the suggestion.'],
+ ['I was wrong. Am I out?','You take no more turns, but stay at the table and keep showing cards. Don’t say what was in the envelope.'],
+ ['When do I look at a facedown card with two players?','When you enter a room that has one. Look at it before you make your suggestion, and leave it there.'],
+ ['Can we play in teams?','Yes. Each team shares one hand and one sheet. With two teams, use the two-player setup.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl>
+ <h2>Is your box older?</h2><p>This guide follows the 2023 edition. Turns work the same way in older ones, except for these.</p>${table([
+ ['No Clue cards','Boxes up to about 2002 have none, so skip them. The 2011 one has red Bonus cards instead, which are optional.'],
+ ['Who starts','In classic boxes, the red character always goes first.'],
+ ['Moving','Classic rules make you leave the room each turn, by dice or secret passage.'],
+ ['Accusing','In the 2011 rules, you have to reach the middle of the board first.'],
+ ['Leftover cards','In the 2011 rules, everyone gets the same number, and the rest go faceup by the board.'],
+ ['Two players','Classic boxes need at least 3. In 2011, the 4 facedown cards go beside the board, and you look at one when the other player can’t show you a card.']])}</div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const tap=e.target.closest('[data-tap]');if(tap)return tapped(tap.dataset.tap);
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('[role=button][data-tap]');if(t&&/^(Enter| )$/.test(e.key)){e.preventDefault();tapped(t.dataset.tap)}});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>

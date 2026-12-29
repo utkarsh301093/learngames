@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn King of Tokyo</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the dice game King of Tokyo. Cartoon monsters roll dice, smash each other and take over the city as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. For 2 to 6 players, with a rules guide and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#2a1f52;--ink:#150f2b;--paper:#fff;--soft:#4b4467;--go:#d81e5b;--goh:#ad1246;--sun:#b8f03a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:Bangers,"Arial Black","Avenir Next",system-ui,sans-serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{color:#fff;width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#ffffff26}.ico svg{width:25px}
+.seg{color:var(--ink);display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#ffffff40;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--sun);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:var(--sun)}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:226px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-27px 0 auto;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='30'%3E%3Cpath d='M-3 33V18H14V8H34V20H48V12H56V3H62V12H72V22H92V6H112V16H128V24H142V10H150V2H154V10H166V20H182V13H204V22H223V33Z' fill='white' stroke='%23150f2b' stroke-width='3'/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(19px,5.2vw,30px);line-height:1.14;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}.go.stay{background:var(--sun);color:var(--ink)}.go.stay:hover{background:#9fd820}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* pieces */
+.pc{position:absolute;left:0;top:0;transition:transform .55s cubic-bezier(.3,.85,.3,1),opacity .35s;transform-origin:0 0}
+.now .pc,.now .pb{transition:none}.now .in{animation:none!important;transition:none}
+.pc svg{display:block;width:100%;height:100%;overflow:visible}
+.mon{width:120px;height:120px}.die{width:60px;height:60px}.cube{width:16px;height:16px}.card{width:150px;height:210px}
+.in{position:absolute;inset:0}
+.r0{animation:ra .55s cubic-bezier(.2,.7,.3,1)}.r1{animation:rb .55s cubic-bezier(.2,.7,.3,1)}
+@keyframes ra{from{transform:translateY(-46px) rotate(-560deg) scale(.7)}}@keyframes rb{from{transform:translateY(-46px) rotate(560deg) scale(.7)}}
+.hurt .in{animation:hurt .5s}@keyframes hurt{20%,60%{transform:translateX(-9px) rotate(-6deg)}40%,80%{transform:translateX(9px) rotate(6deg)}}
+.die.kept .in{box-shadow:0 0 0 5px var(--sun);border-radius:13px}
+.card .in{transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}.card.up .in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:13px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:4px solid var(--ink)}
+.bk{transform:rotateY(180deg);background:var(--go)}
+.fr{background:#fff;color:var(--ink);display:flex;flex-direction:column;text-align:center}
+.fr .t{font:400 20px/1 Bangers,"Arial Black",sans-serif;letter-spacing:.5px;padding:9px 4px 7px 40px;min-height:46px;display:grid;place-items:center;border-bottom:4px solid var(--ink)}
+.fr .c{position:absolute;left:4px;top:4px;width:36px;height:36px;border-radius:50%;background:#b8f03a;border:3px solid var(--ink);font:400 22px/30px Bangers,sans-serif}
+.fr .a{height:68px;display:grid;place-items:center;border-bottom:4px solid var(--ink)}.fr .a svg{width:62px;height:62px}
+.fr .k{font-weight:700;font-size:14px;background:var(--ink);color:#fff;line-height:22px}
+.fr .e{flex:1;display:grid;place-items:center;font-size:14.5px;line-height:1.15;font-weight:600;padding:2px 6px}
+.hot{cursor:pointer}.hot::after{content:"";position:absolute;inset:-7px;border:6px solid var(--sun);border-radius:18px;animation:ring 1.1s infinite alternate}
+.quiet .hot::after{display:none}.quiet .hot:hover{filter:brightness(1.15)}
+@keyframes ring{to{opacity:.3;inset:-11px}}
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}.pick #veil{opacity:.62}
+.pb{position:absolute;left:0;top:0;background:#40316f;border:3px solid var(--ink);border-radius:14px;color:#fff;font-weight:700;transition:border-color .3s,opacity .4s;z-index:5}
+.pb.on{border-color:var(--sun)}.pb.gone{opacity:.45}
+.pb .nm{position:absolute;font-size:14px;line-height:16px;white-space:nowrap}
+.pb .st{position:absolute;display:flex;gap:3px;align-items:center;font-size:14px;line-height:17px}.pb .st svg{width:13px;height:13px;flex:none}
+.pb.me .nm{font-size:17px}.pb.me .st{font-size:21px;gap:5px}.pb.me .st svg{width:22px;height:22px}
+#tokyo{position:absolute;display:flex;border:4px solid var(--ink);border-radius:18px;overflow:hidden;transition:opacity .35s;z-index:1}
+#tokyo div{flex:1;position:relative;background:#ff8a4c}#tokyo .bay{background:#36b5e0;border-left:4px solid var(--ink)}
+#tokyo svg{position:absolute;inset:0;width:100%;height:100%}#tokyo b{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#fff;text-align:center;font:400 17px/22px Bangers,sans-serif;letter-spacing:.6px}
+.sun{position:absolute;left:0;bottom:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+@keyframes pop{from{transform:translate(-50%,0) scale(0)}}
+.tag{color:#fff;position:absolute;transform:translate(-50%,0);font-size:14px;line-height:1.2;font-weight:700;white-space:nowrap;z-index:700;pointer-events:none;text-align:center}
+.tag.loc{font-size:12px;line-height:1;color:var(--sun)}.tag.s{font-size:13px!important;padding:0 4px!important}
+.tag.b{background:var(--sun);color:var(--ink);border:3px solid var(--ink);font-size:16px;border-radius:14px;padding:1px 9px;z-index:850;animation:pop .35s}
+.tag.bad{background:#ff3d6e;color:#fff}.tag.big{font:400 36px/1.1 Bangers,sans-serif;letter-spacing:1px;padding:5px 22px;border-radius:22px;z-index:900}
+.now .tag{animation:none}
+#list{color:#fff;position:absolute;inset:0;z-index:970;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:700;display:grid;place-items:center}
+/* home */
+.home #stage{overflow:visible}.home #top{position:relative;z-index:3}.home #app{overflow:hidden}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(30px,9vw,54px);line-height:1.05}
+.count{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-weight:600}
+.count span{flex-basis:100%}.count button{width:40px;border-radius:14px;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--sun);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:24px;line-height:1.1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--ink)}td:first-child{font-weight:700;vertical-align:top}
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.long#cap{font-size:clamp(16px,4.2vw,20px);line-height:1.25}
+.xl#cap{font-size:clamp(14.5px,3.95vw,19px);line-height:1.22}
+.wrong#cap{color:#b32011!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#14213dc0}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:26px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px}
+.mini{width:74px;text-align:center;font-size:14px;justify-self:center}.mini svg{width:52px;height:52px;display:block;margin:auto}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:226px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:206px;gap:4px;padding-top:7px;padding-bottom:max(8px,env(safe-area-inset-bottom))}.xl#cap{font-size:14px;line-height:1.2}.ctl .play{width:58px;height:58px}.home h1{font-size:28px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.pc,.in{transition-duration:.01s;animation:none!important}.hot::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Rules guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=(n,NAME=p=>['You','Sam','Mia','Leo','Ana','Ben'][p])=>({
+ goal:'In King of Tokyo, you’re giant monsters fighting over the city. There are two ways to win. Be the first to twenty Victory Points. Or be the last monster left standing.',
+ setup:'Everyone takes a monster and its board. Set your Life Points to ten, and your Victory Points to zero. '+(n>4?'With five or six players, use both parts of the Tokyo board, Tokyo City and Tokyo Bay.':'Put the Tokyo board in the middle. With two to four players, only use Tokyo City, not Tokyo Bay.'),
+ market:'Shuffle the Power cards, and turn three face up. Then put the energy cubes in a pile, with the six black dice. Leave the green dice and the tokens in the box, until a card needs them.',
+ ready:'Set up your own game now, if you have it. Tap the button when you’re ready to go on.',
+ first:'To see who starts, everyone rolls all six dice, once. Whoever has the most claws goes first. Here, that’s you. After that, play goes clockwise.',
+ faces:'These are the six faces. Numbers can score points. A claw is a smash, which hurts other monsters. A heart heals you. And a lightning bolt gives you energy, to buy cards.',
+ roll:'On your turn, roll all six dice. You get up to three rolls.',
+ keep:'After each roll, set aside any dice you like, and roll the rest again. Numbers only score if you have three of the same. So keep the pair of threes, and roll the other four.',
+ again:'Another three, and an energy. Keep those too, and roll the last two. You can also roll dice again that you’d set aside. Or stop early, if you’re happy.',
+ score:'Now use all your dice. Three threes score three points, and each extra three adds one more. So that’s four points. The other faces don’t need three of a kind. Each one counts. So two bolts give you two energy cubes.',
+ enter:'Next, nobody’s in Tokyo, so you have to go in, whatever you rolled. You get one point for entering.',
+ two:'With only two players, the rulebook suggests an option. Take one energy for entering Tokyo, instead of the point. And one energy for starting your turn there, instead of two points. In this example, we’ll use points.',
+ smash:'Now it’s Sam’s turn. Sam’s outside Tokyo, so every smash hits whoever’s in Tokyo. You lose two Life Points. When you’ve been hit by a smash, you can yield, which means you leave Tokyo. But for now, you stay.',
+ bay:'Tokyo City is taken, but Tokyo Bay is empty. So Sam has to go in, and gets a point. The Bay works just like the City, and the two monsters in Tokyo don’t hit each other. Once only four monsters are left, the Bay closes.',
+ start:'When it’s your turn again, you’re still in Tokyo. Starting your turn there gives you two points.',
+ inside:'You roll two smashes. From inside Tokyo, they hit every monster outside. So everyone '+(n===2?'else, which is only Sam,':'outside')+' loses two Life Points. But your heart does nothing. Hearts can’t heal you in Tokyo.',
+ yield:'Then '+(n===2?'Sam':NAME(n-1))+' rolls four smashes. You’re down to four Life Points. '+(n>4?'Sam’s in the Bay, so Sam is hit too. ':'')+'You still take the damage, but now you can leave. So you yield, and '+(n===2?'Sam':NAME(n-1))+' has to take your place.',
+ heal:'It’s your turn again, and you’re outside Tokyo. So now, your hearts do heal you. You roll three, and gain three Life Points. You can’t go above ten.',
+ read:'After rolling, you can buy Power cards. The cost in energy is at the top. A Discard card works once, right away. A Keep card stays in front of you, and keeps working. These three are only examples. Yours will be different.',
+ buy:'You have five energy, so you can afford Big Roar. Pay four energy, and gain its two points. Then discard it, and turn up a new card. You can buy as many cards as you can pay for.',
+ sweep:'If you don’t like the cards, pay two energy to clear all three, and turn up three new ones. Sam does that. You can buy the new cards right away. Then your turn ends.',
+ twenty:'Later on, you have sixteen points. You start your turn in Tokyo, and that makes eighteen. Then you roll four ones, and two twos. Three ones score one point, and the extra one adds another. A pair of twos scores nothing. That’s twenty. If you’re still alive when your turn ends, you win.',
+ last:'Here’s the other way to win. A monster with no Life Points left is out, and loses its cards and energy. Only Sam is left, with two Life Points. You smash twice from inside Tokyo, and Sam is out. You’re the last one standing, so you win.',
+ // Play along
+ askRoll:'On your turn, roll all six dice. You get up to three rolls. Tap the dice, to roll them.',
+ yesRoll:'After each roll, you can set aside any dice you like, and roll the rest again.',
+ askKeep:'Numbers only score if you have three of the same. You want points. So which dice give you the best chance? Tap one that you’d keep.',
+ yesKeep:'Yes, the pair of threes. You only need one more. So set them aside, and roll the other four.',
+ noOne:'There’s only one of those, so you’d need two more. Look for a better start.',
+ noClaw:'Nobody’s in Tokyo yet, so a smash wouldn’t hit anyone.',
+ noHeart:'You already have all ten Life Points, so a heart won’t help.',
+ noBolt:'Energy buys cards, but it doesn’t score points.',
+ hintKeep:'Two of the dice show the same number.',
+ askEnter:'Next, look at Tokyo. If it’s empty, you have to go in, whatever you rolled. Tap your monster, to enter Tokyo.',
+ yesEnter:'You get one point for entering.',
+ askYield:'Then '+(n===2?'Sam':NAME(n-1))+' rolls four smashes. You’re down to four Life Points. '+(n>4?'Sam’s in the Bay, so Sam is hit too. ':'')+'You can yield and leave Tokyo, or stay, and get two points if you’re still there on your next turn. What will you do?',
+ yesYield:'You’re safer outside. '+(n===2?'Sam':NAME(n-1))+' has to take your place, and gets one point for entering.',
+ yesStay:'You keep your place in Tokyo. But another roll like that would knock you out.',
+ healStay:'You start your turn in Tokyo again, so you get two points. You roll three hearts, but they do nothing here. Outside Tokyo, each one would heal one Life Point, up to ten.',
+ askBuy:'You have five energy. Which card can you afford? Tap it.',
+ yesBuy:'Pay four energy, and gain its two points. Then discard it, and turn up a new card. You can buy as many cards as you can pay for.',
+ noBuy:'That one costs more than your five energy.',
+ hintBuy:'The cost is in the green circle, at the top of each card.',
+ askTwenty:'Later on, you have sixteen points. You start your turn in Tokyo, and that makes eighteen. Then you roll these. Which dice score points? Tap one of them.',
+ yesTwenty:'Three ones score one point, and the extra one adds another. That’s twenty. If you’re still alive when your turn ends, you win.',
+ noTwenty:'Two of the same number score nothing. You need at least three.',
+ hintTwenty:'Look for three or more of the same number.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Dice','Tokyo','Cards','Winning'];
+const NAMES=['You','Sam','Mia','Leo','Ana','Ben'];
+
+/* ================= the pieces (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const K='#150f2b',LIME='#b8f03a';
+const svg=(b,d,x='')=>`<svg viewBox="0 0 ${b} ${b}" aria-hidden="true" ${x}>${d}</svg>`;
+const eye=(x,y,r,a=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+a}" cy="${y+1}" r="${r*.42}" fill="${K}"/>`;
+const teeth=(x,y,n,w)=>`<path d="M${x} ${y}${Array.from({length:n},()=>`l${w/2} 9l${w/2} -9`).join('')}Z" fill="#fff" stroke-width="3"/>`;
+const mons=[ // six made-up monsters, each with its own outline
+ `<path d="M34 46 18 12q24 4 30 24M86 46l16-34q-24 4-30 24" fill="#ffd23c"/><path d="M16 112q-6-80 44-80t44 80q-11-9-22 0-11-9-22 0-11-9-22 0-11-9-22 0Z" fill="#ff7a2f"/><path d="M14 74Q0 70 4 88q10 4 14 0M106 74q14-4 10 14-10 4-14 0" fill="#ff7a2f"/>${eye(60,58,17,2)}<path d="M36 82q24 12 48 0-4 20-24 20T36 82Z" fill="${K}"/>${teeth(43,85.5,3,11)}`,
+ `<path d="M46 66 66 12h14l20 54Z" fill="#ff5a36"/><path d="M57 38h32l6 14H52Z" fill="#fff"/><path d="M12 108q-6-14 8-18 2-30 26-30l48 4q22 6 20 44Z" fill="#a46bf5"/><path d="M22 66 14 38M38 62V34" fill="none" stroke-width="6"/>${eye(14,34,10,1)}${eye(38,30,10,1)}<path d="M18 86q14 9 26-2" fill="none"/>`,
+ `<path d="M36 78H20q-10 0-10-12V50q8-8 15 0v14h12M84 68h12V46q8-8 15 0v22q0 14-12 14H84" fill="#20c4a0"/><path d="M34 112V40q0-28 26-28t26 28v72Z" fill="#20c4a0"/><path d="M60 12V2M42 20l-7-8M78 20l7-8M34 98l-9 4M86 96l9 4" fill="none"/>${eye(48,46,10,2)}${eye(72,46,10,-2)}<path d="M44 70h32v14H44Z" fill="${K}"/>${teeth(45,71,3,10)}`,
+ `<path d="M26 60Q2 56 6 26l14 12 8-20q18 18 8 40M94 60q24-4 20-34l-14 12-8-20Q74 36 84 58" fill="#f0385a"/><path d="M26 92 8 104M36 100 24 114M94 92l18 12M84 100l12 14M48 56V40M72 56V40" fill="none" stroke-width="7"/><ellipse cx="60" cy="80" rx="42" ry="28" fill="#f0385a"/>${eye(48,36,10,1)}${eye(72,36,10,-1)}<path d="M42 82q18 14 36 0" fill="none"/>`,
+ `<path d="M30 104v12h16v-12M74 104v12h16v-12M22 60 6 76v14M98 60l16 16v14" fill="#8a94a8"/><rect x="22" y="20" width="76" height="86" rx="10" fill="#ffd23c"/><path d="M60 20V6" fill="none"/><circle cx="60" cy="6" r="5" fill="#f0385a"/><circle cx="60" cy="72" r="24" fill="#8fdcff"/><path d="M42 74q9-8 18 0t18 0" fill="none"/>${eye(44,34,8,2)}${eye(76,34,8,-2)}`,
+ `<path d="M34 64q-12 22 0 50M50 68q8 20-2 46M72 68q-8 22 4 46M88 64q12 24 0 50" fill="none" stroke-width="9"/><path d="M34 64q-12 22 0 50M50 68q8 20-2 46M72 68q-8 22 4 46M88 64q12 24 0 50" fill="none" stroke="#ff9ad5" stroke-width="3"/><path d="M10 70q0-58 50-58t50 58q-12 8-25 0-12 8-25 0-12 8-25 0-13 8-25 0Z" fill="#ff6cbf"/>${eye(42,46,11,2)}${eye(78,46,11,-2)}<circle cx="60" cy="24" r="5" fill="#fff"/>`
+].map(d=>svg(120,`<g stroke="${K}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">${d}</g>`));
+const HEART='M30 50Q8 34 10 21 13 9 23 11q5 1 7 7 2-6 7-7 10-2 13 10 2 13-20 29Z',BOLT='M34 7 14 34h13l-4 19 23-29H32Z',STAR='M30 6l7 16 17 2-13 12 4 17-15-9-15 9 4-17L6 24l17-2Z';
+const CLAW='M14 46Q12 26 22 10q0 20-2 36ZM27 50q-2-24 6-42 2 24 0 42ZM40 47q0-20 9-34 0 20-4 34Z';
+const FACE={1:'',2:'',3:'',C:`<path d="${CLAW}" fill="#ff9a3c"/>`,H:`<path d="${HEART}" fill="#ff5c86"/>`,E:`<path d="${BOLT}" fill="${LIME}"/>`};
+const die=f=>svg(60,`<rect x="2" y="2" width="56" height="56" rx="12" fill="#1c1535" stroke="#0a0618" stroke-width="4"/><rect x="6" y="5" width="48" height="8" rx="4" fill="#fff" opacity=".13"/>${FACE[f]||`<text x="30" y="46" text-anchor="middle" font-size="45" font-family="Bangers,Arial Black,sans-serif" fill="#fff4d6">${f}</text>`}`);
+const stat={pts:svg(60,`<path d="${STAR}" fill="#ffd23c" stroke="${K}" stroke-width="4"/>`),hp:svg(60,`<path d="${HEART}" fill="#ff3d6e" stroke="${K}" stroke-width="4"/>`),en:svg(60,`<path d="M8 20 30 8l22 12v24L30 54 8 44Z" fill="${LIME}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M8 20l22 11 22-11M30 31v22" fill="none" stroke="${K}" stroke-width="4"/>`)};
+// Example Power cards, made up for this lesson: name, cost, type, effect, picture, colour
+const o=`stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const CARD={
+ roar:['Big Roar',4,'Discard','Gain 2 Victory Points.',`<path d="M6 30q0-20 20-20v40Q6 50 6 30Z" fill="#ff7a2f" ${o}/><path d="M34 20q8 10 0 20M43 13q14 17 0 34M52 7q18 23 0 46" fill="none" ${o}/>`,'#ffd23c'],
+ bubble:['Bubble Shield',6,'Keep','When you’re smashed, lose 1 less.',`<circle cx="30" cy="30" r="24" fill="#8fdcff" ${o}/><path d="M16 26q3-10 12-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,'#a46bf5'],
+ sauce:['Hot Sauce',7,'Keep','Add 1 smash to every roll.',`<path d="M23 5h14v13q8 5 8 14v23H15V32q0-9 8-14Z" fill="#f0385a" ${o}/><path d="M15 34h30v13H15Z" fill="#fff" ${o}/>`,'#ff9a5c'],
+ boots:['Moon Boots',5,'Keep','Gain 1 more point when you enter Tokyo.',`<path d="M18 6h18v26q16 2 16 14v8H18Z" fill="#dfe6f2" ${o}/><path d="M18 18h18M18 45h34" ${o}/>`,'#36b5e0'],
+ noodle:['Noodle Stop',3,'Discard','Gain 2 Life Points.',`<path d="M38 28 54 6M44 28 58 12" ${o}/><path d="M5 28h50q0 26-25 26T5 28Z" fill="#f0385a" ${o}/><path d="M12 28q4-14 9 0 4-14 9 0 4-14 9 0" fill="#ffd23c" ${o}/>`,'#ffb0d6'],
+ magnet:['Magnet Paws',4,'Keep','Gain 1 more energy when you roll any.',`<path d="M8 8h14v24q0 8 8 8t8-8V8h14v24q0 22-22 22T8 32Z" fill="#f0385a" ${o}/><path d="M8 8h14v10H8ZM38 8h14v10H38Z" fill="#fff" ${o}/>`,LIME],
+ jam:['Traffic Jam',5,'Discard','All other monsters lose 1 Life Point.',`<path d="M6 30h8l6-14h20l6 14h8v16H6Z" fill="#ffd23c" ${o}/><circle cx="17" cy="46" r="7" fill="#fff" ${o}/><circle cx="43" cy="46" r="7" fill="#fff" ${o}/>`,'#ff8a4c']};
+const cardFace=k=>{const [t,c,ty,e,a,h]=CARD[k];return `<div class="c">${c}</div><div class="t">${t}</div><div class="a" style="background:${h}">${svg(60,a)}</div><div class="k">${ty}</div><div class="e">${e}</div>`};
+const blocks=(seed,n,w,H,f)=>{let x=0,d='';for(let i=0;i<n;i++){const h=H*(.35+((i*seed)%7)/11),q=w/n;d+=`<path d="M${x} ${H}V${H-h}h${q*.92}V${H}Z"/>`+(f?Array.from({length:Math.floor(h/18)-1},(_,j)=>`<path d="M${x+q*.2} ${H-h+9+j*17}h${q*.18}v8h-${q*.18}ZM${x+q*.55} ${H-h+9+j*17}h${q*.18}v8h-${q*.18}Z" fill="${f}"/>`).join(''):'');x+=q}return d};
+
+/* ================= the example game =================
+   Fixed dice. C smash, H heart, E energy. The code below applies the real rules to them, and check.mjs checks the result for 2 to 6 players. */
+const R1=['','CC12EE','123EEH','111EH3','223E1E','331HE2'],R2=['','112EEH','222HE1','HH1EE3','312EEH'],HIT='CCCC1E';
+const last=()=>S.n-1; // the player who hits you hard: always the one on your right, so you go next
+/* end of game */
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+const city=`<svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="196" cy="34" r="19" fill="#ffd23c"/><g fill="#c43e55">${blocks(5,11,240,105)}</g><g fill="#7a2458" transform="translate(0 44)">${blocks(3,9,240,86,'#ffd23c')}</g></svg>`;
+const bay=`<svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 66q15-9 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0V130H0Z" fill="#1c86bd"/><path d="M0 92q15-9 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0V130H0Z" fill="#125f96"/><path d="M20 62l10-26h34l8 26ZM40 36V20h12v16" fill="#f0385a" stroke="${K}" stroke-width="3"/></svg>`;
+stage.innerHTML=`<svg class="sun" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#3a2b6b"><path d="M60 400 0 0h90ZM330 400 400 0H290Z"/></g><g fill="#1f1640" transform="translate(0 210)">${blocks(4,13,400,190)}</g></svg><div id="tokyo"><div>${city}<b>Tokyo City</b></div><div class="bay">${bay}<b>Tokyo Bay</b></div></div><div id="cards"></div><div id="tags"></div><div id="veil"></div><div id="list" hidden></div>`;
+const mk=(cls,html,x={})=>{const el=document.createElement('div');el.className='pc '+cls;el.innerHTML=`<div class="in">${html}</div>`;$('#cards').append(el);const c={el,cls,...x};el.onclick=()=>tapped(c);el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();tapped(c)}};return c};
+const boards=NAMES.map(()=>{const el=document.createElement('div');el.className='pb';$('#cards').append(el);return el});
+const cubes=Array.from({length:44},(_,i)=>mk('cube',stat.en,{i}));
+const deckBack=`<div class="bk">${svg(60,`<path d="${CLAW}" fill="${LIME}" stroke="${K}" stroke-width="3"/>`)}</div>`;
+const cards=[...Object.keys(CARD),'','',''].map((k,i)=>mk('card',deckBack+(k?`<div class="fr">${cardFace(k)}</div>`:''),{k,i}));
+const dice=Array.from({length:6},(_,i)=>mk('die','',{i,f:'',seen:-1}));
+const monsters=mons.map((m,i)=>mk('mon',m,{p:i}));
+let G,hot=[];
+const esc=()=>way()==='auto'?'yield':S.esc||'yield'; // yield or stay: the learner's free choice
+const fresh=()=>{G={play:false,P:NAMES.map(()=>({pts:0,hp:10,en:0,out:false,at:''})),dice:[...'123CHE'].map(f=>({f,k:false,r:0})),show:false,turn:-1,view:'tokyo',deck:cards.slice(3),slots:[],set:cards.slice(0,3),disc:[],hand:null,pop:[],lit:null,big:'',names:false,hurt:[]}};
+const inT=p=>!!G.P[p].at,alive=()=>G.P.slice(0,S.n).filter(p=>!p.out).length,who=at=>G.P.findIndex(p=>p.at===at);
+const count=f=>G.dice.filter(d=>d.f===f).length;
+const clear=()=>{G.pop=[];G.hurt=[];G.big='';G.names=false};
+const gain=(p,k,v)=>{const P=G.P[p];if(k==='hp')v=Math.min(v,10-P.hp);if(!v)return;P[k]+=v;const old=G.pop.find(x=>x.p===p&&x.k===k&&v>0);if(old)old.v+=v;else G.pop.push({p,k,v})};
+// the rules
+const Rules={
+ start(p){clear();G.turn=p;G.lit=null;G.dice.forEach(d=>d.k=false);if(inT(p))gain(p,'pts',2)},
+ numbers(p){for(const f of ['1','2','3']){const c=count(f);if(c>2)gain(p,'pts',+f+c-3)}},
+ energy(p){if(count('E'))gain(p,'en',count('E'))},
+ hearts(p){if(!inT(p)&&count('H'))gain(p,'hp',count('H'))},
+ smash(p){const h=count('C'),me=inT(p);if(!h)return;for(let q=0;q<S.n;q++){const Q=G.P[q];if(q===p||Q.out||inT(q)===me)continue;const v=Math.min(h,Q.hp);Q.hp-=v;G.hurt.push(q);G.pop.push({p:q,k:'hp',v:-v});if(!Q.hp){Q.out=true;Q.at='';Q.en=0}}},
+ enter(p){if(inT(p))return;if(who('city')<0)G.P[p].at='city';else if(alive()>4&&who('bay')<0)G.P[p].at='bay';else return;gain(p,'pts',1)}
+};
+const V={ // verbs
+ table(){G.play=true;clear()},
+ tokyo(){G.view='tokyo';clear()},
+ cards(){G.view='cards';G.show=false;G.lit=null;clear()},
+ deal:i=>()=>{G.slots[i]=G.set[i]},
+ dice(){G.show=true},
+ roll:(f,p)=>()=>{G.show=true;G.lit=null;clear();if(p!==undefined)G.turn=p;[...f].forEach((x,i)=>{if(x!=='.')G.dice[i]={f:x,k:false,r:G.dice[i].r+1}})},
+ keep:(...a)=>()=>{a.forEach(i=>G.dice[i].k=true)},
+ lit:s=>()=>{G.lit=s},
+ loose(){G.dice.forEach(d=>d.k=false)},
+ names(){G.names=true;G.show=true},
+ start:p=>()=>Rules.start(p),
+ do:(p,...k)=>()=>k.forEach(x=>Rules[x](p)),
+ leave(){clear();G.P[0].at=''},
+ quiet:clear,
+ pay:(p,v)=>()=>{clear();gain(p,'en',-v)},
+ take:i=>()=>{G.hand=G.slots[i];G.slots[i]=null},
+ use(){gain(0,'pts',2);G.disc.push(G.hand);G.hand=null},
+ fill:i=>()=>{G.slots[i]=G.deck.shift()},
+ sweep(){G.disc.push(...G.slots);G.slots=[null,null,null]},
+ big:t=>()=>{G.big=t},
+ snap:a=>()=>{clear();G.view='tokyo';G.show=false;G.turn=-1;G.lit=null;a.forEach((x,p)=>{const [pts,hp,en,at='']=x;Object.assign(G.P[p],{pts,hp,en,at,out:!hp})})}
+};
+const late=(tl,t)=>tl.map(([a,f])=>[a+t,f]);
+// another player's whole turn, shown quickly
+const turn=(p,d,t)=>[[t,()=>{Rules.start(p);V.roll(d,p)();if(inT(p))gain(p,'pts',0)}],[t+650,V.do(p,'numbers','energy','hearts','smash','enter')]];
+const others=(R,a,b,t)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>turn(a+i,R[a+i],t+i*1150)).flat();
+const you=()=>esc()==='yield';
+const SNAP1=[[16,5,2,'city'],[11,6,1],[8,4,3],[13,7,0],[6,3,2],[9,5,1]],SNAP2=[[12,3,2,'city'],[17,2,3],[9,0,0],[5,0,0],[11,0,0],[8,0,0]];
+const snap1=()=>S.n>4?SNAP1.map((x,p)=>p===1?[...x,'bay']:x):SNAP1;
+// Every move of the example game. Text and Audio both use these, so their tables always match.
+const M=()=>{const L=last(),n=S.n,r2=n-2;return{
+ goal:[[0,V.table],[600,V.snap(NAMES.map((_,p)=>[p?[0,14,9,12,7,10][p]:17,p?6:5,0,p?'':'city']))],[1500,()=>{gain(0,'pts',3);G.big='20 points'}],[4200,V.snap(NAMES.map((_,p)=>[p?[0,14,9,12,7,10][p]:12,p?0:3,0,p?'':'city']))],[4300,V.big('Last one standing')]],
+ setup:[[0,V.snap(NAMES.map(()=>[0,10,0]))],[100,V.table]],
+ market:[[0,V.cards],[900,V.deal(0)],[1250,V.deal(1)],[1600,V.deal(2)],[3600,V.tokyo],[3700,V.dice]],
+ first:[[0,V.tokyo],...Array.from({length:n-1},(_,i)=>[500+i*650,V.roll(['12CEH3','C1H2E3','1CE33H','2EHC13','H13E2C'][i],i+1)]),[500+(n-1)*650,V.roll('CCC1E2',0)],[1200+(n-1)*650,V.lit('C')]],
+ faces:[[0,V.quiet],[0,V.lit(null)],[100,()=>{[...'123CHE'].forEach((f,i)=>G.dice[i].f=f);G.names=true}]],
+ roll:[[0,V.start(0)],[0,V.roll('331CEH',0)]],
+ keep:[[0,V.keep(0,1)],[900,V.roll('..3EC1')]],
+ again:[[0,V.keep(2,3)],[1200,V.roll('....3E')]],
+ score:[[0,V.loose],[100,V.lit('3')],[700,V.do(0,'numbers')],[3000,V.lit('E')],[3500,V.do(0,'energy')]],
+ enter:[[0,V.quiet],[0,V.lit('none')],[50,V.do(0,'enter')]],
+ two:[[0,V.quiet]],
+ smash:[[300,V.start(1)],[400,V.roll(R1[1],1)],[1500,V.lit('C')],[1900,V.do(1,'smash')],[3400,V.do(1,'numbers','energy','hearts')]],
+ bay:[[0,V.quiet],[400,V.do(1,'enter')]],
+ start:[...others(R1,2,L,200),[500+Math.max(0,L-1)*1150,V.start(0)]],
+ inside:[[200,V.roll('CCH12E',0)],[1500,V.lit('C')],[1900,V.do(0,'smash')],[4500,V.lit('H')],[6500,V.lit(null)],[6600,V.do(0,'energy')]],
+ yield:[...others(R2,1,r2,200),[300+Math.max(0,r2)*1150,V.start(L)],[400+Math.max(0,r2)*1150,V.roll(HIT,L)],[1500+Math.max(0,r2)*1150,V.lit('C')],[1700+Math.max(0,r2)*1150,V.do(L,'smash','energy')]],
+ choose:you()?[[0,V.leave],[1000,V.do(L,'enter')]]:[[0,V.quiet]],
+ heal:[[200,V.start(0)],[1300,V.roll('HHHEE1',0)],[2300,V.lit('H')],[2600,V.do(0,'hearts')],[4600,V.lit('E')],[4800,V.do(0,'energy')]],
+ read:[[0,V.cards]],
+ buy:[[0,V.take(0)],[100,V.pay(0,4)],[1300,V.use],[2400,V.fill(0)]],
+ sweep:[[0,V.tokyo],[100,V.start(1)],[200,V.roll('1223H1',1)],[1000,V.do(1,'hearts')],[2000,V.cards],[2700,V.pay(1,2)],[3000,V.sweep],[3900,V.fill(0)],[4200,V.fill(1)],[4500,V.fill(2)]],
+ twenty:[[0,V.snap(snap1())],[1300,V.start(0)],[2500,V.roll('112211',0)]],
+ win:[[0,V.lit('1')],[300,V.do(0,'numbers')],[1700,V.big('You win!')]],
+ last:[[0,V.snap(SNAP2)],[1500,V.start(0)],[2700,V.roll('CC13EH',0)],[3700,V.lit('C')],[4000,V.do(0,'smash')],[5200,V.big('You win!')]]
+}};
+
+let live=false; // false while silently replaying
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const cx=W/2,n=S.n,ops=n-1,home=S.view==='home';
+ const put=(c,x,y,w,z,op=1,r=0)=>{const e=c.el,b={mon:120,die:60,cube:16,card:150}[c.cls],h=hot.includes(c),s=w/b,hh=c.cls==='card'?w*1.4:w;e.style.transform=`translate(${x-w/2}px,${y-hh/2}px) scale(${s}) rotate(${r}deg)`;e.style.zIndex=h?860:z;e.style.opacity=op;e.style.pointerEvents=h?'auto':'none';e.classList.toggle('hot',h);
+  if(h){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',c.cls==='mon'?'Your monster':c.cls==='card'?CARD[c.k][0]+', costs '+CARD[c.k][1]:'Die: '+({C:'smash',H:'heart',E:'energy'}[c.f]||c.f))}else['tabindex','role','aria-label'].forEach(a=>e.removeAttribute(a))};
+ const face=(c,d)=>{if(c.f!==d.f){c.f=d.f;c.el.firstChild.innerHTML=die(d.f)}if(c.seen!==d.r){c.seen=d.r;c.el.firstChild.className='in'+(live&&d.r?' r'+d.r%2:'')}};
+ const tk=$('#tokyo');
+ if(home){ // a monster over the city, with the others behind it
+  const w=Math.min(W*.6,H*.66,360),y=H-w*.42;tk.style.opacity=0;boards.forEach(b=>b.style.opacity=0);$('#tags').innerHTML='';
+  monsters.forEach((m,i)=>{const s=[0,-1,1,-1,1,0][i],k=[1,.62,.62,.46,.46,0][i];put(m,cx+s*w*(i<3?.62:1.02),i?y-w*(i<3?.12:.32):y,w*(k||.1),20-i,i<5?1:0,0);m.el.classList.remove('hurt');m.el.style.filter=''});
+  const top=y-w*.5;dice.forEach((c,i)=>{face(c,{f:'3CHE12'[i],r:0});c.el.classList.remove('kept');put(c,cx+(i-1.5)*w*.36,top-w*(.1+[0,.1,.1,0][i]),w*.17,30,i<4?1:0,[-16,10,-8,18][i])});
+  cards.forEach(c=>put(c,cx,H+200,60,0,0));cubes.forEach(c=>put(c,cx,H+90,12,0,0));return}
+ const wide=W>=700,gap=wide?10:4,cw=Math.min((W-8)/ops,wide?170:150),bh=wide?72:68,oy=bh+6,ph=cw<84?30:46,myH=62,myW=Math.min(W-16,440),my=H-myH-24;
+ const spot=[];
+ boards.forEach((e,p)=>{const on=p<n&&G.play,P=G.P[p];e.style.opacity=on?'':0;if(p>=n){e.style.opacity=0;return}
+  let x,y,w,h;if(!p){w=myW;h=myH;x=cx-w/2;y=my}else{w=cw-gap;h=bh;x=cx-cw*ops/2+(p-1)*cw+gap/2;y=4}
+  Object.assign(e.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});e.className='pb'+(p?'':' me')+(G.turn===p?' on':'')+(P.out?' gone':'');
+  const s=(k,X,Y)=>`<div class="st" style="left:${X}px;top:${Y}px">${stat[k]}${P[k]}</div>`,nm=P.out?NAMES[p]+(cw<84?' out':': out'):NAMES[p];
+  let t;if(p){const X=ph+3;t=`<div class="nm" style="left:5px;top:${h-22}px">${nm}</div>`+s('pts',X,3)+s('hp',X,20)+s('en',X,37);spot[p]={x:x+3+ph/2,y:y+5+ph/2,w:ph,ex:x+X+10,ey:y+48}}
+  else{const a=w*.32,q=(w-a)/3;t=`<div class="nm" style="left:64px;top:17px">You</div>`+['pts','hp','en'].map((k,i)=>s(k,a+i*q,14)).join('');spot[0]={x:x+34,y:y+28,w:54,ex:x+a+2*q+14,ey:y+31}}
+  if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=t}
+  e.style.zIndex=5});
+ const T=oy+6,B=my-6,two=n>4,d=Math.min((W-28)/6-7,(B-T)*.21,62),dy=B-d/2-(G.names?20:8),tH=Math.max(70,dy-d/2-22-T),side=wide?120:58,tW=Math.min(W-side*2,Math.max(tH*2.1,200),520),cv=G.view==='cards',tx=cx-tW/2;
+ Object.assign(tk.style,{left:tx+'px',top:T+'px',width:tW+'px',height:tH+'px',opacity:G.play&&!cv?1:0});tk.lastChild.style.display=two?'':'none';
+ const pw=Math.min(tH*.8-8,tW*(two?.42:.6),190),py=T+tH-26-pw/2;
+ monsters.forEach((m,p)=>{const P=G.P[p];if(p>=n)return put(m,cx,-120,40,0,0);const s=spot[p],t=P.at;
+  if(t)put(m,two?cx+(t==='bay'?1:-1)*tW/4:cx,py,pw,30,G.play&&!cv?1:0);else put(m,s.x,s.y,s.w,31,G.play?(P.out?.4:1):0);
+  m.el.style.filter=P.out?'grayscale(1)':'';m.el.classList.toggle('hurt',live&&G.hurt.includes(p));
+  if(t&&G.play)tags.push([p?'In<br>Tokyo':'In Tokyo',s.x,s.y-17,'loc'])});
+ G.dice.forEach((D,i)=>{const c=dice[i];face(c,D);c.el.classList.toggle('kept',D.k);const dim=G.lit&&D.f!==G.lit;put(c,cx+(i-2.5)*(d+7),dy-(D.k?9:0),d,40,!G.show||cv||!G.play?0:dim?.35:1)});
+ if(G.names&&!cv)tags.push(['Points',cx-1.5*(d+7),dy+d/2+4,''],['Smash',cx+.5*(d+7),dy+d/2+4,''],['Heal',cx+1.5*(d+7),dy+d/2+4,''],['Energy',cx+2.5*(d+7),dy+d/2+4,'']);
+ // energy: the pile on the left, then each player's own
+ const own=G.P.slice(0,n).flatMap((P,p)=>Array(P.en).fill(p)),poolX=tx-side/2+2,poolY=T+tH*.5;
+ cubes.forEach((c,i)=>{const p=own[i];if(p!==undefined&&G.play)put(c,spot[p].ex-(p?2:3),spot[p].ey,p?12:20,33,0);else{const j=i%12;put(c,poolX+(j%4-1.5)*(wide?17:11),poolY-(j/4|0)*(wide?14:10)+14,wide?20:15,10+i,G.play&&!cv&&i>31?1:G.play&&!cv?1:0)}});
+ if(G.play&&!cv)tags.push(['Energy',poolX,poolY+30,''],['Cards',cx+tW/2+side/2-2,poolY+30,'']);
+ // cards
+ const small=wide?52:36,room=B-T,cwid=Math.min((W-20)/3-8,(room-small*1.4-34)/1.4,wide?170:140),flat=cwid<84,kw=flat?Math.min((W-20)/3-8,(room-8)/1.4):cwid,ky=B-kw*.7-4,sy=T+small*.7+14;
+ const DX=cv?cx-W*.2:cx+tW/2+side/2-2,DY=cv?sy:poolY-6,vis=G.play&&(!cv||!flat)?1:0;
+ G.deck.forEach((c,i)=>{put(c,DX,DY-Math.min(i,5)*.8,small,50-i,vis);c.el.classList.remove('up')});
+ G.set.forEach((c,i)=>{if(!G.slots.includes(c)&&c!==G.hand&&!G.disc.includes(c)){put(c,DX,DY,small,51-i,vis);c.el.classList.remove('up')}});
+ G.slots.forEach((c,i)=>{if(!c)return;put(c,cv?cx+(i-1)*(kw+8):DX,cv?ky:DY,cv?kw:small,60+i,cv?1:0);c.el.classList.toggle('up',cv||!live)});
+ G.disc.forEach((c,i)=>{put(c,cv?cx+W*.2:DX,cv?sy:DY,small,60+i,cv&&!flat?1:0);c.el.classList.add('up')});
+ if(G.hand){put(G.hand,cx,my-kw*.45,kw*.8,90);G.hand.el.classList.add('up')}
+ if(cv&&!flat&&G.play)tags.push(['Deck',DX-small/2-24,sy-8,''],...(G.disc.length?[['Discards',cx+W*.2+small/2+34,sy-8,'']]:[]));
+ // what just changed
+ const by={};G.pop.filter(x=>x.v).forEach(x=>(by[x.p]=by[x.p]||[]).push(x));
+ for(const p in by)by[p].forEach((x,i,a)=>{const w=+p?0:86,X=+p?spot[p].x-3-ph/2+cw/2-gap/2:cx+(i-(a.length-1)/2)*w,Y=+p?oy-6+i*24:my-20;tags.push([`${x.v>0?'+':'−'}${Math.abs(x.v)} ${x.k==='pts'?(Math.abs(x.v)>1?'points':'point'):x.k==='en'?'energy':'life'}`,X,Y,'b'+(x.v<0&&x.k==='hp'?' bad':'')+(+p&&cw<100?' s':'')])});
+ if(G.big)tags.push([G.big,cx,T+tH*.08,'b big']);
+ // a label that was already there stays put; only new ones pop up
+ const was=new Set([...$('#tags').children].map(e=>e.innerHTML+e.style.top));
+ $('#tags').innerHTML=tags.map(([t,x,y,k])=>`<div class="tag ${k||''}" style="left:${x}px;top:${y}px">${t}</div>`).join('');
+ [...$('#tags').children].forEach(e=>{if(was.has(e.innerHTML+e.style.top))e.style.animation='none'});
+}
+
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+
+const PACE=[49,322]; // ms for each letter, and for each pause: how fast the recorded voice speaks
+// Why a pick is wrong. Nothing means it is right.
+const whyKeep=c=>({1:'one',C:'claw',H:'heart',E:'bolt'}[c.f]||'');
+const whyCard=c=>CARD[c.k][1]>G.P[0].en?'cost':'';
+const whyScore=c=>c.f==='1'?'':'pair';
+const Lname=()=>NAMES[last()];
+/* ================= TEXT: you play the dice ================= */
+const TEXT=()=>{const m=M(),n=S.n;return[
+{c:0,t:'goal',h:'Get 20 Victory Points first, or be the last monster standing',p:'You’re giant monsters fighting over Tokyo. Either one wins the game.',on:m.goal,btn:'Set up the game'},
+{c:1,t:'setup',h:'Take a monster. Start with 10 Life Points and 0 Victory Points',p:n>4?'With 5 or 6 players, use both Tokyo City and Tokyo Bay.':'With 2 to 4 players, use only Tokyo City, not Tokyo Bay.',on:m.setup},
+{c:1,t:'market ready',h:'Turn 3 Power cards face up. Put out the energy cubes and 6 black dice',p:'The green dice and tokens stay in the box until a card needs them.',on:m.market},
+{c:1,t:'first',h:'Everyone rolls once. The most claws goes first',p:'If it’s a tie, those players roll again. Then play goes clockwise.',on:m.first,btn:'Take a turn'},
+{c:2,t:'faces',h:'Numbers score points. The other faces smash, heal or give energy',p:'A smash hurts other monsters. Energy buys cards.',on:m.faces},
+{c:2,t:'roll',h:'On your turn, roll all 6 dice',p:'You get up to 3 rolls.',on:[[0,V.quiet]],tap:'roll',todo:'Tap the dice to roll',tl:m.roll},
+{c:2,t:'keep',h:'You want points. Which die would you keep?',p:'You need 3 of the same number to score. Set some dice aside, and roll the rest again.',tap:'keep',why:whyKeep,todo:'Tap a die to keep',also:{one:'There’s only one 1, so you’d need two more. Look for a better start.',claw:'Nobody’s in Tokyo yet, so a smash wouldn’t hit anyone.',heart:'You already have all 10 Life Points, so a heart won’t help.',bolt:'Energy buys cards, but it doesn’t score points.'},hint:'Two of the dice show the same number.',tl:m.keep},
+{c:2,t:'again',h:'Keep the new 3 and the energy. Roll the last 2 dice',p:'You can also roll dice again that you’d set aside, or stop early.',on:late(m.again,400)},
+{c:2,t:'score',h:'Three 3s score 3 points, and each extra 3 adds 1. That’s 4',p:'The other faces don’t need three. Each bolt gives you 1 energy.',on:late(m.score,300)},
+{c:3,t:'enter',h:'If Tokyo is empty, you have to go in, whatever you rolled',p:'You get 1 point for entering.',tap:'me',todo:'Tap your monster',tl:m.enter},
+...(n===2?[{c:3,t:'two',h:'With 2 players, you can choose to get energy for Tokyo instead',p:'Take 1 energy for entering, and 1 for starting your turn there. This example uses points.',on:m.two}]:[]),
+{c:3,t:'smash',h:'Sam is outside, so Sam’s smashes hit you in Tokyo',p:'You lose 2 Life Points. After a hit you can yield, which means leave Tokyo. For now, you stay.',on:m.smash},
+...(n>4?[{c:3,t:'bay',h:'Tokyo Bay is empty, so Sam has to go in, for 1 point',p:'The Bay works like the City, and the two don’t hit each other. It closes once only 4 monsters are left.',on:m.bay}]:[]),
+{c:3,t:'start',h:'Start your turn in Tokyo, and you get 2 points',p:'You’re still there when your turn comes round.',on:m.start},
+{c:3,t:'inside',h:'From inside Tokyo, your smashes hit every monster outside',p:'But your heart does nothing. Hearts can’t heal you in Tokyo.',on:m.inside},
+{c:3,t:'yield',h:`${Lname()} smashes you down to 4 Life Points. Yield, or stay?`,p:(n>4?'Sam, in the Bay, is hit too. ':'')+'Yield, and you leave Tokyo. Stay, and you get 2 points if you’re still there on your next turn.',on:m.yield,tap:'choose',tl:m.choose},
+you()?{c:3,t:'heal',h:'Outside Tokyo, each heart gives you 1 Life Point',p:`${Lname()} took your place in Tokyo, for 1 point. You gain 3 Life Points. You can’t go above 10.`,on:m.heal}
+ :{c:3,t:'heal',h:'You get 2 points for Tokyo, but your hearts do nothing there',p:'Outside Tokyo, each one would give you 1 Life Point, up to 10.',on:m.heal},
+{c:4,t:'read',h:'After rolling, you can buy Power cards with energy',p:'The cost is in the green circle. Discard cards work once. Keep cards stay with you. These are only examples.',on:m.read},
+{c:4,t:'buy',h:'You have 5 energy. Which card can you afford?',p:'Buy as many as you can pay for.',tap:'card',why:whyCard,todo:'Tap a card',also:{cost:'That one costs more than your 5 energy.'},hint:'The cost is in the green circle at the top of each card.',tl:m.buy,then:{h:'You pay 4 energy and gain 2 points. Then discard the card',p:'Turn up a new card at once. You could buy that too, if you had enough energy.'}},
+{c:4,t:'sweep',h:'Pay 2 energy to clear all 3 cards and turn up 3 new ones',p:'Sam does it here. You can buy the new cards right away. Then your turn ends.',on:m.sweep},
+{c:5,t:'twenty',h:'You’re on 18 points. Which of these dice score?',p:'It’s later in the game. You just got 2 points for starting in Tokyo.',on:m.twenty,tap:'score',why:whyScore,todo:'Tap a die that scores',also:{pair:'Two of the same number score nothing. You need at least three.'},hint:'Look for three or more of the same number.',tl:m.win,then:{h:'Three 1s score 1 point, and the extra 1 adds another. That’s 20!',p:'If you’re still alive when your turn ends, you win.'}},
+{c:5,t:'last',h:'The last monster standing also wins',p:'With no Life Points left, you’re out, and lose your cards and energy. Here, Sam was the last one left.',on:m.last,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. at() finds when a phrase is said.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const at=(k,phrase)=>{const s=SAY(S.n)[k],i=s.indexOf(phrase);if(i<0)throw new Error(`"${phrase}" is not in ${k}`);const b=s.slice(0,i);return Math.round(PACE[0]*b.length+PACE[1]*(b.match(/[,.!?]/g)||[]).length)};
+const AUDIO=()=>{const m=M(),n=S.n,or=(play,auto)=>S.hands?play:auto,from=(tl,...ts)=>tl.map(([t,f],i)=>[ts[i]??t,f]);
+ const wait=k=>Math.max(0,at(k,'rolls four')-Math.max(0,n-2)*1150-300);
+ return[
+{c:0,t:'goal',s:'goal',a:from(m.goal,0,600,at('goal','twenty'),at('goal','Or be'),at('goal','last monster'))},
+{c:1,t:'setup',s:'setup',a:m.setup},
+{c:1,t:'market',s:'market',a:from(m.market,0,at('market','turn three'),at('market','turn three')+350,at('market','turn three')+700,at('market','Then put'),at('market','with the six'))},
+{c:1,t:'ready',s:'ready',wait:'We’re ready'},
+{c:1,t:'first',s:'first',a:late(m.first.slice(1),1300).concat([m.first[0]])},
+{c:2,t:'faces',s:'faces',a:m.faces},
+or({c:2,t:'roll',s:'askRoll',a:[[0,V.quiet]],tap:'roll',todo:'Tap the dice to roll',r:'yesRoll',tl:m.roll},{c:2,t:'roll',s:'roll',a:late(m.roll,at('roll','roll all'))}),
+or({c:2,t:'keep',s:'askKeep',tap:'keep',why:whyKeep,todo:'Tap a die to keep',also:{one:'noOne',claw:'noClaw',heart:'noHeart',bolt:'noBolt'},hint:'hintKeep',r:'yesKeep',tl:from(m.keep,0,at('yesKeep','and roll'))},{c:2,t:'keep',s:'keep',a:from(m.keep,at('keep','So keep'),at('keep','and roll the other'))}),
+{c:2,t:'again',s:'again',a:from(m.again,at('again','Keep those'),at('again','and roll the last'))},
+{c:2,t:'score',s:'score',a:from(m.score,0,at('score','Three threes'),at('score','So that’s'),at('score','So two bolts'),at('score','So two bolts')+500)},
+or({c:3,t:'enter',s:'askEnter',tap:'me',todo:'Tap your monster',r:'yesEnter',tl:m.enter},{c:3,t:'enter',s:'enter',a:late(m.enter,at('enter','you have to'))}),
+...(n===2?[{c:3,t:'two',s:'two',a:m.two}]:[]),
+{c:3,t:'smash',s:'smash',a:from(m.smash,300,500,at('smash','every smash'),at('smash','You lose'),at('smash','But for now'))},
+...(n>4?[{c:3,t:'bay',s:'bay',a:from(m.bay,0,at('bay','So Sam'))}]:[]),
+{c:3,t:'start',s:'start',a:m.start},
+{c:3,t:'inside',s:'inside',a:from(m.inside,100,at('inside','From inside'),at('inside','loses two')-200,at('inside','But your heart'),at('inside','Hearts can’t')+2000,at('inside','Hearts can’t')+2100)},
+...or([
+{c:3,t:'yield',s:'askYield',a:late(m.yield,wait('askYield')),tap:'choose',r:you()?'yesYield':'yesStay',tl:m.choose},
+{c:3,t:'heal',s:you()?'heal':'healStay',a:you()?from(m.heal,200,1300,at('heal','So now'),at('heal','and gain'),at('heal','You can’t'),at('heal','You can’t')+200):from(m.heal,200,at('healStay','You roll'),at('healStay','but they'),at('healStay','but they')+100,at('healStay','up to ten'),at('healStay','up to ten')+200)}
+],[
+{c:3,t:'yield',s:'yield',a:[...late(m.yield,wait('yield')),...from(m.choose,at('yield','So you yield'),at('yield','has to take')).map(([t,f])=>[Math.max(t,wait('yield')+Math.max(0,n-2)*1150+2600),f]).map(([t,f],i)=>[t+i*900,f])]},
+{c:3,t:'heal',s:'heal',a:from(m.heal,200,1300,at('heal','So now'),at('heal','and gain'),at('heal','You can’t'),at('heal','You can’t')+200)}
+]),
+{c:4,t:'read',s:'read',a:m.read},
+or({c:4,t:'buy',s:'askBuy',tap:'card',why:whyCard,todo:'Tap a card',also:{cost:'noBuy'},hint:'hintBuy',r:'yesBuy',tl:from(m.buy,0,100,at('yesBuy','and gain'),at('yesBuy','and turn up'))},{c:4,t:'buy',s:'buy',a:from(m.buy,at('buy','Pay four')-300,at('buy','Pay four'),at('buy','and gain'),at('buy','and turn up'))}),
+{c:4,t:'sweep',s:'sweep',a:m.sweep},
+or({c:5,t:'twenty',s:'askTwenty',a:from(m.twenty,0,at('askTwenty','You start'),at('askTwenty','Then you')),tap:'score',why:whyScore,todo:'Tap a die that scores',also:{pair:'noTwenty'},hint:'hintTwenty',r:'yesTwenty',tl:from(m.win,0,at('yesTwenty','That’s twenty')-300,at('yesTwenty','you win'))},
+ {c:5,t:'twenty',s:'twenty',a:[...from(m.twenty,0,at('twenty','You start'),at('twenty','Then you')),...from(m.win,at('twenty','Three ones'),at('twenty','That’s twenty'),at('twenty','you win'))]}),
+{c:5,t:'last',s:'last',a:from(m.last,0,at('last','Only Sam'),at('last','You smash')-900,at('last','You smash'),at('last','and Sam is out')-200,at('last','so you win'))}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[])}
+ live=true;
+}
+const caption=k=>{const e=$('#cap'),t=SAY(S.n)[k];e.textContent=t;e.classList.toggle('long',t.length>140);e.classList.toggle('xl',t.length>205)}; // long lines are set smaller, to clear the controls
+const asks=b=>b.tap!==undefined;
+const calm=()=>stage.classList.remove('pick','quiet');
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];open=false;misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;calm();$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(asks(b))later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  caption(b.s);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(asks(b)){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (why) shows no hint of the answer. "choose" is two buttons in the panel
+let open=false;
+function offer(b){open=true;
+ hot=b.tap==='me'?[monsters[0]]:b.tap==='card'?G.slots.filter(Boolean):b.tap==='choose'?[]:[...dice];
+ if(hot.length)stage.classList.add(b.why?'quiet':'pick');layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];open=false;calm();if(b.r)caption(b.r);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0||open;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function wrong(text){if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();caption(text);$('#cap').classList.add('wrong');speak(SAY(S.n)[text],()=>{})}
+function tapped(c){if(S.view==='learn'&&open&&hot.includes(c))pick(c)}
+function pick(x){const b=F[S.i],no=b.why?.(x);
+ if(no)return wrong(misses++?b.hint:b.also[no]);
+ done(b)}
+function done(b){
+ if(S.mode==='audio'){$('#cap').classList.remove('wrong');return moved(b)}
+ hot=[];open=false;calm();$('.todo')?.replaceChildren();document.querySelectorAll('[data-pick]').forEach(x=>{x.disabled=true});layout();
+ if(b.then){Object.assign(b,b.then,{tap:undefined});panel();return act(b.tl)} // stays on this step, so the result can be read
+ const p=$('#panel p');if(p.className){p.className='';p.textContent=''}
+ act(b.tl,()=>next());
+}
+function choose(k){if(!open)return;if(F[S.i].tap==='choose'){S.esc=k;F=flow();header()}done(F[S.i])} // both answers are right: the next steps follow from the one picked
+const bigs=()=>[['yield','Yield'],['stay','Stay']].map(([k,t])=>`<button class="go ${k}" data-pick="${k}">${t}</button>`).join('');
+const byButton=b=>b.tap==='choose';
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Everyone takes a monster and its board: 10 Life Points, 0 Victory Points',S.n>4?'Put out the Tokyo board. Use Tokyo City and Tokyo Bay':'Put out the Tokyo board. Use only Tokyo City','Shuffle the Power cards and turn 3 face up','Put out the energy cubes and the 6 black dice'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];open=false;calm();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn King of Tokyo</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide, with its own artwork</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players"><span>How many players?</span>${[2,3,4,5,6].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<path d="M8 10h13q3 0 3 4v26q0-4-4-4H8ZM40 10H27q-3 0-3 4v26q0-4 4-4h12Z"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Rules guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Rules guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${byButton(b)?bigs(b)+'<span style="width:44px"></span>':asks(b)?`<div class="todo" role="status">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+(byButton(b)?bigs(b):`<div class="todo" role="status">${b.todo}</div>`)+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const again=done===true;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${again?'You’re ready to play':'Rules guide'}</h2><button class="pill" data-close>Close</button></div>
+ <h2>On your turn</h2><table><tbody>${[
+ ['Start','In Tokyo already? Gain 2 points.'],['Roll','Roll 6 dice, up to 3 times. Keep any you like each time.'],['Use your dice','All of them, in any order.'],['Enter Tokyo','If it’s empty, you have to go in. Gain 1 point.'],['Buy cards','As many as you can pay for. Or pay 2 energy to clear all 3 and turn up new ones.']
+ ].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>The dice</h2><table><tbody>${[['1','<b>Numbers.</b> Three of the same score that number. Each extra one adds 1 point.'],['C','<b>Smash.</b> From outside, hits every monster in Tokyo. From inside, hits every monster outside. Each one takes 1 Life Point.'],['H','<b>Heart.</b> Gain 1 Life Point, up to 10. Does nothing in Tokyo.'],['E','<b>Energy.</b> Take 1 energy cube. Keep cubes until you spend them.']].map(([k,b])=>`<tr><td><div class="mini">${die(k)}</div></td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>Points for numbers</h2><table><tbody><tr><td></td>${[3,4,5,6].map(k=>`<td><b>${k} dice</b></td>`).join('')}</tr>${[1,2,3].map(f=>`<tr><td>${f}s</td>${[0,1,2,3].map(x=>`<td>${f+x}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <h2>Power cards</h2><table><tbody><tr><td>Keep</td><td>Stays face up in front of you and keeps working.</td></tr><tr><td>Discard</td><td>Works once, as soon as you buy it. Then discard it.</td></tr></tbody></table>
+ <h2>Questions that come up</h2><dl>${[
+ ['Do I have to enter Tokyo?','Yes, if it’s empty at that point in your turn, even if you rolled no smashes.'],
+ ['Can I just walk out of Tokyo?','No. You can only yield right after another monster’s smashes take Life Points from you.'],
+ ['If I yield, do I avoid the damage?','No. You lose the Life Points first, then leave.'],
+ ['A card took my Life Points. Can I yield?','No, only after smashes from the dice.'],
+ ['Who takes my place when I yield?','The monster that hit you. It has to go in, and gains 1 point.'],
+ ['Does a pair score anything?','No. You need at least three of the same number.'],
+ ['Can I roll a die again after setting it aside?','Yes, if you still have a roll left.'],
+ ['Can I heal in Tokyo?','Not with hearts. A Power card can still heal you.'],
+ ['Can I go above 10 Life Points?','No, unless a Keep card says so.'],
+ ['When do we use Tokyo Bay?','With 5 or 6 players. If the City is taken and the Bay is empty, you have to go into the Bay.'],
+ ['Do monsters in the City and the Bay hit each other?','No. They’re both in Tokyo.'],
+ ['When does the Bay close?','As soon as only 4 monsters are left. The one in the Bay leaves, or moves to the City if that’s empty.'],
+ ['Is there a two-player version?','The rulebook suggests an option: gain 1 energy for entering Tokyo and 1 for starting your turn there, instead of points.'],
+ ['I bought a card. Can I buy the one that replaces it?','Yes, if you have enough energy.'],
+ ['What are the green dice and tokens for?','Only certain Power cards. Those cards tell you when to use them.'],
+ ['I have a poison or shrink token. How do I lose it?','Outside Tokyo, use a heart to remove one token instead of healing.'],
+ ['I reached 20 points but have no Life Points left','You’re out. You have to survive the turn to win.'],
+ ['What if every monster is out at once?','Everybody loses.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl><p class="fine">Follows IELLO’s rulebook for King of Tokyo (November 2023), without expansions. If your box says something different, follow your box. Unofficial, with original monsters, example cards and artwork.</p></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if(d.pick)choose(d.pick);
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

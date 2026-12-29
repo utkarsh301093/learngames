@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Ticket to Ride</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the board game Ticket to Ride, North America map. A hand-drawn railway map zooms in as cards fly to hands, trains roll onto routes and scoring markers move. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Seven short chapters for 2 to 5 players, with a points table, a full scoring example and rules questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#f2a07e;--ink:#2a1a1e;--paper:#fff;--soft:#5f4a4c;--go:#b5241c;--goh:#941a14;--sun:#f7d13d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Alfa Slab One",Rockwell,"Roboto Slab",system-ui,sans-serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b3fa8;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#2a1a1e18}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+.chaps::-webkit-scrollbar{display:none}
+.chaps button{font-size:14px;font-weight:600;display:grid;gap:5px;align-content:center;flex:1 0 62px}
+.chaps i{height:6px;border-radius:3px;background:#2a1a1e38;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-21px 0 auto;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2222%22%3E%3Cpath d=%22M0 14H32V22H0Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M7 6H25V19H7Z%22 fill=%22%23a8683f%22 stroke=%22%232a1a1e%22 stroke-width=%222.500%22/%3E%3Cpath d=%22M-2 4H34%22 stroke=%22%232a1a1e%22 stroke-width=%227%22/%3E%3Cpath d=%22M-2 4H34%22 stroke=%22%23d9dde3%22 stroke-width=%222.500%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(19px,5.2vw,30px);line-height:1.15;text-wrap:balance;max-width:26em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#a53310!important;font-weight:600}
+
+/* the map */
+#board{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#cam{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.now #cam,.now #cam *,.now .card{transition:none!important;animation:none!important}
+.glow{opacity:0;fill:var(--go);stroke:var(--go);stroke-width:9;stroke-linejoin:round;transition:opacity .3s}.lit .glow{opacity:1}
+.shut{opacity:0;stroke:var(--go);stroke-width:7;stroke-linecap:round}.off>g{opacity:.3}.off .shut{opacity:1}
+.ring{fill:var(--sun);stroke:var(--ink);stroke-width:3;opacity:0;transition:opacity .3s}.on .ring{opacity:1}
+#names text{fill:var(--ink);stroke:#fff;paint-order:stroke;stroke-linejoin:round}
+.pc{transition:transform .7s cubic-bezier(.3,.85,.3,1),opacity .3s}.gone{opacity:0}
+.hit{position:absolute;transform:translate(-50%,-50%);z-index:870;border-radius:9px;min-height:0}
+.hit.open:hover{background:#ffffff55}
+.hit.ring::after{content:"";position:absolute;inset:0;border:6px solid var(--go);border-radius:inherit;animation:ring .9s infinite alternate;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff;opacity:1}
+@keyframes ring{to{inset:-7px;opacity:.55}}
+
+#desk{position:absolute;inset:auto 0 0;z-index:150;background:var(--table);border-top:4px solid var(--ink);transition:opacity .3s}
+/* cards: train cards are drawn at 150x96 and tickets at 200x136, then scaled */
+.card{position:absolute;left:0;top:0;transition:transform .6s cubic-bezier(.3,.85,.3,1),opacity .2s;pointer-events:none;border:4px solid var(--ink);overflow:hidden}
+.card.gone{transition:transform .6s cubic-bezier(.3,.85,.3,1),opacity .22s .38s}
+.tc{width:150px;height:96px;border-radius:12px;background:var(--c)}.tc svg{position:absolute;inset:-4px;width:150px;height:96px}
+.tc b{position:absolute;left:3px;bottom:2px;font-size:19px;line-height:1;background:#fff;border-radius:5px;padding:2px 4px}.tc .lo{font-size:14px;padding:4px 3px}
+.tc.back::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,var(--sun) 0 17px,var(--ink) 18px 22px,#0000 23px),repeating-linear-gradient(90deg,#7c2f43 0 12px,#93405a 12px 24px)}
+.tk{width:200px;height:136px;border-radius:12px;background:#ffe9a8}
+.tk header{position:absolute;left:9px;top:5px;font-weight:700;font-size:23px;line-height:1.08;white-space:nowrap}
+.tk svg{position:absolute;left:8px;bottom:4px;width:112px;height:72px}
+.tk>b{position:absolute;right:8px;bottom:8px;width:58px;height:58px;border-radius:50%;background:var(--go);color:#fff;border:4px solid var(--ink);display:grid;place-items:center;font-size:30px}
+.tk.lp{background:#cfe6f5}.tk i{display:none;position:absolute;right:56px;bottom:36px;width:44px;height:44px;border-radius:50%;border:4px solid var(--ink);background:#fff;font:700 32px/36px Figtree,sans-serif;text-align:center}
+.yes i,.no i{display:block}.yes i::before{content:"✓";color:#1d6b3c}.no i::before{content:"✕";color:var(--go)}
+.seat{position:absolute;top:3px;z-index:290;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:2px 7px 2px 4px;font-weight:700;font-size:15px;white-space:nowrap}
+.seat svg,.me svg{width:30px;height:19px;flex:none}.turn.seat,.turn.me{background:var(--ink);color:#fff}
+.seat em{font-style:normal;background:var(--sun);color:var(--ink);border-radius:5px;padding:0 5px;font-size:14px;line-height:21px}
+.tag{position:absolute;left:50%;transform:translateX(-50%);font-weight:700;white-space:nowrap;z-index:720}
+.me{display:flex;gap:6px;align-items:center;font-size:15px;background:#fff;border-radius:14px;padding:1px 11px 1px 6px}
+.big{background:var(--ink);color:#fff;font-size:20px;padding:7px 18px;border-radius:22px;z-index:900}
+.pile{position:absolute;z-index:260;transform:translate(-50%,-50%);width:58px;height:34px;border:3px solid var(--ink);border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;background:#ffe9a8;box-shadow:3px 3px 0 var(--ink)}
+.box{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:740;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 14px;font-weight:700;text-align:center;max-width:96%}
+.kit>div{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;width:min(300px,78vw);margin-bottom:8px}.kit svg{width:100%;display:block}
+.acts{display:flex;align-items:center;gap:8px;line-height:1.15;font-size:15px;top:36%;width:min(460px,96%);justify-content:space-between}.acts svg{width:100%;max-width:120px;display:block;margin:0 auto 6px}.acts div{flex:1}.acts span{color:var(--soft)}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:3px 7px;text-align:center}td:first-child{text-align:left}
+.pts td:first-child,.pts th,.guide .p td:first-child{text-align:center}.pts i,.p i{display:inline-block;width:17px;height:11px;background:var(--go);border:2px solid var(--ink);border-radius:3px;margin-right:2px}.pts td span,.p td span{display:block;text-align:left;width:118px}
+.pts{left:auto;right:8px;transform:translateY(-50%)}.pts td,.pts th{padding:3px 5px}.hl{background:var(--sun)}
+.tally{width:min(470px,97%);padding:8px 6px}.tally table{width:100%}.tally td,.tally th{padding:6px 2px}.tally td:first-child{padding-left:6px;line-height:1.1}.tally svg{width:30px}.neg{color:var(--go)}.sum{border-top:3px solid var(--ink);font-size:20px}
+@media(max-width:500px){.seat{font-size:13px;gap:3px;padding:2px 3px}.seat svg{width:22px}.seat em{font-size:13px;padding:0 3px}.box.pts{padding:6px;font-size:14px}.box.pts i{width:11px;height:9px;border-width:1.500px;margin-right:1px}.box.pts td span{width:76px}.box.pts td,.box.pts th{padding:3px 4px}.box.tally{font-size:14px}.sum{font-size:17px}}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:10px 14px 26px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:470px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:16.500px;line-height:1.3}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+#hero{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:600}
+.home #hero{display:block}.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(28px,7.9vw,52px);line-height:1.05}
+.count{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:#ffd9c6;color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:23px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(17px,4.5vw,21px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#a53310!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#ffe3d3}
+dialog::backdrop{background:#2a1a1eb8}
+.guide{padding:18px;display:grid;gap:14px}.guide h2{font-size:23px;line-height:1.15}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:9px}.mini{width:100px;height:64px;position:relative}.mini .card{transform:scale(.667);transform-origin:0 0}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}.guide ul,.guide ol{margin:0;padding-left:1.3em}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:28px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){#cam,#cam *,.card{transition-duration:.01s!important;transition-delay:0s!important}.hit.ring::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Rules guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'In Ticket to Ride, you build train routes between the cities on this map. When the game ends, the highest score wins.',
+ points:'You score for each route you claim, for tickets you finish, and for having the longest path. But a ticket you don’t finish takes points away.',
+ trains:'To set up, put the board in the middle. Each player takes forty-five trains, and the marker of the same color. There are spares in the box, so count them. Markers start on zero, on the track around the edge.',
+ cards:'Shuffle the train cards, and deal four to each player. Put the deck by the board, and turn five cards face up beside it.',
+ three:'The rainbow card is a locomotive. If at least three of the five face-up cards are ever locomotives, discard all five, and turn up five new ones.',
+ bonus:'Put the longest path card next to the board, too.',
+ ticket:'Then there are tickets. Each one names two cities. Join them with your own trains, by any way you like, and you score its number at the end. If you don’t, you lose that many points.',
+ deal:'Shuffle the tickets, and deal four to each player. If your box has only thirty tickets, it’s an older one, so deal three. Look at yours in secret.',
+ keep:'You have to keep at least two. Long ones score more, but are harder to finish. New York to Atlanta is on the way from Montréal to Atlanta, and the same trains count for both. So we’ll keep those. The rest go under the ticket deck.',
+ ready:'Now set up your own game. Tap the button when you’re ready to go on.',
+ turn:'Choose who goes first. Turns go clockwise. On your turn, do just one of three things. Draw train cards, claim one route, or draw more tickets.',
+ need:'Look at the route from Montréal to New York. It’s blue, and it has three spaces. So you need three blue cards, or locomotives, which are wild. You have one blue.',
+ draw:'When you draw train cards, you take two. You can take a face-up card. Before you take another, turn up a new one from the deck to replace it.',
+ second:'Or you can take the top card of the deck, without seeing it first. That’s two cards, so your turn is over.',
+ round:'Now the other players take their turns.',
+ loco:'Locomotives can be any color. But if you take one that’s face up, that’s the only card you get this turn.',
+ blind:'So you can’t take a face-up locomotive as your second card. If you get one from the deck, that’s fine. It’s still wild, and you still get two cards. And you can hold as many cards as you like.',
+ round2:'Play goes around the table, and it’s your turn again.',
+ claim:'Now you can claim a route. Pay one card for every space, in the route’s color. Locomotives can replace any cards you don’t have. So two blues and a locomotive will do.',
+ place:'Put one of your trains on each space, and discard the cards you paid. The color of your trains never matters. Only the cards have to match.',
+ score:'Score a route as soon as you claim it. This table is on the board, and longer routes are worth much more. Three spaces score four points, so move your marker forward four.',
+ one:'You can only claim one route in a turn, and you have to claim all of it at once.',
+ round3:'The others play, and you draw two more cards. Then it’s your turn again.',
+ gray:'You can pay for gray routes with any color you like. But the cards all have to be one color, plus any locomotives. This one has two spaces, so two yellows will do.',
+ gap:'A new route doesn’t have to touch your other ones. You can fill the gap later, if nobody else gets there first.',
+ double:n>3?'Two routes side by side are a double route. You can never claim both sides yourself. But another player can take the other one, as Leo does here.':'Two routes side by side are a double route. With two or three players, only one side can be used. Once somebody claims it, the other side is closed to everyone.',
+ more:'The third thing you can do is draw tickets. Take three, and keep at least one. Atlanta to Washington is already on your way, so keep that. The others go under the ticket deck.',
+ stuck:'Once you’ve kept a ticket, you can’t give it back. And keep them all secret until the end. Late in the game, a new ticket is a risk.',
+ trigger:'Let’s jump to near the end. You claim this long route, and that leaves you with two trains. When anyone finishes a turn with two trains or fewer, the last round starts.',
+ last:'Everyone gets one more turn, including the player who started it. Then the game is over.',
+ routes:'Now work out the final scores. Your routes are already counted. You have eighty-four points on the board.',
+ tickets:'Everyone turns over their tickets. You finished all three of yours. Nine, six, and four make nineteen more points.',
+ lose:'Sam joined Denver to Pittsburgh, and adds eleven. But Sam never joined Sault Sainte Marie to Nashville, so that ticket takes away eight.',
+ longest:'The longest path of joined trains scores ten more. You can’t count a train twice, so side branches don’t add to it. If players tie, they all get ten.',
+ win:'The highest total wins. Here, that’s you. If it’s a tie, whoever finished the most tickets wins. After that, it’s whoever has the longest path.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askKeep:'You have to keep at least two. Long ones score more, but are harder to finish. New York to Atlanta is on the way from Montréal to Atlanta, and the same trains count for both. Tap those two to keep them.',
+ yesKeep:'The tickets you don’t want go under the ticket deck.',
+ noKeep:'You’re allowed to keep that one, but it goes a different way. Tap the two that end in Atlanta.',
+ askDraw:'When you draw train cards, you take two. You can take a face-up card. You want blue, so tap the blue one.',
+ yesDraw:'Before you take another, turn up a new one from the deck to replace it.',
+ askSecond:'For your second card, you could take another face-up one. Or take the top card of the deck, without seeing it first. Tap the deck.',
+ yesSecond:'It’s a yellow. That’s two cards, so your turn is over.',
+ askLoco:'You need one more blue. A locomotive can be any color. Tap the locomotive.',
+ yesLoco:'But when you take a face-up locomotive, that’s the only card you get this turn.',
+ askClaim:'Now you can claim a route. Pay one card for every space, in the route’s color. Locomotives can replace any cards you don’t have. This route has three blue spaces. Which cards will you pay?',
+ noClaim:'That won’t work here. This route takes blue cards, or locomotives.',
+ noClaimHint:'Tap both blue cards, and the locomotive.',
+ askGray:'You can pay for gray routes with any color you like. But the cards all have to be one color, plus any locomotives. This one has two spaces. Which two cards will you pay?',
+ noSingle:'You only have one of that color, and you need two that match.',
+ noMix:'Both cards have to be the same color.',
+ noGrayHint:'Tap two yellows, or two reds.',
+ yesGray:'Two of the same color. That works.',
+ askMore:'The third thing you can do is draw tickets. Take three, and keep at least one. Which of these is already on your way?',
+ yesMore:'Yes. Atlanta to Washington is part of the way you’re building already. The others go under the ticket deck.',
+ noFar:'You’re allowed to, but that’s right across the map. If you don’t finish it, you lose twenty points.',
+ noNear:'You’re allowed to, but you have no trains anywhere near there.',
+ noMoreHint:'Look at your last route. One end of it is Washington.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Draw','Claim','Tickets','The end','Scoring'];
+const NAMES=['You','Sam','Mia','Leo','Zoe'],INK='#2a1a1e';
+const COL=['#d8322a','#2f74d0','#3f9a48','#f2c230','#3b3a42']; // red, blue, green, yellow, black trains
+
+/* ================= artwork (original) ================= */
+const L=`stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+// color: name, card and route color, mark that goes with it, wagon type
+const KIND={p:['Purple','#e58ac4','<path d="M0-9 8 0 0 9-8 0Z"/>',0],b:['Blue','#4aa3df','<path d="M0-10 3-3 10-3 4 2 6 9 0 5-6 9-4 2-10-3-3-3Z"/>',1],w:['White','#ffffff','<path d="M0 9Q-12 0-8-6-4-10 0-4 4-10 8-6 12 0 0 9Z"/>',1],y:['Yellow','#f7d13d','<path d="M-7-7H7V7H-7Z"/>',0],o:['Orange','#f08c2e','<path d="M0-9 9 7H-9Z"/>',2],k:['Black','#5a5862','<path d="M-8-5-5-8 0-3 5-8 8-5 3 0 8 5 5 8 0 3-5 8-8 5-3 0Z"/>',3],r:['Red','#e2574c','<circle r="8"/>',3],g:['Green','#77b843','<path d="M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z"/>',2],x:['Gray','#c3bcb4','',0],l:['Locomotive','#fff','<path d="M0-10 3-3 10-3 4 2 6 9 0 5-6 9-4 2-10-3-3-3Z"/>',9]};
+const wheels=xs=>xs.map(x=>`<circle cx="${x}" cy="70" r="8" fill="#fff" ${L}/>`).join('');
+const WAGON=[ // each fills the right of a 150 x 96 card
+ `<path d="M62 30H140V64H62Z" fill="#fff8" ${L}/><path d="M58 30H144M90 32V62M112 32V62M90 32 112 62" ${L} fill="none"/>`,
+ `<path d="M60 34Q60 24 72 24H130Q142 24 142 34V64H60Z" fill="#fff8" ${L}/><path d="M69 36H82V48H69ZM94 36H107V48H94ZM119 36H132V48H119Z" fill="${INK}"/>`,
+ `<path d="M70 32H132Q144 32 144 48T132 64H70Q58 64 58 48T70 32Z" fill="#fff8" ${L}/><path d="M92 32V22H110V32M82 34V62M120 34V62" ${L} fill="none"/>`,
+ `<path d="M58 34H144L134 64H68Z" fill="#fff8" ${L}/><path d="M66 33Q74 20 86 27 98 14 112 26 128 20 136 33" fill="${INK}" ${L}/>`];
+const engine=`<path d="M58 62V28H86V38H126V62Z" fill="#d8322a" ${L}/><path d="M54 28H90M112 38V22H122V38M96 38Q96 28 104 28T108 38" ${L} fill="#f7d13d"/><path d="M66 36H78V47H66Z" fill="#fff" ${L}/><path d="M126 62H142L132 50" fill="#f7d13d" ${L}/>`;
+const cardArt=t=>`<svg viewBox="0 0 150 96" aria-hidden="true">${t==='l'?['#e2574c','#f08c2e','#f7d13d','#77b843','#4aa3df','#e58ac4'].map((c,i)=>`<path d="M${i*30-22} 0H${i*30+9}L${i*30-13} 96H${i*30-44}Z" fill="${c}"/>`).join(''):''}<path d="M50 78H150" stroke="${INK}" stroke-width="4"/>${t==='l'?engine:WAGON[KIND[t][3]]}${wheels(t==='l'?[68,90,112,132]:[74,92,112,130])}<circle cx="27" cy="29" r="19" fill="#fff" ${L}/><g transform="translate(27 29) scale(1.25)" fill="${INK}">${KIND[t][2]}</g></svg><b${t==='l'?' class="lo"':''}>${KIND[t][0]}</b>`;
+const wagon=(p,s=1)=>`<g transform="scale(${s})"><rect x="-17" y="-9" width="34" height="18" rx="4" fill="${COL[p]}" stroke="${INK}" stroke-width="3"/><path d="M-11-4H11" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/></g>`;
+const chip=p=>`<svg viewBox="-22 -14 44 28" aria-hidden="true"><rect x="-19" y="-11" width="38" height="22" rx="5" fill="${COL[p]}" stroke="${INK}" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="17" fill="${p===3?INK:'#fff'}">${NAMES[p][0]}</text></svg>`;
+
+/* board data */
+// city: [x, y, label side]
+const CITY={Vancouver:[81,77,'l'],Calgary:[213,57,'t'],Winnipeg:[458,64,'t'],'Sault Ste. Marie':[705,125,'t'],Montréal:[904,48,'t'],Boston:[984,114,'l'],Toronto:[820,145,'r'],'New York':[924,194,'r'],Seattle:[72,133,'l'],Portland:[41,181,'b'],Helena:[323,193,'l'],Duluth:[575,189,'l'],Chicago:[696,257,'b'],Pittsburgh:[840,245,'r'],Washington:[936,290,'b'],'Salt Lake City':[241,329,'l'],Omaha:[532,288,'r'],Denver:[376,357,'r'],'Kansas City':[557,342,'l'],'St. Louis':[653,348,'r'],Nashville:[751,387,'b'],Raleigh:[875,361,'r'],'San Francisco':[40,393,'r'],'Las Vegas':[191,449,'l'],'Los Angeles':[117,509,'b'],Phoenix:[250,508,'r'],'Santa Fe':[382,459,'b'],'Oklahoma City':[540,440,'l'],'Little Rock':[632,446,'r'],Atlanta:[803,422,'r'],Charleston:[909,425,'r'],'El Paso':[361,553,'b'],Dallas:[562,533,'l'],Houston:[605,574,'b'],'New Orleans':[707,570,'b'],Miami:[936,594,'b']};
+// from, to, spaces, color(s), bend. Two colors are a double route. x is gray
+const ROUTES=`Vancouver,Seattle,1,xx,0;Vancouver,Calgary,3,x,-4;Seattle,Calgary,4,x,26;Seattle,Portland,1,xx,0;Seattle,Helena,6,y,38;Portland,Salt Lake City,6,b,-34;Portland,San Francisco,5,gp,22;San Francisco,Salt Lake City,5,ow,0;San Francisco,Los Angeles,3,yp,16;Los Angeles,Las Vegas,2,x,-16;Los Angeles,Phoenix,3,x,-10;Los Angeles,El Paso,6,k,30;Las Vegas,Salt Lake City,3,o,22;Calgary,Helena,4,x,-14;Calgary,Winnipeg,6,w,-32;Helena,Salt Lake City,3,p,0;Helena,Denver,4,g,0;Helena,Winnipeg,4,b,-14;Helena,Duluth,6,o,0;Helena,Omaha,5,r,0;Salt Lake City,Denver,3,ry,-6;Phoenix,Denver,5,w,-50;Phoenix,Santa Fe,3,x,-10;Phoenix,El Paso,3,x,22;Santa Fe,Denver,2,x,-8;Santa Fe,El Paso,2,x,0;Santa Fe,Oklahoma City,3,b,6;El Paso,Oklahoma City,5,y,16;El Paso,Dallas,4,r,14;El Paso,Houston,6,g,34;Denver,Omaha,4,p,-30;Denver,Kansas City,4,ko,12;Denver,Oklahoma City,4,r,16;Winnipeg,Sault Ste. Marie,6,x,-22;Winnipeg,Duluth,4,k,0;Duluth,Sault Ste. Marie,3,x,-10;Duluth,Toronto,6,p,0;Duluth,Chicago,3,r,0;Duluth,Omaha,2,xx,0;Omaha,Chicago,4,b,0;Omaha,Kansas City,1,xx,0;Kansas City,St. Louis,2,bp,0;Kansas City,Oklahoma City,2,xx,0;Oklahoma City,Little Rock,2,x,0;Oklahoma City,Dallas,2,xx,0;Dallas,Little Rock,2,x,8;Dallas,Houston,1,xx,0;Houston,New Orleans,2,x,0;Little Rock,St. Louis,2,x,0;Little Rock,Nashville,3,w,12;Little Rock,New Orleans,3,g,8;New Orleans,Atlanta,4,yo,-20;New Orleans,Miami,6,r,-56;St. Louis,Chicago,2,gw,0;St. Louis,Pittsburgh,5,g,0;St. Louis,Nashville,2,x,6;Chicago,Toronto,4,w,-34;Chicago,Pittsburgh,3,ok,-10;Nashville,Pittsburgh,4,y,-24;Nashville,Raleigh,3,k,-30;Nashville,Atlanta,1,x,0;Atlanta,Raleigh,2,xx,0;Atlanta,Charleston,2,x,8;Atlanta,Miami,5,b,0;Charleston,Raleigh,2,x,16;Charleston,Miami,4,p,8;Raleigh,Pittsburgh,2,x,0;Raleigh,Washington,2,xx,0;Pittsburgh,Washington,2,x,0;Pittsburgh,Toronto,2,x,0;Pittsburgh,New York,2,wg,0;Toronto,Sault Ste. Marie,2,x,0;Toronto,Montréal,3,x,-24;Sault Ste. Marie,Montréal,5,k,-24;Montréal,Boston,2,xx,0;Montréal,New York,3,b,8;Boston,New York,2,yr,0;New York,Washington,2,ok,0`.split(';').flatMap(s=>{const [a,b,n,c,bend]=s.split(','),id=`${a}-${b}`;return [...c].map((k,i)=>({id:i?id+'*':id,a,b,n:+n,c:k,bend:+bend,twin:c[1]&&(i?id:id+'*'),side:c[1]?(i?1:-1):0}))});
+const PTS=[0,1,2,4,7,10,15];
+// near the end of the example game: who holds what, then each player's last claims. * is the second side of a double route
+const FINAL=[
+ ['Montréal-New York','New York-Washington','Raleigh-Washington','Atlanta-Raleigh','Atlanta-Miami','New Orleans-Miami','Houston-New Orleans','El Paso-Houston','Los Angeles-El Paso','San Francisco-Los Angeles','Seattle-Portland'],
+ ['Winnipeg-Sault Ste. Marie','Toronto-Sault Ste. Marie','Pittsburgh-Toronto','Chicago-Pittsburgh','Omaha-Chicago','Denver-Omaha','Helena-Denver','Helena-Winnipeg','Calgary-Winnipeg','Vancouver-Calgary'],
+ ['Montréal-Boston','Boston-New York','Pittsburgh-New York','Nashville-Pittsburgh','Little Rock-Nashville','Dallas-Little Rock','El Paso-Dallas','Phoenix-El Paso','Phoenix-Denver','Santa Fe-Denver','Kansas City-Oklahoma City','Kansas City-St. Louis','St. Louis-Nashville'],
+ ['Raleigh-Washington*','Nashville-Raleigh','Nashville-Atlanta','New Orleans-Atlanta','Little Rock-New Orleans','Oklahoma City-Little Rock','Denver-Oklahoma City','Salt Lake City-Denver','Portland-Salt Lake City','Las Vegas-Salt Lake City'],
+ ['Duluth-Chicago','Helena-Duluth','Seattle-Helena','Duluth-Toronto','Toronto-Montréal','Montréal-Boston*','Boston-New York*','St. Louis-Chicago','Omaha-Kansas City','Denver-Kansas City']];
+const LASTCLAIM=[['Portland-San Francisco','Los Angeles-Las Vegas'],['Helena-Salt Lake City'],['Oklahoma City-Dallas'],['Charleston-Raleigh'],['Duluth-Omaha']];
+const TIX=[[['Montréal','Atlanta',9],['New York','Atlanta',6],['Atlanta','Washington',4]],[['Denver','Pittsburgh',11],['Sault Ste. Marie','Nashville',8]],[['Dallas','New York',11],['Denver','El Paso',4]],[['Portland','Nashville',17],['Toronto','Miami',10]],[['Seattle','New York',22],['Helena','Los Angeles',8]]];
+/* end of board data */
+
+const R=Object.fromEntries(ROUTES.map(r=>[r.id,r])),NY='Montréal-New York',WR='Raleigh-Washington',SEA='Portland-San Francisco',VEG='Los Angeles-Las Vegas';
+// where each space of each route sits: along a curve, side by side for double routes
+for(const r of ROUTES){const [x1,y1]=CITY[r.a],[x2,y2]=CITY[r.b],d=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/d,ny=(x2-x1)/d,mx=(x1+x2)/2+nx*r.bend*2,my=(y1+y2)/2+ny*r.bend*2,P=[];
+ for(let i=0;i<=80;i++){const t=i/80,u=1-t,x=u*u*x1+2*u*t*mx+t*t*x2,y=u*u*y1+2*u*t*my+t*t*y2,tx=u*(mx-x1)+t*(x2-mx),ty=u*(my-y1)+t*(y2-my),k=Math.hypot(tx,ty);P.push([x-ty/k*r.side*8,y+tx/k*r.side*8,Math.atan2(ty,tx)*180/Math.PI,i?P[i-1][3]+Math.hypot(x-P[i-1][4],y-P[i-1][5]):0,x,y])}
+ const len=P[80][3],pad=12,w=(len-pad*2)/r.n,at=q=>P.reduce((b,p)=>Math.abs(p[3]-q)<Math.abs(b[3]-q)?p:b);
+ r.sp=Array.from({length:r.n},(_,i)=>{const [x,y,a]=at(pad+w*(i+.5));return [x,y,a,w]});r.mid=at(len/2)}
+// score track: 100 squares around the edge, from the bottom left corner, clockwise
+const SQ=35,BX=-60,BY=-30,sq=k=>{k%=100;const [c,r]=k<=19?[0,19-k]:k<=50?[k-19,0]:k<=69?[31,k-50]:[100-k,19];return [BX+(c+.5)*SQ,BY+(r+.5)*SQ]};
+// views: centre x, centre y, width, height
+const ALL=[500,320,1140,724],EAST=[800,235,430,440],NORTH=[850,125,340,260],SOUTH=[850,355,340,230],START=[95,500,300,400],WEST=[130,330,390,480],LAKES=[800,240,430,470];
+
+const TKT={MA:['Montréal','Atlanta',9],NA:['New York','Atlanta',6],DH:['Duluth','Houston',8],CN:['Chicago','New Orleans',7],AW:['Atlanta','Washington',4],VM:['Vancouver','Montréal',20],CS:['Chicago','Santa Fe',9],DP:['Denver','Pittsburgh',11],SN:['Sault Ste. Marie','Nashville',8],LP:['Longest','path',10]};
+const LAND='M30 5 40 60 28 130 12 190 2 300 6 395 34 450 86 525 118 565 138 635H470L520 598 600 600 660 594 710 596 760 590 830 588 880 575 905 612 935 624 960 606 950 545 930 470 940 420 905 385 955 345 968 290 955 235 968 208 1008 150 1016 105 1025 90V5Z';
+const tkt=k=>{const [a,b,v]=TKT[k],lp=k==='LP',[x1,y1]=lp?[80,140]:CITY[a],[x2,y2]=lp?[930,430]:CITY[b];return `<header>${a}<br>${b}</header><svg viewBox="-20 0 1060 640" aria-hidden="true"><path d="${LAND}" fill="#fff" stroke="${INK}" stroke-width="16" stroke-linejoin="round"/>${lp?`<path d="M80 140 300 210 260 420 560 330 700 500 930 430" fill="none" stroke="#2f74d0" stroke-width="42" stroke-dasharray="80 14"/>`:`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#b5241c" stroke-width="22" stroke-dasharray="34 26"/>`}<g fill="#d8322a" stroke="${INK}" stroke-width="14"><circle cx="${x1}" cy="${y1}" r="44"/><circle cx="${x2}" cy="${y2}" r="44"/></g></svg><b>${v}</b><i></i>`};
+
+/* ================= the game =================
+   G is the game. Lessons change G; layout() moves every train and card to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. Draws are fixed, so replaying gives the same table. */
+const svg=(html,cls)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','g');e.innerHTML=html;if(cls)e.setAttribute('class',cls);return e};
+const hill=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-30 14-10-16 2 0 12-12 30 14Z" fill="#e3c08e" stroke="#c79a63" stroke-width="3" stroke-linejoin="round"/>`,fir=(x,y)=>`<path transform="translate(${x} ${y})" d="M0-15 10 8H-10ZM0 8V14" fill="#a9c98a" stroke="#7fa565" stroke-width="3" stroke-linejoin="round"/>`;
+const PUFF='fill="#fff" stroke="'+INK+'" stroke-width="5"';
+stage.innerHTML=`<svg id="board" aria-label="Map of North America with train routes between 36 cities" role="img"><g id="cam">
+<rect x="${BX-10}" y="${BY-10}" width="1140" height="720" rx="22" fill="${INK}"/>
+<g id="track" font-family="Figtree,sans-serif" font-weight="700" font-size="15" text-anchor="middle">${Array.from({length:100},(_,k)=>{const [x,y]=sq(k);return `<rect x="${x-16}" y="${y-16}" width="32" height="32" rx="5" fill="${k%5?'#fbe9c8':'#f7d13d'}"/><text x="${x}" y="${y+5}" fill="${INK}">${k}</text>`}).join('')}</g>
+<rect x="-23" y="7" width="1046" height="626" rx="10" fill="#9fd3e6"/>
+<path d="${LAND}" fill="#fbeed2" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<g fill="#9fd3e6" stroke="#5fa9c4" stroke-width="3"><path d="M602 146Q650 112 692 142 660 160 602 146ZM704 238Q690 190 716 160 728 190 716 236ZM742 146Q776 130 782 166 770 200 756 186 760 160 742 146ZM776 214Q800 194 822 196 806 216 776 214ZM846 172Q868 160 890 164 872 180 846 172Z"/></g>
+${hill(150,250,1.1)}${hill(110,300,.8)}${hill(286,110)}${hill(300,430,.9)}${hill(262,250,.8)}${hill(470,420,.7)}${fir(120,110)}${fir(560,120)}${fir(840,90)}${fir(420,120)}${fir(780,300)}${fir(860,500)}${fir(690,500)}${fir(150,400)}
+<g id="routes">${ROUTES.map(r=>`<g data-r="${r.id}"><g class="glow">${r.sp.map(([x,y,a,w])=>`<rect x="${-w/2}" y="-10" width="${w}" height="20" transform="translate(${x} ${y}) rotate(${a})"/>`).join('')}</g>${r.sp.map(([x,y,a,w])=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="${-w/2+1.5}" y="-7" width="${w-3}" height="14" rx="2.500" fill="${KIND[r.c][1]}" stroke="${INK}" stroke-width="1.800"/><g transform="rotate(${-a}) scale(.42)" fill="${r.c==='k'?'#fff':INK}">${KIND[r.c][2]}</g></g>`).join('')}<path class="shut" transform="translate(${r.mid[0]} ${r.mid[1]})" d="M-9-9 9 9M9-9-9 9"/></g>`).join('')}</g>
+<g id="cities">${Object.entries(CITY).map(([c,[x,y]])=>`<g data-c="${c}" transform="translate(${x} ${y})"><circle class="ring" r="19"/><circle r="9" fill="#fff" ${L}/><circle r="3.500" fill="${INK}"/></g>`).join('')}</g>
+<g id="trains"></g><g id="marks"></g><g id="names" font-family="Figtree,sans-serif" font-weight="700"></g></g></svg>
+<div id="desk"></div><div id="cards"></div><div id="ui"></div><div id="hits"></div><div id="list" hidden></div>
+<svg id="hero" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<g ${PUFF}><path d="M292 96Q262 84 278 58 262 26 300 22 318-10 352 8 392-8 400 24 440 40 418 70 420 104 380 98 344 116 330 94 306 106 292 96Z" transform="translate(-14 14) scale(.92)"/><path d="M300 118q-16-14 2-22 16-8 24 8 6 16-10 20Z"/></g>
+<path d="M-330 208H36V262H-330Z" fill="#2f74d0" ${L} stroke-width="5"/><path d="M-330 208V176H36V208M-342 176H46" fill="#fff3d6" ${L} stroke-width="5"/>${[-300,-240,-180,-120,-60,0].map(x=>`<path d="M${x-14} 186H${x+16}V214H${x-14}Z" fill="#f7d13d" ${L} stroke-width="4"/>`).join('')}
+<path d="M56 262V136H164V262Z" fill="#d8322a" ${L} stroke-width="6"/><path d="M44 136H178L170 118H52Z" fill="${INK}" ${L} stroke-width="6"/><path d="M76 154H144V196H76Z" fill="#ffe9a8" ${L} stroke-width="5"/>
+<path d="M164 168H322V250H164Z" fill="#4a4652" ${L} stroke-width="6"/><path d="M164 168H322V188H164Z" fill="#6c6776"/><path d="M200 168V250M246 168V250" stroke="#f7d13d" stroke-width="7"/><path d="M164 168H322V250H164Z" fill="none" ${L} stroke-width="6"/>
+<path d="M282 168V128H270V112H324V128H312V168Z" fill="#4a4652" ${L} stroke-width="6"/><path d="M206 168Q206 142 224 142T242 168Z" fill="#f7d13d" ${L} stroke-width="5"/>
+<circle cx="334" cy="178" r="14" fill="#ffe9a8" ${L} stroke-width="5"/><path d="M322 196H336V250H322Z" fill="#d8322a" ${L} stroke-width="5"/><path d="M322 250H350L388 290H316Z" fill="#d8322a" ${L} stroke-width="6"/><path d="M338 254 350 288M352 262 368 288" ${L} stroke-width="4"/>
+<path d="M40 250H330V266H40Z" fill="#d8322a" ${L} stroke-width="5"/>
+${[[100,262,30],[168,262,30],[236,262,30],[292,272,20],[-20,274,18],[-80,274,18],[-260,274,18]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f7d13d" ${L} stroke-width="6"/><path d="M${x-r} ${y}H${x+r}M${x} ${y-r}V${y+r}" ${L} stroke-width="4"/><circle cx="${x}" cy="${y}" r="6" fill="${INK}"/>`).join('')}
+<path d="M100 270H236" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M100 270H236" stroke="#fff3d6" stroke-width="6" stroke-linecap="round"/></svg>`;
+const els=o=>Object.fromEntries([...document.querySelectorAll(o)].map(e=>[e.dataset.r||e.dataset.c,e])),rEl=els('[data-r]'),cEl=els('[data-c]');
+const mk=(cls,html)=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html;$('#cards').append(e);return e};
+const cards=[...'pbwyokrgl'].flatMap(t=>Array.from({length:t==='l'?14:12},()=>{const el=mk('card tc gone',cardArt(t));el.style.setProperty('--c',KIND[t][1]);return {t,el,loc:'deck'}}));
+const tix=Object.keys(TKT).map(k=>({k,el:mk('card tk gone'+(k==='LP'?' lp':''),tkt(k)),loc:'deck'})),T=k=>tix.find(t=>t.k===k);
+let G,hot=[];
+const HAND=['byrg','kkpw','wwob','ggrk','ppor'];
+const fresh=()=>{cards.forEach(c=>c.loc='deck');tix.forEach(t=>t.loc='deck');G={own:{},pts:[0,0,0,0,0],turn:-1,cam:ALL,seats:false,mine:false,decks:false,marks:false,lit:[],city:[],closed:false,note:'',show:'',tally:0,mk:{}}};
+const bad=m=>console.error('ILLEGAL MOVE',S.mode,S.i,m);
+const grab=(from,ts)=>[...ts].map(t=>{const c=cards.find(c=>c.loc===from&&c.t===t&&!c.took);if(!c){bad(`${from} lacks ${t}`);return {}}c.took=1;return c}).map(c=>(delete c.took,c));
+const idOf=c=>c.t+(cards.filter(o=>o.t===c.t&&(o.loc===0||o.loc==='pay')).indexOf(c)+1); // the card's name while it is in your hand
+const byId=k=>cards.find(c=>(c.loc===0||c.loc==='pay')&&idOf(c)===k);
+const trains=p=>45-Object.entries(G.own).reduce((s,[i,q])=>s+(q===p?R[i].n:0),0);
+
+const V={ // verbs
+ look:c=>()=>{G.cam=c},
+ people(){G.seats=true},
+ kit(){G.show='kit'},
+ marks(){G.marks=true},
+ show:k=>()=>{G.show=k},
+ deal(){G.decks=G.mine=true;HAND.slice(0,S.n).forEach((h,p)=>grab('deck',h).forEach(c=>c.loc=p))},
+ market:ts=>()=>grab('deck',ts).forEach((c,i)=>c.loc='m'+i),
+ wipe(){cards.forEach(c=>{if(c.loc[0]==='m')c.loc='disc'})},
+ lay:(...ks)=>()=>ks.forEach(k=>T(k).loc='show'),
+ mine:(...ks)=>()=>ks.forEach(k=>{if(T(k).loc!=='show')bad('ticket '+k);T(k).loc='mine'}),
+ back(){tix.forEach(t=>{if(t.loc==='show')t.loc='deck'})},
+ lit:(...r)=>()=>{G.lit=r},
+ city:(...c)=>()=>{G.city=c},
+ turn:p=>()=>{G.turn=p},
+ take:(slot,nw)=>()=>{const c=cards.find(c=>c.loc==='m'+slot);c.loc=0;G.gap=[slot,nw]},
+ fill(){const [s,n]=G.gap;grab('deck',n)[0].loc='m'+s;G.gap=null;if(cards.filter(c=>c.t==='l'&&c.loc[0]==='m').length>2)bad('3 locomotives')},
+ deck:(p,ts)=>()=>grab('deck',ts).forEach(c=>c.loc=p),
+ sel:(...ks)=>()=>ks.map(byId).forEach(c=>c.loc='pay'),
+ claim:(p,id,ts)=>()=>{const r=R[id],pay=p?grab(p,ts):cards.filter(c=>c.loc==='pay'),col=[...new Set(pay.map(c=>c.t).filter(t=>t!=='l'))];
+  if(pay.length!==r.n||col.length>1||r.c!=='x'&&col[0]&&col[0]!==r.c||trains(p)<r.n||G.own[id]!==undefined||r.twin&&G.own[r.twin]!==undefined&&(S.n<4||G.own[r.twin]===p))bad('claim '+id);
+  pay.forEach(c=>c.loc='disc');G.own[id]=p;if(p)G.pts[p]+=PTS[r.n]},
+ score:n=>()=>{G.pts[0]+=n},
+ shut(){G.closed=true},
+ away(){G.decks=false;cards.forEach(c=>c.loc='deck')}, // the cards aren't needed for scoring
+ note:t=>()=>{G.note=t},
+ tally:k=>()=>{G.tally=k;G.show=k?'tally':''},
+ mk:o=>()=>{G.mk={...G.mk,...o}},
+ late(){ // near the end of the same game
+  cards.forEach(c=>c.loc='deck');tix.forEach(t=>t.loc='deck');G.own={};G.closed=true;G.lit=[];G.city=[];G.show='';G.turn=0;G.pts=G.pts.map(()=>0);
+  FINAL.slice(0,S.n).forEach((f,p)=>f.forEach(i=>{const t=R[i].twin;if(G.own[i]!==undefined||t&&G.own[t]!==undefined&&(S.n<4||G.own[t]===p))bad('late '+i);G.own[i]=p;G.pts[p]+=PTS[R[i].n]}));
+  ['gggggrr','pppb','yyk','wwb','oop'].slice(0,S.n).forEach((h,p)=>grab('deck',h).forEach(c=>c.loc=p));V.market('ykbwo')();grab('deck','bbrw').forEach(c=>c.loc='disc');['MA','NA','AW'].forEach(k=>T(k).loc='mine')},
+};
+
+let live=false; // false while silently replaying
+const pcs={}; // trains on the map, by route and space
+let K={k:1,x:0,y:0}; // screen = board * k + offset
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight;if(!W)return;
+ const home=S.view==='home',big=W>=700,cw=Math.min(W*.225,H*.17,132),ch=cw*.64,mw=Math.min((W-16)/7-5,92),mh=mw*.64,top=G.seats?42:8,handY=H-26-ch/2,mY=H-26-ch-32-mh/2,bot=G.decks?ch+mh+68:G.mine?ch+56:26;
+ // camera
+ const [cx,cy,vw,vh]=home?[W>700?500:760,330,W>700?1300:640,700]:G.cam,ah=H-top-bot;
+ K.k=home?Math.max(W/vw,H/900):Math.min((W-8)/vw,ah/vh);K.x=W/2-cx*K.k;K.y=(home?H*.34:top+ah/2)-cy*K.k;
+ // keep the tickets on the left clear of the zoomed map
+ if(!home&&vw<700&&tix.some(t=>t.loc==='mine'))K.x+=Math.max(0,Math.min((W-vw*K.k)/2-4,(big?0:W*.13)));
+ $('#cam').style.transform=`translate(${K.x}px,${K.y}px) scale(${K.k})`;
+ for(const r of ROUTES){const c=rEl[r.id].classList,sh=G.closed&&S.n<4&&r.twin&&G.own[r.twin]!==undefined;c.toggle('lit',G.lit.includes(r.id));c.toggle('off',!!sh)}
+ const px=(big?15:12.5)/K.k,wide=K.k>.62||big&&K.k>.5;
+ for(const c in CITY)cEl[c].classList.toggle('on',G.city.includes(c));
+ $('#names').style.fontSize=px+'px';$('#names').style.strokeWidth=4.5/K.k;
+ $('#names').innerHTML=home?'':Object.entries(CITY).filter(([c])=>wide||G.city.includes(c)).map(([c,[x,y,s]])=>{const d=11+4/K.k,[dx,dy,a]={l:[-d,px*.35,'end'],r:[d,px*.35,'start'],t:[0,-d,'middle'],b:[0,d+px*.7,'middle']}[s];return `<text x="${x+dx}" y="${y+dy}" text-anchor="${a}">${c}</text>`}).join('');
+ // trains: each travels from its owner's side of the table
+ const sx=p=>(p-.5)*W/(S.n-1),from=p=>{const [x,y]=p?[sx(p),20]:[W*.5,H-ch];return `translate(${(x-K.x)/K.k}px,${(y-K.y)/K.k}px)`},want={};
+ for(const [id,p] of Object.entries(G.own))R[id].sp.forEach(([x,y,a,w],i)=>want[id+i]=[p,x,y,Math.abs(a)>90?a+180:a,w,i]);
+ for(const k in pcs)if(!want[k]||want[k][0]!==pcs[k].p){const {el,p}=pcs[k];delete pcs[k];el.remove()}
+ for(const k in want){const [p,x,y,a,w,i]=want[k],go=`translate(${x}px,${y}px) rotate(${a}deg)`;if(!pcs[k]){const el=svg(`<g transform="scale(${Math.min(1.1,w/36)} 1.05)">${wagon(p)}</g>`,'pc');el.style.transform=live&&!G.jump?from(p):go;el.style.transitionDelay=i*110+'ms';$('#trains').append(el);if(live&&!G.jump)void el.getBoundingClientRect();pcs[k]={el,p}}pcs[k].el.style.transform=go}
+ G.jump=false;
+ // scoring markers
+ if($('#marks').childElementCount!==S.n)$('#marks').innerHTML=Array.from({length:S.n},(_,p)=>`<g class="pc"><circle r="11" fill="${COL[p]}" stroke="#fff" stroke-width="7"/><circle r="12" fill="${COL[p]}" ${L}/></g>`).join('');
+ [...$('#marks').children].forEach((e,p)=>{const [x,y]=sq(G.pts[p]),same=G.pts.slice(0,S.n).map((v,q)=>v===G.pts[p]?q:-1).filter(q=>q>=0),i=same.indexOf(p);e.classList.toggle('gone',!G.marks);e.style.transform=G.marks?`translate(${x+(same.length>1?(i%2*18-9):0)}px,${y+(same.length>2?((i/2|0)*16-10):0)}px)`:from(p)});
+ const desk=$('#desk').style;desk.height=(home||!G.mine?0:G.decks?ch+mh+66:ch+60)+'px';desk.opacity=home||!G.mine?0:1;
+ // train cards
+ const put=(c,x,y,w,z,on,b,h)=>{const e=c.el;e.style.transform=`translate(${x-b/2}px,${y-h/2}px) scale(${w/b})`;e.style.zIndex=z;e.classList.toggle('gone',!on)};
+ const held=cards.filter(c=>c.loc===0).sort((a,b)=>'byrgpowkl'.indexOf(a.t)-'byrgpowkl'.indexOf(b.t)),m=held.length,gap=Math.min(cw*1.05,(W-16-cw)/Math.max(m-1,1)),low=!big&&vw>700&&m<3,hx=i=>(low&&m?W*.25:W/2)+(i-(m-1)/2)*gap,slot=i=>W/2+(i-3)*(mw+5),pays=cards.filter(c=>c.loc==='pay');
+ let dz=0;
+ for(const c of cards){const deck=c.loc==='deck',other=typeof c.loc==='number'&&c.loc>0;c.el.classList.toggle('back',deck||other);
+  if(home)put(c,W/2,H,8,1,0,150,96);
+  else if(deck)put(c,slot(0),mY,mw,200,G.decks&&dz++<2,150,96);
+  else if(c.loc==='disc')put(c,slot(6),mY,mw,210+dz++,G.decks,150,96);
+  else if(c.loc==='pay')put(c,W/2+(pays.indexOf(c)-(pays.length-1)/2)*(cw*.8+6),mY-mh/2-cw*.3-10,cw*.8,640,1,150,96);
+  else if(c.loc[0]==='m')put(c,slot(+c.loc[1]+1),mY,mw,230,1,150,96);
+  else if(c.loc===0){const i=held.indexOf(c);put(c,hx(i),handY,cw,300+i,1,150,96)}
+  else put(c,sx(c.loc),20,cw*.35,250,0,150,96)}
+ // tickets
+ const shown=tix.filter(t=>t.loc==='show'),own=tix.filter(t=>t.loc==='mine'),n=shown.length,cols=n>1?(big&&ah<330?n:2):1,rows=Math.ceil(n/cols),tw=Math.min((W-24)/cols-8,(ah-10)/rows/.68-8,big?250:210),lw=Math.min(W*.255,(ah-8)/3/.68,170),tY=top+ah/2;
+ tix.forEach(t=>{const b=200,h=136,e=t.el;e.classList.toggle('yes',G.mk[t.k]===1);e.classList.toggle('no',G.mk[t.k]===-1);
+  if(home)put(t,W/2,H,8,1,0,b,h);
+  else if(t.loc==='show'){const i=shown.indexOf(t),r=i/cols|0,inRow=Math.min(cols,n-r*cols);put(t,W/2+(i%cols-(inRow-1)/2)*(tw+8),tY+(r-(rows-1)/2)*(tw*.68+8),tw,800,1,b,h)}
+  else if(t.loc==='mine'&&!big&&vw>700){const i=own.indexOf(t),w=m?W*.16:Math.min(W*.25,ch*1.5);put(t,m?W*.6+i*(w+4):W/2+(i-(own.length-1)/2)*(w+6),handY,w,280+i,low,b,h)} // whole map on a phone: tickets sit beside the cards
+  else if(t.loc==='mine')put(t,lw/2+6,top+6+lw*.34+own.indexOf(t)*(lw*.68+5),lw,280+own.indexOf(t),1,b,h);
+  else put(t,G.decks?W-34:W/2,G.decks?mY-mh/2-30:H,40,240,0,b,h)});
+ if(home){$('#ui').innerHTML=$('#hits').innerHTML='';return}
+ // labels around the table
+ let u=G.seats?NAMES.slice(1,S.n).map((nm,i)=>{const p=i+1;return `<div class="seat${G.turn===p?' turn':''}" style="left:${sx(p)}px">${chip(p)}${nm}${G.marks?`<em aria-label="${G.pts[p]} points">${G.pts[p]}</em>`:''}</div>`}).join(''):'';
+ if(G.mine)u+=`<div class="tag me${G.turn===0?' turn':''}" style="top:${H-26-ch-28}px">${chip(0)}You: ${G.pts[0]} point${G.pts[0]===1?'':'s'}, ${trains(0)} trains</div>`;
+ if(G.decks&&G.tix)u+=`<div class="pile" style="left:${W-34}px;top:${mY-mh/2-30}px">Tickets</div>`;
+ if(G.note)u+=`<div class="tag big" style="top:${top+ah*.42}px">${G.note}</div>`;
+ if(G.show==='kit')u+=`<div class="box kit"><div>${Array(45).fill(chip(0).replace(/<text.*<\/text>/,'')).join('')}</div>45 trains and 1 marker each</div>`;
+ if(G.show==='acts')u+=`<div class="box acts">${ACT.map(([a,b])=>`<div><svg viewBox="0 0 150 96" aria-hidden="true">${a}</svg>${b}</div>`).join('<span>or</span>')}</div>`;
+ if(G.show==='pts')u+=`<div class="box pts">${ptsTable(3)}</div>`;
+ if(G.show==='tally')u+=tally();
+ $('#ui').innerHTML=u;
+ // what can be tapped
+ $('#hits').innerHTML=hot.map(k=>{const [a,b]=k.split(':'),open=!!F[S.i]?.opts;let x,y,w,h,nm,cl=open?'open':'ring';
+  if(a==='m'){x=slot(+b+1);y=mY;w=mw+4;h=Math.max(44,mh+4);const c=cards.find(c=>c.loc==='m'+b);nm='Face-up card: '+(c?KIND[c.t][0]:'')}
+  if(a==='deck'){x=slot(0);y=mY;w=mw+4;h=Math.max(44,mh+4);nm='Deck of train cards'}
+  if(a==='card'){const c=byId(b),i=held.indexOf(c);if(i<0)return '';w=i===m-1?cw:Math.min(gap,cw);x=hx(i)-cw/2+w/2;y=handY;h=Math.max(44,ch);nm=KIND[c.t][0]}
+  if(a==='t'){const t=T(b),i=shown.indexOf(t);if(i<0)return '';const r=i/cols|0,inRow=Math.min(cols,n-r*cols);x=W/2+(i%cols-(inRow-1)/2)*(tw+8);y=tY+(r-(rows-1)/2)*(tw*.68+8);w=tw;h=tw*.68;nm=`Ticket: ${TKT[b][0]} to ${TKT[b][1]}, ${TKT[b][2]} points`}
+  return `<button class="hit ${cl}" data-hit="${k}" aria-label="${nm}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></button>`}).join('');
+}
+const ACT=[[`<rect x="30" y="8" width="92" height="60" rx="9" fill="#4aa3df" ${L} transform="rotate(-9 76 38)"/><rect x="44" y="24" width="92" height="60" rx="9" fill="#f7d13d" ${L}/>`,'Draw train cards'],[`<g transform="translate(75 50) rotate(-14)"><path d="M-66-13H66V13H-66Z" fill="#c3bcb4" ${L}/><g transform="translate(-42 0)">${wagon(0,1.1)}</g>${wagon(0,1.1)}<g transform="translate(42 0)">${wagon(0,1.1)}</g></g>`,'Claim 1 route'],[`<path d="M22 14H128V38Q114 48 128 58V84H22V58Q36 48 22 38Z" fill="#ffe9a8" ${L}/><path d="M50 34H100M50 50H100M50 66H82" ${L}/>`,'Draw tickets']];
+const ptsTable=hl=>`<table><tr><th>Spaces</th><th></th><th>Points</th></tr>${[1,2,3,4,5,6].map(k=>`<tr${k===hl?' class="hl"':''}><td>${k}</td><td><span>${'<i></i>'.repeat(k)}</span></td><td>${PTS[k]}</td></tr>`).join('')}</table>`;
+const RES=[[84,19,0,10],[74,11,-8,0],[50,15,0,0],[52,17,-10,0],[69,22,-8,0]]; // checked by check-game.mjs
+const tally=()=>{const k=G.tally,ps=[...Array(S.n).keys()],rows=['Routes','Finished tickets','Unfinished tickets','Longest path'];
+ return `<div class="box tally"><table><tr><th></th>${ps.map(p=>`<th>${chip(p)}<br>${NAMES[p]}</th>`).join('')}</tr>${rows.map((r,i)=>i<k?`<tr><td>${r}</td>${ps.map(p=>`<td class="${RES[p][i]<0?'neg':''}">${RES[p][i]<0?'−'+-RES[p][i]:RES[p][i]||'–'}</td>`).join('')}</tr>`:'').join('')}${k>4?`<tr class="sum"><td>Total</td>${ps.map(p=>`<td>${RES[p].reduce((a,b)=>a+b)}</td>`).join('')}</tr>`:''}</table></div>`};
+const still=fn=>{const was=live;live=false;stage.classList.add('now');fn();live=false;layout();void stage.offsetWidth;live=was||S.view==='learn';requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= shared moves =================
+   The same example game runs under Text, Play along and Auto. */
+const GAP=1500;
+// the other players' turns, one after another; then it is your turn
+const others=(t,acts,gap=GAP)=>[...acts.slice(0,S.n-1).flatMap((a,i)=>{const s=t+i*gap;return[[s,V.turn(i+1)],[s+gap*.2,a.length>1?V.claim(i+1,...a):V.deck(i+1,a[0])]]}),[t+(S.n-1)*gap,V.turn(0)]];
+const R1=[['yo'],['Pittsburgh-New York','ww'],['yk'],['bo']],R2=[['Pittsburgh-Toronto','kk'],['yr'],['wp'],['gk']],R3=[['bw'],['ko'],['bo'],['rw']],R4=[['pg'],['bg'],['ry'],['yb']],R5=[['ow'],['wk'],['Raleigh-Washington*','gg'],['pg']],R6=[['Helena-Salt Lake City','ppp'],['Oklahoma City-Dallas','yy'],['Charleston-Raleigh','ww'],['Duluth-Omaha','oo']];
+const len=(gap=GAP)=>(S.n-1)*gap;
+const NEW=[V.wipe,V.market('bwlko')];
+const M={
+ deal:t=>[[t,V.deal],[t+1300,V.market('lwlkl')]],
+ wipe:t=>[[t,NEW[0]],[t+900,NEW[1]]],
+ draw:t=>[[t,V.take(0,'p')],[t+900,V.fill]],
+ loco:t=>[[t,V.take(2,'r')],[t+900,V.fill]],
+ mine4:t=>[[t,V.turn(0)],[t+200,V.take(2,'g')],[t+800,V.fill],[t+1300,V.deck(0,'p')]], // your fourth turn, played for you
+ end:t=>[[t,()=>{V.sel('g1','g2','g3','g4','g5')()}],[t+800,V.claim(0,SEA)],[t+2200,V.score(10)]],
+ last:(t,gap)=>[...others(t,R6,gap),[t+len(gap)+300,V.sel('r1','r2')],[t+len(gap)+1000,V.claim(0,VEG)],[t+len(gap)+1700,V.score(2)]]
+};
+const PATH=[NY,'New York-Washington',WR,'Atlanta-Raleigh'],PATH2=['Toronto-Montréal','Pittsburgh-Toronto','Raleigh-Pittsburgh','Atlanta-Raleigh'];
+const LONG=[...PATH,'Atlanta-Miami','New Orleans-Miami','Houston-New Orleans','El Paso-Houston','Los Angeles-El Paso','San Francisco-Los Angeles',SEA,'Seattle-Portland'];
+const TK4=['MA','DH','CN','NA'],TK3=['VM','AW','CS'],HAND3=['b1','b2','y1','y2','r1','g1','l1'],HAND5=['y1','y2','r1','r2','g1','p1'];
+const esc=()=>S.esc||'y'; // which pair paid for the gray route
+const keep={tap:['t:MA','t:NA'],opts:TK4.map(k=>'t:'+k),no:()=>'noKeep',hint:'noKeep',each:k=>V.mine(k.slice(2)),tl:[[700,()=>{V.back();V.city()()}]],todo:'Tap two tickets'};
+const claim={tap:['card:b1','card:b2','card:l1'],opts:HAND3.map(k=>'card:'+k),no:()=>'noClaim',hint:'noClaimHint',each:k=>V.sel(k.slice(5)),todo:'Tap three cards'};
+const gray=()=>({tap:['card:'+esc()+1,'card:'+esc()+2],pick:got=>got.length?['card:'+esc()+1,'card:'+esc()+2]:['y1','y2','r1','r2'].map(k=>'card:'+k),opts:HAND5.map(k=>'card:'+k),no:(k,got)=>got.length?'noMix':'noSingle',hint:'noGrayHint',each:k=>V.sel(k.slice(5)),todo:'Tap two cards'});
+const more={tap:'t:AW',opts:TK3.map(k=>'t:'+k),no:k=>k==='t:VM'?'noFar':'noNear',hint:'noMoreHint',todo:'Tap a ticket',tl:[[0,V.mine('AW')],[900,V.back],[900,V.city()]]};
+const NO={noKeep:'You’re allowed to, but that one goes a different way. Choose the two that end in Atlanta.',noClaim:'This route takes blue cards, or locomotives.',noClaimHint:'Tap both blue cards, and the locomotive.',noSingle:'You only have one of that color, and you need two that match.',noMix:'Both cards have to be the same color.',noGrayHint:'Tap two yellows, or two reds.',noFar:'You’re allowed to, but it’s right across the map. If you don’t finish it, you lose 20.',noNear:'You’re allowed to, but you have no trains anywhere near there.',noMoreHint:'Look at your last route. One end of it is Washington.'};
+const piles=()=>{G.tix=true};
+
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const n=S.n,Z=len(1300);return[
+{c:0,t:'goal',h:'Build train routes. The highest score wins',p:'You claim routes between the cities on this map.',on:[[300,V.lit(...LONG)],[2600,V.lit()]]},
+{c:0,t:'points',h:'Score for routes, finished tickets and the longest path',p:'But every ticket you don’t finish takes points away.',btn:'Set up the game'},
+{c:1,t:'trains',h:'Take 45 trains and the marker that matches',p:'Count them: the box has spares. Markers start on 0. You’re red.',on:[[0,V.people],[0,V.look(START)],[200,V.kit],[2600,V.show('')],[2600,V.marks]]},
+{c:1,t:'cards',h:'Deal 4 train cards to each player',p:'Put the deck by the board, and turn 5 cards face up beside it.',on:[[0,V.show('')],[0,V.look(ALL)],...M.deal(300)]},
+{c:1,t:'three',h:'If 3 or more face-up cards are locomotives, replace all 5',p:'Locomotives are the rainbow cards. This rule applies all game.',on:M.wipe(1800)},
+{c:1,t:'bonus',h:'Put the longest path card by the board',p:'It’s worth 10 points at the end.',on:[[200,V.lay('LP')]]},
+{c:1,t:'ticket',h:'A ticket names 2 cities to join with your trains',p:'Any way round will do. Finish it to score its number. If you don’t, you lose that many.',on:[[0,V.back],[0,piles],[0,V.look(EAST)],[200,V.lay('MA')],[1500,V.mine('MA')],[1500,V.city('Montréal','Atlanta')],[2300,V.lit(...PATH)],[4300,V.lit(...PATH2)],[6300,V.lit()]]},
+{c:1,t:'deal',h:'Deal 4 tickets to each player',p:'Older boxes, with 30 tickets, deal 3. Look at yours in secret.',on:[[0,V.lit()],[0,()=>{T('MA').loc='deck'}],[500,V.lay(...TK4)]]},
+{c:1,t:'keep',h:'Keep at least 2. Which 2 go the same way?',p:'The same trains count for both. Put the rest under the ticket deck.',...keep,no:()=>'noKeep'},
+{c:1,t:'turn',h:'On your turn, do 1 of these 3 things',p:'Choose who goes first. Turns go clockwise.',on:[[0,V.look(ALL)],[200,V.show('acts')],[200,V.turn(0)]],btn:'Take a turn'},
+{c:2,t:'need',h:'Montréal to New York is blue, with 3 spaces',p:'You need 3 blue cards, or locomotives, which are wild. You have 1 blue.',on:[[0,V.show('')],[0,V.look(NORTH)],[600,V.lit(NY)],[600,V.city('Montréal','New York')]]},
+{c:2,t:'draw',h:'Drawing train cards? You take 2. Start with the blue one',p:'Before you take another, turn up a new card to replace it.',tap:'m:0',todo:'Tap the blue card',tl:M.draw(0)},
+{c:2,t:'second',h:'Now take the top card of the deck, without looking first',p:'You could take another face-up card instead. After 2 cards, your turn is over.',tap:'deck:',todo:'Tap the deck',tl:[[0,V.deck(0,'y')],[900,()=>{}]]},
+{c:2,t:'round',h:'The other players take their turns',on:[[0,V.look(LAKES)],[0,V.lit()],[0,V.city()],...others(300,R1)],btn:'Your turn'},
+{c:2,t:'loco',h:'Locomotives can be any color. Take this one',p:'A face-up locomotive is the only card you get this turn.',on:[[0,V.look(NORTH)],[0,V.lit(NY)]],tap:'m:2',todo:'Tap the locomotive',tl:M.loco(0)},
+{c:2,t:'blind',h:'You can’t take a face-up locomotive as your second card',p:'One from the deck is fine: it’s wild, and you still get 2 cards. Hold as many cards as you like.'},
+{c:2,t:'round2',h:'Play goes around the table',on:[[0,V.look(LAKES)],[0,V.lit()],...others(300,R2)],btn:'Your turn'},
+{c:3,t:'claim',h:'Claim this route with 3 cards. Which ones will you pay?',p:'1 card for each space, in the route’s color. Locomotives can replace any you don’t have.',on:[[0,V.look(NORTH)],[0,V.lit(NY)]],...claim,tl:[[600,V.claim(0,NY)],[600,V.lit()],[1700,()=>{}]]},
+{c:3,t:'place',h:'Put a train on each space, and discard your cards',p:'Your trains’ color never matters. Only the cards have to match.'},
+{c:3,t:'score',h:'Score it now: 3 spaces are worth 4 points',p:'Move your marker forward 4. Longer routes are worth much more.',on:[[0,V.look(START)],[300,V.show('pts')],[1200,V.score(4)]]},
+{c:3,t:'one',h:'Claim only 1 route a turn, and all of it at once',on:[[0,V.show('')],[0,V.look(LAKES)]]},
+{c:3,t:'round3',h:'The others play, and you draw 2 more cards',on:[...others(200,R3,1300),...M.mine4(Z+300),...others(Z+2300,R4,1300)],btn:'Your turn'},
+{c:3,t:'gray',h:'Gray routes take any 1 color. Which 2 cards will you pay?',p:'The cards must all be 1 color, plus any locomotives.',on:[[0,V.look(SOUTH)],[600,V.lit(WR)],[600,V.city('Raleigh','Washington')]],...gray(),tl:[[600,V.claim(0,WR)],[600,V.lit()],[1700,V.score(2)]]},
+{c:3,t:'gap',h:'Your routes don’t have to touch each other',p:'Fill the gap later, if nobody else gets there first.',on:[[0,V.look(EAST)],[400,V.city('New York','Washington')],[400,V.lit('New York-Washington','New York-Washington*')]]},
+{c:3,t:'double',h:n>3?'On a double route, you can’t claim both sides':'With 2 or 3 players, only 1 side of a double route is used',p:n>3?'Another player can take the other one, as Leo does here.':'Once somebody claims a side, the other is closed to everyone.',on:[[0,V.look(SOUTH)],[0,V.lit()],[0,V.city()],...others(400,R5,1300),[600,V.shut]],btn:'Your turn'},
+{c:4,t:'more',h:'Or draw 3 tickets. Which one is already on your way?',p:'Keep at least 1, and put the others under the ticket deck.',on:[[0,V.look(EAST)],[400,V.lay(...TK3)]],...more},
+{c:4,t:'stuck',h:'You can’t give back a ticket you’ve kept',p:'Keep them secret until the end. Late in the game, a new ticket is a risk.',btn:'How it ends'},
+{c:5,t:'trigger',h:'Down to 2 trains or fewer? The last round starts',p:'It starts when any player finishes a turn with 0, 1 or 2 trains left.',on:[[0,()=>{G.jump=true;V.late()}],[0,V.look(ALL)],[0,V.note('Near the end of the game')],[1900,V.note('')],[1900,V.look(WEST)],[2100,V.lit(SEA)],...M.end(3000),[3900,V.lit()]]},
+{c:5,t:'last',h:'Everyone gets 1 more turn, including that player',p:'Then the game is over.',on:[[0,V.look(ALL)],...M.last(300,1200)],btn:'Work out the scores'},
+{c:6,t:'routes',h:'Your routes are already counted: 84 points',on:[[0,V.away],[200,V.tally(1)]]},
+{c:6,t:'tickets',h:'Add your finished tickets: 9, 6 and 4 make 19',on:[[0,V.tally(0)],[0,V.look(EAST)],[400,V.lit(...PATH)],[1000,V.mk({MA:1})],[1400,V.mk({NA:1})],[1800,V.mk({AW:1})]]},
+{c:6,t:'lose',h:'Unfinished tickets take points away',p:'Sam joined Denver to Pittsburgh for 11, but loses 8 for the other one.',on:[[0,V.lit()],[0,V.look(ALL)],[200,V.lay('DP','SN')],[1200,V.mk({DP:1})],[2000,V.mk({SN:-1})],[4200,V.back],[4200,V.tally(3)]]},
+{c:6,t:'longest',h:'The longest path of joined trains scores 10',p:'You can’t count a train twice, so side branches don’t add to it. Ties all score 10.',on:[[0,V.back],[0,V.tally(0)],[300,V.lit(...LONG)],[3200,V.tally(4)]]},
+{c:6,t:'win',h:'The highest total wins',p:'Tied? The most finished tickets wins, and then the longest path.',on:[[0,V.lit()],[300,V.tally(5)]],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Like a short video: every phrase is acted out as it is spoken. Times are ms into the line.
+   cue(line, words) works out when those words are spoken, so moves stay in step if a line changes.
+   Auto never asks for a move; its one stop is for the table to set up its own board.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const weigh=s=>[...s].reduce((a,c)=>a+('.?!'.includes(c)?10:c===','?8:1),0);
+const cue=(k,words,off=0)=>{const s=SAY(S.n)[k],i=s.indexOf(words);if(i<0)console.error('no cue',k,words);return Math.max(0,60+weigh(s.slice(0,i))*46.5+off)};
+const AUDIO=()=>{const H=S.hands,or=(play,auto)=>H?play:auto,n=S.n,Z=len();return[
+{c:0,t:'goal',s:'goal',a:[[cue('goal','build train'),V.lit(...LONG)],[cue('goal','When'),V.lit()]]},
+{c:0,t:'points',s:'points',a:[]},
+{c:1,t:'trains',s:'trains',a:[[0,V.people],[cue('trains','Each player'),V.kit],[cue('trains','Markers start',-900),V.look(START)],[cue('trains','Markers start'),V.show('')],[cue('trains','Markers start',300),V.marks]]},
+{c:1,t:'cards',s:'cards',a:[[0,V.look(ALL)],[cue('cards','deal four'),V.deal],[cue('cards','turn five'),V.market('lwlkl')]]},
+{c:1,t:'three',s:'three',a:[[cue('three','discard all'),V.wipe],[cue('three','turn up'),V.market('bwlko')]]},
+{c:1,t:'bonus',s:'bonus',a:[[300,V.lay('LP')]]},
+{c:1,t:'ticket',s:'ticket',a:[[0,V.back],[0,piles],[0,V.look(EAST)],[500,V.lay('MA')],[cue('ticket','Join them'),V.mine('MA')],[cue('ticket','Join them'),V.city('Montréal','Atlanta')],[cue('ticket','your own'),V.lit(...PATH)],[cue('ticket','and you score'),V.lit(...PATH2)],[cue('ticket','If you don'),V.lit()]]},
+{c:1,t:'deal',s:'deal',a:[[0,V.lit()],[0,()=>{T('MA').loc='deck'}],[cue('deal','deal four'),V.lay(...TK4)]]},
+or({c:1,t:'keep',s:'askKeep',...keep,r:'yesKeep'},
+{c:1,t:'keep',s:'keep',a:[[cue('keep','So we'),V.mine('MA','NA')],[cue('keep','The rest'),V.back],[cue('keep','The rest'),V.city()]]}),
+{c:1,t:'keep',s:'ready',wait:'Our game is ready'},
+{c:1,t:'turn',s:'turn',a:[[0,V.look(ALL)],[cue('turn','On your turn'),V.show('acts')],[cue('turn','On your turn'),V.turn(0)]]},
+{c:2,t:'need',s:'need',a:[[0,V.show('')],[0,V.look(NORTH)],[900,V.lit(NY)],[900,V.city('Montréal','New York')]]},
+...or([
+{c:2,t:'draw',s:'askDraw',tap:'m:0',todo:'Tap the blue card',r:'yesDraw',tl:[[0,V.take(0,'p')],[1700,V.fill]]},
+{c:2,t:'second',s:'askSecond',tap:'deck:',todo:'Tap the deck',r:'yesSecond',tl:[[0,V.deck(0,'y')]]}
+],[
+{c:2,t:'draw',s:'draw',a:[[cue('draw','You can take'),V.take(0,'p')],[cue('draw','turn up'),V.fill]]},
+{c:2,t:'second',s:'second',a:[[cue('second','take the top'),V.deck(0,'y')]]}
+]),
+{c:2,t:'round',s:'round',a:[[0,V.look(LAKES)],[0,V.lit()],[0,V.city()],...others(300,R1)]},
+or({c:2,t:'loco',s:'askLoco',a:[[0,V.look(NORTH)],[0,V.lit(NY)]],tap:'m:2',todo:'Tap the locomotive',r:'yesLoco',tl:M.loco(0)},
+{c:2,t:'loco',s:'loco',a:[[0,V.look(NORTH)],[0,V.lit(NY)],...M.loco(cue('loco','if you take'))]}),
+{c:2,t:'blind',s:'blind',a:[]},
+{c:2,t:'round2',s:'round2',a:[[0,V.look(LAKES)],[0,V.lit()],...others(300,R2)]},
+or({c:3,t:['claim','place'],s:'askClaim',a:[[0,V.look(NORTH)],[0,V.lit(NY)]],...claim,r:'place',tl:[[500,V.claim(0,NY)],[500,V.lit()]]},
+{c:3,t:'claim',s:'claim',a:[[0,V.look(NORTH)],[0,V.lit(NY)],[cue('claim','two blues'),V.sel('b1','b2','l1')]]}),
+...or([],[{c:3,t:'place',s:'place',a:[[300,V.claim(0,NY)],[300,V.lit()]]}]),
+{c:3,t:'score',s:'score',a:[[0,V.look(START)],[cue('score','This table'),V.show('pts')],[cue('score','move your'),V.score(4)]]},
+{c:3,t:'one',s:'one',a:[[0,V.show('')],[0,V.look(LAKES)]]},
+{c:3,t:'round3',s:'round3',a:[...others(200,R3,1300),...M.mine4(len(1300)+300),...others(len(1300)+2300,R4,1300)]},
+or({c:3,t:'gray',s:'askGray',a:[[0,V.look(SOUTH)],[600,V.lit(WR)],[600,V.city('Raleigh','Washington')]],...gray(),r:'yesGray',tl:[[500,V.claim(0,WR)],[500,V.lit()],[1700,V.score(2)]]},
+{c:3,t:'gray',s:'gray',a:[[0,V.look(SOUTH)],[600,V.lit(WR)],[600,V.city('Raleigh','Washington')],[cue('gray','two yellows'),V.sel('y1','y2')],[cue('gray','will do',400),V.claim(0,WR)],[cue('gray','will do',400),V.lit()],[cue('gray','will do',1600),V.score(2)]]}),
+{c:3,t:'gap',s:'gap',a:[[0,V.look(EAST)],[cue('gap','You can fill'),V.city('New York','Washington')],[cue('gap','You can fill'),V.lit('New York-Washington','New York-Washington*')]]},
+{c:3,t:'double',s:'double',a:n>3?[[0,V.look(SOUTH)],[0,V.lit()],[0,V.city()],[300,V.lit(WR,WR+'*')],[cue('double','You can never'),V.lit()],...others(cue('double','But another',-2700),R5,1300)]:[[0,V.look(SOUTH)],[0,V.lit()],[0,V.city()],[300,V.lit(WR,WR+'*')],[cue('double','the other side'),V.lit()],[cue('double','the other side'),V.shut],...others(cue('double','the other side',600),R5,1300)]},
+or({c:4,t:'more',s:'askMore',a:[[0,V.look(EAST)],[cue('askMore','Take three'),V.lay(...TK3)]],...more,r:'yesMore',tl:[[0,V.mine('AW')],[cue('yesMore','The others'),V.back],[cue('yesMore','The others'),V.city()]]},
+{c:4,t:'more',s:'more',a:[[0,V.look(EAST)],[cue('more','Take three'),V.lay(...TK3)],[cue('more','so keep'),V.mine('AW')],[cue('more','The others'),V.back]]}),
+{c:4,t:'stuck',s:'stuck',a:[]},
+{c:5,t:'trigger',s:'trigger',a:[[0,()=>{G.jump=true;V.late()}],[0,V.look(ALL)],[0,V.note('Near the end of the game')],[1900,V.note('')],[1900,V.look(WEST)],[1900,V.lit(SEA)],...M.end(cue('trigger','You claim',300)),[cue('trigger','and that'),V.lit()]]},
+{c:5,t:'last',s:'last',a:[[0,V.look(ALL)],...M.last(500,1200)]},
+{c:6,t:'routes',s:'routes',a:[[0,V.away],[cue('routes','Your routes'),V.tally(1)]]},
+{c:6,t:'tickets',s:'tickets',a:[[0,V.tally(0)],[0,V.look(EAST)],[400,V.lit(...PATH)],[cue('tickets','Nine'),V.mk({MA:1})],[cue('tickets','six'),V.mk({NA:1})],[cue('tickets','and four'),V.mk({AW:1})]]},
+{c:6,t:'lose',s:'lose',a:[[0,V.lit()],[0,V.look(ALL)],[100,V.lay('DP','SN')],[cue('lose','and adds'),V.mk({DP:1})],[cue('lose','so that'),V.mk({SN:-1})]]},
+{c:6,t:'longest',s:'longest',a:[[0,V.back],[200,V.lit(...LONG)],[cue('longest','If players'),V.tally(4)]]},
+{c:6,t:'win',s:'win',a:[[0,V.lit()],[0,V.tally(5)]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const topics=b=>[].concat(b.t); // a step can cover two, when the reply teaches the second
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[],got=[]; // current flow, and what has been tapped in a step that needs several taps
+const tapsOf=b=>[].concat(b.tap||[]);
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i)){all((S.mode==='audio'?b.a:b.on)||[]);if(b.each)tapsOf(b).forEach(k=>b.each(k)());all(b.tl||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];got=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  layout();panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[],b.tap&&(()=>offer(b)));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  $('#cap').textContent=SAY(S.n)[b.s];playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();layout();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.tap){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a choice (opts) shows no hint of the answer
+function offer(b){hot=(b.opts||tapsOf(b)).filter(k=>!got.includes(k));layout();if(S.mode==='text'&&$('.todo'))$('.todo').textContent=b.todo}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];if(b.r)$('#cap').textContent=SAY(S.n)[b.r];controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the pieces where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();go(S.i+1,{jump:jump||timers.size>0||hot.length>0})}
+let misses=0;
+function tapped(k){
+ if(S.view!=='learn'||!hot.includes(k))return;let b=F[S.i];const aud=S.mode==='audio',line=aud?$('#cap'):$('#panel p');
+ if(!(b.pick?b.pick(got):tapsOf(b)).includes(k)){const w=misses++?b.hint:b.no(k,got);if(!aud){line.textContent=NO[w];line.className='wrong';return}
+  halt();line.textContent=SAY(S.n)[w];line.className='wrong';return speak(SAY(S.n)[w],()=>{})}
+ line.className='';line.textContent=aud?SAY(S.n)[b.s]:b.p||'';if(aud)halt();
+ if(b.pick&&!got.length){S.esc=k[5];F=flow();b=F[S.i]} // which pair they chose
+ if(b.each){got.push(k);b.each(k)();if(tapsOf(b).some(x=>!got.includes(x)))return offer(b)}
+ if(aud)return moved(b);
+ hot=[];$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Board in the middle',`${S.n} players, each with 45 trains, and the marker of the same color on 0`,'4 train cards each','Deck of train cards by the board, with 5 cards face up','If 3 or more of those are locomotives, replace all 5','Longest path card by the board','4 tickets each (3 if your box has only 30 tickets). Keep at least 2, in secret','Other tickets under the ticket deck, by the board'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];$('#list').hidden=true;document.body.className='home';still(showcase);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Ticket to Ride</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the North America map</p>`;
+ later(0,layout)}
+// the map behind the first screen, with a few routes claimed
+const showcase=()=>{fresh();FINAL.slice(0,S.n).forEach((f,p)=>f.forEach(i=>{G.own[i]=p}))};
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4,5].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',BOOK='<path d="M24 12Q14 6 5 9v28q9-3 19 3 10-6 19-3V9q-9-3-19 3v28"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button>`;return}
+ const at=F[S.i].c,x=$('.chaps')?.scrollLeft||0;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`;
+ const n=$('.chaps'),c=n.children[at];n.scrollLeft=x;n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.tap?`<div class="todo">${b.on?.length?'Watch':b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return} // Play along: waiting for the learner's move
+ c.innerHTML=waiting?`<button class="go" data-next>${b.wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button>${back}<button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button>${fwd.replace('Skip this','Next')}<button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Rules guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Draw cards, claim a route, or draw tickets. Keep this open for points and questions as you play.</p>':''}
+ <h2>Your turn: do 1 of these</h2><ul><li><b>Draw train cards.</b> Take 2, from the face-up cards or the deck. Replace a face-up card before you take the next one. If you take a face-up locomotive, it’s your only card.</li><li><b>Claim 1 route.</b> Pay 1 card for each space, all in the route’s color. Put a train on each space, and score it.</li><li><b>Draw tickets.</b> Take 3 and keep at least 1. Put the others under the ticket deck.</li></ul>
+ <h2>Points for a route</h2><div class="p">${ptsTable()}</div>
+ <h2>Train cards</h2><p>There are 12 of each color, and 14 locomotives. The mark on each card also helps you match it to its routes. The marks here are our own drawings, so yours will look different.</p><div class="cards">${[...'pbwyokrgl'].map(t=>`<div class="mini"><div class="card tc" style="--c:${KIND[t][1]}">${cardArt(t)}</div></div>`).join('')}</div>
+ <h2>Reading the map</h2><ul><li><b>Colored route:</b> pay cards of that color.</li><li><b>Gray route:</b> pay any 1 color you like.</li><li><b>Locomotives:</b> replace any card, on any route.</li><li><b>Double route:</b> 2 routes side by side. Nobody can own both. With 2 or 3 players, once 1 side is claimed the other is closed.</li></ul>
+ <h2>The end, and final scores</h2><ol><li>When a player finishes a turn with 0, 1 or 2 trains left, everyone gets 1 more turn, including that player.</li><li>Check your route points on the score track.</li><li>Show your tickets. Add the finished ones, and subtract the unfinished ones.</li><li>The longest path of joined trains scores 10.</li><li>The most points wins. If it’s a tie, the most finished tickets wins, and then the longest path card.</li></ol>
+ <h2>If your box is older</h2><p>This guide follows the 2025 box, with 33 tickets. Boxes up to 2024 have 30, called Destination Tickets. With those, deal 3 to each player at the start instead of 4, and still keep at least 2. Follow your own rulebook if it differs. Other maps, such as Europe, have extra rules.</p>
+ <h2>Questions that come up</h2><dl>${[
+ ['Can I take a face-up locomotive as my second card?','No, even if it has only just been turned up. You can only take one as your first card, and then your draw is over.'],
+ ['Can I claim a route with only locomotives?','Yes. They work on any route, colored or gray.'],
+ ['Do my routes have to join up?','No. You can claim any open route. But a ticket only counts if your trains join its 2 cities.'],
+ ['Can I claim part of a long route now, and the rest later?','No. You claim a whole route in 1 turn, with all its cards and trains.'],
+ ['Can I claim 2 short routes in 1 turn?','No, only 1.'],
+ ['Does my trains’ color have to match the route?','No. Only the cards have to match. Your trains just show that the route is yours.'],
+ ['Can another player’s trains help finish my ticket?','No. The whole way has to be your own trains.'],
+ ['Can the same trains count for 2 tickets?','Yes, for as many tickets as they join.'],
+ ['Can I give back a ticket I don’t want?','Only when you draw it. Once you keep it, it stays with you until the end.'],
+ ['Do I say when I finish a ticket?','No. Keep your tickets secret until the end of the game.'],
+ ['Can I look at all 3 new tickets before I choose?','Yes. Then keep 1, 2 or all 3.'],
+ ['What if there are fewer than 3 tickets left?','Draw the ones that are there.'],
+ ['Is there a limit to how many cards I can hold?','No, for both train cards and tickets.'],
+ ['What if the deck of train cards runs out?','Shuffle the discard pile well, and use it as the new deck. If there’s nothing to shuffle, nobody can draw train cards until some are discarded.'],
+ ['What if I pass 99 on the score track?','Keep going round, and remember to add 100.'],
+ ['Can the longest path go through a city twice?','Yes, and it can loop. But each train only counts once.'],
+ ['What if two players tie for the longest path?','They all score 10.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.hit)tapped(d.hit);
+ else if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);S.esc=undefined;go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=topics(F[S.i])[0];setWay(d.mode);go(flow().findIndex(x=>topics(x).includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));still(showcase)}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "One Night Ultimate Werewolf",
+  "aka": ["Werewolf","ONUW"],
+  "hook": "One night, one vote, and your own role may have been swapped.",
+  "players": [3,4,5,6,7,8,9,10],
+  "minutes": 10,
+  "level": 1,
+  "kinds": ["Party","Bluffing","Deduction","Teams"],
+  "added": "2026-12-23"
+}

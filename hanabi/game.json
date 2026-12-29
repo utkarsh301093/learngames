@@ -1,0 +1,10 @@
+{
+  "name": "Hanabi",
+  "aka": ["Fireworks"],
+  "hook": "You see every hand but your own. Give clues and build fireworks.",
+  "players": [2,3,4,5],
+  "minutes": 25,
+  "level": 2,
+  "kinds": ["Co-op","Cards","Deduction"],
+  "added": "2026-12-23"
+}

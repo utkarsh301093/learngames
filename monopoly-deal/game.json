@@ -1,0 +1,10 @@
+{
+  "name": "Monopoly Deal",
+  "aka": [],
+  "hook": "Collect three full property sets while everyone else steals yours.",
+  "players": [2,3,4,5],
+  "minutes": 15,
+  "level": 1,
+  "kinds": ["Cards","Family"],
+  "added": "2026-12-23"
+}

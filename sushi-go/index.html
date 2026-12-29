@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Sushi Go!</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the original card game Sushi Go! Cartoon sushi cards on a sky-blue table with a conveyor belt deal, pass and score themselves as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Covers 2 to 5 players, with a card guide and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#8fb9f3;--ink:#14203a;--paper:#fff;--soft:#4a5672;--go:#d63a22;--goh:#b32c17;--back:#d63a22;--sun:#ffd34d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2240%22%3E%3Cg%20fill%3D%22%238fb9f3%22%20stroke%3D%22%2384aeec%22%20stroke-width%3D%223%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2220%22%20r%3D%2238%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2220%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2220%22%20r%3D%2214%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2220%22%20r%3D%2238%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2220%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2220%22%20r%3D%2214%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2240%22%20r%3D%2238%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2240%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2240%22%20r%3D%2214%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2260%22%20r%3D%2238%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2260%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2260%22%20r%3D%2214%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2260%22%20r%3D%2238%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2260%22%20r%3D%2226%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2260%22%20r%3D%2214%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Dela Gothic One","Arial Black","Avenir Next",system-ui,sans-serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#14203a14}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#14203a30;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:#8a1606}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-23px 0 auto;height:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2260%22%20height%3D%2224%22%3E%3Crect%20y%3D%222%22%20width%3D%2260%22%20height%3D%2222%22%20fill%3D%22%235d6b85%22%2F%3E%3Cpath%20d%3D%22M14%202q16%2011%200%2022M44%202q16%2011%200%2022%22%20fill%3D%22none%22%20stroke%3D%22%2314203a%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M0%202h60%22%20stroke%3D%22%2314203a%22%20stroke-width%3D%223.500%22%2F%3E%3Cpath%20d%3D%22M0%2023h60%22%20stroke%3D%22%2314203a%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(19px,5.2vw,30px);line-height:1.14;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* cards: drawn at 200x280 and scaled */
+.card{position:absolute;left:0;top:0;width:200px;height:280px;transition:transform .5s cubic-bezier(.3,.85,.3,1),opacity .35s;perspective:900px;border-radius:17px}
+.now .card,.now .seat{transition:none}.now .in{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 5px var(--ink)}
+.bk{background:var(--back);transform:rotateY(180deg);border:9px solid #fff;display:grid;place-items:center}.bk svg{width:84%}
+.fr{background:var(--c);color:var(--ink);text-align:center}
+.fr .pic{position:absolute;left:14px;top:62px;width:172px;height:158px;overflow:visible}
+.fr .ics{position:absolute;left:8px;top:7px;display:flex;gap:1px}.fr .ics svg{width:52px;height:46px;overflow:visible}
+.fr footer{position:absolute;inset:auto 0 0;height:62px;background:var(--ink);color:#fff;display:grid;align-content:center;font-weight:700;font-size:21px;line-height:1.12}
+.fr footer b{font-size:19px;color:var(--c);filter:brightness(1.12)}
+.look .fr footer{animation:look .5s 3 alternate}@keyframes look{to{background:var(--go)}}
+.hot{cursor:pointer}
+.hot::after{content:"";position:absolute;inset:-9px;border:11px solid var(--go);border-radius:25px;animation:ring 1.1s infinite alternate}
+.quiet .hot::after,.whole .hot::after{display:none}
+@keyframes ring{to{opacity:.25;inset:-15px}}
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.pick #veil{opacity:.66}.dim #veil{opacity:.86}
+.seat{position:absolute;left:0;top:0;transition:transform .5s,opacity .4s;width:90px;margin-left:-45px;font-weight:700;font-size:15px;z-index:290;text-align:center}
+@keyframes pop{from{transform:translate(-50%,0) scale(0)}}
+.tag{position:absolute;transform:translate(-50%,0);font-size:14px;line-height:1.25;font-weight:700;white-space:nowrap;z-index:700;pointer-events:none;text-align:center}
+.tag.l{transform:translate(-100%,-50%);text-align:right}.tag.r{transform:translate(0,-50%);text-align:left}
+.tag.n{background:var(--ink);color:#fff;border-radius:14px;padding:3px 10px;z-index:960}
+.tag.b{background:var(--go);color:#fff;border:3px solid var(--ink);font-size:17px;border-radius:16px;padding:2px 11px;z-index:850;animation:pop .35s}
+.tag.big{font-size:28px;font-weight:400;padding:4px 20px;border-radius:24px}
+.tag svg{width:58px;display:block}
+#sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;width:min(94%,520px);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:3px 8px;z-index:310;animation:rise .35s}
+@keyframes rise{from{transform:translate(-50%,40px);opacity:0}}
+#sheet table{font-size:14px;table-layout:fixed}#sheet td,#sheet th{padding:0 2px;height:22px;text-align:center;border:0}#sheet td:first-child,#sheet th:first-child{text-align:left;width:4.6em}
+#sheet tr+tr td{border-top:1px solid #0002}#sheet .sum td{font-weight:700;border-top:3px solid var(--ink);font-size:16px}#sheet .top{background:var(--sun);border-radius:6px}
+#list{position:absolute;inset:0;z-index:970;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+/* home */
+.host{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.home .host{display:block;overflow:visible}.home #stage{overflow:visible}.home #top{position:relative;z-index:3}.home #app{overflow:hidden}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(28px,8.4vw,52px);line-height:1.05}
+.count{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--sun);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:24px;line-height:1.1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--ink)}td:first-child{font-weight:700;vertical-align:top}
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.long#cap{font-size:clamp(16px,4.2vw,20px);line-height:1.25}
+.wrong#cap{color:#b32011!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#b32011}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:var(--table)}
+dialog::backdrop{background:#14203ab8}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:26px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+.mini{width:124px;height:174px;position:relative;justify-self:center}.mini .fr{width:200px;height:280px;inset:auto;transform:scale(.62);transform-origin:0 0}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:28px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.card,.in,.seat{transition-duration:.01s}.hot::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Card guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const k={2:'ten',3:'nine',4:'eight',5:'seven'}[n];return{
+ goal:'In Sushi Go, you collect sushi cards that score points. After three rounds, the most points wins.',
+ cards:'Each kind of card scores in its own way. The bottom of the card reminds you how.',
+ deal:`Shuffle all the cards, and deal ${k} to each player. Look at yours, but keep them hidden.`,
+ pile:'Put the rest face down in the middle. And grab a pencil and paper, to keep score.',
+ ready:'Now set up your own game, if you haven’t already. Nobody goes first. Tap the button when you’re ready to go on.',
+ choose:'Everyone plays at the same time. Choose one card to keep, and put it face down in front of you.',
+ reveal:'When everyone has chosen, turn the cards over together.',
+ pass:'Then pass the rest of your hand, face down, to the player on your left. And pick up the hand passed to you.',
+ repeat:'Then do the same with your new hand. Choose, reveal, pass. The cards you keep stay face up in front of you, until the end of the round.',
+ tempura:'So which cards do you want? Every two tempura score five points. One on its own scores nothing.',
+ sashimi:'Every three sashimi score ten. One or two score nothing.',
+ dumpling:'The more dumplings you have, the more they score. One, three, six, ten, then fifteen. And fifteen is the most, even with more than five.',
+ nigiri:'Nigiri score on their own. Squid is three points, salmon is two, and egg is one.',
+ wasabi:'Wasabi triples the next nigiri you take. So take the wasabi first.',
+ triple:'When you take a nigiri, it goes on top of the wasabi. Squid is worth three. So here, it scores nine.',
+ onewasabi:'Each wasabi works once, and your very next nigiri has to go on it. You can’t save it for a better one. And it does nothing for nigiri you already have.',
+ chopsticks:'Chopsticks score nothing. But on a later turn, they let you take two cards at once.',
+ two:'To use them, choose your first card. Then call out, Sushi Go! And put down another card too, before anyone reveals.',
+ back:'Then your chopsticks go into the hand you’re passing on, so somebody else can take them. You can only use one per turn.',
+ maki:'For maki rolls, count the rolls at the top of your cards. At the end of the round, the most rolls score six points, and second most score three.',
+ pudding:'Pudding is different. It only scores at the end of the game. So it stays with you, round after round.',
+ last:'Keep going. When you have two cards left, choose one, and pass the other. Then lay the card you’re given face up too.',
+ score:'Now score the round. A pair of tempura, five. Squid on wasabi, nine. Sashimi needs three, so it scores nothing.',
+ makiscore:'You have the most maki rolls, so you get six. Sam is second, and gets three. If players tie, they split the points, rounding down. And if they tie for first, nobody gets second.',
+ clear:`Write down the scores. Discard everything except your puddings. Then deal ${k} new cards each, from the draw pile. The old cards stay out.`,
+ endpudding:n>2?'Play rounds two and three the same way. Then count your puddings. The most puddings score six points. The fewest lose six, even if that’s none at all. Ties split the points.':'Play rounds two and three the same way. Then count your puddings. The most puddings score six points. With only two of you, nobody loses points for having the fewest.',
+ win:'Then add it all up. The highest total wins. If that’s a tie, the most puddings wins.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askChoose:'Everyone plays at the same time. Choose one card to keep, and put it face down in front of you. For now, tap the tempura.',
+ yesChoose:'Everyone else chooses a card too.',
+ askPass:'Now pass the rest of your hand, face down, to the player on your left. Tap your hand.',
+ yesPass:'Everyone passes at once. So you pick up a new hand too.',
+ askTriple:'Your next nigiri goes on top of the wasabi. Which card in your new hand adds the most points to this round?',
+ yesTriple:'Yes. The squid goes on the wasabi, so three points become nine.',
+ noSalmon:'On wasabi, salmon scores six. One card here does better.',
+ noTempura:'That finishes your pair, for five points. One card here does better.',
+ noDumpling:'Your first dumpling is only one point. Try another.',
+ noOneSashimi:'One sashimi scores nothing. You’d need three. Try another.',
+ noMaki:'Nobody knows who’ll have the most maki rolls until the round ends. Try another.',
+ noPudding:'Pudding doesn’t score until the end of the game. Try another.',
+ hintTriple:'Look for the nigiri with the highest number. Wasabi will triple it.',
+ askTwo:'Now use your chopsticks, to take two cards. First, tap the tempura, to finish your pair.',
+ askCall:'Before anyone reveals, call out, Sushi Go! Then put down another card. Tap the maki roll.',
+ yesCall:'Then everyone reveals. You got two cards in one turn.',
+ askBack:'But you don’t keep the chopsticks. They go into the hand you’re passing on. Tap your chopsticks.',
+ yesBack:'Now somebody else can take them. And you can only use one per turn.',
+ askScore:'The round is over, and you have the most maki rolls. Tap each of your groups that scores points now.',
+ yesScore:'Five for the tempura, nine for the squid on wasabi, and six for the most maki rolls. That’s twenty.',
+ noSashimi:'You need three sashimi. Fewer than that score nothing.',
+ notYet:'Not yet. Pudding only scores at the end of the game.',
+ hintScore:'Look for a full set, a nigiri, and the most maki rolls.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Round','Cards','Scoring'];
+const NAMES=['You','Sam','Mia','Leo','Ana'];
+
+/* ================= the cards (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const K='#14203a',ST=`stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const RICE='<path d="M12 72q-6-20 14-23 24-6 48 0 20 3 14 23-1 12-14 12H26Q13 84 12 72Z" fill="#fff"/><path d="M20 78q30 7 60 0" stroke="#cfd8e6" stroke-width="5" fill="none"/><path d="M22 64l3 5M33 72l5-2M44 65l4 4M55 72l5-3M66 65l4 3M77 71l2-5" stroke="#b9c5d8" stroke-width="3"/>';
+const nig=(c,d,lines)=>`<g ${ST}>${RICE}<path d="M6 58Q8 24 40 21q34-4 48 16 8 12 7 24-9 6-17-1-28-9-56 1-9 6-16-3Z" fill="${c}"/><path d="M7 57q10 6 16 1 28-10 55-1 9 6 17 0 0 6-2 5-9 5-16-2-28-9-55 1-9 5-15-1Z" fill="${d}" stroke="none"/>${lines}</g>`;
+const roll='<g '+ST+'><path d="M14 34v36q0 18 36 18t36-18V34Z" fill="#26324a"/><path d="M24 58v22M36 63v22" stroke="#46546f" stroke-width="5"/><ellipse cx="50" cy="34" rx="36" ry="20" fill="#fff"/><path d="M26 31l5-3M70 41l5-3M31 43l5 1M64 24l5 2" stroke="#9fb0c9" stroke-width="3"/><ellipse cx="50" cy="34" rx="16" ry="9" fill="#ff8a3c"/><path d="M50 26q8 0 14 5-6-1-9 1-3-3-5-6Z" fill="#7cc04b" stroke-width="3"/></g>';
+const shrimp=(t)=>`<g transform="${t}"><path d="M42 24 30 6q12-2 17 10Q54 4 64 9L55 25Z" fill="#e8452c"/><path d="M41 22q-10 6-7 14-9 7-4 16-7 9 0 17-1 12 10 15 7 11 17 2 11-2 9-14 7-9 0-17 4-10-4-15 2-12-7-18Z" fill="#f7b23b"/><path d="M44 36l5 3M41 52l5-3M54 48l4 4M46 66l5 2M56 66l3-4M44 78l5-2" stroke="#b56a12" stroke-width="4"/></g>`;
+const slab=(x,y,c,l)=>`<g transform="translate(${x} ${y})"><path d="M2 14Q4 2 18 3l28 3q9 1 8 11l-3 20q-2 10-12 9L9 43Q-1 42 0 31Z" fill="${c}"/><path d="M14 5q-6 18-3 38M29 6q-6 20-3 38M43 8q-6 20-3 37" stroke="${l}" stroke-width="4" fill="none"/></g>`;
+const ART={ // drawn in a 100 x 100 box
+ t:`<g ${ST}>${shrimp('rotate(-20 45 50) translate(-15 2)')}${shrimp('rotate(18 50 50) translate(16 2)')}</g>`,
+ s:`<g ${ST}><path d="M4 74Q2 34 34 14q8 18 26 14 26 2 36 40-40 30-92 6Z" fill="#3f9b56"/>${slab(40,16,'#fff','#f3b7a6')}${slab(24,30,'#ff9a5c','#ffe0cc')}${slab(8,44,'#f0605e','#ffc9c2')}</g>`,
+ d:`<g ${ST}><path d="M4 66Q8 26 50 22q42 4 46 44 0 14-14 15-32 6-64 0Q4 80 4 66Z" fill="#fff6e2"/><path d="M8 70q42 16 84 0-3 11-14 11-28 4-58 0Q10 80 8 70Z" fill="#e0a04a" stroke="none"/><path d="M14 45q8 2 10 12M27 32q8 5 8 18M44 24q6 8 5 21M61 25q2 10-2 21M76 34q-1 10-8 17M88 48q-3 6-10 10" fill="none"/></g>`,
+ m:roll,
+ l:nig('#ff8a4c','#e4622a','<path d="M24 28q-7 12-7 24M42 23q-7 12-6 28M60 22q-5 12-2 28M76 29q-3 12 1 24" stroke="#ffe3d0" stroke-width="5" fill="none"/>'),
+ q:nig('#f4f1ff','#c9c2ea','<path d="M28 27l12 20M46 23l12 22M64 23l10 20M42 24 26 48M62 23 45 46M78 31 65 48" stroke="#b4a9e0" stroke-width="3.500" fill="none"/>'),
+ e:nig('#ffd93b','#e9a81f','<path d="M42 20q-5 26-3 60M58 20q5 26 3 60" stroke="none"/><path d="M40 20h20q5 30 2 64H38q-3-34 2-64Z" fill="#26324a"/>'),
+ w:`<g ${ST}><path d="M8 80q2-16 16-20-2-16 14-20 0-18 16-24 0 12 10 20 12 6 10 22 16 4 18 22-42 14-84 0Z" fill="#8cc63f"/><path d="M26 62q24 10 46-4M39 42q12 6 24-4" fill="none"/><path d="M18 78q30 8 62 1" stroke="#5f9a22" stroke-width="5" fill="none"/></g>`,
+ c:`<g ${ST}><path d="M84 4 92 10 30 92l-6-4ZM64 2l9 4-55 84-6-3Z" fill="#c9783a"/><path d="M84 4 92 10 78 28l-7-5ZM64 2l9 4-13 20-8-4Z" fill="#e8452c"/><path d="M42 70q18-9 38 0l6 16H36Z" fill="#fff"/><path d="M44 78h34" stroke="#4a7fd0" stroke-width="5"/></g>`,
+ p:`<g ${ST}><path d="M24 38h52l14 44q-40 14-80 0Z" fill="#ffe08a"/><path d="M22 42q0-16 28-16t28 16l6 18q-8 8-13-2-6 14-14 0-8 12-15 0-6 10-14 2-6 8-12-1Z" fill="#a5561f"/><path d="M36 35q12-5 24-1" stroke="#e0a26a" stroke-width="4" fill="none"/><circle cx="51" cy="18" r="10" fill="#e02f3f"/><path d="M53 9q3-8 11-7" fill="none"/></g>`};
+const nigC='#f8c53a',makiC='#ee5a4a';
+const CARD={ // name, card colour, line at the bottom, how many
+ t:['Tempura','#bd9be6','2 cards = 5',14],s:['Sashimi','#bcd94c','3 cards = 10',14],d:['Dumpling','#78aef2','1, 3, 6, 10, 15',14],
+ 1:['Maki roll',makiC,'Most: 6, second: 3',6],2:['Maki rolls',makiC,'Most: 6, second: 3',12],3:['Maki rolls',makiC,'Most: 6, second: 3',8],
+ q:['Squid nigiri',nigC,'3',5],l:['Salmon nigiri',nigC,'2',10],e:['Egg nigiri',nigC,'1',5],
+ w:['Wasabi',nigC,'Next nigiri ×3',6],c:['Chopsticks','#86dcc6','Swap for 2',4],p:['Pudding','#ffa6bd','End: most 6, least −6',10]};
+const pic=(t,k='')=>`<svg class="${k}" viewBox="0 0 100 100" aria-hidden="true">${ART[+t?'m':t]}</svg>`;
+const front=t=>{const [n,c,s]=CARD[t];return `<div class="fr" style="--c:${c}"><div class="ics">${pic(t).repeat(+t||1)}</div><svg class="pic" viewBox="0 0 110 100" aria-hidden="true"><ellipse cx="55" cy="84" rx="54" ry="14" fill="#fff" ${ST}/><ellipse cx="55" cy="82" rx="40" ry="8" fill="#dfe8f5"/><g transform="translate(9 -4) scale(.92)">${ART[+t?'m':t]}</g></svg><footer><span>${n}</span><b${t==='p'?' style="font-size:17px"':''}>${s}</b></footer></div>`};
+const backArt=`<svg viewBox="0 0 100 130" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5" opacity=".35"><circle cx="50" cy="65" r="46"/><circle cx="50" cy="65" r="34"/></g><g transform="translate(16 30) scale(.68)">${ART.m}</g></svg>`;
+
+/* ================= the example game =================
+   PLAN is the card each player keeps, turn by turn (one letter per card, as in CARD).
+   The dealt hands are worked out from it, so every pick is really in the hand that was passed. */
+const PLAN={
+ 2:['t w q c t3 p s 1 p s','s d 2 d e s d l s c'],
+ 3:['t w q c t3 p s 1 s','s 2 d s e l s d d','1 d p d l t c t d'],
+ 4:['t w q c t3 p s s','s d d s s 2 e d','d d d p t 1 c l','p s e d t l s t'],
+ 5:['t w q c t3 p s','d d s s e 2 s','d d l 1 d p c','p t l e s t s','t s l d t d l']};
+const PUD={2:[1,0,1,0,1],3:[1,0,0,1,0]}; // puddings each player gains in rounds 2 and 3
+const LATER=[[12,13],{2:[14,11],3:[14,11],4:[13,14],5:[14,16]},[9,11],[8,12],[10,7]]; // scores in rounds 2 and 3
+const deckFor=n=>{const k=12-n,P=PLAN[n].map(s=>s.split(' ')),back=(((0-4)%n)+n)%n; // back: the hand the chopsticks go into
+ const hands=P.map((_,j)=>{let h='',used=0;for(let t=0;t<k;t++){const x=P[(j+t)%n][t];if(j===back&&t>4&&x==='c'&&!used++)continue;h+=x}return h});
+ const left=Object.keys(CARD).flatMap(t=>Array(CARD[t][3]).fill(t)),take=t=>left.splice(left.indexOf(t),1)[0];
+ const deck=[];for(let i=0;i<k;i++)for(let q=0;q<n;q++)deck.push(take(hands[(q+1)%n][i])); // the player on your left gets the first card
+ let z=5;const some=()=>{do z=(z*37+11)%left.length;while(left[z]==='p');return left.splice(z,1)[0]};
+ for(const r of [2,3]){const q=PUD[r].slice(0,n).reduce((a,b)=>a+b),block=[];for(let i=0;i<q;i++)block.push(take('p'));while(block.length<n*k)block.push(some());for(let i=0;i<n*k;i++)deck.push(block[(i*(n===4?5:n===2?7:n===3?5:4)+3)%(n*k)])}
+ return {hands,deck:deck.concat(left)}};
+/* end of game */
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every card to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+const BAR=`<svg class="host" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g ${ST}>
+<g transform="translate(34 34) scale(2.900)">${`<ellipse cx="57" cy="88" rx="66" ry="12" fill="#fff" stroke-width="2"/><ellipse cx="57" cy="86" rx="50" ry="7" fill="#f04a3a" stroke-width="2"/>`}<g transform="translate(5 0)" style="--w:2">${ART.l.replace(/stroke-width="4"/,'stroke-width="2.200"')}</g></g>
+<path d="M502 -130 518 -114 262 118l-11-12Z" fill="#c9783a"/><path d="M414 -143 432 -131 246 98l-12-9Z" fill="#c9783a"/><path d="M502 -130 518 -114 352 37l-12-13ZM414 -143 432 -131 306 24l-13-10Z" fill="#e8452c"/></g></svg>`;
+const PAPER=`<svg viewBox="0 0 60 60" aria-hidden="true"><g ${ST} stroke-width="3"><path d="M8 5h32l8 8v42H8Z" fill="#fff"/><path d="M15 19h22M15 29h22M15 39h14" stroke="#8ea3c4"/><path d="M52 22l6 5-22 26-8 3 2-8Z" fill="#ffd34d"/></g></svg>`;
+stage.innerHTML=BAR+'<div id="cards"></div><div id="tags"></div><div id="sheet" hidden></div><div id="veil"></div><div id="list" hidden></div>';
+const cards=Array.from({length:108},(_,i)=>{const el=document.createElement('div');el.className='card';el.innerHTML=`<div class="in"><div class="bk">${backArt}</div></div>`;$('#cards').append(el);const c={el,i,t:'',f:''};el.onclick=()=>tapped(c);el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();tapped(c)}};return c});
+const seats=NAMES.map(()=>{const el=document.createElement('div');el.className='seat';$('#cards').append(el);return el});
+// fronts are drawn only when a card first turns face up
+const face=c=>{if(c.f===c.t)return;c.f=c.t;c.el.firstChild.querySelector('.fr')?.remove();c.el.firstChild.insertAdjacentHTML('beforeend',front(c.t))};
+let G,hot=[],DECKS={};
+const fresh=()=>{const d=(DECKS[S.n]??=deckFor(S.n)).deck;cards.forEach((c,i)=>{c.t=d[i]});G={deck:[...cards],hands:NAMES.map(()=>[]),table:NAMES.map(()=>[]),down:NAMES.map(()=>[]),discard:[],demo:[],look:false,shuf:0,play:false,t:0,pass:false,pts:'',sam:false,sheet:0,call:false}};
+const move=(from,c,to)=>{from.splice(from.indexOf(c),1);to.push(c)};
+const keyOf=t=>+t?'m':'qle'.includes(t)?'n':t;
+const lay=(p,c)=>{const T=G.table[p],k=keyOf(c.t);let g=k==='n'?T.find(g=>g.k==='w'&&g.c.length===1):k==='w'?null:T.find(g=>g.k===k);if(!g)T.push(g={k,c:[]});g.c.push(c)}; // a nigiri must go on an empty wasabi
+const plan=p=>PLAN[S.n][p].split(' ')[G.t];
+const rolls=p=>G.table[p].flatMap(g=>g.k==='m'?g.c:[]).reduce((s,c)=>s+ +c.t,0);
+const NV={q:3,l:2,e:1};
+const worth=g=>{const n=g.c.length;return g.k==='t'?5*(n>>1):g.k==='s'?10*(n/3|0):g.k==='d'?[0,1,3,6,10,15][Math.min(n,5)]:g.k==='n'?g.c.reduce((s,c)=>s+NV[c.t],0):g.k==='w'&&n>1?3*NV[g.c[1].t]:0};
+const roundOne=()=>{const m=NAMES.slice(0,S.n).map((_,p)=>rolls(p)),share=(v,pts)=>{const q=m.filter(x=>x===v).length;return pts/q|0},top=Math.max(...m),two=Math.max(...m.filter(x=>x<top)),tied=m.filter(x=>x===top).length>1;
+ return m.map((x,p)=>G.table[p].reduce((s,g)=>s+worth(g),0)+(x===top?share(top,6):!tied&&x===two?share(two,3):0))};
+const kept=p=>G.table[p].find(g=>g.k==='p')?.c.length||0;
+
+const V={ // verbs
+ demo:(gs,look)=>()=>{const from=[...G.deck].reverse();G.demo=gs.map(([ts,label])=>({label,c:[...ts].map(t=>{const i=from.findIndex(c=>c.t===t);return from.splice(i,1)[0]})}));G.look=!!look},
+ undemo(){G.demo=[];G.look=false},
+ table(){G.play=true},
+ deal:p=>()=>{G.hands[p].push(G.deck.shift())},
+ me:t=>()=>{move(G.hands[0],G.hands[0].find(c=>c.t===t),G.down[0])},
+ rest(){for(let p=1;p<S.n;p++)move(G.hands[p],G.hands[p].find(c=>c.t===plan(p)),G.down[p])},
+ call(){G.call=true},
+ reveal(){G.call=false;for(let p=0;p<S.n;p++)G.down[p].splice(0).forEach(c=>lay(p,c))},
+ lift(){G.pass=true},
+ pass(){const h=G.hands.slice(0,S.n);h.unshift(h.pop());h.forEach((x,p)=>{G.hands[p]=x});G.t++;G.pass=false},
+ back(){const T=G.table[0],i=T.findIndex(g=>g.k==='c');G.hands[0].push(...T.splice(i,1)[0].c)},
+ lastCard(){for(let p=0;p<S.n;p++)G.hands[p].splice(0).forEach(c=>lay(p,c))},
+ points:k=>()=>{G.pts=k},
+ sam(){G.pts='twm';G.sam=true},
+ sheet:k=>()=>{if(k===1)G.one=roundOne();G.sheet=k},
+ clear(){G.pts='';G.sam=false;for(let p=0;p<S.n;p++){G.discard.push(...G.table[p].filter(g=>g.k!=='p').flatMap(g=>g.c));G.table[p]=G.table[p].filter(g=>g.k==='p')}},
+ round:r=>()=>{const all=G.hands.flatMap(h=>h.splice(0)),pud=all.filter(c=>c.t==='p');for(let p=0;p<S.n;p++)for(let i=0;i<PUD[r][p];i++)lay(p,pud.pop());G.discard.push(...all.filter(c=>c.t!=='p'));G.sheet=r},
+ noSheet(){G.sheet=0}
+};
+const shuffle=t=>[[t,()=>{G.shuf=1}],[t+300,()=>{G.shuf=2}],[t+600,()=>{G.shuf=1}],[t+900,()=>{G.shuf=0}]];
+const deal=(t,gap)=>Array.from({length:(12-S.n)*S.n},(_,k)=>[t+k*gap,V.deal((k+1)%S.n)]);
+const shift=(t,tl)=>tl.map(([a,f])=>[a+t,f]);
+const from=(tl,...ts)=>tl.map(([t,f],i)=>[ts[i]??t,f]); // the same moves, at other times
+const passOn=t=>[[t,V.lift],[t+450,V.pass]];
+const turn=(t,me,gap=900)=>[[t,V.me(me)],[t+200,V.rest],[t+gap,V.reveal],...passOn(t+gap*2)];
+const mine=()=>PLAN[S.n][0].split(' ');
+// Every move of the example game. Text and Audio both use these, so their tables always match.
+const M=()=>{const extra=mine().slice(6,-1);return{
+ goal:[[400,V.demo([['tt','5 points'],['wq','9 points'],['ddd','6 points']])]],
+ cards:[[0,V.demo([['t',''],['l',''],['p','']],true)]],
+ deal:[[0,V.undemo],...shuffle(200),...deal(1500,70)],
+ pile:[[300,V.table]],
+ choose:[[0,V.me('t')],[500,V.rest]],
+ reveal:[[600,V.reveal]],
+ pass:passOn(0),
+ tempura:[[300,V.demo([['t','0 points'],['tt','5 points']])]],
+ sashimi:[[0,V.demo([['s','0 points'],['ss','0 points'],['sss','10 points']])]],
+ dumpling:[1,2,3,4,5].map((n,i)=>[i*500,V.demo([['d'.repeat(n),[1,3,6,10,15][i]+(i?' points':' point')]])]),
+ nigiri:[[0,V.demo([['q','3 points'],['l','2 points'],['e','1 point']])]],
+ wasabi:[[0,V.undemo],...turn(500,'w')],
+ triple:[[0,V.me('q')],[250,V.rest],[1000,V.reveal],...passOn(3400)],
+ chopsticks:turn(300,'c'),
+ first:[[0,V.me('t')]],
+ second:[[0,V.call],[100,V.me('3')],[500,V.rest],[1300,V.reveal]],
+ back:[[0,V.back],...passOn(1300)],
+ maki:[[200,V.demo([['1','1 roll'],['2','2 rolls'],['3','3 rolls']])]],
+ pudding:[[0,V.undemo],[400,V.me('p')],[600,V.rest],[1500,V.reveal]],
+ last:[...passOn(300),...extra.flatMap((x,i)=>turn(1500+i*2300,x,700)),[1500+extra.length*2300+300,V.lastCard]],
+ score:[[0,V.points('t')],[600,V.points('tw')],[1200,V.points('twm')]],
+ makiscore:[[300,V.points('twm')],[1500,V.sam]],
+ clear:[[300,V.sheet(1)],[2400,V.clear],[4000,V.noSheet],...deal(4300,45)],
+ rounds:[[300,V.round(2)],[1300,V.noSheet],...deal(1400,20),[3300,V.round(3)]],
+ endpudding:[[0,V.sheet(4)]],
+ win:[[300,V.sheet(5)]]
+}};
+
+let live=false; // false while silently replaying
+const ORDER='tsd123qlewcp';
+const NAMED={t:g=>g.c.length%2?`${g.c.length} of ${g.c.length+1}`:'Pair',s:g=>`${g.c.length} of 3`,m:(g,p)=>rolls(p)+' rolls',w:g=>g.c.length>1?'×3':'Waiting',p:g=>G.sheet>2?`${g.c.length} puddings`:'Later'};
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const cw=Math.min(W*.16,H*.118,108),cx=W/2,late=G.sheet>1,cy=H*(late?.29:.39);
+ stage.classList.toggle('dim',!!(G.demo.length&&G.play));stage.classList.toggle('look',G.look);
+ const put=(c,x,y,w,r,z,up,o=1)=>{const e=c.el,h=hot.includes(c);if(up)face(c);e.style.transform=`translate(${x-100}px,${y-140}px) rotate(${r}deg) scale(${w/200})`;e.style.zIndex=h&&z<900&&!stage.classList.contains('quiet')?z+600:z;e.style.opacity=o;e.classList.toggle('up',!!up);e.classList.toggle('hot',h);
+  if(h){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',up?CARD[c.t][0]:'Card')}else['tabindex','role','aria-label'].forEach(a=>e.removeAttribute(a))};
+ if(S.view==='home'){
+  const f=['1','t','d','l','s','p','w'],u=Math.min(W/400,H/340),w=84*u;
+  cards.forEach((c,i)=>{if(i<7){c.t=f[i];const a=i-3;put(c,cx+a*46*u,H-26*u+a*a*3*u,w,a*6,10+i,1)}else put(c,cx,H+150*u,w,0,0,0,0)});
+  seats.forEach(e=>e.style.opacity=0);$('#tags').innerHTML='';$('#sheet').hidden=true;return}
+ const pw=cw*.82,dx=G.play?cx-pw*.62:cx,sx=cx+pw*.62,N=G.deck.length,dw=G.play?pw:cw*1.5,dy=G.play?cy:H*.44;
+ G.deck.forEach((c,i)=>{const d=Math.min(N-1-i,30)*.3,s=G.shuf?(i%2?1:-1)*(G.shuf===1?cw*.9:cw*.08):0;put(c,dx+s,dy-d,dw,G.shuf===1?(i%2?7:-7):0,200-i,0,G.demo.length&&!G.play||G.sheet===5?0:1)});
+ G.discard.forEach((c,i)=>put(c,sx,cy-Math.min(i,60)*.2,pw,(i*47%9)-4,210+i,1,G.sheet===5?0:1));
+ if(G.play&&G.sheet<5){tags.push(['Draw<br>pile',dx-pw*.6,cy,'l']);tags.push(G.discard.length?['Discard<br>pile',sx+pw*.6,cy,'r']:[PAPER,sx,cy-pw*.62,''])}
+ if(G.pass)tags.push(['Pass left',cx,cy+pw*.8,'n']);
+ if(G.call)tags.push(['“Sushi Go!”',cx,cy-pw*.4,'b big f']);
+ const stack=(cs,x,top,w,z,k)=>{cs.forEach((c,i)=>put(c,x,top+w*.7+i*w*k,w,0,z+i,1));return top+w*1.4+(cs.length-1)*w*k};
+ // your cards in front of you
+ {const T=G.table[0],D=G.down[0],cols=T.length+D.length,w=Math.min(cw,(W-20)/Math.max(cols,1)-6),gap=Math.max(6,W*.018),k=.27;
+  const tall=Math.max(1.4,...T.map(g=>1.4+(g.c.length-1)*k))*w,sh=G.sheet?(Math.min(G.sheet,5)+1)*22+12:0,top=Math.min(H*.5,sh?H-26-sh-26-tall:H);
+  let x=cx-(cols*(w+gap)-gap)/2+w/2;
+  T.forEach((g,i)=>{const y=stack(g.c,x,top,w,230+i*9,k),on=G.pts.includes(g.k),v=g.k==='m'?6:worth(g);
+   if(on)tags.push([`${v} points`.replace(' points',cols>4&&W<500?'':' points'),x,y+3,'b']);else if(NAMED[g.k])tags.push([NAMED[g.k](g,0),x,y+5,'']);x+=w+gap});
+  D.forEach((c,i)=>{put(c,x,top+w*.7,w,0,290+i,0);x+=w+gap})}
+ // hands, and the other players' cards
+ for(let p=0;p<5;p++){
+  const h=G.hands[p],k=h.length,e=seats[p];
+  if(!p){const s=[...h].sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t)),w=cw*1.24,sp=Math.min(w*.94,(W-w-20)/Math.max(k-1,1)),y=H-w*.7-31;
+   s.forEach((c,i)=>{const a=i-(k-1)/2;put(c,cx+a*(G.pass?w*.12:sp),y+(G.pass?0:a*a*.7),w,G.pass?0:a*1.3,300+i,!G.pass)});e.style.opacity=0;continue}
+  const cW=W/(S.n-1),x=W*(p-.5)/(S.n-1),its=[...G.table[p].map(g=>g.c),...G.down[p].map(c=>[c])],flip=G.down[p].length,per=S.n===5?3:S.n===4?(W<500?3:6):6,w=Math.min((cW-10)/per-3,H*.078,58),hw=Math.min(w*.8,34),top=25+hw*1.4+5,kk=.3;
+  e.style.opacity=p<S.n&&(k||G.play)?'':0;e.style.transform=`translate(${x}px,3px)`;e.textContent=NAMES[p];
+  h.forEach((c,i)=>put(c,x+(i-(k-1)/2)*(G.pass?2:Math.min(hw*.45,(cW-hw-10)/Math.max(k-1,1))),25+hw*.7,hw,0,20+i,0));
+  const rows=[];for(let i=0;i<its.length;i+=per)rows.push(its.slice(i,i+per));
+  let y=top;rows.forEach((r,j)=>{let q=x-(r.length*(w+3)-3)/2+w/2,b=0;
+   r.forEach((cs,i)=>{const at=j*per+i,dn=at>=its.length-flip;if(dn)put(cs[0],q,y+w*.7,w,0,60+at*6,0);else{const e=stack(cs,q,y,w,60+at*6,kk);if(G.sam&&p===1&&+cs[0].t)tags.push(['3',q,e-6,'b'])}b=Math.max(b,w*1.4+(cs.length-1)*w*kk);q+=w+3});y+=b+4})}
+ // examples, big in the middle
+ {const n=G.demo.length,long=Math.max(1,...G.demo.map(g=>g.c.length)),w=Math.min(W*(n>2?.27:.32),H*.26,180,H*.54/(1.4+(long-1)*.33));
+ G.demo.forEach((g,i)=>{const x=cx+(i-(n-1)/2)*w*1.16,y=stack(g.c,x,H*.17,w,900+i*9,.33);if(g.label)tags.push([g.label,x,y+9,'n'])})}
+ if(G.sheet===5)tags.push(['You win!',cx,H*.29-pw*.45,'b big f']);
+ $('#tags').innerHTML=tags.map(([t,x,y,k])=>`<div class="tag ${k||''}" style="left:${x}px;top:${y}px">${t}</div>`).join('');
+ const s=$('#sheet'),v=G.sheet;s.hidden=!v;if(v){
+  const ps=NAMES.slice(0,S.n).map((_,p)=>p),r2=ps.map(p=>p===1?LATER[1][S.n]:LATER[p]),pu=ps.map(kept),hi=Math.max(...pu),lo=Math.min(...pu),end=ps.map(p=>pu[p]===hi?6:S.n>2&&pu[p]===lo?-6:0),sum=ps.map(p=>G.one[p]+r2[p][0]+r2[p][1]+end[p]);
+  const row=(n,a,k='')=>`<tr class="${k}"><td>${n}</td>${a.map(x=>`<td>${x<0?'−'+-x:x}</td>`).join('')}</tr>`;
+  s.innerHTML=`<table><tr><th></th>${ps.map(p=>`<th>${NAMES[p]}</th>`).join('')}</tr>${row('Round 1',G.one)}${v>1?row('Round 2',r2.map(x=>x[0])):''}${v>2?row('Round 3',r2.map(x=>x[1])):''}${v>3?row('Pudding',end):''}${v>4?row('Total',sum,'sum'):''}</table>`}
+}
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+const PACE=[49,322]; // ms for each letter, and for each pause: how fast the recorded voice speaks
+/* ================= TEXT: you play the cards =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const m=M(),k=12-S.n;return[
+{c:0,t:'goal',h:'Collect sushi cards that score points',p:'After 3 rounds, the most points wins.',on:m.goal},
+{c:0,t:'cards',h:'Each kind of card scores in its own way',p:'The bottom of the card reminds you how.',on:m.cards,btn:'Set up the game'},
+{c:1,t:'deal',h:`Shuffle, then deal ${k} cards to each player`,p:'2 players get 10 each, 3 get 9, 4 get 8 and 5 get 7. Keep yours hidden.',on:m.deal},
+{c:1,t:'pile ready',h:'Put the rest face down in the middle',p:'Grab a pencil and paper to keep score. Nobody goes first.',on:m.pile,btn:'Play a round'},
+{c:2,t:'choose',h:'Everyone chooses 1 card to keep, at the same time',p:'Put it face down in front of you.',tap:'t',todo:'Tap the tempura',tl:m.choose},
+{c:2,t:'reveal',h:'When everyone has chosen, turn the cards over together',on:m.reveal},
+{c:2,t:'pass',h:'Pass the rest of your hand to the player on your left',p:'Keep it face down. Everyone passes at once, so you get a new hand too.',tap:'hand',todo:'Tap your hand',tl:m.pass},
+{c:2,t:'repeat',h:'Do the same with your new hand: choose, reveal, pass',p:'The cards you keep stay face up in front of you until the round ends.'},
+{c:3,t:'tempura',h:'Every 2 tempura score 5 points',p:'One on its own scores nothing.',on:m.tempura},
+{c:3,t:'sashimi',h:'Every 3 sashimi score 10 points',p:'One or two score nothing.',on:m.sashimi},
+{c:3,t:'dumpling',h:'The more dumplings you have, the more they score',p:'1, 3, 6, 10, then 15 points. 15 is the most, even with more than 5.',on:m.dumpling},
+{c:3,t:'nigiri',h:'Nigiri score on their own',p:'Squid is 3 points, salmon is 2 and egg is 1.',on:m.nigiri},
+{c:3,t:'wasabi',h:'Wasabi triples the next nigiri you take',p:'So take the wasabi first.',on:m.wasabi},
+{c:3,t:'triple',h:'Which card adds the most points to this round?',p:'Your wasabi is waiting for a nigiri.',tap:'q',todo:'Tap a card in your hand',also:{l:'On wasabi, salmon scores 6. One card here does better.',t:'That finishes your pair, for 5 points. One card here does better.',d:'Your first dumpling is only 1 point. Try another.',s:'One sashimi scores nothing. You’d need 3. Try another.',3:'Nobody knows who’ll have the most maki rolls until the round ends. Try another.',p:'Pudding doesn’t score until the end of the game. Try another.'},hint:'Look for the nigiri with the highest number. Wasabi will triple it.',tl:from(m.triple,0,250,1000,2200,2650)},
+{c:3,t:'triple onewasabi',h:'Squid is worth 3, so on wasabi it scores 9',p:'Your very next nigiri has to go on the wasabi. You can’t save it, or use it for nigiri you already have.'},
+{c:3,t:'chopsticks',h:'Chopsticks score nothing, but you can use them later',p:'On a later turn, they let you take 2 cards at once.',on:m.chopsticks},
+{c:3,t:'two',h:'Use your chopsticks to take 2 cards',p:'First, finish your pair.',tap:'t',todo:'Tap the tempura',tl:m.first},
+{c:3,t:'two',h:'Call out “Sushi Go!” and put down another card',p:'Do it before anyone reveals.',tap:'3',todo:'Tap the maki rolls',tl:m.second},
+{c:3,t:'back',h:'Now put your chopsticks in the hand you’re passing on',p:'Somebody else can take them. You can only use one per turn.',tap:'c',todo:'Tap your chopsticks',tl:m.back},
+{c:3,t:'maki',h:'For maki, count the rolls, not the cards',p:'At the end of the round, the most rolls score 6 points. Second most score 3.',on:m.maki},
+{c:3,t:'pudding',h:'Pudding only scores at the end of the game',p:'So it stays with you, round after round.',on:m.pudding},
+{c:4,t:'last',h:'With 2 cards left, choose one and pass the other',p:'Then lay the card you’re given face up too.',on:m.last},
+{c:4,t:'score',h:'The round is over. Which groups score points now?',p:'You have the most maki rolls.',score:'twm',also:{s:'You need 3 sashimi. Fewer than that score nothing.',p:'Not yet. Pudding only scores at the end of the game.'},hint:'Look for a full set, a nigiri, and the most maki rolls.',tl:[[600,V.points('twm')]]},
+{c:4,t:'makiscore',h:'Most maki rolls: 6 points. Second most: 3',p:'Ties split the points, rounding down. If the tie is for first, nobody gets second.',on:from(m.makiscore,0,500)},
+{c:4,t:'clear',h:'Write down the scores. Discard everything but pudding',p:`Then deal ${k} new cards each from the draw pile. The old cards stay out.`,on:m.clear},
+{c:4,t:'endpudding',h:'After 3 rounds, the most puddings score 6 points',p:S.n>2?'The fewest lose 6, even if that’s none at all. Ties split the points.':'With 2 players, nobody loses points for having the fewest.',on:[...m.rounds,...shift(4600,m.endpudding)]},
+{c:4,t:'win',h:'Add it all up. The highest total wins',p:'If that’s a tie, the most puddings wins.',on:m.win,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. Times are ms into the line; at() finds when a phrase is said.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap or score, then the move (tl) runs under the reply (r). */
+const at=(k,phrase)=>{const s=SAY(S.n)[k],i=s.indexOf(phrase);if(i<0)throw new Error(`"${phrase}" is not in ${k}`);const b=s.slice(0,i);return Math.round(PACE[0]*b.length+PACE[1]*(b.match(/[,.!?]/g)||[]).length)};
+const AUDIO=()=>{const m=M(),or=(play,auto)=>S.hands?play:auto,A=k=>p=>at(k,p);let a;return[
+{c:0,t:'goal',s:'goal',a:m.goal},
+{c:0,t:'cards',s:'cards',a:m.cards},
+{c:1,t:'deal',s:'deal',a:[[0,V.undemo],...shuffle(100),...deal(at('deal','deal'),60)]},
+{c:1,t:'pile',s:'pile',a:m.pile},
+{c:1,t:'ready',s:'ready',wait:'We’re ready'},
+...or([
+{c:2,t:'choose',s:'askChoose',tap:'t',todo:'Tap the tempura',r:'yesChoose',tl:m.choose},
+{c:2,t:'reveal',s:'reveal',a:[[at('reveal','turn'),V.reveal]]},
+{c:2,t:'pass',s:'askPass',tap:'hand',todo:'Tap your hand',r:'yesPass',tl:m.pass}
+],[
+{c:2,t:'choose',s:'choose',a:from(m.choose,at('choose','put it'),at('choose','face down'))},
+{c:2,t:'reveal',s:'reveal',a:[[at('reveal','turn'),V.reveal]]},
+{c:2,t:'pass',s:'pass',a:from(m.pass,300,at('pass','to the player'))}
+]),
+{c:2,t:'repeat',s:'repeat'},
+{c:3,t:'tempura',s:'tempura',a:from(m.tempura,at('tempura','Every'))},
+{c:3,t:'sashimi',s:'sashimi',a:m.sashimi},
+{c:3,t:'dumpling',s:'dumpling',a:from(m.dumpling,...['One,','three,','six,','ten,','fifteen'].map(A('dumpling')))},
+{c:3,t:'nigiri',s:'nigiri',a:m.nigiri},
+{c:3,t:'wasabi',s:'wasabi',a:[[0,V.undemo],...turn(at('wasabi','So take')-300,'w')]},
+...or([
+{c:3,t:'triple',s:'askTriple',tap:'q',todo:'Tap a card in your hand',also:{l:'noSalmon',t:'noTempura',d:'noDumpling',s:'noOneSashimi',3:'noMaki',p:'noPudding'},hint:'hintTriple',r:'yesTriple',tl:m.triple}
+],[
+{c:3,t:'triple',s:'triple',a:from(m.triple,400,600,at('triple','it goes'),at('triple','it scores')+900,at('triple','it scores')+1350)}
+]),
+{c:3,t:'onewasabi',s:'onewasabi'},
+{c:3,t:'chopsticks',s:'chopsticks',a:m.chopsticks},
+...or([
+{c:3,t:'two',s:'askTwo',tap:'t',todo:'Tap the tempura',tl:m.first},
+{c:3,t:'two',s:'askCall',tap:'3',todo:'Tap the maki rolls',r:'yesCall',tl:m.second},
+{c:3,t:'back',s:'askBack',tap:'c',todo:'Tap your chopsticks',r:'yesBack',tl:m.back}
+],[
+{c:3,t:'two',s:'two',a:[[at('two','choose'),V.me('t')],[at('two','Sushi'),V.call],[at('two','put down'),V.me('3')],[at('two','put down')+300,V.rest],[at('two','before anyone')+1600,V.reveal]]},
+{c:3,t:'back',s:'back',a:from(m.back,at('back','go into'),at('back','passing'),at('back','so somebody'))}
+]),
+{c:3,t:'maki',s:'maki',a:m.maki},
+{c:3,t:'pudding',s:'pudding',a:m.pudding},
+{c:4,t:'last',s:'last',a:m.last},
+or({c:4,t:'score',s:'askScore',score:'twm',also:{s:'noSashimi',p:'notYet'},hint:'hintScore',r:'yesScore',tl:[[0,V.points('twm')]]},
+ {c:4,t:'score',s:'score',a:[[at('score','A pair'),V.points('t')],[at('score','Squid'),V.points('tw')]]}),
+{c:4,t:'makiscore',s:'makiscore',a:from(m.makiscore,300,at('makiscore','Sam'))},
+{c:4,t:'clear',s:'clear',a:[[200,V.sheet(1)],[at('clear','Discard'),V.clear],[at('clear','Then deal')-200,V.noSheet],...deal(at('clear','Then deal'),45)]},
+{c:4,t:'endpudding',s:'endpudding',a:[...m.rounds,[at('endpudding','The most'),V.sheet(4)]]},
+{c:4,t:'win',s:'win',a:from(m.win,600)}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[])}
+ live=true;
+}
+const caption=k=>{const e=$('#cap'),t=SAY(S.n)[k];e.textContent=t;e.classList.toggle('long',t.length>140)}; // long lines are set smaller, to clear the controls
+const asks=b=>b.tap||b.score;
+const calm=()=>stage.classList.remove('pick','quiet','whole');
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;calm();$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(asks(b))later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  caption(b.s);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(asks(b)){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (also) shows no hint of the answer
+function offer(b){const mine=G.table[0].flatMap(g=>g.c);hot=b.score?mine:b.tap==='hand'?[...G.hands[0]]:b.tap==='c'?mine.filter(c=>c.t==='c'):G.hands[0].filter(c=>c.t===b.tap||b.also?.[c.t]);
+ stage.classList.add(...(b.also?['quiet']:b.tap==='hand'?['pick','whole']:['pick']));layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];calm();if(b.r)caption(b.r);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0||asks(F[S.i])&&hot.length>0;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function wrong(text){if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();caption(text);$('#cap').classList.add('wrong');speak(SAY(S.n)[text],()=>{})}
+function tapped(c){
+ if(S.view!=='learn'||!hot.includes(c))return;const b=F[S.i];
+ if(b.score)return tally(b,G.table[0].find(g=>g.c.includes(c)).k);
+ if(b.also?.[c.t])return wrong(misses++?b.hint:b.also[c.t]);
+ done(b)}
+// scoring: find every group that scores, in any order
+function tally(b,k){
+ if(b.also[k])return wrong(misses++?b.hint:b.also[k]);
+ if(!G.pts.includes(k))G.pts+=k;
+ if(S.mode==='audio'){halt();$('#cap').classList.remove('wrong');caption(b.s)}else{$('#panel p').className='';$('#panel p').textContent=b.p}
+ layout();if(G.pts.length===b.score.length)return done(b);
+ const e=$('.todo');if(e)e.textContent=found(b)}
+const found=b=>G.pts?`${G.pts.length} found. Any more?`:'Tap the groups that score';
+function done(b){
+ if(S.mode==='audio'){$('#cap').classList.remove('wrong');return moved(b)}
+ hot=[];calm();$('.todo')?.replaceChildren();layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Shuffle all the cards',`Deal ${12-S.n} to each player, and keep them hidden`,'Put the rest face down in the middle','Grab a pencil and paper to keep score'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];calm();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Sushi Go!</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the original Sushi Go!</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4,5].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${asks(b)?`<div class="todo" role="status">${b.score?found(b):b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.score?found(b):b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Card guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Choose a card, reveal together, pass left. Keep this open if you need to look up a card.</p>':''}
+ <div class="cards">${[...'tsd123qlewcp'].map(t=>`<div class="mini">${front(t)}</div>`).join('')}</div>
+ <h2>What each card scores</h2><table><tbody>${[
+ ['Tempura','5 for every 2. One alone is 0.'],['Sashimi','10 for every 3. One or two are 0.'],['Dumpling','1, 3, 6, 10, or 15 for one to five. Never more than 15.'],['Maki rolls','Count the rolls. The most is 6, second is 3.'],['Nigiri','Squid 3, salmon 2, egg 1. Three times that on wasabi: 9, 6 or 3.'],['Wasabi','0 on its own. Your next nigiri must go on it.'],['Chopsticks','0. On a later turn, take 2 cards, then pass the chopsticks on.'],['Pudding','End of the game only. The most is 6. The fewest is −6, except with 2 players.']
+ ].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>Questions that come up</h2><dl>${[
+ ['Do I have to put my nigiri on the wasabi?','Yes. If you have a wasabi with nothing on it, your next nigiri goes there, whichever kind it is.'],
+ ['Does wasabi help a nigiri I already have?','No. Only one you take afterwards.'],
+ ['Can I have more than one wasabi?','Yes. Each one takes a single nigiri.'],
+ ['Can I use chopsticks on the turn I take them?','No. They have to be in front of you already. And you can only use one per turn, even if you have more.'],
+ ['Can two cards from chopsticks be a wasabi and a nigiri?','The rulebook doesn’t say if the nigiri then goes on that wasabi, so agree before you start.'],
+ ['Can I score more than one set?','Yes. Four tempura score 10, and six sashimi score 20.'],
+ ['What if players tie for the most maki rolls?','They split the 6 points, rounding down, and nobody gets the points for second. A tie for second splits the 3.'],
+ ['What if players tie on puddings?','They split the 6 points, or the 6 lost points, rounding down. If everyone has the same number, nobody scores.'],
+ ['Do I keep my puddings between rounds?','Yes. They stay in front of you until the end of the game. Everything else is discarded.'],
+ ['Do we shuffle the old cards back in?','No. Deal each round from what’s left of the draw pile.'],
+ ['Can I look at other players’ cards?','You can see the cards they’ve kept, because those are face up. Hands are secret.'],
+ ['Do we always pass left?','Yes. As a variant, you can pass right in round 2.'],
+ ['Is there another way to play with 2?','Yes, a variant with a made-up third player. Deal 3 hands of 9, and leave one face down as a pile. Take turns to draw its top card, then choose a card for yourself and one for the third player.'],
+ ['We have Sushi Go Party!','That’s a different box. You choose which cards to use, and some rules change, such as ties. Follow its own rulebook.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl><p class="fine">Follows the original Sushi Go! rulebook from Gamewright (2014), with 108 cards. Unofficial, with original artwork.</p></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

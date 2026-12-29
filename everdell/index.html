@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Everdell</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the board game Everdell (base game). Cartoon critters, building cards, berries and twigs move around a forest board with a big tree as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Covers 2 to 4 players, with a card and symbol guide and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#f6ad55;--ink:#2e1b12;--paper:#fff;--soft:#6d5446;--go:#a8145f;--goh:#860d4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='80'%3E%3Cpath d='M20 34Q8 24 20 8q12 16 0 26ZM68 72q-14-8-6-24 14 12 6 24Z' fill='%23f1a044'/%3E%3C/svg%3E");color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:Caprasimo,Georgia,serif;font-weight:400;letter-spacing:.01em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#2e1b1214}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#2e1b1230;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:#8c0f4f}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-25px 0 auto;height:27px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='27'%3E%3Cg stroke='%232e1b12' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M-4 28q0-15 16-14 4-10 16-7 12-4 17 6 13-2 15 9 6-6 13 0 4-10 14-8 6-8 16-3 12-4 16 7 13-3 17 10Z' fill='%234c9a52'/%3E%3Cpath d='M64 27v-9h9v9Z' fill='%23fff3da'/%3E%3Cpath d='M55 19Q57 5 69 5t13 14Z' fill='%23c22f45'/%3E%3C/g%3E%3Ccircle cx='65' cy='13' r='2.2' fill='%23fff'/%3E%3Ccircle cx='73' cy='12' r='2.2' fill='%23fff'/%3E%3Cpath d='M0 27v-3h132v3Z' fill='%232e1b12'/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-family:Figtree,system-ui,sans-serif;font-weight:700;letter-spacing:0;font-size:clamp(19px,5.2vw,29px);line-height:1.16;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#a3200f!important;font-weight:600}
+
+/* pieces: each is drawn at a fixed size, then moved and scaled */
+.pc{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .6s cubic-bezier(.3,.85,.3,1),opacity .35s;opacity:0;pointer-events:none}
+.now .pc,.now .in{transition:none!important}
+.pc>svg{display:block;width:100%;height:100%;overflow:visible}
+.card{width:200px;height:280px;perspective:900px}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 5px var(--ink);background:var(--k,#fff)}
+.bk{transform:rotateY(180deg);border:8px solid #ffd34e;background:#2f7d6b}.bk svg{width:100%;height:100%;display:block}
+.fr .art{position:absolute;left:8px;top:8px;width:184px;height:134px;border-radius:11px 11px 0 0}
+.fr .from{position:absolute;left:0;top:0;background:#6b4326;color:#fff;font-weight:700;font-size:18px;line-height:1;padding:7px 12px 7px 11px;border-radius:0 0 14px 0;border:solid var(--ink);border-width:0 3px 3px 0;white-space:nowrap}
+.fr .co{position:absolute;left:6px;top:6px;display:grid;gap:2px}.fr .co.lo{top:42px}
+.fr .co div{display:flex;align-items:center;gap:1px;background:#fff;border:3px solid var(--ink);border-radius:13px;padding:0 3px 0 7px;height:37px}.fr .co b{font-size:25px;line-height:1}.fr .co svg{width:29px;height:29px}
+.fr .open{position:absolute;right:8px;top:12px;background:#ffd34e;border:3px solid var(--ink);border-radius:9px;font-weight:700;font-size:20px;line-height:1;padding:5px 9px;transform:rotate(5deg)}
+.fr h3{position:absolute;left:44px;right:46px;top:142px;height:36px;display:grid;place-items:center;text-align:center;color:#fff;font:400 22px/1 Caprasimo,Georgia,serif}.fr h3.sm{font-size:18px}.fr h3.xs{font-size:15px}
+.fr .ty{position:absolute;left:4px;top:137px;width:44px;height:44px}
+.fr .pts{position:absolute;right:4px;top:136px;width:46px;height:46px;border-radius:50%;background:#ffd34e;border:3px solid var(--ink);display:grid;place-items:center;font:400 27px/1 Caprasimo,Georgia,serif}
+.fr .tx{position:absolute;left:8px;right:8px;top:180px;bottom:8px;background:#fff5de;border-radius:0 0 11px 11px;padding:4px 7px 18px;display:grid;place-items:center;text-align:center;font-weight:600;font-size:15px;line-height:1.16}.fr .tx p{color:var(--ink)}.fr .tx .i{width:21px;height:21px;vertical-align:-5px}
+.fr .ft{position:absolute;left:0;right:0;bottom:11px;text-align:center;font-size:13px;line-height:1;font-weight:600;color:#6d5446}
+#board{width:1000px;height:1640px}
+.tile{width:200px;height:140px}.spot{width:226px;height:156px;border-radius:26px}.round{width:320px;height:190px;border-radius:80px}.tok{width:40px;height:40px}
+.hud{position:absolute;left:0;right:0;background:var(--table);z-index:31;transition:opacity .3s,height .5s;opacity:0}
+#hudT{top:0}#hudB{bottom:0;border-top:4px solid var(--ink)}
+#seats{position:absolute;top:2px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:5px;z-index:70;font-size:13px;font-weight:700;line-height:1}
+#seats span{display:flex;align-items:center;gap:3px;height:24px;padding:0 8px 0 5px;border-radius:12px;background:#ffffff90;border:2px solid transparent}#seats .cur{background:#fff;border-color:var(--ink)}#seats svg{width:19px}
+#seats em{font-style:normal;background:var(--ink);color:#fff;border-radius:12px;padding:5px 9px;text-transform:capitalize}
+.hot{cursor:pointer;pointer-events:auto}
+.hot::after{content:"";position:absolute;inset:-9px;border:11px solid var(--go);border-radius:25px;animation:ring 1.1s infinite alternate}.round.hot::after{border-radius:90px}
+.quiet .hot::after{display:none}.quiet .spot.hot{box-shadow:0 0 0 7px #fff}
+@keyframes ring{to{opacity:.25;inset:-15px}}
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.dim #veil{opacity:.93}
+.tag{position:absolute;transform:translate(-50%,-50%);z-index:960;white-space:nowrap;text-align:center;font-weight:700;font-size:15px;line-height:1.15;pointer-events:none}
+.tag.n{background:var(--ink);color:#fff;padding:4px 11px;border-radius:14px}.tag.w{background:#fff;border:3px solid var(--ink);padding:3px 10px;border-radius:14px}.tag.l{transform:translate(-100%,-50%);text-align:right}.tag.s{font-size:13px}.tag.k{font-size:17px}
+.tag svg{width:20px;height:20px;vertical-align:middle}.tag .num{display:block;font:400 17px/1 Caprasimo,Georgia,serif}
+.mark{position:absolute;z-index:950;border:5px solid var(--go);border-radius:14px;pointer-events:none}
+.slot{position:absolute;border:3px dashed #2e1b1266;border-radius:9px;z-index:1}
+.chaps{grid-template-columns:repeat(4,1fr) 1.25fr 1fr 1fr}
+#sheet{position:absolute;left:50%;transform:translateX(-50%);z-index:700;width:min(94%,560px);background:#fff;border-radius:16px;box-shadow:0 0 0 4px var(--ink);padding:4px 8px;font-size:15px}
+#sheet table{width:100%;border-collapse:collapse}#sheet td,#sheet th{padding:2.500px 3px;text-align:center;font-weight:700}#sheet td:first-child{text-align:left;font-weight:600}#sheet tr+tr{border-top:2px solid #2e1b121f}#sheet td{transition:opacity .3s}#sheet .un td:not(:first-child){opacity:0}#sheet .sum{font-size:17px}#sheet .top{background:#ffd34e;border-radius:8px}
+#list{position:absolute;inset:34px 0 30px;z-index:970;display:grid;place-items:center;padding:0 16px;overflow:auto}#list ol{background:#fff;border:4px solid var(--ink);border-radius:18px;margin:auto;padding:12px 16px 12px 38px;display:grid;gap:6px;max-width:500px;font-weight:600;font-size:16px;line-height:1.25}
+.host{position:absolute;inset:0;width:100%;height:100%}body:not(.home) .host{display:none}.home #table,.home #seats,.home #tags{display:none}
+.home #top{display:flex;justify-content:flex-end}.home #panel{height:auto;gap:11px;padding-top:12px}.home h1{font-size:clamp(36px,10vw,54px);line-height:1}
+.count{display:flex;align-items:center;gap:6px;font-weight:600}.count button{width:44px;border-radius:50%;font-weight:700;border:3px solid transparent}.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:18px;padding:10px 12px;font-size:15px;line-height:1.2;display:grid;justify-items:center;align-content:center;gap:2px;background:#fff}.modes .f{display:block;font-size:25px;line-height:1.05}.modes svg{width:30px}
+.modes button:first-child{grid-column:1/-1;background:var(--go);color:#fff;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{width:40px}
+.modes button:hover{filter:brightness(.95)}
+#panel .fine,.fine{font-size:13px;color:var(--soft)}
+#cap{font-weight:700;font-size:clamp(18px,4.900vw,27px);line-height:1.2;color:var(--ink)!important}#cap.long{font-size:clamp(16px,4.250vw,23px)}#cap.wrong{color:#a3200f!important}
+.ctl{max-width:420px;justify-content:space-between}.play{width:62px;height:62px;background:var(--go);color:#fff;border:3px solid var(--ink)}.play:hover{background:var(--goh)}.txt{width:44px;font-weight:700;border-radius:12px;font-size:15px}.txt[aria-pressed=true]{background:var(--ink);color:#fff}
+dialog{border:4px solid var(--ink);border-radius:22px;padding:0;width:min(94vw,760px);max-height:90vh;color:var(--ink);background:#fff}
+dialog::backdrop{background:#2e1b12b8}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:29px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.mini{width:150px;height:210px;position:relative;justify-self:center;margin:4px auto}.mini .fr{width:200px;height:280px;inset:auto;transform:scale(.75);transform-origin:0 0}
+.cap{font-size:14px;text-align:center}.syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;font-size:14px;font-weight:600;text-align:center;line-height:1.2}.syms svg{width:44px;height:44px;display:block;margin:0 auto 3px}
+.guide table{border-collapse:collapse;width:100%}.guide td,.guide th{padding:7px 6px;border-top:2px solid #2e1b121f;vertical-align:top;text-align:left}.guide td:first-child{font-weight:700;width:34%}.guide .num td{width:auto;text-align:center}.guide .num td:first-child{text-align:left}.guide .num th{text-align:center}
+.guide .riv td:first-child svg{width:30px;height:30px;vertical-align:middle}.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:16px;font-size:16px}#seats{font-size:15px}.tag{font-size:17px}}
+@media(max-height:680px){#cap.long{font-size:15.500px}#panel{height:190px;gap:5px}.home h1{font-size:34px}.modes svg{display:none}.home #panel{gap:7px;padding-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.pc,.in{transition-duration:.01s}.hot::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Card guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'In Everdell, you build a city of woodland critters and their buildings. Everyone plays from late winter to autumn. When you’ve all finished, the most points wins.',
+ points:'Most of your points come from the cards in your city. You can also score for events, for a journey, and for point tokens.',
+ board:'Put out the board, and the Ever Tree. Make piles of twigs, resin, pebbles and berries by the river. Keep the point tokens and occupied tokens nearby.',
+ evset:'Put the four basic events by the river. Then shuffle the special events, and put four on the tree. The rest go back in the box.',
+ foset:n===2?'Shuffle the forest cards, and put three in the clearings. With two players, one clearing stays empty.':`With ${n===3?'three':'four'} players, shuffle the forest cards, and put four in the clearings. The rest go back in the box.`,
+ mdset:'Shuffle the main deck, and lay eight cards face up. This is the Meadow, and everyone can use it. The deck goes inside the tree.',
+ wkset:'Each player gets six workers of one color. Keep two of them. Put one on spring, one on summer, and two on autumn.',
+ hands:'Choose who goes first. They draw five cards. The second player draws six.'+(n>2?' The third draws seven.':'')+(n>3?' And the fourth draws eight.':'')+' Now set up your own game, and tap the button when you’re ready.',
+ con:'There are two kinds of cards. This is a Construction, which is a building. The left side shows what it costs. The Farm costs two twigs and one resin. The coin shows its points.',
+ crit:'This is a Critter. Critters cost berries. But look at the building named in the top corner. If that building is in your city, this Critter can be free.',
+ kinds:'The color and symbol tell you when a card works. Tan cards work once, when you play them. Green cards work when you play them, and again in spring and autumn.',
+ kinds2:'Red cards have a space for a worker to visit. Blue cards help you as you play. Purple cards give you extra points at the end.',
+ limit:'Your city has room for fifteen cards, so save some space for good ones. If a card says Unique, you can only have one of it. You can have several of a Common card.',
+ turn:'On your turn, do one thing. Place a worker, play a card, or prepare for the next season. Then the next player goes, clockwise.',
+ place:'We want to build the Farm. It costs two twigs and one resin. So put a worker on a river space, and take what it shows right away. This one gives three twigs.',
+ shared:'Now for the resin. This space has a closed ring, so it only holds one worker, and someone is already there. An open ring holds any number. So go here instead, for one resin, and a card from the deck.',
+ hand:'You can never hold more than eight cards. If you’re drawing, stop at eight.',
+ farm:'Now play the Farm. Pay two twigs and one resin back to the supply, and put the card in your city. It’s green, so it works right away. You gain one berry.',
+ free:'On your next turn, play the Wife for free. The name in her corner is Farm, and you have one. Put an occupied token on it. Each Farm can only bring in one free Critter.',
+ prepare:'Both of your workers are on the board, so you can prepare for spring. Take your workers back, and add one from the tree. In spring, your green cards work again. The Farm gives you a berry.',
+ own:'You can’t prepare until all of your workers are placed. And you don’t wait for each other. Each player changes season in their own time.',
+ meadow:'You can play cards straight from the Meadow, too. The Shopkeeper costs two berries. Pay, and put it in your city. Then fill the gap from the deck right away.',
+ summer:'A few turns later, all three of your workers are placed. So prepare for summer. You get one more worker, and you can take up to two cards from the Meadow. Your green cards don’t work in summer.',
+ autumn:'Let’s jump ahead to autumn, the last season. You have a bigger city now. You get two more workers, and your green cards work again.',
+ forest:'Forest cards are spaces for workers, too. This one gives you three berries. '+(n<4?'It shows two spots, but the second one is only for four players.':'With four players, two workers can fit, but not two of yours.'),
+ haven:'At the Haven, discard any number of cards from your hand. For every two cards, gain one resource of your choice. Any number of workers can go here.',
+ events:'Events are worth points, but you need the right cards in your city first. This one needs four green cards, and you have them. So place a worker to claim it, for three points. Only one player can claim each event.',
+ special:'Special events work the same way. They name the cards you need. Some also have a cost, or score in their own way, so read them early.',
+ visit:'Your workers can visit red cards in your city. If a red card has an Open sign, other players can visit it too. This is Sam’s Inn. When you go there, Sam gets one point from the supply.',
+ inn:'The Inn lets you play a Meadow card for three fewer resources. The King costs six berries, so you only pay three.',
+ journey:'In autumn only, you can send a worker on a journey. Discard as many cards as the points you want. Four cards, for four points. That worker is worth four points at the end.',
+ pass:'When you can’t do anything more, or don’t want to, you’re finished. The others carry on until they’re finished too.',
+ score:'Then add up your points. First, the coins on your cards. Then your point tokens. Then the extra points from purple cards, your journey, and your events.',
+ win:'The most points wins. Leftover resources aren’t worth points. But if it’s a tie, the most events wins, and after that, the most resources left.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askPlace:'We want to build the Farm. It costs two twigs and one resin. So let’s get some twigs. Put a worker on the river space that shows three twigs.',
+ yesPlace:'You take what the space shows right away. Three twigs, from the supply.',
+ askShared:'Now you need one resin. A closed ring only holds one worker. An open ring holds any number. Which river space should you go to?',
+ yesShared:'Yes. The ring is open, and it gives you one resin, and a card from the deck.',
+ noTaken:'That one gives resin, but its ring is closed, and someone is already there.',
+ noResin:'That space doesn’t give you any resin.',
+ hintShared:'Look for one resin and a card, on a space with an open ring.',
+ askFarm:'Now you can pay for the Farm. Tap it in your hand to play it.',
+ yesFarm:'Two twigs and one resin go back to the supply, and the Farm goes in your city. It’s green, so it works right away. You gain one berry.',
+ askFree:'You only have one twig and one berry now. But you can still play one of the cards in your hand. Which one?',
+ yesFree:'Yes. The name in her corner is Farm, and you have one, so the Wife is free. Put an occupied token on the Farm. Each Farm can only bring in one free Critter.',
+ noJudge:'The Judge needs a Courthouse. Yours is still in your hand, not in your city.',
+ noPay:'You can’t pay for that one yet.',
+ hintFree:'Look at the building named in the top corner of each Critter. One of them is in your city.',
+ askPrepare:'Both of your workers are on the board, so now you can prepare for spring. Tap spring, on the tree.',
+ yesPrepare:'Take your workers back, and add one from the tree. In spring, your green cards work again. The Farm gives you a berry.',
+ askMeadow:'You can play cards straight from the Meadow, too. You have one twig and two berries. Which of these cards can you play?',
+ yesMeadow:'Yes. The Shopkeeper costs two berries. Pay, and put it in your city. Then fill the gap from the deck right away.',
+ noHusband:'Your Farm has already brought in a free Critter. So the Husband would cost you three berries.',
+ hintMeadow:'Look for a Critter that costs two berries.',
+ askEvents:'Events are worth points, but you need the right cards in your city first. Check the symbols on your cards. Which event can you claim?',
+ yesEvents:'Yes. It needs four green cards, and you have four. Your worker claims it, for three points. Only one player can claim each event.',
+ noEvent:'You don’t have enough cards with that symbol.',
+ hintEvents:'Count the green cards in your city.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:3,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Cards','Turns','Seasons','Places','Score'];
+const seated=n=>['You','Sam','Ana','Leo'].slice(0,n); // clockwise from you
+
+/* ================= the pieces (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const K='#2e1b12',ST=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`,ST2=ST.replace('"3"','"2.2"');
+const KIND={g:['#3f9440','Production'],d:['#c22f45','Destination'],b:['#2f78c4','Governance'],p:['#7a44b0','Prosperity'],t:['#a98350','Traveler']};
+const RES={t:'twig',r:'resin',p:'pebble',b:'berry'};
+const DRAW={ // each in a 40 x 40 box
+ t:'<path d="M6 30 28 8l6 6-22 22Z" fill="#9b5a2c"/><path d="M12 30 28 14M21 15l-6-6" fill="none"/>',
+ r:'<path d="M20 4q13 14 13 21a13 12 0 0 1-26 0Q7 18 20 4Z" fill="#ff9d1e"/><path d="M14 23q0 6 6 7" fill="none" stroke="#fff" stroke-width="3"/>',
+ p:'<path d="M5 24Q5 9 21 9t15 13q-2 11-17 11T5 24Z" fill="#a9b4bf"/><path d="M13 18q4-4 9-3" fill="none" stroke="#fff" stroke-width="3"/>',
+ b:'<circle cx="20" cy="24" r="13" fill="#d1217d"/><path d="M20 12q-1-8 9-9 1 8-9 9Z" fill="#5fae3b"/><path d="M13 22q1-4 5-5" fill="none" stroke="#fff" stroke-width="3"/>'};
+const kind=(k,d)=>`<circle cx="20" cy="20" r="18" fill="${KIND[k][0]}" stroke="#fff" stroke-width="2.5"/>${d}`;
+const BODY={ // workers: a different animal for each player
+ 0:['#f07c2a','<path d="M25 35Q40 30 37 14 30 2 24 12q6 6 0 14Z"/><path d="M8 36q-2-14 6-18-5-3-4-9l4 1 2-5 4 5q6 3 4 10 6 6 4 16Z"/>'],
+ 1:['#fff6e3','<circle cx="12" cy="9" r="6"/><circle cx="27" cy="9" r="6"/><path d="M8 36q-1-13 5-16-3-10 7-10t7 10q6 3 5 16Z"/>'],
+ 2:['#35b3a6','<path d="M6 36q-1-24 15-24 14 0 14 24Z"/><path d="M12 14q-6-9 3-11 10-1 8 10Z"/><path d="M14 24h14M21 17v15" fill="none"/>'],
+ 3:['#8a8f9e','<path d="M8 36 5 27l5-1-3-8 6 0-1-9 6 4 3-9 5 8 6-3-1 8 6 2-4 6 4 4-5 7Z"/><path d="M8 36q-2-9 6-13 9 2 8 13Z" fill="#f2dcbf"/>']};
+const wk=p=>`<g ${ST2} fill="${BODY[p][0]}">${BODY[p][1]}</g><g fill="${K}"><circle cx="${[14,17,16,13][p]}" cy="${[13,17,8,29][p]}" r="1.6"/></g>`;
+const SYM={...Object.fromEntries(Object.keys(DRAW).map(k=>[k,`<g ${ST2}>${DRAW[k]}</g>`])),
+ any:`<g ${ST2}><path d="M20 20V3A17 17 0 0 1 37 20Z" fill="#ff9d1e"/><path d="M20 20h17a17 17 0 0 1-17 17Z" fill="#d1217d"/><path d="M20 20v17A17 17 0 0 1 3 20Z" fill="#a9b4bf"/><path d="M20 20H3A17 17 0 0 1 20 3Z" fill="#9b5a2c"/></g>`,
+ c:`<rect x="9" y="3" width="23" height="34" rx="4" fill="#2f7d6b" ${ST2}/><path d="M20 31v-7M20 24q-8-2-6-8 0-7 6-7t6 7q2 6-6 8Z" fill="#ffd34e" stroke="#ffd34e" stroke-width="2"/>`,
+ pt:`<circle cx="20" cy="20" r="16" fill="#ffd34e" ${ST2}/><path d="M20 9l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" fill="#f0a020"/>`,
+ G:kind('g','<path d="M20 32V18M20 22q-11 0-11-11 11 0 11 11Zm0-3q0-10 11-11 0 11-11 11Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>'),
+ D:kind('d','<g fill="#fff"><ellipse cx="20" cy="26" rx="8" ry="6.5"/><circle cx="10" cy="17" r="3.3"/><circle cx="16.500" cy="11.500" r="3.500"/><circle cx="23.500" cy="11.500" r="3.500"/><circle cx="30" cy="17" r="3.300"/></g>'),
+ B:kind('b','<path d="M11 10h15q4 0 4 4h-5v13q0 4-4 4H9q4 0 4-4V14q0-4-4-4Z" fill="#fff"/><path d="M16 17h6M16 22h6" stroke="#2f78c4" stroke-width="2.500"/>'),
+ P:kind('p','<g fill="#fff"><circle cx="20" cy="11.500" r="5"/><circle cx="28" cy="17.500" r="5"/><circle cx="25" cy="27" r="5"/><circle cx="15" cy="27" r="5"/><circle cx="12" cy="17.500" r="5"/></g><circle cx="20" cy="20" r="4" fill="#7a44b0"/>'),
+ T:kind('t','<path d="M9 31 28 8" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/><path d="M27 11q8 5 5 12-7 6-12-1 0-7 7-11Z" fill="#fff"/>'),
+ occ:`<circle cx="20" cy="20" r="17" fill="#cfc8bb" ${ST2}/><circle cx="20" cy="20" r="11.500" fill="#a8652f" ${ST2}/><path d="M16 10v20M24 10v20" stroke="${K}" stroke-width="1.800"/><circle cx="26" cy="21" r="1.800" fill="#ffd34e"/>`,
+ ring:`<ellipse cx="20" cy="22" rx="17" ry="13" fill="#f7e3b5" stroke="${K}" stroke-width="3"/>`,
+ oring:`<ellipse cx="20" cy="22" rx="17" ry="13" fill="#f7e3b5"/><path d="M12 10.500A17 13 0 0 0 12 33.500M28 10.500A17 13 0 0 1 28 33.500" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`,
+ w0:wk(0),w1:wk(1),w2:wk(2),w3:wk(3)};
+const I=(k,c='i')=>`<svg class="${c}" viewBox="0 0 40 40" aria-hidden="true"><use href="#s-${k}"/></svg>`;
+const U=(k,x,y,s)=>`<use href="#s-${k}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`;
+const defs=`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(SYM).map(([k,v])=>`<symbol id="s-${k}" viewBox="0 0 40 40">${v}</symbol>`).join('')}</svg>`;
+
+// Critters share one body; ears, face and clothes change. Buildings share a cottage. Each picture is 200 x 140.
+const EARS={
+ mouse:c=>`<circle cx="82" cy="34" r="17" fill="${c}"/><circle cx="138" cy="34" r="17" fill="${c}"/><circle cx="82" cy="35" r="8" fill="#ffb7b0" stroke="none"/><circle cx="138" cy="35" r="8" fill="#ffb7b0" stroke="none"/>`,
+ rabbit:c=>`<path d="M92 40Q74-2 88-4q14 4 16 40ZM128 40q18-42 4-44-14 4-16 40Z" fill="${c}"/><path d="M94 30q-8-22-4-26M126 30q8-22 4-26" fill="none" stroke="#ffb7b0" stroke-width="5"/>`,
+ round:c=>`<circle cx="86" cy="36" r="10" fill="${c}"/><circle cx="134" cy="36" r="10" fill="${c}"/>`,
+ point:c=>`<path d="M80 48 80 18 102 34ZM140 48V18l-22 16Z" fill="${c}"/>`,
+ none:()=>'',
+ toad:c=>`<circle cx="90" cy="34" r="13" fill="${c}"/><circle cx="130" cy="34" r="13" fill="${c}"/>`};
+const crit=(sp,fur,snout,coat,sky,x='',eyes=[98,122,54])=>`<path d="M0 0h200v140H0Z" fill="${sky}"/><path d="M0 112q60-22 110-8t90-6v42H0Z" fill="#00000022" stroke="none"/><g ${ST}><path d="M66 142q-2-54 44-54t44 54Z" fill="${coat}"/>${EARS[sp](fur)}<path d="M76 62q0-34 34-34t34 34q0 32-34 32T76 62Z" fill="${fur}"/><path d="M92 74q18-18 36 0 0 17-18 17T92 74Z" fill="${snout}" stroke="none"/><path d="M104 71q6-5 12 0l-6 7Z" fill="${K}"/><path d="M110 78q-5 7-10 4M110 78q5 7 10 4" fill="none" stroke-width="2.500"/><circle cx="${eyes[0]}" cy="${eyes[2]}" r="3.500" fill="${K}"/><circle cx="${eyes[1]}" cy="${eyes[2]}" r="3.500" fill="${K}"/>${x}</g>`;
+const bird=(b,u,w,sky)=>`<path d="M0 0h200v140H0Z" fill="${sky}"/><g ${ST}><path d="M60 122h120" stroke="#8a4f28" stroke-width="9"/><path d="M84 48q4-28 32-26 24 2 26 34 26 18 24 44-20 22-52 18-34-6-32-44Z" fill="${b}"/><path d="M84 66q24 0 34 40-34 0-34-40Z" fill="${u}" stroke="none"/><path d="M118 66q34 4 48 34-24 14-42-4Z" fill="${w}"/><path d="M85 40 58 50l27 8Z" fill="#ffb02e"/><circle cx="102" cy="44" r="4" fill="${K}"/></g>`;
+const cot=(wall,roof,sky,x='',ground='#6fae4c')=>`<path d="M0 0h200v140H0Z" fill="${sky}"/><path d="M0 108q60-14 110-6t90-6v44H0Z" fill="${ground}"/><g ${ST}><path d="M68 66h84v58H68Z" fill="${wall}"/><path d="M54 72q10-44 56-46 46 2 56 46-56-16-112 0Z" fill="${roof}"/><path d="M98 124V98q12-14 24 0v26Z" fill="#8a4f28"/>${x}</g>`;
+const ART={
+ FA:cot('#ffe7b0','#7fb441','#bfe6f2','<circle cx="82" cy="88" r="7" fill="#bfe6f2"/><circle cx="138" cy="88" r="7" fill="#bfe6f2"/><path d="M164 126V98M164 104q-12-2-12-12 12 0 12 12M164 104q12-2 12-12-12 0-12 12" fill="#ffd34e"/><path d="M182 128v-20" /><circle cx="182" cy="104" r="6" fill="#d1217d"/>'),
+ WI:crit('mouse','#d9a071','#ffeed6','#e8627b','#fbe0a4','<path d="M80 42q30-26 60 0l-6 8q-24-16-48 0Z" fill="#fff"/><path d="M128 120h34l-5 20h-25Z" fill="#c98a4b"/><circle cx="138" cy="117" r="6" fill="#d1217d"/><circle cx="152" cy="117" r="6" fill="#d1217d"/>'),
+ HU:crit('mouse','#a97a5a','#f4dcc0','#3f9440','#cfe9a9','<path d="M66 44q44-10 88 0l-14-12q-2-20-30-20T80 32Z" fill="#f2c14e"/><path d="M166 140V60M156 60v14q10 8 20 0V60" fill="none" stroke-width="4"/>'),
+ SH:crit('rabbit','#b9a9c9','#fff','#2f78c4','#ffd98a','<path d="M88 104h44v38H88Z" fill="#fff"/><path d="M92 58q0-7 7-7t7 7-7 7-7-7ZM114 58q0-7 7-7t7 7-7 7-7-7ZM106 58h8" fill="none" stroke-width="2.500"/>'),
+ RR:cot('#c9a27a','#8a6a4a','#d8efc2','<path d="M136 44V14h18v40Z" fill="#a9b4bf"/><path d="M54 128V96q14-10 28 0v32Z" fill="#a8652f"/><path d="M68 84q12 14 0 20-12-6 0-20Z" fill="#ff9d1e"/><path d="M58 106h20" fill="none"/>'),
+ CS:crit('point','#c98348','#ffe9cc','#6b4a3a','#b7d3e8','<path d="M110 28v18M100 30v12M120 30v12" stroke-width="4"/><path d="M168 140V50" stroke-width="5"/><path d="M154 48h28l6-20h-40Z" fill="#4a3a34"/>'),
+ PO:cot('#ffcf6b','#d9742b','#ffe9bf','<path d="M124 82h28v18h-28Z" fill="#fff"/><path d="M124 82l14 10 14-10" fill="none"/><path d="M36 128v-30h20v30" fill="#c22f45"/>','#c9953c'),
+ JU:crit('none','#8fae5b','#c8d99a','#4a3f6b','#e9d6b4','<path d="M88 98q22 14 44 0l-6 28H94Z" fill="#fff"/><path d="M78 46q32-26 64 0" fill="none" stroke-width="2.500"/><path d="M150 110h30v14h-30ZM165 124v16" fill="#a8652f"/>'),
+ UN:cot('#e8dcc8','#5a7fae','#d3ecf2','<path d="M70 72v50M84 70v52M136 70v52M150 72v50" stroke-width="5"/><path d="M98 12h30v14H98Z" fill="#c22f45"/><path d="M98 12v26"/>'),
+ KI:crit('mouse','#b98a6a','#f7e0c8','#7a44b0','#f7c9d9','<path d="M80 34 76 4l18 14L110 0l16 18 18-14-4 30Z" fill="#ffd34e"/><path d="M70 110q40 20 80 0" fill="none" stroke="#fff" stroke-width="8"/>'),
+ AR:crit('round','#8a6242','#e8c9a4','#3b6e8f','#dfe7c4','<path d="M78 40q32-22 64 0l4-6q-10-20-36-20T74 34Z" fill="#c22f45"/><path d="M130 100h44v32h-44Z" fill="#e6f3ff"/><path d="M138 124v-12l14-7 14 7v12Z" fill="none" stroke-width="2.500"/>'),
+ CO:cot('#f2e6cf','#b9a78a','#cfe6d2','<path d="M60 72h100v10H60Z" fill="#fff"/><path d="M74 82v42M88 82v42M132 82v42M146 82v42" stroke-width="6"/>'),
+ CP:cot('#fff3da','#6a8f7a','#bfe6f2','<path d="M110 28V4M102 12h16" stroke-width="4"/><path d="M76 84q8-10 16 0v18H76ZM130 84q8-10 16 0v18h-16Z" fill="#ffd34e"/>'),
+ IN:cot('#f0d9b0','#b5533c','#dfe8f5','<path d="M28 124V66h26" fill="none" stroke-width="5"/><path d="M34 72h28v20H34Z" fill="#ffd34e"/><path d="M130 84h16v16h-16ZM76 84h16v16H76Z" fill="#ffe680"/>','#eef4fa'),
+ TE:bird('#4a4660','#6d6790','#2f2c42','#ffd08a'),
+ PE:crit('round','#9c7350','#edd2b0','#8f9e3c','#cfe5b8','<path d="M34 140q-6-62 34-62 18 6 14 62Z" fill="#c98a4b"/><path d="M40 98h34" fill="none"/><path d="M52 78 40 58M60 78l6-22" stroke-width="5"/>'),
+ WA:crit('none','#a3c07a','#dcebb8','#d9742b','#cdeccf','<path d="M74 100q36 16 72 0l-6 14q-30 12-60 0Z" fill="#c22f45"/><path d="M168 140V44" stroke="#8a4f28" stroke-width="6"/>'),
+ MO:cot('#b59a78','#7a5a3c','#d3e6bd','<path d="M42 40h16l5 20H37ZM50 34v6" fill="#ffd34e"/><path d="M160 44h16l5 20h-26ZM168 38v6" fill="#ffd34e"/>'),
+ MK:crit('mouse','#8d7a6b','#e4d3c0','#4f8a4a','#dbe8b7','<path d="M72 66q-4-50 38-50t38 50q-10-28-38-28T72 66Z" fill="#4f8a4a"/>'),
+ BT:crit('toad','#7fae4a','#cfe0a0','#3b6e8f','#c7e4ef','<path d="M44 124h132l-14 18H58Z" fill="#a8652f"/>',[90,130,34])};
+const BACK='<svg viewBox="0 0 184 264" aria-hidden="true"><path d="M92 214v-60" stroke="#ffd34e" stroke-width="16" stroke-linecap="round"/><path d="M92 160q-54-6-48-52-6-54 48-56 54 2 48 56 6 46-48 52Z" fill="#ffd34e"/><path d="M92 196V96M92 132l-22-22M92 122l20-22" fill="none" stroke="#2f7d6b" stroke-width="8" stroke-linecap="round"/></svg>';
+// name, Construction or Critter, type, cost, the Construction or Critter it is paired with, points, Unique, Open, text
+const CARD={
+ FA:['Farm','C','g','ttr','Husband or Wife',1,0,0,'Gain 1 {b}'],
+ WI:['Wife','R','p','bb','Farm',2,0,0,'+3 {pt} if she shares a space with a Husband'],
+ HU:['Husband','R','g','bbb','Farm',2,0,0,'With a Wife and a Farm: gain 1 {any}'],
+ SH:['Shopkeeper','R','b','bb','General Store',1,1,0,'Gain 1 {b} after you play a Critter'],
+ RR:['Resin Refinery','C','g','rp','Chip Sweep',1,0,0,'Gain 1 {r}'],
+ CS:['Chip Sweep','R','g','bbb','Resin Refinery',2,0,0,'Use 1 {G} card in your city'],
+ PO:['Post Office','C','d','trr','Postal Pigeon',2,0,1,'Give a player 2 {c}. Discard any, then draw up to 8'],
+ JU:['Judge','R','b','bbb','Courthouse',2,1,0,'When you play a card, pay 1 {any} in place of another'],
+ UN:['University','C','d','rpp','Doctor',3,1,0,'Discard a card from your city. Get its cost, 1 {any} and 1 {pt}'],
+ KI:['King','R','p','bbbbbb','Castle',4,1,0,'+1 {pt} for each basic event, +2 for each special event'],
+ AR:['Architect','R','p','bbbb','Crane',2,1,0,'+1 {pt} for each {r} and {p} left over, up to 6'],
+ CO:['Courthouse','C','b','trpp','Judge',2,1,0,'After you play a Construction, gain 1 {t}, {r} or {p}'],
+ CP:['Chapel','C','d','ttrp','Shepherd',2,1,0,'Put 1 {pt} here. Draw 2 {c} for each {pt} here'],
+ IN:['Inn','C','d','ttr','Innkeeper',2,0,1,'Play a Meadow card for 3 fewer {any}'],
+ TE:['Teacher','R','g','bb','School',2,0,0,'Draw 2 {c}. Keep 1, give 1 to a player'],
+ PE:['Peddler','R','g','bb','Ruins',1,0,0,'Swap up to 2 {any} for the same number of {any}'],
+ WA:['Wanderer','R','t','bb','Lookout',1,0,0,'Draw 3 {c}. Takes up no space in your city'],
+ MO:['Monastery','C','d','trp','Monk',1,1,0,'Give a player 2 {any}. Gain 4 {pt}. The worker stays here'],
+ MK:['Monk','R','g','b','Monastery',0,1,0,'Give a player up to 2 {b}. Gain 2 {pt} for each'],
+ BT:['Barge Toad','R','g','bb','Twig Barge',1,0,0,'Gain 2 {t} for each Farm in your city']};
+const type=id=>id.slice(0,2); // FA2 is another copy of the Farm
+const cost=c=>[...new Set(c)].map(k=>`<div><b>${c.split(k).length-1}</b>${I(k)}</div>`).join('');
+const front=id=>{const [n,h,k,c,w,p,u,o,txt]=CARD[type(id)];
+ return `<div class="fr" style="--k:${KIND[k][0]}"><svg class="art" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[type(id)]}</svg>${h==='R'?`<div class="from">${w}</div>`:''}<div class="co${h==='R'?' lo':''}">${cost(c)}</div>${o?'<div class="open">Open</div>':''}<h3${n.length>11?' class="xs"':n.length>8?' class="sm"':''}>${n}</h3>${I(k.toUpperCase(),'ty')}<div class="pts">${p}</div><div class="tx"><p>${txt.replace(/\{(\w+)\}/g,(_,k)=>I(k))}</p></div><div class="ft">${u?'Unique':'Common'} ${h==='R'?'Critter':'Construction'}</div></div>`};
+
+/* the board: 1000 x 1640 */
+const SPACES=['ttt','ttc','rr','rc','ccP','p','bc','b'].map((g,i)=>({g:[...g].map(x=>x==='P'?'pt':x),open:[1,3,4,7].includes(i),x:125+i%4*250,y:705+(i>>2)*165}));
+const SEASON={spring:[190,120],summer:[500,92],autumn:[810,120]},EVX=[125,345,655,875],MDX=i=>313+i%4*125,MDY=i=>1090+(i>>2)*186,FOX=[125,125,875,875],FOY=[1090,1250],JX=v=>({2:80,3:200,4:320,5:440})[v],PILE={t:125,r:375,p:625,b:875};
+const EVENTS=[['City Monument','B',3],['Grand Tour','D',3],['Harvest Festival','G',4],['Traveler’s Expedition','T',3]];
+const boardArt=()=>{const f='font-family="Caprasimo,Georgia,serif"',tx=(x,y,t,s=30,c='#fff',a='middle')=>`<text x="${x}" y="${y}" ${f} font-size="${s}" fill="${c}" text-anchor="${a}">${t}</text>`,
+ crown=([x,y],c,d,n,g)=>`<path d="M${x-160} ${y+42}q-34-52 20-78 10-58 74-48 46-40 92 0 62-6 72 46 52 28 20 80-34 44-92 28-48 22-96 0-64 12-90-28Z" fill="${c}" ${ST} stroke-width="6"/><path d="M${x-120} ${y-10}q20-30 50-24M${x+60} ${y-50}q30 0 40 24" fill="none" stroke="${d}" stroke-width="10" stroke-linecap="round"/>${tx(x,y-28,n,36,K)}${g.map((k,i)=>U(k,x+(i-(g.length-1)/2)*44,y+2,42)).join('')}`;
+ return `<svg viewBox="0 0 1000 1640" aria-hidden="true">
+ <path d="M20 700Q-30 420 150 390l700 0q180 30 130 310 30 380 10 620-10 230-60 290-90 40-230 20-40-90-200-90t-200 90q-190 20-240-40Q0 1500 10 1180Z" fill="#7dbb55" stroke="${K}" stroke-width="8"/>
+ <path d="M440 400q10-130-120-200l360 0q-130 70-120 200 20 80 90 100H350q70-20 90-100Z" fill="#a8652f" stroke="${K}" stroke-width="6"/>
+ <path d="M60 330Q20 230 140 210h720q120 20 80 120-30 60-150 50H210Q90 390 60 330Z" fill="#4c9a52" stroke="${K}" stroke-width="6"/>
+ ${crown(SEASON.spring,'#a8dc7a','#d6f3b0','Spring',['w0','G'])}${crown(SEASON.autumn,'#ff9a4d','#ffc78a','Autumn',['w0','w0','G'])}${crown(SEASON.summer,'#5fc16b','#a4e59a','Summer',['w0','c','c'])}
+ <rect x="428" y="218" width="144" height="172" rx="40" fill="${K}"/>
+ <path d="M10 590Q120 530 260 556t250-6 240 6 240 14v72q-120-30-240-12t-250-4-250 8-240 12Z" fill="#56b7e0" stroke="${K}" stroke-width="5"/><path d="M60 600q40-16 80 0M430 612q40-16 80 0M690 600q40-16 80 0" fill="none" stroke="#c8ecfa" stroke-width="7" stroke-linecap="round"/>
+ ${Object.keys(PILE).map(k=>[[-46,8],[0,-10],[44,6],[-18,20],[24,24]].map(([a,b])=>U(k,PILE[k]+a,590+b,50)).join('')).join('')}
+ ${SPACES.map(s=>`${U(s.open?'oring':'ring',s.x,s.y+36,130)}<path d="M${s.x} ${s.y-20}v20" ${ST} stroke-width="8"/><rect x="${s.x-22*s.g.length-22}" y="${s.y-62}" width="${44*s.g.length+44}" height="58" rx="14" fill="#f0cf94" stroke="${K}" stroke-width="5"/>${s.g.map((k,j)=>U(k,s.x+(j-(s.g.length-1)/2)*48,s.y-33,46)).join('')}`).join('')}
+ <rect x="240" y="985" width="520" height="396" rx="30" fill="#a5d873" stroke="#5c9a3e" stroke-width="6"/>
+ <path d="M10 985q60-20 110-6t110 6v380q-60 20-110 6t-108 4ZM990 985q-60-20-110-6t-110 6v380q60 20 110 6t108 4Z" fill="#4c9a52" stroke="${K}" stroke-width="5"/>
+ <path d="M30 1540Q120 1470 300 1500t200 30" fill="none" stroke="#f3dd9f" stroke-width="80" stroke-linecap="round"/>${tx(250,1440,'Journey: autumn only',34,K)}
+ ${[2,3,4,5].map(v=>`${U(v===2?'oring':'ring',JX(v),1520,100)}<circle cx="${JX(v)+36}" cy="1482" r="25" fill="#ffd34e" stroke="${K}" stroke-width="4"/>${tx(JX(v)+36,1494,v,34,K)}`).join('')}
+ ${tx(760,1412,'Haven',38,K)}${[0,1,2,3,4,5,6].map(i=>`<path d="M${640+i*38} ${1500-Math.sin((i+.5)/7*3.14)*34}q4-34 14-34t12 36Z" fill="#dcdccf" stroke="${K}" stroke-width="4"/>`).join('')}${U('oring',760,1520,130)}
+ <rect x="640" y="1572" width="240" height="50" rx="14" fill="#f0cf94" stroke="${K}" stroke-width="4"/>${U('c',674,1597,40)}${U('c',710,1597,40)}${tx(764,1609,"→",36,K)}${U('any',820,1597,40)}</svg>`};
+const evArt=([n,k,c])=>`<svg viewBox="0 0 200 140" aria-hidden="true"><rect x="3" y="3" width="194" height="134" rx="20" fill="#fff3d2" stroke="${K}" stroke-width="5"/><text x="42" y="47" font-family="Caprasimo,Georgia,serif" font-size="40" fill="${K}" text-anchor="middle">${c}</text>${U(k,85,33,46)}${U('ring',62,92,82)}${U('pt',153,72,66)}<text x="153" y="85" font-family="Caprasimo,Georgia,serif" font-size="36" fill="${K}" text-anchor="middle">3</text><text x="152" y="${113}" font-family="Figtree,sans-serif" font-weight="700" font-size="14" fill="${K}" text-anchor="middle">${n.split(' ').map((w,i)=>`<tspan x="152" dy="${i?14:0}">${w}</tspan>`).join('')}</text></svg>`;
+const foArt=l=>`<svg viewBox="0 0 200 140" aria-hidden="true"><rect x="3" y="3" width="194" height="134" rx="18" fill="#2f7a48" stroke="${K}" stroke-width="5"/><rect x="${100-l.length*22-10}" y="14" width="${l.length*44+20}" height="50" rx="12" fill="#f0cf94" stroke="${K}" stroke-width="4"/>${l.map((k,i)=>U(k,100+(i-(l.length-1)/2)*44,39,42)).join('')}${U('ring',56,98,84)}${U('ring',144,98,84)}<rect x="152" y="112" width="42" height="24" rx="8" fill="#fff" stroke="${K}" stroke-width="3"/><text x="173" y="130" font-family="Figtree,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="${K}">4P</text></svg>`;
+const spArt=(a,b)=>`<svg viewBox="0 0 200 140" aria-hidden="true"><rect x="3" y="3" width="194" height="134" rx="14" fill="#f6dfb0" stroke="${K}" stroke-width="5"/><path d="M5 17q0-12 12-12h166q12 0 12 12v40H5Z" fill="#7a44b0"/><text font-family="Caprasimo,Georgia,serif" font-size="22" fill="#fff" text-anchor="middle"><tspan x="100" y="28">${a}</tspan><tspan x="100" y="50">${b}</tspan></text>${U('ring',58,96,76)}${U('pt',140,96,64)}</svg>`;
+/* end of the pieces */
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+const HOME=`<svg class="host" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="318" cy="70" r="42" fill="#ffe28a"/><path d="M-300 262q160-80 330-40t270-20 400 30v120H-300Z" fill="#e0702c"/><path d="M-300 296q170-60 360-24t330-14 310 10v90H-300Z" fill="#7dbb55"/><g ${ST} stroke-width="4">
+<path d="M150 300q22-20 20-96l-30-50 26 12 14-40 14 40 34-20-28 58q-4 76 28 96Z" fill="#a8652f"/>
+<path d="M66 156q-46-30-6-66 0-46 50-44 30-44 80-20 52-26 80 18 52 2 46 48 38 34-8 64-34 26-70 6-34 24-66 4-62 20-106-10Z" fill="#ff9a4d"/><path d="M90 112q6-30 36-30M176 58q26-16 48 2M262 100q22 4 22 26M150 130q14 10 32 2" fill="none" stroke="#ffc78a" stroke-width="8"/>
+<path d="M174 298v-44q16-22 32 0v44Z" fill="#6b3a1c"/><circle cx="198" cy="276" r="2.500" fill="#ffd34e"/><path d="M180 216q10-14 20 0v14h-20Z" fill="#ffe28a"/>
+<path d="M246 300v-42h62v42Z" fill="#ffe7b0"/><path d="M234 262q6-40 43-42 37 2 43 42-43-12-86 0Z" fill="#c22f45"/><path d="M266 300v-20q11-12 22 0v20Z" fill="#6b3a1c"/>
+<path d="M70 300v-34h52v34Z" fill="#fff3da"/><path d="M60 268q6-34 36-36 30 2 36 36-36-10-72 0Z" fill="#2f78c4"/><path d="M88 300v-16q9-10 18 0v16Z" fill="#6b3a1c"/></g>
+<g transform="translate(108 226) scale(.86)" ${ST} stroke-width="4"><path d="M12 112q-4-46 32-46t32 46Z" fill="#e8627b"/><circle cx="20" cy="20" r="14" fill="#d9a071"/><circle cx="68" cy="20" r="14" fill="#d9a071"/><circle cx="20" cy="21" r="6" fill="#ffb7b0" stroke="none"/><circle cx="68" cy="21" r="6" fill="#ffb7b0" stroke="none"/><path d="M14 44q0-28 30-28t30 28q0 28-30 28T14 44Z" fill="#d9a071"/><path d="M30 54q14-14 28 0 0 14-14 14T30 54Z" fill="#ffeed6" stroke="none"/><circle cx="33" cy="40" r="3.500" fill="${K}"/><circle cx="55" cy="40" r="3.500" fill="${K}"/><path d="M39 52q5-4 10 0l-5 6Z" fill="${K}"/><path d="M28 86h32l-4 22H32Z" fill="#c98a4b"/><circle cx="37" cy="84" r="6" fill="#d1217d"/><circle cx="51" cy="84" r="6" fill="#d1217d"/></g>
+<g transform="translate(214 218) scale(2.300)">${wk(0)}</g></svg>`;
+stage.innerHTML=defs+HOME+'<div id="table"></div><div id="seats"></div><div id="tags"></div><div id="sheet" hidden></div><div id="veil"></div><div id="list" hidden></div>';
+const make=(cls,html,w,h,id)=>{const el=document.createElement('div');el.className=cls;if(id)el.id=id;el.innerHTML=html;$('#table').append(el);return {el,w,h}};
+const key=(c,id)=>{c.id=id;c.el.onclick=()=>tapped(c);c.el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();tapped(c)}};return c};
+const board=make('pc',boardArt(),1000,1640,'board'),hudT=make('hud','',0,0,'hudT'),hudB=make('hud','',0,0,'hudB');
+const card=id=>key(make('pc card',`<div class="in"><div class="bk">${BACK}</div>${id?front(id):''}</div>`,200,280),id);
+/* the example game */
+const DEAL=['FA','WI','PO','JU','AR'],MEADOW=['SH','RR','HU','CP','IN','KI','UN','CS'],REFILL=['WA','PE','BT'];
+const LCITY=['FA','WI','HU','SH','RR','CS','PO','JU','UN'],LHAND=['TE','AR','PE','WA','CO','MK','CP','BT'],LMEADOW=['KI','MO','FA2','RR2','TE2','PO2','WI2','BT2'];
+const LPTS=4,END={You:[20,5,4,4,3],Sam:[19,6,5,2,3],Ana:[22,3,4,0,3],Leo:[17,6,2,3,0]}; // cards, point tokens, purple bonuses, journey, events
+/* end of game */
+const cards=Object.fromEntries([...new Set([...DEAL,...MEADOW,...REFILL,...LCITY,...LHAND,...LMEADOW,'UN2','MO2','PE2'])].map(id=>[id,card(id)]));
+const shows=[0,1,2].map(()=>make('pc card','<div class="in"></div>',200,280)),decks=[0,1,2].map(()=>make('pc card',`<div class="in"><div class="bk">${BACK}</div></div>`,200,280));
+const spots=SPACES.map((s,i)=>key(make('pc spot','',226,156),'R'+i));spots.push(key(make('pc spot round','',320,190),'spring'));
+const evs=EVENTS.map((e,i)=>key(make('pc tile',evArt(e),200,140),'E'+i));
+const fos=[['b','b','b'],['c','c','c','p'],['t','t','c'],['any','any']].map(l=>make('pc tile',foArt(l),200,140)); // the last two are examples of our own
+const sps=[['Woodcarver','Chapel'],['Inn','Bard'],['Monk','Dungeon'],['Lookout','Miner Mole']].map(([a,b])=>make('pc tile',spArt(a,b),200,140));
+const toks=Array.from({length:18},()=>make('pc tok','',40,40)),coins=Array.from({length:6},()=>make('pc tok',I('pt'),40,40)),occ=make('pc tok',I('occ'),40,40);
+const men=[0,1,2,3].map(p=>Array.from({length:6},()=>make('pc tok',I('w'+p),40,40)));
+const put=(e,html,k)=>{if(e.was!==k){e.was=k;e.el.innerHTML=html}};
+let G,hot=[],WHO=[];
+const TREE=['T:spring','T:summer','T:autumn','T:autumn'];
+const blank=()=>({cam:'all',city:false,kit:false,nohand:false,hand:[],meadow:Array(8).fill(''),mine:[],disc:[],occ:false,toks:[],pts:0,men:[0,1,2,3].map(()=>Array(6).fill('box')),ev:0,evMine:-1,fo:0,sp:0,cur:-1,season:'',demo:[],look:'',tip:'',mark:[],other:false,sam:0,sheet:-1,full:false});
+const fresh=()=>{WHO=seated(S.n);G=blank()};
+const gone=(l,x)=>{const i=l.indexOf(x);if(i<0)throw new Error(x+' is not there');l.splice(i,1)};
+const V={ // the single changes that every lesson is made of
+ set:o=>()=>Object.assign(G,o),
+ clean:()=>{G=blank()},
+ deal:t=>()=>{if(G.hand.length>7)throw new Error('more than 8 cards');G.hand.push(t)},
+ lay:(i,t)=>()=>{G.meadow[i]=t},
+ fill:t=>()=>{const i=G.meadow.indexOf('');if(i<0)throw new Error('no gap in the Meadow');G.meadow[i]=t},
+ take:t=>()=>{G.meadow[G.meadow.indexOf(t)]='';V.deal(t)()},
+ gain:(...l)=>()=>{for(const k of l)G.toks.push({k,at:'me'})},
+ pay:(...l)=>()=>{for(const k of l){const t=G.toks.find(t=>t.at==='me'&&t.k===k);if(!t)throw new Error('no '+k+' to pay');t.at='gone'}},
+ pt:()=>{G.pts++},
+ play:t=>()=>{const i=G.meadow.indexOf(t);if(i>=0)G.meadow[i]='';else gone(G.hand,t);G.mine.push(t)},
+ drop:(...l)=>()=>l.forEach(t=>{gone(G.hand,t);G.disc.push(t)}),
+ go:(p,to)=>()=>{const j=G.men[p].indexOf('home');if(j<0)throw new Error('no worker left');
+  if(/^R/.test(to)&&!SPACES[+to[1]].open&&G.men.some(m=>m.includes(to)))throw new Error(to+' is taken');G.men[p][j]=to},
+ back:()=>{if(G.men[0].includes('home'))throw new Error('a worker is not placed');G.men[0]=G.men[0].map(x=>x[0]==='T'||x==='box'?x:'home')},
+ join:s=>()=>{G.men[0]=G.men[0].map(x=>x==='T:'+s?'home':x);G.season=s},
+ cur:i=>()=>{G.cur=i},
+ late:()=>{G=blank();Object.assign(G,{cam:'tree',kit:true,city:true,nohand:true,season:'summer',cur:0,ev:4,fo:S.n===2?3:4,sp:4,mine:[...LCITY],hand:[...LHAND],meadow:[...LMEADOW],occ:true,pts:LPTS,toks:[{k:'t',at:'me'}]});
+  for(let p=0;p<S.n;p++)G.men[p]=['box','box','box','box','T:autumn','T:autumn'];G.men[0]=['R0','R1','R5','R7','T:autumn','T:autumn']}};
+const CAM={all:[0,0,1000,1640],tree:[0,0,1000,400],top:[0,0,1000,660],events:[0,392,1000,160],river:[0,540,1000,425],meadow:[238,980,524,405],forest:[0,980,430,400],journey:[0,1390,520,190],haven:[590,1390,340,245]};
+const place=(e,x,y,s,z,o=1)=>{const l=e.el.style;l.transform=`translate(${x-e.w*s/2}px,${y-e.h*s/2}px) scale(${s})`;l.zIndex=z;l.opacity=o};
+const spaces=()=>{const l=[];for(const t of G.mine){if(type(t)==='HU'&&l.some(x=>type(x[0])==='WI'))l.find(x=>type(x[0])==='WI').push(t);else l.push([t])}return l}; // a Husband shares the Wife's space
+function layout(){
+ const W=stage.clientWidth,FULL=stage.clientHeight,H=FULL-22,cx=W/2,tags=[],done={},T0=28,on=S.view!=='home',sheet=G.sheet>=0;
+ // from the bottom: your hand, your workers and resources, your city; the board gets the rest
+ const handOn=G.kit&&!G.nohand,cw=handOn?Math.min(W*.26,150,H*.235/1.4):0,handH=handOn?cw*1.4+10:0,kitH=G.kit?46:0;
+ const room=H-T0-handH-kitH,sp=spaces(),wide=G.full||sp.length>4,rows=G.full?3:wide?Math.ceil(sp.length/5):1,cols=wide?5:4;
+ const sm=sheet?Math.max(40,Math.min(H*.42,H-T0-222)):0;
+ const free=sheet?sm:room*(G.cam?(wide?.56:G.cam==='meadow'&&(room<360||W>700)?.3:.46):1),yw=G.city?Math.min((W-16)/cols/1.06,(free-14)/rows/1.47,G.cam?150:190):0,cityH=G.city?(sheet?sm:rows*yw*1.47+14):0;
+ const top=T0,bh=G.cam?room-cityH:0,by=T0+bh,cityY=sheet?T0:by,kitY=H-handH-kitH/2-2;
+ hudT.el.style.cssText=`height:${T0}px;opacity:${G.cam?1:0}`;hudB.el.style.cssText=`height:${Math.max(0,FULL-by)}px;opacity:${G.cam&&bh<H-T0-1?1:0}`;
+ // the board
+ const [vx,vy,vw,vh]=CAM[G.cam||'all'],s=Math.min((W-8)/vw,(bh-6)/vh,1.05),ox=cx-(vx+vw/2)*s,oy=top+bh/2-(vy+vh/2)*s,P=(x,y)=>[ox+x*s,oy+y*s],ob=G.cam&&!G.other?1:0;
+ place(board,...P(500,820),s,1,ob);
+ const see=y=>ob&&y>top-20&&y<by+4?1:0;
+ EVENTS.forEach((_,i)=>{const mine=G.evMine===i,[x,y]=mine?[W-(W>700?(W-640)/2+40:42),kitY]:P(EVX[i],470);place(evs[i],x,y,mine?.3:s,mine?46:4,mine?(G.kit?1:0):G.ev>i?see(y):0)});
+ sps.forEach((e,i)=>{const [x,y]=P([115,300,700,885][i],300);place(e,x,y,s*.8,4,G.sp>i?see(y):0)});
+ fos.forEach((e,i)=>{const [x,y]=P(FOX[i],FOY[i%2]);place(e,x,y,s*1.05,4,G.fo>i?see(y):0)});
+ decks.forEach((e,i)=>{const [x,y]=P(500+i*3,306-i*4);place(e,x,y,s*.54,3+i,see(y))});
+ spots.forEach(e=>{const i=+e.id[1],[x,y]=e.id==='spring'?P(...SEASON.spring):P(SPACES[i].x,SPACES[i].y+12);place(e,x,y,s,26,see(y))});
+ const deck=P(500,300),show=(c,x,y,z,sc,o,up)=>{place(c,x,y,sc,z,o);c.el.classList.toggle('up',up)};
+ // the Meadow, or Sam's Inn beside it
+ const mw=G.other?Math.min(W*.155,(bh-20)/2/1.45,130):0,ix=cx-W*.5+Math.max(0,(W-760)/2)+Math.min(W,760)*.17,iw=G.other?Math.min(W*.29,(bh-40)/1.4,210):0;
+ G.meadow.forEach((t,i)=>{if(!t)return;done[t]=1;const [x,y]=G.other?[ix+iw*.5+22+mw*(.5+i%4*1.06),top+bh/2+((i>>2)-.5)*mw*1.46]:P(MDX(i),MDY(i));show(cards[t],x,y,10+i,G.other?mw/200:s*.6,G.other?1:see(y),true)});
+ if(G.other&&G.cam){done.IN=1;show(cards.IN,ix,top+bh/2+8,12,iw/200,1,true);tags.push(['Sam’s city',ix,top+bh/2+8-iw*.7-12,'n s'])}
+ // your city
+ const X=(i,n)=>{const r=i/cols|0,k=wide?cols:Math.min(cols,n);return [cx+(i%cols-(k-1)/2)*yw*1.06,cityY+8+yw*.72+r*yw*1.47]},cityOn=G.city?1:0;
+ let farm=[0,0];const at={};
+ sp.forEach((l,i)=>{const [x,y]=X(i,sp.length);l.forEach((t,j)=>{done[t]=1;const o=l.length>1?(j?1:-1)*yw*.05:0;at[t]=[x+o,y+o];show(cards[t],x+o,y+o,34+i*2-j,yw/200*(l.length>1?.93:1),cityOn,true)});if(type(l[0])==='FA')farm=[x,y]});
+ place(occ,farm[0]+yw*.34,farm[1]+yw*.52,yw/200*1.7,60,G.occ&&cityOn?1:0);
+ let grid='';if(G.full)for(let i=0;i<15;i++){const [x,y]=X(i,15);if(i>=sp.length)grid+=`<div class="slot" style="left:${x-yw/2}px;top:${y-yw*.7}px;width:${yw}px;height:${yw*1.4}px"></div>`}
+ // workers, resources, point tokens
+ const bw=Math.min(W,640),bx=cx-bw/2,home=G.men[0].filter(x=>x==='home').length,mineT=G.toks.filter(t=>t.at==='me');
+ const cnt={};men.forEach((m,p)=>m.forEach((e,j)=>{const to=G.men[p][j]||'box',[a,b]=to.split(':');
+  if(p>=S.n||to==='box')return place(e,...P(500,470),.3,2,0);
+  if(to==='home'){if(p)return place(e,W*(.2+.2*p),-30,.6,2,0);const i=cnt.me=(cnt.me||0)+1;return place(e,bx+20+(i-1)*(home>4?17:23),kitY,.78,48+i,G.kit?1:0)}
+  let x,y,z=1.5;const k=cnt[to]=(cnt[to]||0)+1;
+  if(a==='T'){const q=SEASON[b],d=b==='autumn'?S.n*2:S.n;x=q[0]+((k-1)-(d-1)/2)*(b==='autumn'?36:46);y=q[1]+56;z=b==='autumn'?1.1:1.25}
+  else if(a[0]==='R'){const q=SPACES[+a[1]];x=q.x+(k-1)*30-(q.open&&G.men.flat().filter(v=>v===to).length>1?15:0);y=q.y+34;z=1.7}
+  else if(a[0]==='F'){const i=+a[1];x=FOX[i]-46+(k-1)*92;y=FOY[i%2]+28;z=1.5}
+  else if(a==='E'){if(G.evMine===+b){const tx=W-(W>700?(W-640)/2+40:42);return place(e,tx-12,kitY+3,.6,49,G.kit?1:0)}x=EVX[+b]-38;y=488;z=1.5}
+  else if(a==='J'){x=JX(+b);y=1515;z=1.7}
+  else if(a==='H'){x=760+(k-1)*30;y=1515;z=1.9}
+  else if(a==='IN')return place(e,ix,top+bh/2+8+iw*.36,iw/200*1.9,30,G.other&&G.cam?1:0);
+  const [u,v]=P(x,y);place(e,u,v,s*z,12+k,see(v))}));
+ const evW=G.evMine>=0?66:0,rx=bx+30+Math.max(home,2)*(home>4?17:23),room2=bw-(rx-bx)-64-evW,st=Math.min(27,room2/Math.max(1,mineT.length));
+ const sorted=[...mineT].sort((a,b)=>'trpb'.indexOf(a.k)-'trpb'.indexOf(b.k));
+ toks.forEach((e,i)=>{const t=G.toks[i],[qx,qy]=P(PILE[t?.k||'t'],590),py=G.cam&&!G.other?Math.min(Math.max(qy,top+10),by-8):kitY-60;
+  if(!t||t.at==='gone')return place(e,qx,py,s*1.2,t?45:3,0);put(e,I(t.k),t.k);place(e,rx+12+sorted.indexOf(t)*st,kitY,.66,41+i,G.kit?1:0)});
+ const px=bx+bw-28-evW;coins.forEach((e,i)=>place(e,...(i<G.pts?[px,kitY]:[cx,top+20]),.86,44,i<G.pts&&G.kit?1:0));if(G.kit&&G.pts)tags.push([`<b class="num">${G.pts}</b>`,px,kitY,'k']);
+ if(G.sam&&G.other)tags.push([`${I('pt')} 1 for Sam`,ix,top+bh/2+8+iw*.7+4,'w s']);
+ // your hand
+ const n=G.hand.length;G.hand.forEach((t,i)=>{done[t]=1;const step=Math.min(cw*1.05,(W-16-cw)/Math.max(1,n-1));show(cards[t],cx+(i-(n-1)/2)*step,H-cw*.7-5,70+i,cw/200,handOn?1:0,true)});
+ // everything else is in the deck or the discard pile
+ for(const t in cards)if(!done[t]){const d=G.disc.includes(t);d?show(cards[t],...(G.cam?P(545,1560):[W+90,H/2]),20,s*.4,0,false):show(cards[t],...(ob&&G.cam!=='meadow'?[deck[0],Math.max(deck[1],top-60)]:[cx,top-90]),6,s*.5,0,false)}
+ // example cards, big in the middle
+ {const m=G.demo.length,zoom=m===1&&G.look&&G.look!=='two',w=Math.min(m>1?W*.315:W*.58,H*(m>1?.33:.56)*.92,280),y=H*.47,dx=zoom?W*.1:0;
+ shows.forEach((c,i)=>{const t=G.demo[i];if(t)put({el:c.el.firstChild,get was(){return c.t},set was(v){c.t=v}},front(t),t);
+  const x=cx+dx+(i-(m-1)/2)*w*1.05;show(c,t?x:cx,y,900+i,(t?w:w*.6)/200,t?1:0,true);if(t&&(m>1||G.look==='two'))tags.push([G.look==='two'?['Unique','Common'][i]:KIND[CARD[t][2]][1],x,y-w*.7-18,'n'])});
+ var rings='';if(zoom){const u=w/200,X=a=>cx+dx+(a-100)*u,Y=b=>y+(b-140)*u;for(const k of G.look.split(' ')){const [a,b,c,d,l,h]={cost:[2,2,62,82,'Cost',40],bcost:[2,36,62,44,'Cost',58],from:[2,2,128,32,'Free if<br>you have it',18],pts:[150,132,50,50,'Points',158]}[k];
+  rings+=`<div class="mark" style="left:${X(a)-4}px;top:${Y(b)-4}px;width:${c*u+8}px;height:${d*u+8}px"></div>`;tags.push(k==='pts'?[l,X(175),Y(b)-20,'n']:[l,X(0)-9,Y(h),'l'])}}}
+ stage.classList.toggle('dim',G.demo.length>0);
+ if(G.tip)tags.push([G.tip,cx,G.cam?top+16:H-20,'w']);
+ for(const m of G.mark){let b;if(at[m]&&cityOn){const [x,y]=at[m];b=[x-yw/2,y-yw*.7,yw,yw*1.4]}else if(Array.isArray(m)&&ob){const [x,y]=P(m[0],m[1]);b=[x,y,m[2]*s,m[3]*s]}if(b)rings+=`<div class="mark" style="left:${b[0]-4}px;top:${b[1]-4}px;width:${b[2]+8}px;height:${b[3]+8}px;z-index:64"></div>`}
+ $('#tags').innerHTML=grid+rings+tags.map(([t,x,y,c])=>`<div class="tag ${c||''}" style="left:${x}px;top:${y}px${/\b[sk]\b/.test(c||'')?';z-index:64':''}">${t}</div>`).join('');
+ $('#seats').innerHTML=G.cur<0?'':WHO.map((w,i)=>`<span class="${i===G.cur?'cur':''}">${I('w'+i)}${w}</span>`).join('')+(G.season?`<em>${G.season}</em>`:'');
+ $('#sheet').hidden=!sheet;
+ if(sheet){const tot=WHO.map(w=>END[w].reduce((a,b)=>a+b)),hi=Math.max(...tot);$('#sheet').style.top=T0+sm+8+'px';
+  $('#sheet').innerHTML=`<table><tr><th></th>${WHO.map(w=>`<th>${w}</th>`).join('')}</tr>${['Cards','Point tokens','Purple extras','Journey','Events'].map((r,i)=>`<tr${i<G.sheet?'':' class="un"'}><td>${r}</td>${WHO.map(w=>`<td>${END[w][i]}</td>`).join('')}</tr>`).join('')}<tr class="sum${G.sheet>5?'':' un'}"><td>Total</td>${tot.map(v=>`<td${v===hi&&G.sheet>5?' class="top"':''}>${v}</td>`).join('')}</tr></table>`}
+ const tapset=new Set(hot);[...Object.values(cards),...spots,...evs].forEach(e=>{const h=tapset.has(e);if(e.hot===h)return;e.hot=h;e.el.classList.toggle('hot',h);h?(e.el.tabIndex=0,e.el.setAttribute('role','button'),e.el.setAttribute('aria-label',nameOf(e.id))):['tabindex','role','aria-label'].forEach(a=>e.el.removeAttribute(a))});
+}
+const WORD={t:'twig',r:'resin',p:'pebble',b:'berry',c:'card',pt:'point'};
+const nameOf=id=>id==='spring'?'Spring':/^R\d$/.test(id)?`River space: ${SPACES[+id[1]].g.map(k=>WORD[k]).join(', ')}. ${SPACES[+id[1]].open?'Open':'Closed'} ring`:/^E\d$/.test(id)?EVENTS[+id[1]][0]+`: ${EVENTS[+id[1]][2]} ${KIND[EVENTS[+id[1]][1].toLowerCase()][1]} cards`:CARD[type(id)][0];
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* ================= the moves, shared by all three modes ================= */
+const from=(l,...t)=>l.map(([,f],i)=>[t[i]??t.at(-1)+350*(i-t.length+1),f]); // the same moves at other times
+const others=(t,moves=[])=>[...seated(S.n).slice(1).flatMap((_,i)=>[[t+i*700,V.cur(i+1)],...(moves[i]?[[t+i*700+250,moves[i]]]:[])]),[t+(S.n-1)*700,V.cur(0)]]; // everyone else takes a turn
+const RB=i=>[SPACES[i].x-108,SPACES[i].y-66,216,156];
+const M=()=>({
+ goal:[[0,V.set({cam:'all'})],[1200,V.set({cam:'',city:true,full:true})],...['FA','WI','SH','RR','CS','PO','JU','KI'].map((t,i)=>[1700+i*380,()=>G.mine.push(t)])],
+ points:[[0,V.set({tip:'Points on your cards'})],[2600,V.set({city:false,full:false,cam:'events',ev:4,tip:'Events'})],[3900,V.set({cam:'journey',tip:'A journey'})],[5000,V.set({tip:'Point tokens',kit:true,nohand:true})],...[0,1,2].map(i=>[5200+i*200,V.pt])],
+ board:[[0,V.clean],[0,V.set({cam:'all'})],[2200,V.set({cam:'river',mark:[[10,545,980,95]]})]],
+ evset:[[0,V.set({cam:'top',mark:[]})],...[1,2,3,4].map(i=>[600+i*220,V.set({ev:i})]),...[1,2,3,4].map(i=>[3600+i*220,V.set({sp:i})])],
+ foset:[[0,V.set({cam:'all'})],...Array.from({length:S.n===2?3:4},(_,i)=>[1200+i*400,V.set({fo:i+1})])],
+ mdset:[[0,V.set({cam:'meadow'})],...MEADOW.map((t,i)=>[900+i*200,V.lay(i,t)])],
+ wkset:[[0,V.set({cam:'tree',kit:true,nohand:true})],[400,()=>{for(let p=0;p<S.n;p++)G.men[p]=['home','home','box','box','box','box']}],...[2,3,4].map((j,i)=>[2500+i*900,()=>{for(let p=0;p<S.n;p++){G.men[p][j]=TREE[j-2];if(j===4)G.men[p][5]='T:autumn'}}])],
+ hands:[[0,V.set({nohand:false,cam:"top",cur:0,season:'winter'})],...DEAL.map((t,i)=>[1200+i*250,V.deal(t)])],
+ con:[[0,V.set({demo:['FA'],look:''})],[2500,V.set({look:'cost'})],[6000,V.set({look:'cost pts'})]],
+ crit:[[0,V.set({demo:['WI'],look:''})],[900,V.set({look:'bcost'})],[2400,V.set({look:'from bcost'})]],
+ kinds:[[0,V.set({look:'',demo:['WA']})],[2000,V.set({demo:['WA','FA']})]],
+ kinds2:[[0,V.set({demo:['IN']})],[1500,V.set({demo:['IN','SH']})],[3000,V.set({demo:['IN','SH','KI']})]],
+ limit:[[0,V.set({demo:[],look:'',cam:'',city:true,full:true,nohand:true,kit:false})],[3000,V.set({demo:['KI'],look:'two'})],[5000,V.set({demo:['KI','FA'],look:'two'})]],
+ turn:[[0,V.set({demo:[],look:'',full:false,cam:'river',kit:true,nohand:false,city:false})],[900,V.set({tip:'Place a worker'})],[2000,V.set({cam:'meadow',tip:'Play a card'})],[3000,V.set({cam:'tree',tip:'Prepare for season'})]],
+ want:[[0,V.set({cam:'river',tip:'',mark:[]})]],
+ place:[[0,V.go(0,'R0')],[700,V.gain('t','t','t')],...others(1700,[V.go(1,'R2'),V.go(2,'F1'),V.go(3,'R5')])],
+ shared:[[0,V.go(0,'R3')],[700,V.gain('r')],[1100,V.deal('CO')],...others(2000,[V.go(1,'R7'),V.go(2,'R4'),V.go(3,'R1')])],
+ hand:[[0,V.set({mark:[],tip:'At most 8 cards in hand'})]],
+ farmSee:[[0,V.set({tip:'',city:true,cam:'river',mark:[]})]],
+ farm:[[0,V.pay('t','t','r')],[600,V.play('FA')],[1600,V.set({mark:['FA']})],[1800,V.gain('b')],[2600,V.set({mark:[]})],...others(2800)],
+ free:[[0,V.play('WI')],[900,V.set({occ:true})],...others(2000)],
+ prepSee:[[0,V.set({cam:'tree',nohand:true})]],
+ prepare:[[0,V.back],[900,V.join('spring')],[1900,V.set({mark:['FA']})],[2100,V.gain('b')],[3000,V.set({mark:[]})]],
+ own:[[0,V.set({tip:'Everyone in their own time'})],...others(400),...[1,2,3].slice(0,S.n-1).map((p,i)=>[3000+i*300,()=>{G.men[p]=['home','home','home','T:summer','T:autumn','T:autumn']}])],
+ mdSee:[[0,V.set({tip:'',cam:'meadow',cur:0})]],
+ meadow:[[0,V.pay('b','b')],[500,V.play('SH')],[1700,V.fill('WA')],...others(2600)],
+ summer:[[0,V.set({cam:'river',tip:'A few turns later'})],[300,V.go(0,'R0')],[500,V.gain('t','t','t')],[900,V.go(0,'R7')],[1100,V.gain('b')],[1500,V.go(0,'R1')],[1700,V.gain('t','t')],[1750,V.deal('TE')],[2600,V.set({cam:'tree',tip:''})],[3000,V.back],[3600,V.join('summer')],[4400,V.set({cam:'meadow',nohand:false,city:false})],[4900,V.take('CS')],[5300,V.take('UN')],[6000,V.fill('PE')],[6200,V.fill('BT')]],
+ autumn:[[0,V.late],[2600,V.back],[3200,V.join('autumn')],[4200,V.set({mark:['FA'],tip:'Farm: 1 berry'})],[4200,V.gain('b')],[5200,V.set({mark:['RR'],tip:'Resin Refinery: 1 resin'})],[5200,V.gain('r')],[6200,V.set({mark:['CS'],tip:'Chip Sweep: uses the Farm'})],[6200,V.gain('b')],[7200,V.set({mark:['HU'],tip:'Husband: any 1 resource'})],[7200,V.gain('p')],[8200,V.set({mark:[],tip:''})]],
+ forest:[[0,V.set({cam:'forest',city:false,nohand:true})],[1500,V.go(0,'F0')],[2100,V.gain('b','b','b')],[3500,V.set({mark:S.n<4?[[127,1078,92,76]]:[]})],[5200,V.set({mark:[]})]],
+ haven:[[0,V.set({cam:'haven',nohand:false})],[600,V.go(0,'H')],[1500,V.drop('CO','MK','CP','PE')],[3000,V.gain('p','p')]],
+ evSee:[[0,V.set({cam:'events',nohand:true,city:true})]],
+ events:[[0,V.go(0,'E:2')],[300,V.set({mark:['FA','HU','RR','CS']})],[2600,V.set({mark:[],evMine:2})]],
+ special:[[0,V.set({cam:'top',city:false})],[400,V.set({mark:[[40,240,360,120],[620,240,350,120]]})]],
+ visit:[[0,V.set({mark:['PO','UN'],city:true,cam:'river'})],[2500,V.set({mark:[],other:true,cam:'meadow',city:false})],[5000,V.go(0,'IN')],[5800,V.set({sam:1})]],
+ inn:[[0,V.set({city:false})],[1800,V.pay('b','b','b')],[2200,V.set({city:true})],[2400,V.play('KI')],[3200,V.fill('UN2')],[3600,V.gain('b')]],
+ journey:[[0,V.set({other:false,sam:0,cam:'journey',nohand:false,city:false})],[900,V.go(0,'J:4')],[1900,V.drop('TE','AR','WA','BT')]],
+ pass:[[0,V.set({cam:'river'})],[300,V.go(0,'R4')],[700,V.deal('MO2')],[900,V.deal('PE2')],[1100,V.pt],...others(2200)],
+ score:[[0,V.set({cam:'',kit:false,city:true,nohand:true,cur:-1,season:'',sheet:0,mark:[]})],[600,V.set({sheet:1})],[1200,V.set({sheet:2})],[1800,V.set({sheet:3,mark:['WI','KI']})],[2400,V.set({sheet:4,mark:[]})],[3000,V.set({sheet:5})]],
+ win:[[300,V.set({sheet:6})]]
+});
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+const PACE=[49,322]; // ms for each letter, and for each pause: how fast the recorded voice speaks
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const NOR=(a,b)=>({R0:b,R1:b,R2:a,R4:b,R5:b,R6:b,R7:b}),NOF=(j,p)=>({JU:j,PO:p,AR:p,CO:p}),NOM=(h,p)=>({HU:h,RR:p,CP:p,IN:p,KI:p,UN:p,CS:p}),NOE=x=>({E0:x,E1:x,E3:x});
+const TEXT=()=>{const m=M(),n=S.n;return[
+{c:0,t:'goal',h:'Build a city of woodland critters and their buildings',p:'You play from late winter to autumn. When everyone has finished, the most points wins.',on:m.goal},
+{c:0,t:'points',h:'Most of your points come from the cards in your city',p:'Events, a journey and point tokens score too.',on:m.points,btn:'Set up the game'},
+{c:1,t:'board',h:'Put out the board and the Ever Tree',p:'Pile the twigs, resin, pebbles and berries by the river. Keep the point tokens and occupied tokens nearby.',on:m.board},
+{c:1,t:'evset',h:'Put the 4 basic events by the river, and 4 special events on the tree',p:'Shuffle the special events first. The rest go back in the box.',on:m.evset},
+{c:1,t:'foset',h:`Put ${n===2?3:4} random forest cards in the clearings`,p:n===2?'With 2 players, one clearing stays empty.':'The rest go back in the box.',on:m.foset},
+{c:1,t:'mdset',h:'Shuffle the deck, and lay 8 cards face up',p:'This is the Meadow, and everyone can use it. The deck goes inside the tree.',on:m.mdset},
+{c:1,t:'wkset',h:'Each player gets 6 workers, and keeps 2',p:'Put 1 on spring, 1 on summer, and 2 on autumn.',on:m.wkset},
+{c:1,t:'hands',h:`Draw ${n===2?'5 cards, then 6':n===3?'5 cards, then 6, then 7':'5 cards, then 6, 7 and 8'}, in turn order`,p:'The rulebook says the most humble player goes first. Or just choose someone.',on:m.hands,btn:'Learn the cards'},
+{c:2,t:'con',h:'A Construction is a building. It costs what the left side shows',p:'The Farm costs 2 twigs and 1 resin. The coin shows its points.',on:m.con},
+{c:2,t:'crit',h:'A Critter costs berries, or nothing if you have its building',p:'The building is named in the top corner.',on:m.crit},
+{c:2,t:'kinds',h:'Tan cards work once, when you play them. Green cards work again later',p:'Green ones work when you play them, and again in spring and autumn.',on:m.kinds},
+{c:2,t:'kinds2',h:'Red cards have a space for a worker. Blue cards help you as you play',p:'Purple cards give you extra points at the end.',on:m.kinds2},
+{c:2,t:'limit',h:'Your city has room for 15 cards, so save some space',p:'You can have only 1 of a Unique card, but several of a Common one.',on:m.limit},
+{c:3,t:'turn',h:'On your turn, do 1 thing',p:'Place a worker, play a card, or prepare for the next season. Then play goes clockwise.',on:m.turn},
+{c:3,t:'place',h:'Put a worker on the space with 3 twigs',p:'We want to build the Farm. It costs 2 twigs and 1 resin.',on:m.want,tap:'R0',todo:'Tap the space',tl:m.place},
+{c:3,t:'place',h:'You take what the space shows right away',p:'Then the others took their turns.'},
+{c:3,t:'shared',h:'You need 1 resin. Which river space should you go to?',p:'A closed ring holds only 1 worker. An open ring holds any number.',on:m.want,tap:'R3',todo:'Tap a river space',also:NOR('That one gives resin, but its ring is closed, and someone is already there.','That space doesn’t give you any resin.'),hint:'Look for 1 resin and a card, on a space with an open ring.',tl:m.shared},
+{c:3,t:'shared',h:'You got 1 resin, and a card from the deck',p:'The ring is open, so other workers can still go there.'},
+{c:3,t:'hand',h:'You can never hold more than 8 cards',p:'If you’re drawing, stop at 8.',on:m.hand},
+{c:3,t:'farm',h:'Now you can pay for the Farm',p:'',on:m.farmSee,tap:'FA',todo:'Tap the Farm',tl:m.farm},
+{c:3,t:'farm',h:'It’s green, so it worked right away and gave you a berry',p:'You paid 2 twigs and 1 resin back to the supply.'},
+{c:3,t:'free',h:'You can still play one of these cards. Which one?',p:'You have 1 twig and 1 berry.',tap:'WI',todo:'Tap a card in your hand',also:NOF('The Judge needs a Courthouse. Yours is still in your hand, not in your city.','You can’t pay for that one yet.'),hint:'Look at the building named in the top corner of each Critter. One of them is in your city.',tl:m.free},
+{c:3,t:'free',h:'You have a Farm, so the Wife was free',p:'Put an occupied token on the Farm. Each Farm can only bring in 1 free Critter.'},
+{c:4,t:'prepare',h:'Both of your workers are on the board. Prepare for spring',p:'',on:m.prepSee,tap:'spring',todo:'Tap spring on the tree',tl:m.prepare},
+{c:4,t:'prepare',h:'You took your workers back, and gained 1 from the tree',p:'In spring your green cards work again, so the Farm gave you a berry.'},
+{c:4,t:'own',h:'You can’t prepare until all of your workers are placed',p:'Don’t wait for each other. Each player changes season in their own time.',on:m.own},
+{c:4,t:'meadow',h:'You can play cards from the Meadow too. Which one can you play?',p:'You have 1 twig and 2 berries.',on:m.mdSee,tap:'SH',todo:'Tap a card in the Meadow',also:NOM('Your Farm has already brought in a free Critter. So the Husband would cost 3 berries.','You can’t pay for that one yet.'),hint:'Look for a Critter that costs 2 berries.',tl:m.meadow},
+{c:4,t:'meadow',h:'Fill the gap in the Meadow from the deck right away',p:'The Shopkeeper cost 2 berries.'},
+{c:4,t:'summer',h:'Summer: gain 1 worker, and take up to 2 cards from the Meadow',p:'Your green cards don’t work in summer.',on:m.summer},
+{c:4,t:'autumn',h:'Autumn, the last season: gain 2 workers, and your green cards work again',p:'We’ve jumped ahead, so you have a bigger city now.',on:m.autumn},
+{c:5,t:'forest',h:'Forest cards are spaces for workers too',p:n<4?'This one gives 3 berries. The second spot is only for 4 players.':'This one gives 3 berries. Two workers can fit, but not two of yours.',on:m.forest},
+{c:5,t:'haven',h:'The Haven: for every 2 cards you discard, gain any 1 resource',p:'Discard as many as you like. Any number of workers can go here.',on:m.haven},
+{c:5,t:'events',h:'Which event can you claim?',p:'Your city needs the right cards first. Check the symbols on them.',on:m.evSee,tap:'E2',todo:'Tap an event',also:NOE('You don’t have enough cards with that symbol.'),hint:'Count the green cards in your city.',tl:m.events},
+{c:5,t:'events',h:'You have 4 green cards, so you claimed it for 3 points',p:'Only 1 player can claim each event.'},
+{c:5,t:'special',h:'Special events name the cards you need',p:'Some also have a cost, or score in their own way, so read them early.',on:m.special},
+{c:5,t:'visit',h:'Your workers can visit red cards in your city',p:'If a red card has an Open sign, other players can visit too. Its owner gets 1 point from the supply.',on:m.visit},
+{c:5,t:'inn',h:'The Inn: play a Meadow card for 3 fewer resources',p:'The King costs 6 berries, so you only paid 3.',on:m.inn},
+{c:5,t:'journey',h:'In autumn only, send a worker on a journey',p:'Discard as many cards as the points you want. You discarded 4, so that’s 4 points at the end.',on:m.journey},
+{c:6,t:'pass',h:'When you can’t do more, or don’t want to, you’re finished',p:'The others carry on until they’re finished too.',on:m.pass},
+{c:6,t:'score',h:'Add up your points',p:'Coins on your cards, point tokens, extra points on purple cards, your journey, and your events.',on:m.score},
+{c:6,t:'win',h:'The most points wins',p:'Leftover resources aren’t worth points. For a tie, it’s the most events, then the most resources left.',on:m.win,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. Times are ms into the line; at() finds when a phrase is said.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for the learner, then the move (tl) runs under the reply (r). */
+const at=(k,phrase)=>{const s=SAY(S.n)[k],i=s.indexOf(phrase);if(i<0)throw new Error(`"${phrase}" is not in ${k}`);const b=s.slice(0,i);return Math.round(PACE[0]*b.length+PACE[1]*(b.match(/[,.!?]/g)||[]).length)};
+const AUDIO=()=>{const m=M(),or=(play,auto)=>S.hands?play:auto,n=S.n,ot=(k,l,t)=>[...l.slice(0,k),...l.slice(k).map(([x,f])=>[x-l[k][0]+t,f])]; // ot: from item k on, start at t
+// cue(line, moves, ...phrases): the first moves start on these phrases (or times), and the rest keep their spacing
+const cue=(k,l,...ps)=>{const t=ps.map(p=>typeof p==='string'?at(k,p):p),e=ps.length,last=l[e-1]?.[0]??0;return l.map(([x,f],i)=>[i<e?t[i]:t[e-1]+x-last,f])};
+return[
+{c:0,t:'goal',s:'goal',a:m.goal},
+{c:0,t:'points',s:'points',a:cue('points',m.points,0,'for events','for a journey','and for point')},
+{c:1,t:'board',s:'board',a:cue('board',m.board,0,0,'Make piles')},
+{c:1,t:'evset',s:'evset',a:[...cue('evset',m.evset.slice(0,5),0,400),...cue('evset',m.evset.slice(5),'and put four')]},
+{c:1,t:'foset',s:'foset',a:cue('foset',m.foset,0,n===2?'and put three':'and put four')},
+{c:1,t:'mdset',s:'mdset',a:cue('mdset',m.mdset,0,'and lay')},
+{c:1,t:'wkset',s:'wkset',a:cue('wkset',m.wkset,0,400,'Put one','one on summer','and two')},
+{c:1,t:'hands',s:'hands',a:cue('hands',m.hands,0,'They draw'),wait:'We’re ready'},
+{c:2,t:'con',s:'con',a:cue('con',m.con,0,'The left','The coin')},
+{c:2,t:'crit',s:'crit',a:cue('crit',m.crit,0,'Critters cost','But look')},
+{c:2,t:'kinds',s:'kinds',a:cue('kinds',m.kinds,0,'Green cards')},
+{c:2,t:'kinds2',s:'kinds2',a:cue('kinds2',m.kinds2,0,'Blue','Purple')},
+{c:2,t:'limit',s:'limit',a:cue('limit',m.limit,0,'If a card','You can have')},
+{c:3,t:'turn',s:'turn',a:cue('turn',m.turn,0,'Place','play a','or prepare')},
+...or([
+{c:3,t:'place',s:'askPlace',a:m.want,tap:'R0',todo:'Tap the space with 3 twigs',r:'yesPlace',tl:cue('yesPlace',m.place,0,'Three twigs')},
+{c:3,t:'shared',s:'askShared',a:m.want,tap:'R3',todo:'Tap a river space',also:NOR('noTaken','noResin'),hint:'hintShared',r:'yesShared',tl:cue('yesShared',m.shared,0,'one resin','and a card')}
+],[
+{c:3,t:'place',s:'place',a:[...m.want,...cue('place',m.place,'So put','This one gives')]},
+{c:3,t:'shared',s:'shared',a:[...m.want,[at('shared','This space'),V.set({mark:[RB(2)]})],[at('shared','An open'),V.set({mark:[RB(1),RB(3),RB(4),RB(7)]})],[at('shared','So go')-50,V.set({mark:[]})],...cue('shared',m.shared,'So go','for one resin','and a card from')]}
+]),
+{c:3,t:'hand',s:'hand',a:m.hand},
+...or([
+{c:3,t:'farm',s:'askFarm',a:m.farmSee,tap:'FA',todo:'Tap the Farm',r:'yesFarm',tl:cue('yesFarm',m.farm,0,'and the Farm','It’s green','You gain')},
+{c:3,t:'free',s:'askFree',a:[],tap:'WI',todo:'Tap a card in your hand',also:NOF('noJudge','noPay'),hint:'hintFree',r:'yesFree',tl:cue('yesFree',m.free,0,'Put an','Each Farm')},
+{c:4,t:'prepare',s:'askPrepare',a:m.prepSee,tap:'spring',todo:'Tap spring on the tree',r:'yesPrepare',tl:cue('yesPrepare',m.prepare,0,'and add','The Farm','gives you')}
+],[
+{c:3,t:'farm',s:'farm',a:[...m.farmSee,...cue('farm',m.farm,'Pay two','and put the','It’s green','You gain')]},
+{c:3,t:'free',s:'free',a:cue('free',m.free,'play the Wife','Put an','Each Farm')},
+{c:4,t:'prepare',s:'prepare',a:[...m.prepSee,...cue('prepare',m.prepare,'Take your','and add','The Farm','gives you')]}
+]),
+{c:4,t:'own',s:'own',a:cue('own',m.own,'And you',at('own','And you')+400)},
+...or([
+{c:4,t:'meadow',s:'askMeadow',a:m.mdSee,tap:'SH',todo:'Tap a card in the Meadow',also:NOM('noHusband','noPay'),hint:'hintMeadow',r:'yesMeadow',tl:cue('yesMeadow',m.meadow,'Pay','and put it','Then fill')}
+],[
+{c:4,t:'meadow',s:'meadow',a:[...m.mdSee,...cue('meadow',m.meadow,'Pay','and put it','Then fill')]}
+]),
+{c:4,t:'summer',s:'summer',a:[...cue('summer',m.summer.slice(0,8),0,300),...cue('summer',m.summer.slice(8),'So prepare',at('summer','So prepare')+500,'You get','and you can take')]},
+{c:4,t:'autumn',s:'autumn',a:cue('autumn',m.autumn,0,'You get two',at('autumn','You get two')+600,'and your green')},
+{c:5,t:'forest',s:'forest',a:cue('forest',m.forest,0,'This one','three berries',n<4?'It shows':'With four')},
+{c:5,t:'haven',s:'haven',a:cue('haven',m.haven,0,300,'discard any','gain one')},
+...or([
+{c:5,t:'events',s:'askEvents',a:m.evSee,tap:'E2',todo:'Tap an event',also:NOE('noEvent'),hint:'hintEvents',r:'yesEvents',tl:cue('yesEvents',m.events,0,300,'Only one')}
+],[
+{c:5,t:'events',s:'events',a:[...m.evSee,...cue('events',[m.events[1],m.events[0],m.events[2]],'This one','So place','Only one')]}
+]),
+{c:5,t:'special',s:'special',a:cue('special',m.special,0,'They name')},
+{c:5,t:'visit',s:'visit',a:cue('visit',m.visit,0,'This is Sam','When you go','Sam gets')},
+{c:5,t:'inn',s:'inn',a:cue('inn',m.inn,0,'so you only')},
+{c:5,t:'journey',s:'journey',a:cue('journey',m.journey,0,'you can send','Four cards')},
+{c:6,t:'pass',s:'pass',a:m.pass},
+{c:6,t:'score',s:'score',a:cue('score',m.score,0,'the coins','Then your point','Then the extra','your journey','and your events')},
+{c:6,t:'win',s:'win',a:m.win}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[])}
+ live=true;
+}
+const caption=k=>{const e=$('#cap'),t=SAY(S.n)[k];e.textContent=t;e.classList.toggle('long',t.length>140)}; // long lines are set smaller, to clear the controls
+const asks=b=>!!b.tap;
+const calm=()=>stage.classList.remove('pick','quiet','whole');
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;calm();$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(asks(b))later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  caption(b.s);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(asks(b)){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (also) shows no hint of the answer
+
+function offer(b){hot=[...Object.values(cards),...spots,...evs].filter(e=>e.id===b.tap||b.also?.[e.id]);
+ stage.classList.toggle('quiet',!!b.also);layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];calm();if(b.r)caption(b.r);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0||asks(F[S.i])&&hot.length>0;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function wrong(text){if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();caption(text);$('#cap').classList.add('wrong');speak(SAY(S.n)[text],()=>{})}
+function tapped(c){
+ if(S.view!=='learn'||!hot.includes(c))return;const b=F[S.i];
+ if(c.id!==b.tap)return wrong(misses++?b.hint:b.also[c.id]);
+ done(b)}
+function done(b){
+ if(S.mode==='audio'){$('#cap').classList.remove('wrong');return moved(b)}
+ hot=[];calm();$('.todo')?.replaceChildren();layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Board and Ever Tree out, with the resources in piles','4 basic events by the river, 4 special events on the tree',`${S.n===2?3:4} forest cards in the clearings`,'8 cards face up in the Meadow. The deck goes in the tree',`Each of the ${S.n} players: 2 workers. Then 1 on spring, 1 on summer, 2 on autumn`,`Cards in turn order: ${['5','6','7','8'].slice(0,S.n).join(', ')}`].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];calm();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Everdell</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the Everdell base game</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${asks(b)?`<div class="todo" role="status">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();const T=(rows,c='')=>`<table class="${c}"><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`,Y=l=>`<div class="syms">${l.map(([k,x])=>`<div>${I(k)}${x}</div>`).join('')}</div>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Card guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Do one thing on your turn, and save space in your city for good cards. Keep this open if you need to look something up.</p>':''}
+ <h2>Your turn: do one</h2>${T([['Place a worker','Put it on a spot with room, and take what the spot shows right away.'],['Play a card','From your hand or the Meadow. Pay its cost, or play a Critter free if you have its building.'],['Prepare for season','Only when all your workers are placed. Take them back, gain new ones, and do the season’s bonus.']])}
+ <h2>The five kinds of card</h2><div class="cards">${[['WA','Tan, Traveler: once, when you play it'],['FA','Green, Production: when you play it, and in spring and autumn'],['IN','Red, Destination: when a worker visits it'],['SH','Blue, Governance: helps you as you play'],['KI','Purple, Prosperity: extra points at the end']].map(([t,x])=>`<div><div class="mini">${front(t)}</div><p class="cap">${x}</p></div>`).join('')}</div>
+ <h2>Symbols</h2>${Y([['t','Twig'],['r','Resin'],['p','Pebble'],['b','Berry'],['any','Any resource'],['c','Card'],['pt','Point'],['occ','Occupied token'],['ring','Closed ring: 1 worker'],['oring','Open ring: any number']])}
+ <h2>River spaces</h2>${T(SPACES.map(s=>[s.g.map(k=>I(k)).join(''),s.open?'Any number of workers':'1 worker']),'riv')}
+ <h2>Seasons</h2>${T([['Winter','Start with 2 workers.'],['Spring','Gain 1 worker. Your green cards work.'],['Summer','Gain 1 worker. Take up to 2 cards from the Meadow, then fill the gaps.'],['Autumn','Gain 2 workers. Your green cards work. Journeys open.']])}
+ <h2>Other places</h2>${T([['Forest cards','1 worker each. With 4 players, 2 workers, but not 2 from the same player.'],['Haven','Discard any cards. Gain any 1 resource for every 2. Any number of workers.'],['Red cards','In your own city, or another player’s with an Open sign. That player gets 1 point.'],['Basic events','Have the cards in your city, then place a worker. 3 points each.'],['Special events','Have the named cards, pay any cost, then place a worker.'],['Journey','Autumn only. Discard 2, 3, 4 or 5 cards for that many points. Only the 2-point spot holds more than 1 worker.']])}
+ <h2>Final scoring</h2>${T([['Cards','The coin on each card.'],['Point tokens','Everything you’ve collected, and any on your cards.'],['Purple cards','Their extra points.'],['Journey','The points at your worker’s spot.'],['Events','The points on each one you claimed.'],['Tie','Most events, then most leftover resources.']])}
+ <h2>Questions that come up</h2><dl>${[
+ ['Do we all change season together?','No. Prepare whenever your own workers are all placed. One of you can be in summer while another is still in winter.'],
+ ['Do I have to prepare as soon as my workers are placed?','No. You can keep playing cards first.'],
+ ['Can I use the same building for two free Critters?','No, only one, even if that Critter leaves later. The occupied token stays on. A second copy of the building can bring in its own.'],
+ ['I have the building, but it’s in my hand. Is the Critter free?','No. The building has to be in your city.'],
+ ['My city is full. Can I throw a card out?','Only with a card that lets you, such as the University or the Ruins.'],
+ ['Do the Husband and Wife take two spaces?','No. One Husband and one Wife share a single space.'],
+ ['What about the Wanderer?','It doesn’t use up one of your 15 spaces.'],
+ ['Where does the Fool go?','Into an empty space in another player’s city, never your own. It’s worth -2 points there.'],
+ ['Do events take up space in my city?','No. Keep them beside it.'],
+ ['Does the worker on an event come back?','Yes, when you next prepare for a season. You keep the event.'],
+ ['Do any workers stay for good?','Yes, at the Monastery and the Cemetery. Workers on a journey stay there until the end too.'],
+ ['How many workers fit on an Open card?','One at a time, unless the card says otherwise.'],
+ ['Do I get the point for visiting my own Open card?','No. It’s only for when another player visits.'],
+ ['I’m at 7 cards and can draw 3. What happens?','Draw 1, and stop at 8. The same goes for taking cards from the Meadow.'],
+ ['Where do I draw from?','The deck, unless it says the Meadow.'],
+ ['When do we refill the Meadow?','Right away when a card is played. If you’re taking several, take them all first.'],
+ ['I have to give someone cards, but their hand is full.','Choose someone with room. If nobody has any, discard the cards.'],
+ ['Can I use two discounts on one card?','No. Only one ability can change how you pay for a card.'],
+ ['What if a card with points on it leaves my city?','You lose the points that were on it.'],
+ ['Can a finished player be given cards or resources?','No. Discard them instead if nobody else can take them.'],
+ ['We ran out of something.','Resources aren’t limited, so use something else to stand in. If the deck runs out, shuffle the discard pile.'],
+ ['Can I look through the discard pile?','No. It stays face down.'],
+ ['An event asks for a Tower and a Miner Mole.','That’s a misprint in first printings. It should say Lookout and Miner Mole.'],
+ ['Can I play alone?','Yes, but solo play has its own rules in the rulebook. This guide doesn’t cover them.'],
+ ['We have an expansion, or Everdell Duo or Farshore.','This guide only covers the base game. Duo and Farshore are different games.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl><p class="fine">Follows the rulebook of the Everdell base game in English, for 2 to 4 players. Unofficial, with original artwork and wording. Two of the forest cards shown are examples of our own. If your box says something different, follow your box.</p></div>`;
+$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

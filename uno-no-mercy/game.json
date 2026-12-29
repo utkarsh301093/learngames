@@ -1,0 +1,10 @@
+{
+  "name": "UNO No Mercy",
+  "aka": ["UNO Show 'Em No Mercy"],
+  "hook": "UNO with stacking draws and much nastier cards. Hold 25 and you're out.",
+  "players": [2,3,4,5,6],
+  "minutes": 30,
+  "level": 1,
+  "kinds": ["Cards","Family"],
+  "added": "2026-12-23"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Catan",
+  "aka": ["Settlers of Catan"],
+  "hook": "Trade for what you need and build your way to 10 points.",
+  "players": [3,4],
+  "minutes": 75,
+  "level": 2,
+  "kinds": ["Board","Strategy","Dice"],
+  "added": "2026-12-23"
+}

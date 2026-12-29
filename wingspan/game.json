@@ -1,0 +1,10 @@
+{
+  "name": "Wingspan",
+  "aka": [],
+  "hook": "Attract birds whose powers chain together, turn after turn.",
+  "players": [2,3,4,5],
+  "minutes": 60,
+  "level": 3,
+  "kinds": ["Strategy","Cards","Board"],
+  "added": "2026-12-23"
+}

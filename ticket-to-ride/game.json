@@ -1,0 +1,10 @@
+{
+  "name": "Ticket to Ride",
+  "aka": [],
+  "hook": "Collect train cards and claim railway routes across the map.",
+  "players": [2,3,4,5],
+  "minutes": 45,
+  "level": 1,
+  "kinds": ["Board","Strategy","Family"],
+  "added": "2026-12-23"
+}

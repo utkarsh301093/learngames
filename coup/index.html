@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Coup</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the bluffing card game Coup. Cartoon courtiers on a bright orange table claim characters, bluff, challenge and block as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Covers 2 to 6 players, with a character guide and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Passion+One:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--table:#ff8f3a;--ink:#2b1035;--paper:#fff;--soft:#5b4664;--go:#8a1f6b;--back:#5a1a68}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Passion One","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#2b103514}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#2b103530;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:#2b1035}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-19px 0 auto;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2220%22%3E%3Cpath d=%22M0 21V18Q0 3 24 3T48 18V21Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M0 19Q0 3 24 3T48 19%22 fill=%22none%22 stroke=%22%232b1035%22 stroke-width=%223%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(23px,6.2vw,36px);line-height:1.04;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:#6d1454}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#6d1454!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* cards: drawn at 200x280 and scaled */
+.card,.coin{position:absolute;left:0;top:0;transition:transform .55s cubic-bezier(.3,.85,.3,1),opacity .35s}
+.card{width:200px;height:280px;perspective:900px;border-radius:15px}
+.coin{width:40px;height:40px;border-radius:50%;background:#ffd84a;border:5px solid var(--ink);box-shadow:inset 0 0 0 4px #e9ac1c}
+.now .card,.now .seat,.now .coin{transition:none}.now .in{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:15px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 5px var(--ink)}
+.bk{background:var(--back);transform:rotateY(180deg);border:9px solid #fff;display:grid;place-items:center}.bk svg{width:82%}
+.fr{background:#fff;color:var(--ink);display:flex;flex-direction:column;text-align:center}
+.fr header{background:var(--c);color:#fff;height:54px;flex:none;display:grid;place-items:center;font-size:38px;line-height:1;border-bottom:5px solid var(--ink)}
+.fr>svg{flex:1;min-height:0;width:100%;background:var(--b);display:block;border-bottom:5px solid var(--ink)}
+.fr p{flex:none;font-weight:700;font-size:21px;line-height:1.1;padding:8px 2px 0}.fr p:last-child{padding-bottom:10px}.fr p+p{color:var(--d)}
+.lost .fr{filter:grayscale(.85) brightness(.86)}
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.dim #veil{opacity:.72}
+.zone{position:absolute;border:5px solid var(--go);border-radius:18px;z-index:850;animation:ring 1.1s infinite alternate;padding:0}
+@keyframes ring{to{border-color:#8a1f6b55;transform:scale(1.05)}}
+.seat{position:absolute;left:0;top:0;transition:transform .5s,opacity .4s;display:grid;justify-items:center;width:90px;margin-left:-45px;font-weight:700;font-size:15px;line-height:1.3;z-index:290;text-align:center}
+.seat span{padding:1px 11px;border-radius:14px;white-space:nowrap}
+.seat.turn span{background:var(--ink);color:#fff}.seat.out{opacity:.55}
+@keyframes pop{from{scale:0}}
+.tag{position:absolute;transform:translate(-50%,0);font-size:14px;line-height:1.3;font-weight:700;white-space:nowrap;z-index:700;pointer-events:none}
+.tag.l{transform:translate(-100%,-50%);text-align:right}.tag.r{transform:translate(0,-50%)}
+.tag.n{background:var(--ink);color:#fff;border-radius:14px;padding:3px 11px}.tag.w{background:#fff;box-shadow:0 0 0 3px var(--ink);border-radius:14px;padding:3px 12px;font-size:16px;z-index:960}
+.tag.note{font-size:17px;padding:4px 14px;z-index:960}.tag.big{font-size:34px;font-weight:700;padding:2px 22px;border-radius:24px;z-index:960;background:var(--go);animation:pop .35s}
+.say{position:absolute;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:5px 13px;font-weight:700;font-size:16px;line-height:1.2;white-space:nowrap;z-index:955;transform:translate(-50%,0);animation:pop .25s;pointer-events:none;transform-origin:50% 0}
+.say.me{transform:translate(-50%,-100%)}.say.x{background:var(--go);color:#fff}
+.say::after{content:"";position:absolute;left:calc(50% + var(--k,0px));top:-10px;width:14px;height:14px;margin-left:-7px;background:inherit;border:solid var(--ink);border-width:3px 0 0 3px;transform:rotate(45deg)}
+.say.me::after{top:auto;bottom:-10px;transform:rotate(225deg)}
+#ask{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:10px;padding:0 12px;z-index:960;transform:translateY(-100%)}
+#ask button{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px clamp(6px,2vw,14px);font-weight:700;font-size:16px;max-width:9.5em;text-wrap:balance;line-height:1.15;min-height:48px;box-shadow:0 0 0 4px var(--go);animation:pop .25s}#ask button:hover{background:#ffe9f8}
+.whatif::before{content:"";position:absolute;inset:4px;border:4px dashed var(--ink);border-radius:18px;pointer-events:none;z-index:1}
+#list{position:absolute;inset:0;z-index:970;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:9px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:17px;font-weight:600;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+/* home */
+.host{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:5}.host.top{z-index:40}
+.home .host{display:block}
+.home{background:linear-gradient(#ffd27a,#ff8f3a 75%)}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(46px,13vw,76px);line-height:.92}
+.count{display:flex;gap:7px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:#ffd84a;color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:29px;line-height:1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--ink)}td:first-child{font-weight:700}td i{display:inline-block;width:20px;height:20px;border-radius:5px;border:3px solid var(--ink);margin-right:8px;vertical-align:-4px}
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#6d1454!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#6d1454}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:var(--table)}
+dialog::backdrop{background:#2b1035b8}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:34px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+.mini{width:124px;height:174px;position:relative;justify-self:center}.mini .fr{width:200px;height:280px;inset:auto;transform:scale(.62);transform-origin:0 0}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:36px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.card,.in,.seat{transition-duration:.01s}.hot::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Character guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'To win Coup, be the last player with any influence.',
+ influence:'Everyone has two face-down cards, and each one is an influence. When you lose an influence, you choose a card, and turn it face up. Lose both, and you’re out.',
+ characters:'There are five characters, and three cards of each. Every character has its own power.',
+ deal:'To set up, shuffle the character cards, and deal two to each player. Look at yours, but never show them.',
+ court:'Put the rest face down in the middle. That’s the Court deck.',
+ coins:n===2?'With two players, whoever starts takes one coin, and the other player takes two. Keep them where everyone can see. The rest are the Treasury.':'Take two coins each, and keep them where everyone can see. The rest are the Treasury.',
+ start:'Now set up your own game. The last winner starts, or anyone, if it’s your first game. Tap the button when you’re ready to go on.',
+ turn:n===2?'On your turn, take one action. You can’t pass. Here Sam starts, and takes one coin.':'On your turn, take one action. You can’t pass. Then the next player goes, clockwise.',
+ income:'The simplest action is Income. Take one coin from the Treasury. Nobody can stop it.',
+ aid:'Sam takes Foreign Aid, which is two coins. But any other player can block that, by claiming the Duke.',
+ claim:'The other actions belong to characters. The Duke takes three coins, called Tax. You don’t have a Duke, but you can say you do. Nobody challenges you, so it works, and you don’t show your cards.',
+ challenge:'Now Sam claims the Duke too. After every claim, pause, because anyone can challenge it. If it’s a bluff, the bluffer loses an influence. If it’s true, the challenger does.',
+ letgo:'If nobody challenges, Sam takes the three coins, true or not.',
+ caught:'But you challenge. Sam has no Duke, so Sam loses an influence, and chooses which card to turn up. And Sam gets no coins.',
+ wrong:'And what if Sam did have the Duke? Sam shows it, shuffles it into the Court deck, and draws a new card. You were wrong, so you lose an influence. And Sam still takes the three coins.',
+ exchange:'Back to the game, where you caught Sam. You claim the Ambassador, and take two cards from the Court deck. Keep the ones you want, and put two back.',
+ assassinate:'Sam pays three coins, and claims the Assassin, to make you lose an influence.',
+ block:'Only the Contessa blocks that, and only the player under attack can claim it. You say you have the Contessa.',
+ spent:'The attack is blocked, and Sam’s three coins stay spent. A block can be a bluff too, so anyone can challenge it. If you’re caught, the attack goes ahead.',
+ double:'Be careful here. If you challenge the Assassin and you’re wrong, you lose one influence for that, and another to the attack. You’re out in one turn.',
+ steal:'Back to the game. You claim the Captain, to steal two coins from Sam, who only has one. Sam could block that, by claiming the Captain or the Ambassador.',
+ dukeblock:'Sam tries Foreign Aid again. This time, you claim the Duke, and block it. So Sam gets nothing.',
+ coup:'Now you have seven coins, enough for a Coup. Pay all seven, and choose a player to lose an influence. Nobody can block or challenge a Coup.',
+ out:'That was Sam’s last card, so Sam is out. A player who’s out gives back any coins.',
+ ten:'If you start your turn with ten coins or more, you have to Coup.',
+ end:n===2?'Now you’re the only one with any influence, so you win.':'Keep playing until only one player has any influence. That player wins.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askIncome:'The simplest action is Income, one coin. Tap the Treasury to take it.',
+ yesIncome:'Nobody can stop Income.',
+ askClaim:'The other actions belong to characters. The Duke takes three coins, called Tax. You don’t have a Duke, but you can say you do. Go on, say it.',
+ yesClaim:'Nobody challenges you, so it works. You take three coins, and you don’t show your cards.',
+ askChallenge:'Now Sam claims the Duke too. If you challenge a bluff, Sam loses an influence. If it’s true, you lose one. Challenge, or let it go? Both are fine.',
+ yesLetgo:'You let it go, so Sam takes the three coins. You don’t find out if it was true.',
+ yesCaught:'You challenge. Sam has no Duke, so Sam loses an influence, and chooses which card to turn up. And Sam gets no coins.',
+ ifLetgo:'If you’d let it go, Sam would have taken the three coins, true or not.',
+ ifCaught:'What if you’d challenged? Sam has no Duke, so Sam loses an influence, and chooses which card to turn up. And Sam gets no coins.',
+ askExchange:'Back to the game, where you caught Sam. You claim the Ambassador, which lets you exchange cards. Tap the Court deck to take two.',
+ yesExchange:'Keep the ones you want, and put two back. Now you really do have a Duke.',
+ askBlock:'Sam pays three coins, and claims the Assassin, to make you lose an influence. One character can block that. Which one will you claim?',
+ yesBlock:'Yes, the Contessa. Only the player under attack can claim it.',
+ noDuke:'The Duke only blocks Foreign Aid. Try another.',
+ noCaptain:'The Captain only blocks stealing. Try another.',
+ hintBlock:'Read your two cards. One of them blocks Assassinate.',
+ askCoup:'Now you have seven coins, enough for a Coup. Nobody can block or challenge it. Pay all seven, and tap Sam.',
+ yesCoup:'Sam loses an influence, and would choose which card, but only has one left.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Turns','Bluffing','Characters'];
+const NAMES=['You','Sam','Mia','Leo','Ana','Kim'];
+
+/* ================= the characters (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const K='#2b1035',ST=`stroke="${K}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+const eyes=(y=64,b='')=>`<circle cx="88" cy="${y}" r="4.500" fill="${K}" stroke="none"/><circle cx="112" cy="${y}" r="4.500" fill="${K}" stroke="none"/>${b}`;
+const body=(c,extra='')=>`<path d="M22 164Q24 114 78 104H122Q176 114 178 164Z" fill="${c}"/>${extra}`;
+const head=s=>`<path d="M86 86h28v24q-14 12-28 0Z" fill="${s}"/><ellipse cx="100" cy="62" rx="29" ry="35" fill="${s}"/>`;
+const WHO={ // name, colour, light tint, dark text tint, what it does, what it blocks, portrait
+ du:['Duke','#7b35a8','#e6cdf5','#6a2496','Tax: take 3 coins','Blocks Foreign Aid',`${body('#7b35a8','<path d="M100 110v54" fill="none"/>')}<path d="M78 106 46 74 58 128 96 124ZM122 106 154 74 142 128 104 124Z" fill="#ffd84a"/>${head('#c98a5b')}<path d="M74 72q4 34 26 34t26-34q-10 14-26 13-16 1-26-13Z" fill="${K}"/><path d="M93 88h14" stroke="#fff" fill="none"/><path d="M68 42 62 12 82 26 100 6 118 26 138 12 132 42Z" fill="#ffd84a"/>${eyes(60,'<path d="M80 51l13 3M120 51l-13 3" fill="none"/>')}`],
+ as:['Assassin','#38323f','#cfc9d6','#38323f','Assassinate: pay 3, a player loses an influence','',`${body('#38323f')}${head('#f1c9a5')}<path d="M100 4Q46 10 48 82L64 116Q72 84 72 58 80 36 100 34q20 2 28 24 0 26 8 58L152 82Q154 10 100 4Z" fill="#4d4457"/><path d="M71 70q29 12 58 0-2 32-29 34-27-2-29-34Z" fill="#c8242f"/><path d="M80 60l15 4M120 60l-15 4" stroke-width="7" fill="none"/><path d="M150 160 166 104l8 2-10 57Z" fill="#fff"/><path d="M154 108l26 7" stroke-width="8" fill="none"/>`],
+ ca:['Captain','#1f74c4','#cbe4fa','#165a9b','Steal 2 coins from a player','Blocks stealing',`${body('#1f74c4','<path d="M24 142q4-26 30-32l6 22ZM176 142q-4-26-30-32l-6 22Z" fill="#ffd84a"/><path d="M100 114v50" fill="none"/><circle cx="88" cy="136" r="3" fill="#ffd84a"/><circle cx="112" cy="136" r="3" fill="#ffd84a"/>')}${head('#8d5a3c')}<path d="M80 80q10-10 20-2 10-8 20 2-8 10-20 4-12 6-20-4Z" fill="${K}"/><path d="M58 38Q60 10 100 10t42 28l-10 12H68Z" fill="#fff"/><path d="M64 48q36-14 72 0l-4 10q-32-10-64 0Z" fill="${K}"/><path d="M100 18l5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1Z" fill="#ffd84a" stroke-width="3"/>${eyes(66)}`],
+ am:['Ambassador','#4f8a1f','#dcefc3','#3f7016','Exchange cards with the Court','Blocks stealing',`${body('#4f8a1f','<path d="M62 108 138 164H104L46 116Z" fill="#fff"/>')}<path d="M80 104l20 22 20-22v14l-20 14-20-14Z" fill="#ffd84a"/>${head('#f3d0b0')}<path d="M70 62Q60 24 100 22t30 40l8-4Q146 8 100 8T62 58Z" fill="#b9b2bf"/>${eyes(64)}<circle cx="87" cy="64" r="11" fill="none"/><circle cx="113" cy="64" r="11" fill="none"/><path d="M98 64h4M92 86q8 6 16 0" fill="none"/>`],
+ co:['Contessa','#cf2638','#fbd0d0','#a5172a','No action of its own','Blocks Assassinate',`<path d="M100 2Q60 2 62 30 44 40 56 62 46 84 66 92H134Q154 84 144 62 156 40 138 30 140 2 100 2Z" fill="#8a3a1c"/>${body('#cf2638')}${head('#f7d6bd')}<path d="M70 58Q74 30 100 32q26-2 30 26-14-16-30-14-16-2-30 14Z" fill="#8a3a1c"/><path d="M82 110q18 16 36 0" stroke="${K}" stroke-width="12" fill="none"/><path d="M82 110q18 16 36 0" stroke="#fff" stroke-width="6" stroke-dasharray=".1 8" fill="none"/>${eyes(64,'<path d="M80 60l7 1M120 60l-7 1" fill="none"/>')}<path d="M92 84q8-6 16 0-8 9-16 0Z" fill="#cf2638" stroke-width="3"/><circle cx="68" cy="80" r="5" fill="#ffd84a" stroke-width="3"/><circle cx="132" cy="80" r="5" fill="#ffd84a" stroke-width="3"/><path d="M138 164 128 126q22-22 48 2l-24 36Z" fill="#ffd84a"/><path d="M144 160l0-40M148 160l16-38" stroke-width="3" fill="none"/>`]};
+const nameOf=t=>WHO[t][0];
+const front=t=>{const [n,c,b,d,a,k,art]=WHO[t];return `<div class="fr" style="--c:${c};--b:${b};--d:${d}"><header class="f">${n}</header><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g ${ST}>${art}</g></svg><p>${a}</p>${k?`<p>${k}</p>`:''}</div>`};
+const backArt=`<svg viewBox="0 0 100 100" aria-hidden="true"><g ${ST} stroke-width="4"><path d="M8 40Q30 22 50 40 70 22 92 40 92 74 68 72 56 70 50 58 44 70 32 72 8 74 8 40Z" fill="#ff8f3a"/><path d="M20 47q12-9 23 4-13 10-23-4ZM80 47q-12-9-23 4 13 10 23-4Z" fill="#5a1a68"/></g></svg>`;
+
+/* ================= the table =================
+   G is the game: plain numbers only, so it can be copied for the "what if" scenes.
+   Cards are 0 to 14 and coins 0 to 49. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+const DECK='du co ca as am du as co am ca as du ca am co'.split(' ');
+const dome=(x,y,w,c)=>`<path d="M${x} 345V${y}h${w}v${345-y}Z" fill="${c}"/><path d="M${x-5} ${y}Q${x+w/2} ${y-w*1.1} ${x+w+5} ${y}Z" fill="${c}"/><path d="M${x+w/2} ${y-w*.55}v-22" fill="none"/>`;
+const HOST=`<svg class="host" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g ${ST}><g stroke="none">${dome(-60,190,90,'#f7a84e')}${dome(48,150,60,'#f7a84e')}${dome(292,140,64,'#f7a84e')}${dome(370,196,90,'#f7a84e')}</g>
+<path d="M20 345Q28 232 142 206H258Q372 232 380 345Z" fill="#5a1a68"/><path d="M258 206Q372 232 380 345H318Q312 250 258 206Z" fill="${K}" opacity=".3" stroke="none"/>
+<path d="M200 18Q98 24 104 164L134 232H266L296 164Q302 24 200 18Z" fill="#8a1f6b"/><path d="M200 18Q302 24 296 164L266 232H240Q290 100 200 18Z" fill="${K}" opacity=".25" stroke="none"/>
+<path d="M200 50Q132 54 134 140V176Q150 200 200 200T266 176V140Q268 54 200 50Z" fill="#f1c9a5"/><path d="M134 104Q200 64 266 104V70Q236 48 200 48T134 70Z" fill="${K}" opacity=".3" stroke="none"/>
+<ellipse cx="172" cy="112" rx="17" ry="13" fill="#fff"/><ellipse cx="228" cy="112" rx="17" ry="13" fill="#fff"/><circle cx="180" cy="113" r="8" fill="${K}"/><circle cx="236" cy="113" r="8" fill="${K}"/><path d="M150 92l36 8M250 84l-36 12" stroke-width="9" fill="none"/></g></svg>`;
+const GLOVE=`<svg class="host top" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g ${ST}><path d="M74 345Q66 300 96 282l30-8q14 2 8 14l-14 8h20q12 4 6 15 8 6 1 15 5 9-5 19Z" fill="#fff"/><path d="M112 296h12M120 312h22M120 327h22" fill="none"/><path d="M62 345l8-26 30 26Z" fill="#ffd84a"/></g></svg>`;
+stage.innerHTML=HOST+GLOVE+'<div id="cards"></div><div id="tags"></div><div id="says"></div><div id="zones"></div><div id="ask"></div><div id="veil"></div><div id="list" hidden></div>';
+const mk=(k,h='')=>{const el=document.createElement('div');el.className=k;el.innerHTML=h;$('#cards').append(el);return el};
+const cards=DECK.map(()=>({el:mk('card',`<div class="in"><div class="bk">${backArt}</div></div>`),f:''}));
+const coins=Array.from({length:50},()=>mk('coin')),seats=NAMES.map(()=>mk('seat'));
+// fronts are drawn only when a card first turns face up
+const face=(c,t)=>{if(c.f===t)return;c.f=t;c.el.firstChild.querySelector('.fr')?.remove();c.el.firstChild.insertAdjacentHTML('beforeend',front(t))};
+let G,SN={},hot='';
+const fresh=()=>{SN={};G={t:[...DECK],deck:DECK.map((_,i)=>i),hands:NAMES.map(()=>[]),lost:[],bank:coins.map((_,i)=>i),purse:NAMES.map(()=>[]),show:[],demo:-1,five:0,play:0,money:0,turn:-1,shuf:0,say:{},what:'',note:'',win:0}};
+const alive=(p,t)=>G.hands[p].find(c=>!G.lost.includes(c)&&(!t||G.t[c]===t));
+const isOut=p=>G.hands[p].length>0&&alive(p)===undefined;
+// cards nobody can see can quietly swap identities so the demo always shows the right thing (never Sam's: the story uses them)
+const rig=(c,t)=>{if(G.t[c]===t)return;const o=[...G.deck].concat(...G.hands.slice(2)).find(x=>x!==c&&G.t[x]===t&&!G.lost.includes(x));if(o===undefined)return console.error('no hidden card left:',t);G.t[o]=G.t[c];G.t[c]=t};
+const V={ // verbs
+ demo:k=>()=>{G.demo=k},
+ five:k=>()=>{G.five=k;G.demo=-1},
+ deal:(p,t)=>()=>{const c=G.deck.pop();if(t)rig(c,t);G.hands[p].push(c)},
+ table(){G.play=1},
+ money(){G.money=1},
+ turn:p=>()=>{G.turn=p;G.say={};G.note=''},
+ say:(p,t,x)=>()=>{G.say={...G.say,[p]:[t,x?'x':'']}},
+ hush(){G.say={}},
+ take:(p,k)=>()=>{for(;k--;)G.purse[p].push(G.bank.pop())},
+ pay:(p,k)=>()=>{for(;k--;)G.bank.push(G.purse[p].pop())},
+ rob:(from,to)=>()=>{G.purse[to].push(G.purse[from].pop())},
+ show:(p,t)=>()=>{G.show=[alive(p,t)]},
+ lose:(p,t)=>()=>{G.lost.push(alive(p,t));G.show=[]},
+ back:(p,t)=>()=>{const c=alive(p,t);G.hands[p].splice(G.hands[p].indexOf(c),1);G.deck.unshift(c);G.show=[]},
+ rig:(p,a,b)=>()=>rig(alive(p,a),b),
+ save:k=>()=>{SN[k]=JSON.stringify(G)},
+ load:k=>()=>{G=JSON.parse(SN[k])},
+ what:t=>()=>{G.what=t},
+ note:t=>()=>{G.note=t},
+ fold:p=>()=>{for(let c;(c=alive(p))!==undefined;)G.lost.push(c);G.bank.push(...G.purse[p].splice(0))},
+ win(){G.win=1;G.note=''}
+};
+const shuffle=(t,q=300)=>[[t,()=>{G.shuf=1}],[t+q,()=>{G.shuf=2}],[t+2*q,()=>{G.shuf=1}],[t+3*q,()=>{G.shuf=0}]];
+const MINE=['am','co'],SAMS=['ca','as'];
+const deals=(t,gap)=>Array.from({length:2*S.n},(_,k)=>{const p=(k+1)%S.n;return[t+k*gap,V.deal(p,p?p===1?SAMS[k/S.n|0]:'':MINE[k/S.n|0])]});
+// what Mia, Leo, Ana and Kim do between your turns: Income, one after another
+const others=(t,gap=520)=>Array.from({length:S.n-2},(_,i)=>[[t+i*gap,V.turn(i+2)],[t+i*gap+20,V.say(i+2,'Income')],[t+i*gap+180,V.take(i+2,1)]]).flat();
+const round=()=>[...others(0),[(S.n-2)*520,V.turn(0)]];
+const from=(tl,...ts)=>tl.map(([t,f],i)=>[ts[i]??t,f]); // the same moves, at other times
+const plus=(t,tl)=>tl.map(([a,f])=>[a+t,f]);
+const DUKE='I have the Duke',CHAL='I challenge!';
+// Every move of the demo game. Text and Audio both use these, so their tables always match.
+const M=()=>{const two=S.n===2;return{
+ influence:[[0,V.demo(0)],[6000,V.demo(1)],[8300,V.demo(2)]],
+ deal:[[0,V.five(0)],...shuffle(150),...deals(1600,190)],
+ court:[[300,V.table]],
+ coins:[[300,V.money],...Array.from({length:S.n},(_,k)=>[1300+k*160,V.take((k+1)%S.n,two&&k===0?1:2)])],
+ turn:two?[[3300,V.turn(1)],[3500,V.say(1,'Income')],[4600,V.take(1,1)]]:[[500,V.turn(0)]],
+ income:[[0,V.say(0,'Income')],[250,V.take(0,1)]],
+ aid:[[200,V.turn(1)],[300,V.say(1,'Foreign Aid')],[1500,V.take(1,2)]],
+ claim:[[0,V.say(0,DUKE)],[1100,V.take(0,3)]],
+ sam:[[300,V.turn(1)],[500,V.say(1,DUKE)],[600,V.save('claim')]],
+ letgo:w=>[[0,V.load('claim')],[10,V.what(w)],[900,V.take(1,3)]],
+ caught:w=>[[0,V.load('claim')],[10,V.what(w)],[300,V.say(0,CHAL,1)],[2600,V.show(1,'ca')],[4600,V.lose(1,'ca')],[4610,()=>{const w=G.what;G.what='';V.save('caught')();G.what=w}]],
+ wrong:[[0,V.load('claim')],[10,V.what('What if it’s true?')],[20,V.rig(1,'ca','du')],[300,V.say(0,CHAL,1)],[2300,V.show(1,'du')],[3500,V.back(1,'du')],...shuffle(3700,200),[5000,V.deal(1)],[7300,V.lose(0,'am')],[9900,V.take(1,3)]],
+ toYou:[[0,V.load('caught')],...plus(500,round())],
+ amb:[[0,V.say(0,'I have the Ambassador')]],
+ draw:[[0,V.deal(0,'du')],[250,V.deal(0,'as')]],
+ back:[[0,V.back(0,'am')],[250,V.back(0,'as')]],
+ kill:[[200,V.turn(1)],[500,V.pay(1,3)],[900,V.say(1,'I have the Assassin')],[910,V.save('kill')]],
+ block:[[0,V.say(0,'I have the Contessa')],[10,V.save('spent')]],
+ spent:[],
+ double:[[0,V.load('kill')],[10,V.what('What if you’re wrong?')],[600,V.say(0,CHAL,1)],[1700,V.show(1,'as')],[3200,V.back(1,'as')],[3300,V.deal(1)],[4300,V.lose(0,'du')],[6000,V.lose(0,'co')],[6590,V.hush],[6600,V.note('You’re out')]],
+ toYou2:[[0,V.load('spent')],...plus(500,round())],
+ steal:[[0,V.say(0,'I have the Captain')],[1300,V.rob(1,0)]],
+ aid2:[[200,V.turn(1)],[400,V.say(1,'Foreign Aid')],[2700,V.say(0,DUKE)],[4600,V.say(1,'No coins')]],
+ toYou3:round(),
+ coup:[[0,V.say(0,'Coup!',1)],[200,V.pay(0,7)],[1200,V.show(1,'as')],[2600,V.lose(1,'as')]],
+ out:[[0,V.hush]],
+ ten:[[0,V.note('10 coins or more: you must Coup')]],
+ end:two?[[0,V.note('')],[500,V.win]]:[[0,V.note('')],[10,V.what('Later in the game')],...Array.from({length:S.n-2},(_,i)=>[700+i*500,V.fold(i+2)]),[900+S.n*500,V.win]]
+}};
+
+let live=false; // false while silently replaying
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[],says=[],zones={};if(!W)return;
+ const cw=Math.min(W*.17,H*.13,104),ch=cw*1.4,cx=W/2,cy=H*.43;
+ const put=(i,x,y,w,r,z,up,o=1)=>{const e=cards[i].el;if(up)face(cards[i],G.t[i]);e.style.transform=`translate(${x-100}px,${y-140}px) rotate(${r}deg) scale(${w/200})`;e.style.zIndex=z;e.style.opacity=o;e.classList.toggle('up',!!up);e.classList.toggle('lost',!!up&&z<900&&G.lost.includes(i))};
+ const coin=(i,x,y,w,z,o=1)=>{const e=coins[i];e.style.transform=`translate(${x-20}px,${y-20}px) scale(${w/40})`;e.style.zIndex=z;e.style.opacity=o};
+ stage.classList.toggle('whatif',!!G.what&&S.view!=='home');
+ if(S.view==='home'){
+  const u=Math.min(W/400,H/340);G.t[0]='du';G.t[1]='as';
+  cards.forEach((c,i)=>i===0?put(0,cx-4*u,H-96*u,132*u,-5,20,1):i===1?put(1,cx+112*u,H-52*u,96*u,16,12,1):put(i,cx,H-60*u,90*u,0,0,0,0));
+  coins.forEach((c,i)=>coin(i,cx,H,20,0,0));seats.forEach(e=>e.style.opacity=0);['#tags','#says','#zones'].forEach(k=>$(k).innerHTML='');return}
+ const dx=G.play?cx-cw*.78:cx,dw=G.play?cw:cw*1.6,dy=G.play?cy:H*.45,bx=cx+cw*.78,big=G.demo>=0||G.five;
+ G.deck.forEach((c,i)=>{const s=G.shuf?(i%2?1:-1)*(G.shuf===1?dw*.75:dw*.08):0;put(c,dx+s,dy-i*.8,dw,G.shuf===1?(i%2?7:-7):0,200+i,0,big?0:1)});
+ if(G.play){tags.push([`Court<br>deck`,dx-cw*.6,cy,'l']);zones.deck=[dx-cw*.62,cy-ch*.62,cw*1.24,ch*1.24]}
+ G.bank.forEach((c,i)=>{const k=i%7,row=k<4?0:1;coin(c,bx+(row?k-5:k-1.5)*cw*.3,cy+(row?-.02:.3)*cw*1.05-(i/7|0)*cw*.055+cw*.1,cw*.33,190+(row?0:20)+i,G.money)});
+ if(G.money){tags.push(['Treasury',bx+cw*.8,cy,'r']);zones.bank=[bx-cw*.72,cy-ch*.62,cw*1.44,ch*1.24]}
+ const top=G.what?34:2;
+ for(let p=0;p<6;p++){
+  const h=G.hands[p],k=h.length,e=seats[p],m=G.purse[p],b=G.say[p];
+  if(!p){const w=Math.min(W*.29,H*.2,150,(W-92)/(k*1.05||1)),x0=cx+(G.money?24:0),y=H-42-w*.7;
+   h.forEach((c,i)=>{const l=G.lost.includes(c);put(c,x0+(i-(k-1)/2)*w*1.07,y,w,0,300+i,1);if(l)tags.push(['Lost',x0+(i-(k-1)/2)*w*1.07,y-13,'n'])});
+   if(k&&!G.win)tags.push([h.some(c=>!G.lost.includes(c))?'Only you can see these':'Face up for everyone',x0,H-38,'']);
+   const px=x0-k*w*1.07/2-28,cs=Math.min(32,W*.085);m.forEach((c,i)=>coin(c,px,H-58-i*cs*.38,cs,300+i));
+   if(m.length)tags.push([m.length+(m.length>1?' coins':' coin'),Math.max(px-10,34),H-38,'']);
+   if(b)says.push([b,x0,H-42-w*1.4-14,'me',0]);$('#ask').style.top=H-42-w*1.4-10+'px';e.style.opacity=0;continue}
+  const cW=W/(S.n-1),x=W*(p-.5)/(S.n-1),w=Math.min((cW-10)/2.1,H*.1,70),y=top+25+w*.7,gone=isOut(p);
+  e.style.opacity=p<S.n&&(k||G.play)?'':0;e.style.transform=`translate(${x}px,${top}px)`;e.classList.toggle('turn',G.turn===p);e.classList.toggle('out',gone);e.innerHTML=`<span>${NAMES[p]}${gone?': out':''}</span>`;
+  h.forEach((c,i)=>{if(!G.show.includes(c))put(c,x+(i-(k-1)/2)*w*1.08,y,w,0,40+i,G.lost.includes(c))});
+  const cs=Math.min(18,cW*.24),my=y+w*.7+cs*.5+5,st=Math.min(cs*.6,(cW-cs-24)/Math.max(m.length-1,1)),span=(m.length-1)*st+cs,lx=x-(span+16)/2;
+  m.forEach((c,i)=>coin(c,lx+cs/2+i*st,my,cs,60+i));
+  if(G.money&&k&&!gone)tags.push([m.length,lx+(m.length?span+9:8),my,'r']);
+  if(p===1)zones.sam=[x-Math.min(cW/2-3,w*1.25),top-1,Math.min(cW-6,w*2.5),my+cs*.5+5-top];
+  if(b){const hw=Math.min(b[0].length*4.3+18,W/2),bX=Math.max(hw+4,Math.min(W-hw-4,x));says.push([b,bX,my+cs*.5+12,'',x-bX])}
+ }
+ G.show.forEach(c=>put(c,cx,cy-H*.03,Math.min(W*.34,H*.23,180),0,958,1)); // shown to the whole table
+ if(G.demo>=0){const w=Math.min(W*.32,H*.32,200);[G.deck[0],G.deck[1]].forEach((c,i)=>put(c,cx+(i-.5)*w*1.15,H*.44,w,0,900+i,G.demo>i));
+  tags.push([['2 influence','1 influence','Out of the game'][G.demo],cx,H*.44+w*.7+14,'n big f'])}
+ if(G.five){const w=Math.min(W*.27,H*.3,190),wide=W>700,ww=wide?Math.min(W*.165,H*.5,200):w;Object.keys(WHO).forEach((t,i)=>{const c=G.t.indexOf(t),r=wide?0:i<3?0:1,n=wide?5:r?2:3,j=r?i-3:i;put(c,cx+(j-(n-1)/2)*ww*1.12,wide?H*.46:H*.27+r*w*1.55,ww,0,900+i,1)});tags.push(['3 cards of each',cx,wide?H*.46+ww*.7+16:H*.27+w*2.25+12,'n'])}
+ if(G.what)tags.push([G.what,cx,7,'w']);
+ if(G.note)tags.push([G.note,cx,cy-13,'n note']);
+ if(G.win)tags.push(['You win!',cx,cy-25,'n big f']);
+ const set=(k,h)=>{const e=$(k);if(e._h!==h){e._h=h;e.innerHTML=h}};
+ set('#tags',tags.map(([t,x,y,k])=>`<div class="tag ${k}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${t}</div>`).join(''));
+ set('#says',says.map(([[t,x],l,y,k,o])=>`<div class="say ${k} ${x}" style="left:${l.toFixed(1)}px;top:${y.toFixed(1)}px;--k:${o.toFixed(1)}px">${t}</div>`).join(''));
+ const z=zones[hot];set('#zones',z?`<button class="zone" data-tap="${hot}" aria-label="${{bank:'Treasury',deck:'Court deck',sam:'Sam'}[hot]}" style="left:${z[0]}px;top:${z[1]}px;width:${z[2]}px;height:${z[3]}px"></button>`:'');
+ ({bank:G.bank.map(i=>coins[i]),deck:G.deck.map(i=>cards[i].el),sam:[seats[1],...G.hands[1].map(i=>cards[i].el),...G.purse[1].map(i=>coins[i])]}[hot]||[]).forEach(e=>e.style.zIndex=+e.style.zIndex+801);
+ if(hot!=='sam')seats[1].style.zIndex='';
+}
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const CHOOSE=[['let','Let it go'],['call','I challenge!']];
+const BLOCKS=no=>[['du',DUKE,no[0]],['ca','I have the Captain',no[1]],['co','I have the Contessa']];
+const TEXT=()=>{const m=M(),two=S.n===2,let1=S.pick==='let';
+ const L=w=>({c:3,t:'letgo',h:w?'If you’d let it go, Sam would have taken 3 coins':'Sam takes 3 coins. You don’t find out if it was true',p:w?'True or not, a claim works when nobody challenges.':'A claim works when nobody challenges.',on:m.letgo(w)});
+ const C=w=>({c:3,t:'caught',h:w?'If you’d challenged, you’d have caught Sam bluffing':'Sam has no Duke, and loses an influence',p:w?'Sam has no Duke, so Sam chooses a card to turn up, and gets no coins.':'Sam chooses which card to turn up, and gets no coins.',on:from(m.caught(w),0,10,300,900,2700,2710)});
+return[
+{c:0,t:'goal',h:'Be the last player with any influence',on:[[0,V.demo(0)]]},
+{c:0,t:'influence',h:'Your 2 face-down cards are your influence',p:'Lose an influence: choose a card and turn it face up. Lose both, and you’re out.',on:from(m.influence,0,1500,3000)},
+{c:0,t:'characters',h:'There are 5 characters, with 3 cards of each',p:'Each has its own power. You’ll meet them one at a time.',on:[[0,V.five(1)]],btn:'Set up the game'},
+{c:1,t:'deal',h:'Shuffle, then deal 2 cards to each player',p:'Look at yours, but never show them.',on:m.deal},
+{c:1,t:'court',h:'Put the rest face down as the Court deck',on:m.court},
+{c:1,t:'coins',h:two?'Take 1 coin if you start, or 2 if you don’t':'Take 2 coins each',p:'Keep them where everyone can see. The rest are the Treasury.',on:m.coins},
+{c:1,t:'start',h:'The last winner starts',p:'First game? Pick anyone. Give everyone a summary card too.',btn:'Take a turn'},
+{c:2,t:'turn',h:'On your turn, take 1 action. You can’t pass',p:two?'Here Sam starts, and takes 1 coin. That’s called Income.':'Then the next player goes, clockwise.',on:from(m.turn,300,900,1300)},
+{c:2,t:'income',h:'Income: take 1 coin',p:'Nobody can stop it.',on:two?[[0,V.turn(0)]]:[],tap:'bank',todo:'Tap the Treasury',tl:m.income},
+{c:2,t:'aid',h:'Foreign Aid: take 2 coins',p:'Any other player can block it by claiming the Duke. Nobody does this time.',on:m.aid},
+{c:3,t:'claim',h:'The Duke takes 3 coins. You don’t have one, but you can say you do',p:'This action is called Tax.',on:round(),say:[['du',DUKE]],todo:'Tap to say it',tl:m.claim},
+{c:3,t:'claim',h:'Nobody challenged you, so it worked',p:'You don’t have to show your cards.'},
+{c:3,t:'challenge',h:'Sam claims the Duke too. Challenge, or let it go?',p:'If it’s a bluff, Sam loses an influence. If it’s true, you do. Both choices are fine.',on:m.sam,say:CHOOSE,pick:true,todo:'Choose what to say',tl:let1?[]:[[0,V.say(0,CHAL,1)]]},
+...(let1?[L(''),C('If you’d challenged')]:[C(''),L('If nobody challenges')]),
+{c:3,t:'wrong',h:'If Sam did have the Duke, you’d lose an influence',p:'Sam shuffles the shown card into the Court deck, draws a new one, and still takes 3 coins.',on:from(m.wrong,0,10,20,300,1100,2600,2800,3000,3200,3400,3900,4900,5900)},
+{c:4,t:'exchange',h:'Back to the game. You claim the Ambassador, to exchange cards',p:'You take 2 cards from the Court deck.',on:[...m.toYou,...plus((S.n-2)*520+800,m.amb)],tap:'deck',todo:'Tap the Court deck',tl:m.draw},
+{c:4,t:'exchange',h:'Keep the ones you want, and put 2 back',p:'Now you really do have a Duke.',on:plus(900,m.back)},
+{c:4,t:'assassinate block',h:'Sam pays 3 and claims the Assassin, to make you lose an influence',p:'One character can block that. Which will you claim?',on:m.kill,say:BLOCKS(['The Duke only blocks Foreign Aid. Try another.','The Captain only blocks stealing. Try another.']),hint:'Read your 2 cards. One of them blocks Assassinate.',todo:'Choose what to say',tl:m.block},
+{c:4,t:'spent',h:'Blocked! And Sam’s 3 coins stay spent',p:'Only the player under attack can claim the Contessa. It can be a bluff, so anyone can challenge it. If you’re caught, the attack goes ahead.'},
+{c:4,t:'double',h:'Wrongly challenge an Assassin, and you can lose 2 influence',p:'One for the challenge, one for the attack. The same happens if you’re caught bluffing the Contessa.',on:m.double},
+{c:4,t:'steal',h:'The Captain steals 2 coins. Sam only has 1, so you take 1',p:'Only Sam could block that, by claiming the Captain or the Ambassador.',on:[...m.toYou2,...plus((S.n-2)*520+900,m.steal)]},
+{c:4,t:'dukeblock',h:'Sam tries Foreign Aid. You claim the Duke, and block it',p:'Sam gets nothing.',on:from(m.aid2,200,400,1300,2300)},
+{c:4,t:'coup',h:'With 7 coins, you can Coup. Choose a player to lose an influence',p:'Nobody can block or challenge it.',on:m.toYou3,tap:'sam',todo:'Tap Sam',tl:m.coup},
+{c:4,t:'out',h:'That was Sam’s last card, so Sam is out',p:'A player who’s out gives back any coins. With 2 cards left, Sam would have chosen which to lose.',on:m.out},
+{c:4,t:'ten',h:'Start your turn with 10 coins or more? You must Coup',on:m.ten},
+{c:4,t:'end',h:two?'Only you have influence left. You win!':'The last player with any influence wins',on:m.end,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. Times are ms into the line.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for a tap or something to say, then the move (tl) runs under the reply (r). */
+const AUDIO=()=>{const m=M(),H=S.hands,or=(play,auto)=>H?play:auto,two=S.n===2,let1=S.pick==='let';return[
+{c:0,t:'goal',s:'goal',a:[[0,V.demo(0)]]},
+{c:0,t:'influence',s:'influence',a:m.influence},
+{c:0,t:'characters',s:'characters',a:[[0,V.five(1)]]},
+{c:1,t:'deal',s:'deal',a:m.deal},
+{c:1,t:'court',s:'court',a:m.court},
+{c:1,t:'coins',s:'coins',a:m.coins},
+{c:1,t:'start',s:'start',wait:'Our game is ready'},
+{c:2,t:'turn',s:'turn',a:m.turn},
+or({c:2,t:'income',s:'askIncome',a:two?[[0,V.turn(0)]]:[],tap:'bank',todo:'Tap the Treasury',r:'yesIncome',tl:m.income},
+ {c:2,t:'income',s:'income',a:[...(two?[[0,V.turn(0)]]:[]),...from(m.income,1500,2700)]}),
+{c:2,t:'aid',s:'aid',a:m.aid},
+or({c:3,t:'claim',s:'askClaim',pre:round(),say:[['du',DUKE]],todo:'Tap to say it',r:'yesClaim',tl:from(m.claim,0,2300)},
+ {c:3,t:'claim',s:'claim',pre:round(),a:from(m.claim,7300,9900)}),
+...or([
+{c:3,t:'challenge '+(let1?'letgo':'caught'),s:'askChallenge',a:m.sam,say:CHOOSE,pick:true,todo:'Choose what to say',r:let1?'yesLetgo':'yesCaught',tl:let1?m.letgo(''):m.caught('')},
+let1?{c:3,t:'caught',s:'ifCaught',a:m.caught('If you’d challenged')}:{c:3,t:'letgo',s:'ifLetgo',a:from(m.letgo('If you’d let it go'),0,10,1900)}
+],[
+{c:3,t:'challenge',s:'challenge',a:m.sam},
+{c:3,t:'letgo',s:'letgo',a:from(m.letgo('If nobody challenges'),0,10,1700)},
+{c:3,t:'caught',s:'caught',a:m.caught('')}
+]),
+{c:3,t:'wrong',s:'wrong',a:m.wrong},
+or({c:4,t:'exchange',s:'askExchange',pre:m.toYou,a:from(m.amb,2300),tap:'deck',todo:'Tap the Court deck',r:'yesExchange',tl:[...m.draw,...plus(2300,m.back)]},
+ {c:4,t:'exchange',s:'exchange',pre:m.toYou,a:[...from(m.amb,2300),...plus(4200,m.draw),...plus(7600,m.back)]}),
+...or([
+{c:4,t:'assassinate block',s:'askBlock',a:m.kill,say:BLOCKS(['noDuke','noCaptain']),hint:'hintBlock',todo:'Choose what to say',r:'yesBlock',tl:m.block}
+],[
+{c:4,t:'assassinate',s:'assassinate',a:m.kill},
+{c:4,t:'block',s:'block',a:from(m.block,4300,4310)}
+]),
+{c:4,t:'spent',s:'spent'},
+{c:4,t:'double',s:'double',a:m.double},
+{c:4,t:'steal',s:'steal',pre:m.toYou2,a:from(m.steal,1500,4600)},
+{c:4,t:'dukeblock',s:'dukeblock',a:m.aid2},
+or({c:4,t:'coup',s:'askCoup',pre:m.toYou3,tap:'sam',todo:'Tap Sam',r:'yesCoup',tl:m.coup},
+ {c:4,t:'coup',s:'coup',pre:m.toYou3,a:from(m.coup,2300,3500,5400,7100)}),
+{c:4,t:'out',s:'out',a:m.out},
+{c:4,t:'ten',s:'ten',a:m.ten},
+{c:4,t:'end',s:'end',a:m.end}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.pre||[]);all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[]);all(b.out||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();clear();misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(b.tap||b.say)later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  $('#cap').textContent=SAY(S.n)[b.s];playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  const say=()=>tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.tap||b.say){playing=false;waiting=true;offer(b);controls()}else onward()});
+  if(b.pre){$('#cap').textContent=S.n>2?'The other players take Income.':'';tell(b.pre,'',()=>{$('#cap').textContent=SAY(S.n)[b.s];say()})}else say(); // pre: moves to watch before the line starts
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped, or offer things to say
+function offer(b){ready=true;if(b.tap){hot=b.tap;stage.classList.add('dim')}else $('#ask').innerHTML=b.say.map(([k,t])=>`<button data-say="${k}">${t}</button>`).join('');layout()}
+const clear=()=>{hot='';ready=false;stage.classList.remove('dim');$('#ask').innerHTML=''};
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;clear();if(b.r)$('#cap').textContent=SAY(S.n)[b.r];controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the pieces where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0||waiting;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0,ready=false;
+function wrong(text){if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();$('#cap').textContent=SAY(S.n)[text];$('#cap').className='wrong';speak(SAY(S.n)[text],()=>{})}
+function said(k){if(!ready)return;const b=F[S.i],o=b.say?.find(x=>x[0]===k);if(!o)return;
+ if(o[2])return wrong(misses++?b.hint:o[2]);
+ if(b.pick){S.pick=k;F=flow()}
+ done(F[S.i])}
+function done(b){
+ if(S.mode==='audio'){$('#cap').className='';return moved(b)}
+ clear();const p=$('#panel p');p.className='';$('.todo')?.replaceChildren();layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Shuffle the 15 character cards and deal 2 each','Put the rest face down as the Court deck',S.n===2?'The player who starts takes 1 coin, the other takes 2':'Take 2 coins each, where everyone can see','Put the other coins in the middle as the Treasury','Give everyone a summary card','The last winner starts. First game? Pick anyone'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;clear();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Coup</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the bluffing card game</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4,5,6].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Character guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Character guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.tap||b.say?`<div class="todo">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Character guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Take 1 action a turn, claim anyone you like, and keep this open to look things up.</p>':''}
+ <div class="cards">${Object.keys(WHO).map(t=>`<div class="mini">${front(t)}</div>`).join('')}</div>
+ <h2>Actions</h2><table><thead><tr><th>Action</th><th>What you do</th><th>Who blocks it</th></tr></thead><tbody>${[['Income','Take 1 coin','Nobody'],['Foreign Aid','Take 2 coins','Any player claiming the Duke'],['Coup','Pay 7. A player loses an influence','Nobody. Can’t be challenged either'],['Duke: Tax','Take 3 coins','Nobody'],['Assassin: Assassinate','Pay 3. A player loses an influence','That player, claiming the Contessa'],['Captain: Steal','Take 2 coins from a player, or 1 if that’s all they have','That player, claiming the Captain or the Ambassador'],['Ambassador: Exchange','Take 2 Court cards, then put any 2 back','Nobody']].map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <h2>Questions that come up</h2><dl>${[
+ ['Can I claim a character I don’t have?','Yes, for actions and for blocks. If nobody challenges, it works, and you don’t show your cards.'],
+ ['Who can challenge?','Anyone, even if the action isn’t aimed at them. Do it before play moves on. You can’t go back later.'],
+ ['What happens after a challenge?','If the claim was a bluff, that player loses an influence and the action fails. If it was true, the challenger loses an influence and the action goes on.'],
+ ['What happens to a card I show to prove a claim?','Shuffle it into the Court deck and draw a new one. You haven’t lost an influence.'],
+ ['What if a block is challenged?','If the blocker was bluffing, they lose an influence and the action goes ahead. If not, the challenger loses an influence and the block stands.'],
+ ['Challenge or block first?','Challenges to the action come first. If the action survives, it can still be blocked.'],
+ ['Who chooses the card I lose?','You do, always.'],
+ ['Do I get my coins back?','If your Assassinate is blocked, no. If you’re challenged and caught, yes, you take back the 3 coins.'],
+ ['Can I lose two influence in one turn?','Yes, when you’re being assassinated. It happens if you wrongly challenge the Assassin, or if you’re caught bluffing the Contessa.'],
+ ['Can I still claim a character whose card is face up?','Yes. There are 3 of each. But your own face-up cards no longer give you a power, and can’t prove a claim.'],
+ ['Can I pass?','No. Take Income if nothing else suits you. With 10 coins or more at the start of your turn, you must Coup.'],
+ ['How do I exchange with 1 card left?','Take 2 cards, keep 1 of the 3, and put 2 back. Your face-up card stays where it is.'],
+ ['Do we shuffle the Court deck after an Exchange?','The rulebook doesn’t say. Shuffling keeps the returned cards secret.'],
+ ['What if two people challenge at once?','The rulebook doesn’t say. Most groups go with whoever spoke first.'],
+ ['Can I show my cards, or lend coins?','No. You can promise anything you like, but no promise has to be kept.'],
+ ['Is there another way to play with 2?','Yes. Make 3 sets of all 5 characters. You each take a set, secretly keep 1 card, and discard the rest. Shuffle the third set, deal 1 each, and leave 3 as the Court deck. Whoever starts still takes only 1 coin.'],
+ ['My box looks different','Some editions have other artwork, with the same five characters. If your rulebook differs, follow it. The Reformation expansion isn’t covered here.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);S.pick=undefined;go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if(d.tap){if(ready)done(F[S.i])}
+ else if(d.say)said(d.say);
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

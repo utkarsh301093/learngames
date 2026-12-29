@@ -1,0 +1,10 @@
+{
+  "name": "Cascadia",
+  "aka": [],
+  "hook": "Pair land with wildlife and give each animal the pattern it likes.",
+  "players": [2,3,4],
+  "minutes": 40,
+  "level": 2,
+  "kinds": ["Tiles","Strategy"],
+  "added": "2026-12-23"
+}

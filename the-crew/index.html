@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn The Crew</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the cooperative card game The Crew: Mission Deep Sea. On a deep blue table, it plays one short mission and explains what a trick is, following suit, submarines, tasks, the sonar token and the distress signal. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. For 3 to 5 players, with a guide and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Changa+One&display=swap">
+<style>
+:root{color-scheme:light;--table:#0f7fa8;--ink:#052a44;--paper:#fff;--soft:#3f5a6b;--go:#c93a17;--back:#073f63}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#0f7fa8,#0a5c86 45%,#063450);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Changa One","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#8fd0e533}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+#top{color:#fff}.seg{color:var(--ink)}
+.chaps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#ffffff40;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:#ffd23f;transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:#ffd23f}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-19px 0 auto;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2220%22%3E%3Cpath d=%22M0 21V10Q16 -3 32 10T64 10V21Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M0 10Q16 -3 32 10T64 10%22 fill=%22none%22 stroke=%22%23052a44%22 stroke-width=%223%22/%3E%3C/svg%3E") 50% 0/64px 20px repeat-x;pointer-events:none;clip-path:inset(1.5px 0 0)}
+#panel h2{font-size:clamp(23px,6.2vw,36px);line-height:1.04;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:#a02a0d}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#a02a0d!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* cards: drawn at 200x280 and scaled */
+.card,.pc{position:absolute;left:0;top:0;transition:transform .55s cubic-bezier(.3,.85,.3,1),opacity .35s}
+.card{width:200px;height:280px;perspective:900px;border-radius:20px}
+.sonar{width:40px;height:40px;--t:#1f9d55}.sonar.red{--t:#d23a2a}.capt{width:40px;height:56px}.buoy{width:50px;height:66px}
+.pc svg{display:block;width:100%;height:100%}.buoy div{position:absolute;inset:0;transition:opacity .3s}.b1,.buoy.on .b0{opacity:0}.buoy.on .b1{opacity:1}
+.now .card,.now .seat,.now .pc{transition:none}.now .in{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 6px var(--ink)}
+.bk{background:var(--back);transform:rotateY(180deg);border:12px solid #fff;display:grid;place-items:center}.bk>svg{width:78%}
+.fr{background:var(--c);border:9px solid #fff;color:var(--ink)}
+.fr.s{color:#fff;background:linear-gradient(#1674a3,#052a44)}
+.fr:not(.job)>b{position:absolute;left:12px;top:0;font-size:104px;line-height:1}
+.fr>.sym{position:absolute;right:12px;top:18px;width:62px}
+.fr .art{position:absolute;left:14px;right:14px;bottom:14px;width:154px}
+.job{background:#d8f3f8;display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;padding:14px 6px 16px;text-align:center}.job p{font-weight:700;font-size:29px;line-height:1.05}
+.wee{width:112px;height:152px;border-radius:14px;border:5px solid var(--ink);display:grid;justify-items:center;align-content:center;gap:4px;box-shadow:0 0 0 5px #fff}.wee b{font-size:92px;line-height:.9}.wee .sym{width:46px}
+.wee.any{background:conic-gradient(#86cf43 25%,#ff8cc6 0 50%,#ffc53a 0 75%,#45b4f5 0)}.wee.any b{color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke}
+.big{font-size:52px}
+.task .bk{align-content:center;gap:6px;background:#0f6f9c}.task .bk i{font-style:normal;display:flex;align-items:center;gap:8px;color:#fff;padding:0 12px;border:6px solid transparent;border-radius:40px;opacity:.75}.task .bk i svg{width:78px}.task .bk b{font-size:62px;line-height:1.05}
+[data-n="3"] .bk i:nth-child(1),[data-n="4"] .bk i:nth-child(2),[data-n="5"] .bk i:nth-child(3){border-color:#ffd23f;opacity:1}
+.rem .fr{background:#8b98a3;display:grid;place-items:center}.rem .fr svg{width:70%}
+.best>.in>.fr{box-shadow:0 0 0 6px var(--ink),0 0 0 20px #ffd23f}.card.bad>.in>.fr{filter:grayscale(.7) brightness(.7)}
+#veil{position:absolute;inset:0;background:#063450;opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.dim #veil{opacity:.6}
+.zone{position:absolute;border:5px solid #ffd23f;border-radius:18px;z-index:850;animation:ring 1.1s infinite alternate;padding:0}
+.zone.free{border-color:transparent;animation:none;border-radius:8px}.zone.free:hover{border-color:#fff}
+.zone.spot{border:0;animation:none}.zone.spot::before{content:"";position:absolute;left:3px;top:3px;width:42px;height:42px;border-radius:50%;background:#ffffffd9;border:4px dashed var(--ink)}
+@keyframes ring{to{border-color:#ffd23f55;transform:scale(1.05)}}
+.seat{color:#fff;position:absolute;left:0;top:0;transition:transform .5s,opacity .4s;display:grid;justify-items:center;width:90px;margin-left:-45px;font-weight:700;font-size:15px;line-height:1.3;z-index:290;text-align:center}
+.seat span{padding:1px 11px;border-radius:14px;white-space:nowrap}
+.seat.turn span{background:#ffd23f;color:var(--ink)}.seat.out{opacity:.55}
+@keyframes pop{from{scale:0}}
+.tag{color:#fff;position:absolute;transform:translate(-50%,0);font-size:14px;line-height:1.3;font-weight:700;white-space:nowrap;z-index:700;pointer-events:none}
+.tag.l{transform:translate(-100%,-50%);text-align:right}.tag.r{transform:translate(0,-50%)}
+.tag.n{background:#fff;color:var(--ink);box-shadow:0 0 0 2px var(--ink);border-radius:14px;padding:3px 11px}.tag.win{background:#ffd23f;color:var(--ink);border-radius:14px;padding:0 9px}.tag.no{background:var(--go)!important;color:#fff!important}.tag.w{color:var(--ink);background:#fff;box-shadow:0 0 0 3px var(--ink);border-radius:14px;padding:3px 12px;font-size:16px;z-index:960}
+.tag.note{font-size:17px;padding:4px 14px;z-index:960}.tag.big{font-size:34px;font-weight:700;padding:2px 22px;border-radius:24px;z-index:960;background:#ffd23f;animation:pop .35s}
+.say{color:var(--ink);position:absolute;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:5px 13px;font-weight:700;font-size:16px;line-height:1.2;white-space:nowrap;z-index:955;transform:translate(-50%,0);animation:pop .25s;pointer-events:none;transform-origin:50% 0}
+.say.me{transform:translate(-50%,-100%)}.say.x{background:var(--go);color:#fff}
+.say::after{content:"";position:absolute;left:calc(50% + var(--k,0px));top:-10px;width:14px;height:14px;margin-left:-7px;background:inherit;border:solid var(--ink);border-width:3px 0 0 3px;transform:rotate(45deg)}
+.say.me::after{top:auto;bottom:-10px;transform:rotate(225deg)}
+.whatif::before{content:"";position:absolute;inset:4px;border:4px dashed #ffffffb0;border-radius:18px;pointer-events:none;z-index:1}
+#list{color:#fff;position:absolute;inset:0;z-index:970;background:#0a5c86;display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:9px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:17px;font-weight:600;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:#ffd23f;color:var(--ink);font-weight:700;display:grid;place-items:center}
+/* home */
+.host{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:5}.host.top{z-index:40}
+.home .host{display:block}
+.home{background:linear-gradient(#18a0c4,#0f7fa8 40%,#063450)}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(46px,13vw,76px);line-height:.92}
+.count{display:flex;gap:7px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:#ffd23f;color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:29px;line-height:1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--ink)}td:first-child{font-weight:700}td i{display:inline-block;width:20px;height:20px;border-radius:5px;border:3px solid var(--ink);margin-right:8px;vertical-align:-4px}
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#a02a0d!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#a02a0d}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{overflow:auto;border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#d8f3f8}
+dialog::backdrop{background:#052a44b8}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:34px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px}figure{margin:0;display:grid;justify-items:center;gap:8px;text-align:center;font-weight:600;line-height:1.2}
+.mini{width:96px;height:135px;position:relative;justify-self:center}.mini .fr{width:200px;height:280px;inset:auto;transform:scale(.48);transform-origin:0 0}.mini .on{position:absolute;left:30px;width:36px;height:36px;margin-top:-18px}
+.host{overflow:visible}.mini .on~*{margin:0}.mini:has(.on)+figcaption{margin-top:12px}
+.sq svg{width:15px;vertical-align:-2px}.guide ol,.guide ul{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:36px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.card,.pc,.in,.seat{transition-duration:.01s}.hot::after{animation:none}}
+@media(max-height:680px){#panel p:not(#cap){font-size:16px;line-height:1.3}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Game guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const top={3:'top',4:'middle',5:'bottom'}[n],num={3:'three',4:'four',5:'five'}[n];return{
+ goal:'In The Crew, you all win together, or lose together. Each mission gives you tasks, like this one: I will win the green six.',
+ trick:`To win a card, win the trick it’s in. A trick is one card from each player, and the best card wins them all.`,
+ cards:'There are four colors, numbered one to nine. And there are four submarines, one to four. They’re a suit of their own, and they beat every color.',
+ deal:n===3?'To set up, shuffle the big cards, and deal them all out. That’s thirteen each, and one player gets a fourteenth.':`To set up, shuffle the big cards, and deal them all out. That’s ${n===4?'ten':'eight'} each.`,
+ tokens:'Everyone takes a sonar token, green side up, and a reminder card. Put the distress signal on the table, face down.',
+ draw:`Now shuffle the small task cards. Each mission has a difficulty, and mission one is just one. With ${num} players, look at the ${top} number on the back. Skip any card that takes you over, and stop when you match it exactly. Then turn your tasks face up.`,
+ start:'Now set up your own game. Tap the button when you’re ready to go on.',
+ captain:'Look at your own cards, but never show them, or say what you have, until the mission is over. There’s one exception. Whoever has the submarine four says so, and is the captain.',
+ choose:`The captain chooses a task first, then it goes clockwise. If there are fewer tasks than players, you can pass. Sam passes, and so ${n===3?'does Mia':'does everyone else'}.`,
+ take:'But somebody has to take it before it gets back to the captain, and you’re last. So you take it, and put it face up in front of you. Only you can complete it, but everyone will help.',
+ lead:'The captain starts the first trick, with any card. Sam plays the pink seven, so now everyone who has pink has to play pink.',
+ offsuit:'Mia has no pink, so Mia can play anything. The yellow nine is higher, but it isn’t pink, so it can’t win.',
+ follow:'You have pink, so you play it. You never have to try to win.',
+ win:'The seven is the highest pink card, so Sam wins the trick, and puts it face down. You can only look back at the latest one. The winner starts the next trick.',
+ trump:'Sam plays the pink nine. Mia still has no pink, and this time, plays a submarine. Any submarine beats any color, so even the one beats the nine. If there are two, the higher one wins.',
+ mia:'You follow with your last pink card. Mia wins, so Mia will start the next trick.',
+ sonar:'You can’t talk about your cards. But before any trick, never during one, you can use your sonar token to show one card. Everyone can do that once each mission.',
+ show:'You want your crew to know you can win green. So you put your green nine face up in front of you.',
+ token:'Now put your sonar token on it. Top means it’s your highest of that color. Middle means it’s your only one. Bottom means it’s your lowest. The nine is your highest green, so it goes at the top.',
+ limits:'The card has to be your highest, lowest, or only one of its color. So your green seven can’t be shown. And submarines never can.',
+ reminder:'Take a reminder card into your hand. The card on the table is still yours to play. And the token never moves, even if it stops being true.',
+ lead2:'Now Mia starts, and knows you can win green. So Mia plays the green six, the card you need.',
+ winit:'Sam still has to play after you. So you play the green nine, because nothing green can beat it. You win the trick, and the green six.',
+ used:'You’ve played the card you showed, so discard the reminder, and turn your token to red. It’s used up for this mission.',
+ complete:'Your task is done, so turn it face down. When every task is done, the mission is complete, even if you still have cards.',
+ fail:'What if you’d played the seven? Sam’s only green card is the eight, so Sam has to play it, and wins the green six. Now your task can’t be done. If one task fails, the whole crew fails, straight away.',
+ retry:'To try again, shuffle the big cards, and deal them all out again. You can keep the same tasks, or draw new ones.',
+ distress:'If it looks too hard, you can use the distress signal. Do it after the tasks are taken, but before anyone uses sonar. Everyone passes one card to a neighbor, all in the same direction. But never a submarine. It adds one to the attempts you write down.',
+ end:'When you complete a mission, write down how many attempts it took, and go on to the next one. Your logbook gives its difficulty, and any special rules.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askTake:'But somebody has to take it before it gets back to the captain, and you’re last. Tap the task to take it.',
+ yesTake:'It goes face up in front of you. Only you can complete it, but everyone will help.',
+ askFollow:'Your turn. Which card can you play?',
+ yesFollow:'Yes, that’s pink. You have it, so you had to play it. But you never have to try to win.',
+ noColor:'You still have pink, so you have to play pink. Try again.',
+ noSub:'Submarines are their own suit. You can only play one if you have no pink. Try again.',
+ hintFollow:'Look for the cards with a square. You have two of them.',
+ askShow:'You want your crew to know you can win green. Which card shows that best?',
+ yesShow:'Yes, your green nine. Put it face up in front of you.',
+ noSeven:'The seven isn’t your highest green, or your lowest, or your only one. So you can’t show it. Try again.',
+ noThree:'You could show the three as your lowest green. But it won’t tell them you can win. Try again.',
+ noShowSub:'Submarines can never be shown. Try again.',
+ noOther:'That tells your crew nothing about green. Try again.',
+ hintShow:'Which green card can’t be beaten by another green?',
+ askToken:'Now put your sonar token on it. Top means it’s your highest of that color. Middle means it’s your only one. Bottom means it’s your lowest. Where does it go?',
+ yesToken:'Yes, the top. Now they know the nine is your highest green.',
+ noMiddle:'It isn’t your only green card. You have two more. Try again.',
+ noBottom:'It isn’t your lowest green card. You have a three. Try again.',
+ hintToken:'Nothing is higher than a nine.',
+ askWin:'Sam still has to play after you. Which card gives you the best chance of winning it?',
+ yesWin:'Nothing green can beat the nine. You win the trick, and the green six.',
+ noLow:'A three can’t beat a six. Try again.',
+ noRisk:'The seven beats the six. But Sam plays after you, and might have the eight. Try again.',
+ noGreen:'Mia started with green, and you have green, so you have to play it. Try again.',
+ hintWin:'Play the card you showed your crew.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Tasks','Tricks','Sonar','Retry'];
+const NAMES=['You','Sam','Mia','Leo','Ana'];
+
+/* ================= the pieces (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const K='#052a44',ST=`stroke="${K}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+const eye=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke-width="3"/><circle cx="${x+1}" cy="${y}" r="${r*.4}" fill="${K}" stroke="none"/>`;
+const SUB=`<path d="M62 34V20h22v14Z" fill="#ffd23f"/><path d="M74 20V8h12" fill="none"/><path d="M14 40 4 28v44l12-12Z" fill="#e2502f"/><path d="M12 52Q14 30 52 30H88Q116 32 116 53T88 78H50Q14 76 12 52Z" fill="#ffd23f"/><path d="M13 57Q20 76 50 78H88Q112 76 116 57 100 66 60 66 26 66 13 57Z" fill="#e9a21c" stroke="none"/><path d="M12 52Q14 30 52 30H88Q116 32 116 53T88 78H50Q14 76 12 52Z" fill="none"/><circle cx="42" cy="52" r="8" fill="#bff0ff"/><circle cx="66" cy="52" r="8" fill="#bff0ff"/><circle cx="93" cy="51" r="11" fill="#bff0ff"/>`;
+const SUIT={ // name, colour, dark tint, symbol (24x24), creature (120x90)
+ p:['Pink','#ff8cc6','#e0559d','<path d="M4 4h16v16H4Z"/>','<path d="M24 46Q26 8 60 8t36 38q-9 8-18 0-9 8-18 0-9 8-18 0-9 8-18 0Z" fill="#fff"/><path d="M36 54q-8 12 0 18t-2 14M52 54q-8 12 0 18t-2 14M68 54q-8 12 0 18t-2 14M84 54q-8 12 0 18t-2 14" fill="none"/>'+eye(48,30)+eye(72,30)],
+ b:['Blue','#45b4f5','#1580c4','<circle cx="12" cy="12" r="9"/>','<path d="M8 50Q10 20 54 20 88 22 96 46L112 30q6 14-4 26 4 14-14 10-20 18-52 16Q8 78 8 50Z" fill="#fff"/><path d="M10 58q22 12 48 4" fill="none"/><path d="M48 16q-2-12-12-12M50 16q2-12 12-12" fill="none"/>'+eye(34,44)],
+ g:['Green','#86cf43','#4f9418','<path d="M3 4h18L12 21Z"/>','<path d="M84 40q24-14 26 4 0 14-24 12Z" fill="#fff"/><path d="M30 60 14 78h22l10-14ZM76 60l4 20h16L88 58Z" fill="#fff"/><path d="M16 60Q18 18 54 18t38 42Z" fill="#fff"/><path d="M36 58 42 38h24l6 20M42 38l-8-10M66 38l8-10" fill="none"/>'+eye(98,40,5)],
+ y:['Yellow','#ffc53a','#d98e06','<path d="M4 4 20 20M20 4 4 20"/>','<path d="M88 46 112 26v42Z" fill="#fff"/><path d="M12 48Q22 18 56 18t40 30Q86 78 54 78T12 48Z" fill="#fff"/><path d="M50 20q-4-16-22-14" fill="none"/><circle cx="26" cy="7" r="5" fill="#e2502f"/><path d="M14 56l8 2 6 8 8-6 6 8 6-10" fill="none"/>'+eye(38,40,8)],
+ s:['Submarine','#0d4a70','#052a44','<path d="M2 14Q2 8 8 8V4h6v4q8 0 8 6t-8 6H8q-6 0-6-6Z" fill="currentColor"/>',SUB]};
+const sym=(s,x='')=>`<svg class="sym ${x}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${SUIT[s][3]}</svg>`;
+const front=c=>{const [s,v]=c,[,col,,,art]=SUIT[s];return `<div class="fr ${s}" style="--c:${col}"><b class="f">${v}</b>${sym(s)}<svg class="art" viewBox="-4 -4 128 98" aria-hidden="true"><g ${ST}>${art}</g></svg></div>`};
+const backArt=`<svg viewBox="0 0 100 100" aria-hidden="true"><g ${ST} stroke-width="4"><circle cx="50" cy="50" r="40" fill="#ffd23f"/><circle cx="50" cy="50" r="27" fill="#9fe6f7"/><path d="M27 58q12-9 23 0t23 0q-6 19-23 19T27 58Z" fill="#1b8db8"/>${[0,60,120,180,240,300].map(a=>`<circle cx="50" cy="16.500" r="2" fill="${K}" transform="rotate(${a} 50 50)"/>`).join('')}</g></svg>`;
+const people=k=>`<svg viewBox="0 0 50 24" aria-hidden="true"><g fill="#fff">${Array.from({length:k},(_,i)=>`<circle cx="${25+(i-(k-1)/2)*9}" cy="7" r="3.500"/><path d="M${21+(i-(k-1)/2)*9} 20q0-8 4-8t4 8Z"/>`).join('')}</g></svg>`;
+const small=(c,x='')=>`<span class="wee ${x}" style="background:${SUIT[c[0]][1]}">${c[1]?`<b class="f">${c[1]}</b>`:''}${sym(c[0])}</span>`;
+const taskFront=(t,h)=>`<div class="fr job"><p>${t}</p>${h}</div>`,taskBack=d=>`<div class="bk lvl">${d.map((x,i)=>`<i>${people(i+3)}<b class="f">${x}</b></i>`).join('')}</div>`;
+const SONAR=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.500" fill="var(--t)" stroke="${K}" stroke-width="4"/><path d="M12 25h16l-3 5H15Z" fill="#fff"/><path d="M15 20a5 5 0 0 1 10 0M10.500 20a9.500 9.500 0 0 1 19 0" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></svg>`;
+const CAPT=`<svg viewBox="0 0 40 56" aria-hidden="true"><g ${ST} stroke-width="3.500"><path d="M5 54V24Q5 3 20 3t15 21v30Z" fill="#ffd23f"/><circle cx="20" cy="22" r="10" fill="#9fe6f7"/><path d="M20 37l2.500 4.500 5 .7-3.700 3.500.9 5-4.700-2.400-4.700 2.400.9-5-3.700-3.500 5-.7Z" fill="#e2502f" stroke-width="2.500"/></g></svg>`;
+const BUOY=`<svg viewBox="0 0 50 66" aria-hidden="true"><g ${ST} stroke-width="3.500"><ellipse cx="25" cy="33" rx="22" ry="30" fill="#0f6f9c"/><path d="M14 47 18 32h14l4 15Z" fill="#fff"/><path d="M19 32 24 18h2l5 14" fill="none" stroke="#fff"/><circle cx="25" cy="15" r="3" fill="#ffd23f" stroke-width="2"/><path d="M17 20q-4-5 0-10M33 20q4-5 0-10" fill="none" stroke="#fff"/><path d="M8 48q8-5 17 0t17 0" fill="none" stroke="#fff"/></g></svg>`;
+const BUOY0=`<svg viewBox="0 0 50 66" aria-hidden="true"><g ${ST} stroke-width="3.500"><ellipse cx="25" cy="33" rx="22" ry="30" fill="#1b8db8"/><path d="M12 28q7-5 13 0t13 0M12 40q7-5 13 0t13 0" fill="none" stroke="#9fe6f7"/></g></svg>`;
+
+/* ================= the table =================
+   G is the game. Cards are written as suit and number (p7 is the pink 7, s4 the submarine 4). Lessons change G;
+   layout() moves every piece to where G says it is. Any step can be rebuilt by replaying the ones before it. */
+const DECK=[...'pbgy'].flatMap(s=>[1,2,3,4,5,6,7,8,9].map(v=>s+v)).concat('s1','s2','s3','s4');
+// the example deal. The same cards are played at every player count; the rest are shared out.
+const HANDS=n=>{const h=['p2 p5 g3 g7 g9 b8 y3 s2','s4 p7 p8 p9 g8 b2 b5 y6','s1 y9 y7 y1 g6 g2 b7 b3','p3 p6 g5 b1 b9 y2 y5 s3','p1 p4 g1 g4 b4 b6 y4 y8'].map(x=>x.split(' '));
+ if(n<5){h.pop();h[0].push('b4','y8');h[1].push('p1','b6');h[2].push('g1','y4');h[3].push('p4','g4')}
+ if(n<4){h.pop();h[0].push('b1','y5','s3');h[1].push('p3','p6','p4','b9');h[2].push('g5','g4','y2')}
+ return h};
+const dealt=(n,h)=>{h=h.map(x=>[...x]);const o=[];for(let p=1;h.some(x=>x.length);p=(p+1)%n)if(h[p].length)o.push([p,h[p].shift()]);return o}; // round the table, starting with Sam
+const AGAIN=n=>{const h=Array.from({length:n},()=>[]);[...DECK].map((c,i)=>[(i*23+7)%40,c]).sort((a,b)=>a[0]-b[0]).forEach(([,c],i)=>h[(i+1)%n].push(c));return h};
+const by=(a,b)=>'pbgys'.indexOf(a[0])-'pbgys'.indexOf(b[0])||a[1]-b[1];
+const HOST=`<svg class="host" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="ray" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="#fff6c2" stop-opacity=".85"/><stop offset="1" stop-color="#fff6c2" stop-opacity="0"/></linearGradient></defs>
+<path d="M-1200 400V250Q-1000 200-800 250T-500 260-200 290Q-100 230-20 268T140 276 280 270 420 236 620 260T980 230 1600 260V400Z" fill="#0b4d74"/><path d="M-1200 400V300Q-900 260-600 300T-200 310Q-60 270 60 300T300 292 620 300 1000 290 1600 300V400Z" fill="#073a5b"/>
+<g ${ST}><path d="M18 345Q4 300 22 262q10 34 4 83M40 345q-4-34 14-60 6 30 0 60" fill="#2f9e6b"/><path d="M352 345q-8-40 10-72 12 34 4 72M376 345q0-26 14-44 6 22 0 44" fill="#e0559d"/></g>
+<path d="M286 158 760 34V430L286 186Z" fill="url(#ray)"/>
+<g transform="translate(62 54) scale(2.050)" ${ST} stroke-width="3">${SUB}<path d="M36 40Q50 34 80 35" stroke="#fff" fill="none" stroke-width="4"/></g>
+<g fill="none" stroke="#fff" stroke-width="4" opacity=".8"><circle cx="46" cy="110" r="9"/><circle cx="30" cy="74" r="6"/><circle cx="50" cy="46" r="4"/></g>
+<g ${ST} stroke-width="4"><path d="M316 252q18-16 36 0l12-10v22l-12-10q-18 16-36-2Z" fill="#ff8cc6"/><path d="M344 290q14-12 28 0l10-8v18l-10-8q-14 12-28-2Z" fill="#86cf43"/></g></svg>`;
+stage.innerHTML=HOST+'<div id="cards"></div><div id="tags"></div><div id="says"></div><div id="zones"></div><div id="veil"></div><div id="list" hidden></div>';
+const mk=(k,h='')=>{const el=document.createElement('div');el.className=k;el.innerHTML=h;$('#cards').append(el);return el};
+const cards=Object.fromEntries(DECK.map(c=>[c,mk('card',`<div class="in"><div class="bk">${backArt}</div>${front(c)}</div>`)]));
+const LV=[[2,3,3],[1,1,1],[3,3,4],[1,2,2],[2,2,3]];
+const tasks=LV.map((d,i)=>mk('card task',`<div class="in">${taskBack(d)}${i===1?taskFront('I will win',small('g6')):''}</div>`));
+const rems=NAMES.map(()=>mk('card rem','<div class="in"><div class="fr"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6v18M20 32v1" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></div></div>'));
+const sonars=NAMES.map(()=>mk('pc sonar',SONAR)),capt=mk('pc capt',CAPT),buoy=mk('pc buoy',`<div class="b0">${BUOY0}</div><div class="b1">${BUOY}</div>`),seats=NAMES.map(()=>mk('seat'));
+let G,SN={},hot=[];
+const fresh=()=>{SN={};G={view:'',deck:[...DECK],deckOn:0,hands:NAMES.map(()=>[]),trick:[],best:-1,tt:{},won:NAMES.map(()=>[]),kit:0,sonar:NAMES.map(()=>'g'),rem:'table',comm:'',tok:'',big:0,dist:0,cap:-1,turn:-1,pile:0,skip:'pile',job:'pile',say:{},what:'',note:'',mark:[],lab:0,size:0,end:''}};
+const V={ // verbs
+ set:o=>()=>Object.assign(G,o),
+ deal:(p,c)=>()=>{G.deck.splice(G.deck.indexOf(c),1);G.hands[p].push(c)},
+ play:(p,c)=>()=>{for(const l of [G.hands[p],G.deck])if(l.includes(c))l.splice(l.indexOf(c),1);if(G.comm===c)G.comm='';G.trick.push([p,c]);G.turn=p;G.say={}},
+ best:(i,t={})=>()=>{G.best=i;G.tt=t},
+ win:p=>()=>{G.won[p].push(...G.trick.map(x=>x[1]));G.trick=[];G.best=-1;G.tt={};G.turn=p},
+ gather(){for(const l of [...G.hands,...G.won])G.deck.push(...l.splice(0));G.deck.push(...G.trick.splice(0).map(x=>x[1]));G.deck.sort();Object.assign(G,{best:-1,tt:{},comm:'',tok:'',big:0,rem:'table',sonar:NAMES.map(()=>'g'),mark:[],note:'',cap:-1,turn:-1,end:'',job:'mine'})},
+ captain(){G.cap=G.hands.findIndex(h=>h.includes('s4'));G.turn=G.cap},
+ say:(p,t)=>()=>{G.say={[p]:t};G.turn=p},
+ hush(){G.say={}},
+ tok:k=>()=>{G.tok=k},
+ red(){G.sonar[0]='r';G.tok='';G.rem='gone'},
+ pass(){const c=G.hands.slice(0,S.n).map(h=>h.filter(x=>x[0]!=='s').sort(by)[0]);c.forEach((x,p)=>{G.hands[p].splice(G.hands[p].indexOf(x),1)});c.forEach((x,p)=>G.hands[(p+1)%S.n].push(x))},
+ save:k=>()=>{SN[k]=JSON.stringify(G)},
+ load:k=>()=>{G=JSON.parse(SN[k])}
+};
+const shuffle=(t,q=260)=>[[t,V.set({shuf:1})],[t+q,V.set({shuf:2})],[t+2*q,V.set({shuf:1})],[t+3*q,V.set({shuf:0})]];
+const from=(tl,...ts)=>tl.map(([t,f],i)=>[ts[i]??t,f]); // the same moves, at other times
+const plus=(t,tl)=>tl.map(([a,f])=>[a+t,f]);
+const deals=(h,gap)=>dealt(S.n,h).map(([p,c],i)=>[i*gap,V.deal(p,c)]);
+const some=(gap,...l)=>l.filter(([p])=>p<S.n).map(([p,c],i)=>[i*gap,V.play(p,c)]); // players who are at the table
+// Every move of the example mission. Text and Audio both use these, so their tables always match.
+const M=()=>{const n=S.n,mine=S.pick==='p5'?'p5':'p2',last=mine==='p2'?'p5':'p2',EX=['b3','b8','b1','b5','b2'].slice(0,n);return{
+ goal:[[0,V.set({view:'goal'})]],
+ trick:[[0,V.set({view:'ex'})],...EX.map((c,i)=>[300+i*420,V.play((i+1)%n,c)]),[2900,V.best(1)],[4300,V.win(2)]],
+ cards:[[0,V.gather],[0,V.set({view:'cards',size:1})],[3000,V.set({size:2})]],
+ deal:[[0,V.set({view:'',job:'pile',deckOn:1})],...shuffle(300),...plus(1500,deals(HANDS(n),55))],
+ tokens:[[0,V.set({kit:1,lab:1})],[900,V.set({kit:2})],[1800,V.set({dist:1})]],
+ draw:[[0,V.set({lab:0,pile:1})],[900,V.set({skip:'open'})],[2300,V.set({skip:'out'})],[2900,V.set({job:'open'})],[4300,V.set({job:'face'})]],
+ captain:[[0,V.say(1,'I have the submarine 4')],[900,V.captain]],
+ choose:Array.from({length:n-1},(_,i)=>[i*600,V.say(i+1,'Pass')]),
+ take:[[0,V.hush],[10,V.set({job:'mine',turn:0,pile:0})]],
+ lead:[[0,V.hush],[10,V.play(1,'p7')]],
+ off:[[0,V.play(2,'y9')],[900,V.best(-1,{1:'Not pink'})]],
+ rest1:some(500,[3,'p3'],[4,'p1']),
+ mine:[[0,V.play(0,mine)]],
+ win1:[[0,V.best(0,{1:'Not pink'})],[1600,V.win(1)]],
+ trump:[[0,V.play(1,'p9')],[1400,V.play(2,'s1')],[2400,V.best(1)],...plus(3000,some(500,[3,'p6'],[4,'p4']))],
+ win2:[[0,V.play(0,last)],[1300,V.win(2)]],
+ sonar:[[0,V.set({turn:-1,lab:2})]],
+ show:[[0,V.set({lab:0,comm:'g9',big:1})]],
+ places:[[0,V.set({size:3})]],
+ token:[[0,V.set({size:4})],[10,V.tok('top')]],
+ limits:[[0,V.set({mark:['g7']})],[1200,V.set({mark:S.n===3?['g7','s2','s3']:['g7','s2']})]],
+ remind:[[0,V.set({mark:[],rem:'hand'})],[1200,V.set({big:0,size:0})]],
+ lead2:[[0,V.play(2,'g6')],...plus(900,some(500,[3,'g5'],[4,'g1']))],
+ nine:[[0,V.save('mine')],[10,V.play(0,'g9')],[900,V.play(1,'g8')],[1500,V.best(n-2)],[2900,V.win(0)]],
+ used:[[0,V.red]],
+ done:[[0,V.set({job:'done'})],[700,V.set({note:'Mission complete',turn:-1})],[710,V.save('done')]],
+ fail:[[0,V.load('mine')],[10,V.set({what:'What if?'})],[600,V.play(0,'g7')],[1600,V.play(1,'g8')],[2300,V.best(n-1)],[3500,V.win(1)],[4300,V.set({end:'x'})],[5000,V.set({note:'Mission failed',turn:-1})]],
+ retry:[[0,V.gather],[0,V.set({what:'Next attempt'})],...shuffle(400),...plus(1500,deals(AGAIN(n),55)),[3900,V.captain]],
+ distress:[[0,V.set({dist:2,lab:3,turn:-1})],[1500,V.pass],[2600,V.set({lab:0})]],
+ end:[[0,V.load('done')],[10,V.set({what:''})]]
+}};
+const TOK=['top','mid','bot'];
+
+let live=false; // false while silently replaying
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[],says=[],zones={},n=S.n;if(!W)return;
+ const cx=W/2,home=S.view==='home';stage.dataset.n=n;
+ const at=(e,bw,bh,x,y,w,r,z,o=1)=>{e.style.transform=`translate(${x-bw/2}px,${y-bh/2}px) rotate(${r}deg) scale(${w/bw})`;e.style.zIndex=z;e.style.opacity=o};
+ const put=(e,x,y,w,r,z,up,o=1)=>{at(e,200,280,x,y,w,r,z,o);e.classList.toggle('up',!!up);e.classList.remove('best','bad')};
+ stage.classList.toggle('whatif',!!G.what&&!home);
+ const top=G.what?34:4,cW=Math.min(W/(n-1),230),hw=Math.min(cW*.34,H*.078,56),hh=hw*1.4,sb=top+28+hh+4,seated=!home&&!['goal','cards'].includes(G.view);
+ const tw=Math.min((W-16)/(n*1.1),H*.135,110),ty=sb+26+tw*.7;
+ // your hand: two rows, the back one peeping out
+ const k0=n===3?14:n===4?10:8,cols=Math.ceil(k0/2),h=Math.min(H*.19,(W-12)/(cols*1.05)*1.4,150),w=h/1.4,yB=H-22-h/2,yA=yB-h*.66,ht=yA-h/2,sy=(ty+tw*.7+ht-14)/2+4,sw=Math.min(H*.098,60),X=f=>cx+(f-.5)*Math.min(W,620);
+ const mine=[...G.hands[0]].filter(c=>c!==G.comm).sort(by),slots=[...mine,...(G.rem==='hand'?['rem']:[])],a=Math.ceil(slots.length/2);
+ const slot=i=>{const back=i<a,m=back?a:slots.length-a,j=back?i:i-a;return[cx+(j-(m-1)/2)*w*1.05,back?yA:yB,back?300+i:320+i]};
+ // the deck
+ const big=G.view==='cards',dw=H*.15,dy=ty+20;
+ G.deck.forEach((c,i)=>{const q=G.shuf?(i%2?1:-1)*(G.shuf===1?dw*.75:dw*.08):0;put(cards[c],cx+q,dy-i*.35,dw,G.shuf===1?(i%2?7:-7):0,100+i,0,!home&&G.deckOn&&!G.view?1:0)});
+ if(big){const q=Math.min(W*.2,H*.17,130),y1=H*.27,y2=H*.7;['p9','b9','g9','y9'].forEach((c,i)=>{const x=cx+(i-1.5)*q*1.14;put(cards[c],x,y1,q,0,400+i,1);tags.push([SUIT[c[0]][0],x,y1+q*.7+6,''])});tags.push(['4 colors, 1 to 9',cx,y1-q*.7-32,'n']);
+  if(G.size>1){['s1','s2','s3','s4'].forEach((c,i)=>put(cards[c],cx+(i-1.5)*q*1.14,y2,q,0,410+i,1));tags.push(['4 submarines beat every color',cx,y2+q*.7+8,'n'])}}
+ // the other players
+ for(let p=0;p<5;p++){const e=seats[p],x=cx+(p-n/2)*cW,y=top+28+hh/2,on=seated&&p>0&&p<n?1:0;
+  e.style.opacity=on;e.style.transform=`translate(${x}px,${top}px)`;e.classList.toggle('turn',G.turn===p);e.innerHTML=`<span>${NAMES[p]}</span>`;
+  const kit=on&&G.kit;
+  if(p){G.hands[p].forEach((c,i)=>put(cards[c],x-cW*.2+Math.min(i,3)*1.6,y-Math.min(i,3),hw,0,40+i,0,on));if(on&&G.hands[p].length)tags.push([G.hands[p].length,x-cW*.2+3,y-13,'n']);
+   at(sonars[p],40,40,x+cW*.12,kit?y-hh*.24:H*.6,hw*.62,0,60,kit?1:0);put(rems[p],x+cW*.34,y-hh*.2,hw*.42,0,60,1,on&&G.kit>1?1:0);
+   G.won[p].forEach((c,i)=>put(cards[c],x+cW*.33,y+hh*.3-i*.6,hw*.5,90,70+i,0,on));
+   if(G.say[p]&&on){const t=G.say[p],half=Math.min(t.length*4.3+18,W/2),bX=Math.max(half+4,Math.min(W-half-4,x));says.push([t,bX,sb+8,x-bX])}
+  }
+  if(p===G.cap&&seated)p?at(capt,40,56,x+cW*.1,y+hh*.24,hw*.62,0,80):at(capt,40,56,X(.2),sy,sw*.62,0,80)}
+ if(G.cap<0||!seated)capt.style.opacity=0;
+ // your side of the table
+ if(seated){mine.forEach((c,i)=>{const [x,y,z]=slot(i);put(cards[c],x,y,w,0,z,1);cards[c].classList.toggle('bad',G.mark.includes(c));zones['card:'+c]=[x-w/2,y-h/2,w,h];if(G.mark.includes(c))tags.push(['No',x,y-h*.28,'n no'])});
+  if(slots.length&&!G.big)tags.push(['Your hand. Only you can see it',cx,ht-22,'']);
+  G.won[0].forEach((c,i)=>put(cards[c],X(.87),sy-i*.7,sw*.9,90,70+i,0));if(G.won[0].length)tags.push(['You won',X(.87),sy-sw*.45-24,''])}
+ const lab=G.lab===1,ly=ty+26,ri=slots.indexOf('rem'),my=G.kit>1&&seated&&!G.pile&&G.rem!=='gone';if(ri>=0&&seated)put(rems[0],...slot(ri).slice(0,2),w,0,slot(ri)[2],1);else put(rems[0],lab?cx:X(.46),G.rem==='gone'?H*1.2:lab?ly:sy,lab?sw*1.1:sw*.8,0,60,1,my&&!G.comm?1:0);
+ // the card you show, and your sonar token
+ const bw=Math.min(H*.23,170),by_=(sb+ht)/2-4,sx=G.big?cx:X(.46),cy=G.big?by_:sy,cw=G.big?bw:sw;
+ if(G.comm&&seated){put(cards[G.comm],sx,cy,cw,0,G.big?500:200,1);zones['card:'+G.comm]=[sx-cw/2,cy-cw*.7,cw,cw*1.4]}
+ const spot={top:cy-cw*.7,mid:cy,bot:cy+cw*.7},st=G.tok&&(G.comm)?[sx,spot[G.tok],cw*.4,510]:[lab?X(.2):X(.3),lab?ly:sy,sw*(lab?1:.72),62];
+ at(sonars[0],40,40,...st.slice(0,3),0,st[3],seated&&G.kit&&!G.pile?1:0);sonars.forEach((e,p)=>e.classList.toggle('red',G.sonar[p]==='r'));
+ if(G.big&&G.size>2){const L={top:'Highest',mid:'Only one',bot:'Lowest'};TOK.forEach(k=>{if(G.size<4||G.tok===k)tags.push([L[k],cx+bw*.5+(G.size<4?26:26),spot[k],'r n']);zones['tok:'+k]=[cx-24,spot[k]-24,bw*.5+118,48]})}
+ // the distress signal
+ at(buoy,50,66,G.lab===3?cx:lab?X(.8):X(.68),G.lab===3?ty+4:lab?ly:sy,G.lab===3?H*.13:lab?sw*1.05:sw*.72,0,63,seated&&G.dist&&!G.pile&&!G.big?1:0);buoy.classList.toggle('on',G.dist===2);
+ if(lab&&G.kit){const y=ly+sw*.85;tags.push(['Sonar token',X(.2),y,'']);if(G.kit>1)tags.push(['Reminder card',cx,y,'']);if(G.dist)tags.push(['Distress signal',X(.8),y,''])}
+ if(G.lab===2)tags.push(['Your sonar token',X(.3),sy-sw*.7-52,'n']);
+ if(G.lab===3)tags.push(['Everyone passes 1 card',cx,ty-H*.086-27,'n']);
+ // the trick, in the order it was played
+ G.trick.forEach(([p,c],i)=>{const x=cx+(i-(n-1)/2)*tw*1.1;put(cards[c],x,ty,tw,0,400+i,1);cards[c].classList.toggle('best',G.best===i);
+  tags.push([NAMES[p],x,ty-tw*.7-23,G.best===i?'win':'']);if(G.best===i||G.tt[i])tags.push([G.best===i?'Wins':G.tt[i],x,ty+tw*.7-30,'n'])});
+ // task cards
+ const qw=Math.min(W*.25,H*.2,150),qy=ty+qw*.35;
+ tasks.forEach((e,i)=>{const kind=i===1?G.job:i?'pile':G.skip,on=!home&&(G.view==='goal'?i===1:seated&&(kind==='mine'||kind==='done'||G.pile));let x=X(.18)+(i-2)*1.5,y=qy-i*1.5,ww=qw,up=0,z=90+[5,4,1,2,3][i],r=0;
+  if(G.view==='goal'){x=cx;y=H*.46;ww=Math.min(H*.42,W*.55);up=1}
+  else if(kind==='open'){x=X(.5);z=420}else if(kind==='out'){x=X(.84);r=8}else if(kind==='face'){x=X(.5);up=1;z=421}else if(kind==='mine'||kind==='done'){x=X(.12);y=sy;ww=sw;up=kind==='mine';z=64}
+  put(e,x,y,ww,r,z,up,on?1:0);if(on&&i===1&&kind==='mine'||on&&kind==='done')tags.push([kind==='done'?'Done':G.end?'Failed':'Your task',Math.max(x,40),sy-sw*.7-(kind==='done'||G.end?14:22),kind==='done'||G.end?'n':'']);
+  if(i===1&&kind==='face')zones.task=[x-ww/2,y-ww*.7,ww,ww*1.4]});
+ tasks[1].classList.toggle('bad',!!G.end);
+ if(G.pile&&seated){tags.push(['Tasks',X(.18),qy+qw*.7+6,'']);if(G.skip==='open')tags.push(['Too hard',X(.5),qy+qw*.7+6,'n']);if(G.skip==='out')tags.push(['Skipped',X(.84),qy+qw*.7+10,'']);if(G.job!=='face')tags.push(['Mission 1: difficulty 1',cx,sb+(says.length?30:6),'n'])}
+ if(home)for(const e of [...seats,...sonars,buoy,capt])e.style.opacity=0;
+ if(G.what&&!home)tags.push([G.what,cx,5,'w']);
+ if(G.note&&!home)tags.push([G.note,cx,ty-20,'n big f'+(G.end?' no':'')]);
+ const set=(k,x)=>{const e=$(k);if(e._h!==x){e._h=x;e.innerHTML=x}};
+ if(home){['#tags','#says','#zones'].forEach(k=>set(k,''));return}
+ set('#tags',tags.map(([t,x,y,k])=>`<div class="tag ${k}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${t}</div>`).join(''));
+ set('#says',says.map(([t,l,y,o])=>`<div class="say" style="left:${l.toFixed(1)}px;top:${y.toFixed(1)}px;--k:${o.toFixed(1)}px">${t}</div>`).join(''));
+ const name=k=>k==='task'?'The task card':k.startsWith('tok')?{top:'Top: highest',mid:'Middle: only one',bot:'Bottom: lowest'}[k.slice(4)]:`${SUIT[k[5]][0]} ${k[6]}`;
+ set('#zones',hot.filter(k=>zones[k]).map(k=>{const z=zones[k];return `<button class="zone ${hot.length>1?k.startsWith('tok')?'spot':'free':''}" data-tap="${k}" aria-label="${name(k)}" style="left:${z[0]}px;top:${z[1]}px;width:${z[2]}px;height:${z[3]}px"></button>`}).join(''));
+ if(hot.length===1&&hot[0]==='task')tasks[1].style.zIndex=840;
+}
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+const PACE=[49,322]; // ms for each letter, and for each pause: how fast the recorded voice speaks
+const at=(k,phrase)=>{const s=SAY(S.n)[k],i=s.indexOf(phrase);if(i<0)throw new Error(`"${phrase}" is not in ${k}`);const b=s.slice(0,i);return Math.round(PACE[0]*b.length+PACE[1]*(b.match(/[,.!?]/g)||[]).length)};
+
+/* ================= the choices =================
+   Each says what can be tapped, and why a pick is wrong: a key in SAY, or nothing if it's right. */
+const hand=(...gone)=>HANDS(S.n)[0].filter(c=>!gone.includes(c)).map(c=>'card:'+c);
+const ASK=()=>({
+ take:{tap:['task'],todo:'Tap the task'},
+ follow:{tap:hand(),todo:'Tap a card you can play',pick:true,why:k=>k[5]==='p'?'':k[5]==='s'?'noSub':'noColor',hint:'hintFollow'},
+ show:{tap:hand('p2','p5'),todo:'Tap a card to show',why:k=>({'card:g9':'','card:g7':'noSeven','card:g3':'noThree'})[k]??(k[5]==='s'?'noShowSub':'noOther'),hint:'hintShow'},
+ token:{tap:TOK.map(k=>'tok:'+k),todo:'Tap a place',why:k=>({'tok:top':'','tok:mid':'noMiddle','tok:bot':'noBottom'})[k],hint:'hintToken'},
+ winit:{tap:[...hand('p2','p5','g9'),'card:g9'],todo:'Tap a card to play',why:k=>({'card:g9':'','card:g3':'noLow','card:g7':'noRisk'})[k]??'noGreen',hint:'hintWin'}
+});
+
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const m=M(),A=ASK(),n=S.n,two=(n-1)*500;return[
+{c:0,t:'goal',h:'You all win together, or lose together',p:'Each mission gives you tasks. This one says “I will win the green 6”.',on:m.goal},
+{c:0,t:'trick',h:'To win a card, win the trick it’s in',p:'A trick is 1 card from each player. The best card wins them all.',on:m.trick},
+{c:0,t:'cards',h:'Submarines beat every color',p:'They’re a suit of their own, numbered 1 to 4.',on:from(m.cards,0,0,900),btn:'Set up the game'},
+{c:1,t:'deal',h:n===3?'Shuffle the big cards. Deal 13 each, and 1 player gets a 14th':`Shuffle the big cards, and deal ${n===4?10:8} each`,on:m.deal},
+{c:1,t:'tokens',h:'Take a sonar token, green side up, and a reminder card each',p:'Put the distress signal on the table, face down.',on:m.tokens},
+{c:1,t:'draw',h:'Draw tasks until they match the mission’s difficulty exactly',p:`Use the ${{3:'top',4:'middle',5:'bottom'}[n]} number for ${n} players. Skip a card that takes you over.`,on:m.draw},
+{c:1,t:'start',h:'Setting up your own game? Do it now',p:'Shuffle and deal, take your tokens, then draw tasks for mission 1.',btn:'Start the mission'},
+{c:2,t:'captain',h:'Whoever has the submarine 4 says so, and is captain',p:'Apart from that, never show your cards or say what you have.',on:m.captain},
+{c:2,t:'choose',h:'The captain chooses a task first, then clockwise',p:'You can pass only if there are fewer tasks than players. Everyone passes here.',on:m.choose},
+{c:2,t:'take',h:'Somebody has to take it, and you’re last',p:'All tasks must be taken before it gets back to the captain.',...A.take,tl:m.take},
+{c:2,t:'take',h:'It goes face up in front of you',p:'Only you can complete it, but everyone will help.',btn:'Play the first trick'},
+{c:3,t:'lead',h:'The captain starts the first trick, with any card',p:'Sam plays pink, so everyone who has pink has to play pink.',on:m.lead},
+{c:3,t:'offsuit',h:'Mia has no pink, so Mia can play anything',p:'The yellow 9 is higher, but it isn’t pink, so it can’t win.',on:[...m.off,...plus(1500,m.rest1)]},
+{c:3,t:'follow',h:'Your turn. Which card can you play?',p:'You never have to try to win.',...A.follow,tl:m.mine},
+{c:3,t:'win',h:'Sam’s 7 is the highest pink, so Sam wins the trick',p:'Sam puts it face down, and starts the next. You can only look back at the latest trick.',on:m.win1},
+{c:3,t:'trump',h:'Any submarine beats any color',p:'Mia still has no pink, so can play one. If there are 2, the higher one wins.',on:m.trump},
+{c:3,t:'mia',h:'You follow with your last pink. Mia wins',p:'So Mia starts the next trick.',on:m.win2},
+{c:4,t:'sonar',h:'Before a trick, you can use your sonar token to show 1 card',p:'Never during a trick. Everyone can do it once each mission.',on:m.sonar},
+{c:4,t:'show',h:'Show your crew you can win green',p:'Which card says that best?',...A.show,tl:m.show},
+{c:4,t:'token',h:'Where does your sonar token go?',p:'It says how this card compares with your others of the same color.',on:m.places,...A.token,tl:m.token},
+{c:4,t:'limits',h:'Only your highest, lowest or only card of a color can be shown',p:'So not your green 7, and never a submarine.',on:m.limits},
+{c:4,t:'reminder',h:'Take a reminder card. The card on the table is still yours to play',p:'The token never moves, even if it stops being true.',on:m.remind},
+{c:4,t:'lead2',h:'Mia knows you can win green, and plays the green 6',p:'That’s the card you need.',on:m.lead2},
+{c:4,t:'winit',h:'Which card gives you the best chance of winning it?',p:'Sam still has to play after you.',...A.winit,tl:m.nine},
+{c:4,t:'used',h:'You won the green 6!',p:'You played the card you showed, so discard the reminder, and turn your token to red. It’s used up for this mission.',on:plus(600,m.used)},
+{c:4,t:'complete',h:'Your task is done, so turn it face down',p:'When every task is done, the mission is complete, even if you still have cards.',on:m.done},
+{c:5,t:'fail',h:'If you’d played the 7, Sam’s 8 would win the green 6',p:'If one task can’t be done, the whole crew fails, straight away.',on:m.fail},
+{c:5,t:'retry',h:'To try again, shuffle and deal all the big cards again',p:'Keep the same tasks, or draw new ones.',on:m.retry},
+{c:5,t:'distress',h:'Too hard? With the distress signal, everyone passes 1 card',p:'Before any sonar, and never submarines. All pass the same way. It adds 1 to your attempts.',on:m.distress},
+{c:5,t:'end',h:'Write down your attempts, and go on to the next mission',p:'Your logbook gives its difficulty, and any special rules.',on:m.end,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. Times are ms into the line.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for a tap, then the move (tl) runs under the reply (r). */
+const AUDIO=()=>{const m=M(),A=ASK(),H=S.hands,or=(play,auto)=>H?play:auto,n=S.n,d=n-1;return[
+{c:0,t:'goal',s:'goal',a:m.goal},
+{c:0,t:'trick',s:'trick',a:m.trick.map(([t,f],i)=>[i===0?0:i<=n?at('trick','A trick')+(i-1)*400:i===n+1?at('trick','the best')+300:at('trick','wins them'),f])},
+{c:0,t:'cards',s:'cards',a:from(m.cards,0,0,at('cards','And there'))},
+{c:1,t:'deal',s:'deal',a:[...from(m.deal.slice(0,5),0,700,960,1220,1480),...m.deal.slice(5).map(([t,f],i)=>[at('deal','and deal')+i*55,f])]},
+{c:1,t:'tokens',s:'tokens',a:from(m.tokens,300,at('tokens','and a rem'),at('tokens','Put the'))},
+{c:1,t:'draw',s:'draw',a:from(m.draw,0,at('draw','look at'),at('draw','Skip any'),at('draw','and stop'),at('draw','Then turn'))},
+{c:1,t:'start',s:'start',wait:'We’re ready'},
+{c:2,t:'captain',s:'captain',a:plus(at('captain','Whoever'),m.captain)},
+{c:2,t:'choose',s:'choose',a:m.choose.map(([t,f],i)=>[i?at('choose','and so')+(i-1)*550:at('choose','Sam passes'),f])},
+or({c:2,t:'take',s:'askTake',...A.take,r:'yesTake',tl:m.take},
+ {c:2,t:'take',s:'take',a:plus(at('take','So you'),m.take)}),
+{c:3,t:'lead',s:'lead',a:from(m.lead,0,at('lead','Sam plays'))},
+{c:3,t:'offsuit',s:'offsuit',a:[...from(m.off,at('offsuit','so Mia'),at('offsuit','but it')),...plus(at('offsuit','so it can')+300,m.rest1)]},
+or({c:3,t:'follow',s:'askFollow',...A.follow,r:'yesFollow',tl:m.mine},
+ {c:3,t:'follow',s:'follow',a:plus(at('follow','so you'),m.mine)}),
+{c:3,t:'win',s:'win',a:from(m.win1,0,at('win','and puts'))},
+{c:3,t:'trump',s:'trump',a:m.trump.map(([t,f],i)=>[i===0?0:i===1?at('trump','plays a sub'):i===2?at('trump','beats the nine'):at('trump','If there')+(i-3)*500,f])},
+{c:3,t:'mia',s:'mia',a:from(m.win2,300,at('mia','Mia wins')+400)},
+{c:4,t:'sonar',s:'sonar',a:plus(at('sonar','you can use'),m.sonar)},
+or({c:4,t:'show',s:'askShow',...A.show,r:'yesShow',tl:plus(at('yesShow','Put it'),m.show)},
+ {c:4,t:'show',s:'show',a:plus(at('show','So you'),m.show)}),
+or({c:4,t:'token',s:'askToken',a:plus(at('askToken','Top'),m.places),...A.token,r:'yesToken',tl:m.token},
+ {c:4,t:'token',s:'token',a:[...plus(at('token','Top'),m.places),...plus(at('token','so it goes'),m.token)]}),
+{c:4,t:'limits',s:'limits',a:from(m.limits,at('limits','So your'),at('limits','And sub'))},
+{c:4,t:'reminder',s:'reminder',a:from(m.remind,0,at('reminder','The card'))},
+{c:4,t:'lead2',s:'lead2',a:m.lead2.map(([t,f],i)=>[i?at('lead2','the card you')+i*450:at('lead2','So Mia'),f])},
+or({c:4,t:'winit',s:'askWin',...A.winit,r:'yesWin',tl:from(m.nine,0,10,900,1500,at('yesWin','You win'))},
+ {c:4,t:'winit',s:'winit',a:from(m.nine,0,at('winit','So you'),at('winit','because'),at('winit','because')+900,at('winit','You win'))}),
+{c:4,t:'used',s:'used',a:plus(at('used','so discard'),m.used)},
+{c:4,t:'complete',s:'complete',a:from(m.done,at('complete','so turn'),at('complete','the mission'),at('complete','the mission')+10)},
+{c:5,t:'fail',s:'fail',a:from(m.fail,0,10,900,at('fail','so Sam'),at('fail','so Sam')+800,at('fail','and wins'),at('fail','Now your'),at('fail','the whole'))},
+{c:5,t:'retry',s:'retry',a:[...from(m.retry.slice(0,6),0,0,1000,1260,1520,1780),...m.retry.slice(6,-1).map(([t,f],i)=>[at('retry','and deal')+i*55,f]),[at('retry','and deal')+2800,m.retry.at(-1)[1]]]},
+{c:5,t:'distress',s:'distress',a:from(m.distress,at('distress','you can use'),at('distress','Everyone'),at('distress','It adds'))},
+{c:5,t:'end',s:'end',a:m.end}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.pre||[]);all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[]);all(b.out||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();clear();misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(b.tap)later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  $('#cap').textContent=SAY(S.n)[b.s];playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  const say=()=>tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.tap){playing=false;waiting=true;offer(b);controls()}else onward()});
+  if(b.pre){tell(b.pre,'',()=>{$('#cap').textContent=SAY(S.n)[b.s];say()})}else say(); // pre: moves to watch before the line starts
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped. With several things to choose from, nothing gives away the answer
+function offer(b){ready=true;hot=b.tap;if(!b.why)stage.classList.add('dim');layout()}
+const clear=()=>{hot=[];ready=false;stage.classList.remove('dim')};
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;clear();if(b.r)$('#cap').textContent=SAY(S.n)[b.r];controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the pieces where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0||waiting;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0,ready=false;
+function wrong(k){const text=SAY(S.n)[k];if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();$('#cap').textContent=text;$('#cap').className='wrong';speak(text,()=>{})}
+function picked(k){if(!ready)return;const b=F[S.i],no=b.why?.(k);
+ if(no)return wrong(misses++?b.hint:no);
+ if(b.pick){S.pick=k.slice(5);F=flow()}
+ done(F[S.i])}
+function done(b){
+ if(S.mode==='audio'){$('#cap').className='';return moved(b)}
+ clear();const p=$('#panel p');p.className='';$('.todo')?.replaceChildren();layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${[S.n===3?'Shuffle the 40 big cards and deal them all: 13 each, and 1 player gets a 14th':`Shuffle the 40 big cards and deal ${S.n===4?10:8} each`,'Take a sonar token (green side up) and a reminder card each','Put the distress signal on the table, face down','Shuffle the small task cards, then draw until you have a difficulty of exactly 1','Turn that task face up. Keep the captain token and logbook handy'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;clear();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn The Crew</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to The Crew: Mission Deep Sea.<br>Playing with 2? See the guide, top right.</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[3,4,5].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Game guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Game guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.tap?`<div class="todo">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const mini=c=>`<figure><div class="mini">${front(c)}</div><figcaption>${SUIT[c[0]][0]}${c[0]==='s'?'':` <span class="sq">${sym(c[0])}</span>`}</figcaption></figure>`;
+ const pos=(k,t,x)=>`<figure><div class="mini">${front(x)}<div class="on" style="top:${k}%;--t:#1f9d55">${SONAR}</div></div><figcaption>${t}</figcaption></figure>`;
+ const job=(t,h)=>`<div class="mini">${taskFront(t,h)}</div>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to dive':'Game guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Deal the cards, start with mission 1, and keep this open to look things up.</p>':''}
+ <h2>Playing a trick</h2><ol><li>The captain starts the first trick. After that, whoever won the last one starts.</li><li>Going clockwise, everyone plays 1 card. If you have the suit that was started, you have to play it. If not, play anything.</li><li>The highest submarine wins. With no submarines, the highest card of the suit that was started wins.</li><li>The winner puts the trick face down. You can only look back at the latest one.</li></ol>
+ <h2>The big cards</h2><div class="cards">${['p6','b4','g2','y9','s3'].map(mini).join('')}</div><p>Pink, blue, green and yellow go from 1 to 9. Submarines go from 1 to 4. If colors are hard to tell apart, use the shapes.</p>
+ <h2>Sonar: what the token means</h2><div class="cards">${pos(0,'Top: my highest pink','p7')}${pos(50,'Middle: my only yellow','y6')}${pos(100,'Bottom: my lowest green','g2')}</div><p>Use it before a trick, once each mission attempt. Green means unused, red means used.</p>
+ <h2>Task cards</h2><div class="cards">${job('I will win',small('b4'))}${job('I will win exactly',`<b class="f big">1 trick</b>`)}${job('I will win at least 5 of',small('y',''))}${job('I will win no',`<span class="wee any"><b class="f">1</b></span>`)}</div><p>These are examples. A card with all 4 colors means that number in any color, but never a submarine. The numbers on the back are the difficulty for 3, 4 and 5 players.</p>
+ <ul><li><b>Exactly</b> means that number at the end of the mission, no more and no fewer.</li><li><b>At least</b> means you can win more.</li><li><b>In a row</b> means one straight after another.</li><li><b>Only</b> the first trick means you can’t win any others.</li><li><b>Open</b> a trick means to play its first card.</li><li>If a task shows several cards, they don’t have to be in the same trick.</li><li>For tasks about odd or even numbers, or a trick’s values, the trick can’t have a submarine in it.</li></ul>
+ <h2>Questions that come up</h2><dl>${[
+ ['What can we talk about?','The tasks and the rules. Don’t say or hint at anything you only know from your own cards, even that a mission looks impossible.'],
+ ['When can I play a submarine?','When you don’t have the suit that was started, or when you start the trick yourself. If a trick starts with a submarine, everyone who has one has to play one.'],
+ ['Do I have to win if I can?','No. If you have several cards you could play, choose any of them.'],
+ ['When can we use sonar?','Before any trick, once the tasks are taken. Never during a trick. You don’t have to use it.'],
+ ['What if my token stops being true?','Leave it where it is.'],
+ ['What if there are more tasks than players?','Then nobody can pass. Keep going round, starting with the captain, until every task is taken.'],
+ ['What does the captain do?','Chooses a task first and starts the first trick. Otherwise, the captain is a player like anyone else.'],
+ ['There are 3 of us, and a card is left over','That’s right. One player gets 14 cards, and the last one isn’t played.'],
+ ['What if two tasks can’t both be done?','If that’s clear once you see them, swap the last one you turned up for another of the same difficulty. If you only failed because of who took what, that’s a failed attempt.'],
+ ['How does the distress signal work?','Turn it over after the tasks are taken, before any sonar. Everyone passes 1 card, all left or all right, and never a submarine. It stays on until you complete the mission, so you can pass again at the start of every attempt. However often you use it, it adds only 1 to your attempts.'],
+ ['Do we stop when all the tasks are done?','Yes, if none of them can still fail. A task like “exactly 1 trick” isn’t safe until the end.'],
+ ['What do the logbook symbols mean?','The number in a life ring is the difficulty. Others change sonar, or how you share the tasks, or set a time limit. Page 19 of the rulebook explains each one when you reach it.'],
+ ['Can 2 people play?','Yes. Set aside the submarine 4, and lay 14 other cards in 7 pairs, one face down with one face up on top. Shuffle the 4 back in, and deal 13 each. The pairs are a third player, called Tonoja. The captain chooses its tasks and plays its face-up cards, without discussing it. When a card on top is played, turn over the one beneath after the trick. Use the numbers for 3 players.'],
+ ['Is this the same as the first Crew?','No. The Quest for Planet Nine is the space version. Tricks work the same way, but its tasks and some other rules are different. This guide follows the English Mission Deep Sea rulebook from 2021.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);S.pick=undefined;go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if(d.tap)picked(d.tap);
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

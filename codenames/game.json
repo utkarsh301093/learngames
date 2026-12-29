@@ -1,0 +1,10 @@
+{
+  "name": "Codenames",
+  "aka": [],
+  "hook": "One word, one number: point your team to the right cards.",
+  "players": [4,5,6,7,8],
+  "minutes": 15,
+  "level": 1,
+  "kinds": ["Party","Words","Teams"],
+  "added": "2026-12-23"
+}

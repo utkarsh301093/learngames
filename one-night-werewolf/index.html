@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn One Night Ultimate Werewolf</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for One Night Ultimate Werewolf, the hidden-role game of one night, one day and one vote. Cards are dealt, eyes close, roles are looked at and swapped in the dark, and players point to vote as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. For 3 to 10 players, with the night script to read aloud. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Londrina+Solid:wght@900&display=swap">
+<style>
+:root{color-scheme:light;--table:#f7b48c;--ink:#1d1733;--paper:#fff;--soft:#544d6b;--go:#5a37a6;--goh:#452884;--sun:#ffd95a;--good:#1c6e8c;--evil:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);transition:background .6s;color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Londrina Solid","Arial Rounded MT Bold",Impact,sans-serif;font-weight:900;letter-spacing:.01em;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#1d173314}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#1d173330;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-20px 0 auto;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2284%22 height=%2221%22%3E%3Cpath d=%22M-2 23V17L20 3 42 17H50V6h9v5L63 9 84 17h2V23Z%22 fill=%22%23fff%22 stroke=%22%231d1733%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(23px,6.2vw,36px);line-height:1.04;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* pieces: drawn at a fixed size and scaled */
+.pc{position:absolute;left:0;top:0;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);transition:transform .65s cubic-bezier(.3,.85,.3,1),opacity .35s;pointer-events:none}
+.now *,.now .pc{transition:none!important}
+.role{--w:120px;--h:168px;perspective:1200px}.tok{--w:60px;--h:60px}
+.pc svg{display:block;width:100%;height:100%;overflow:visible}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.bk{transform:rotateY(180deg)}
+.pc.hot{pointer-events:auto;cursor:pointer}
+.pc.hot::after{content:"";position:absolute;inset:-9px;border:6px solid var(--sun);outline:4px solid var(--ink);border-radius:20px}.pick .pc.hot::after{animation:ring 1.1s infinite alternate}
+@keyframes ring{to{inset:-15px;opacity:.55}}
+.seat{position:absolute;left:0;top:0;text-align:center;font-weight:700;font-size:14px;pointer-events:none;border-radius:16px;min-height:0;transition:opacity .4s}
+.seat b{position:absolute;top:0;left:50%;transform:translateX(-50%);display:block;height:24px;line-height:20px;padding:0 9px;border-radius:12px;border:2px solid var(--ink);background:#fff;white-space:nowrap}
+.seat.me b{background:var(--ink);color:#fff}
+.seat.hot{box-shadow:0 0 0 3px var(--ink);background:#ffffff80;pointer-events:auto;cursor:pointer}.seat.hot:hover{background:var(--sun)}
+.tag{position:absolute;transform:translate(-50%,0);font-size:13px;line-height:18px;font-weight:700;white-space:nowrap;z-index:700;background:#fff;border:2px solid var(--ink);border-radius:11px;padding:0 6px}
+.tag.good{background:var(--good);color:#fff}.tag.evil{background:var(--evil);color:#fff}.tag.none{background:none;border:0}.tag.mid{font-size:16px;line-height:24px;border-radius:15px;padding:1px 11px;z-index:985}.tag.sm{padding:0 4px}
+.say{position:absolute;background:#fff;border:2.500px solid var(--ink);border-radius:13px;padding:2px 9px;white-space:nowrap;font-size:14px;line-height:19px;font-weight:700;z-index:720}
+.live .say{animation:say .35s}@keyframes say{from{transform:scale(0)}}
+.view{position:absolute;left:10px;top:4px;font-size:14px;line-height:24px;font-weight:700;background:var(--ink);color:#fff;border-radius:13px;padding:0 11px;z-index:700;white-space:nowrap}.view.good{background:var(--good)}.view.evil{background:var(--evil)}
+.veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:900}.dim .veil{opacity:.86}.shut .veil{opacity:.985}
+#round{position:absolute;border-radius:50%;background:radial-gradient(closest-side,transparent 86%,#94582f 86.5% 88%,transparent 88.5%),#c98a5a;border:4px solid var(--ink);box-shadow:0 9px 0 #7a4526;transition:opacity .4s}
+#rays{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:640}
+#rays path{fill:none;stroke-linecap:round}#rays .weak{opacity:.22}#rays marker path{fill:var(--ink)}#rays .see{stroke:var(--sun);stroke-width:4;stroke-dasharray:1 9}#rays .pt{stroke:var(--ink);stroke-width:4}
+.tag.call{background:var(--sun)}
+.night{--table:#2b2a66;}.night #top{color:#fff}.night .seg{color:var(--ink)}.night .chaps i{background:#ffffff40}.night .chaps i b{background:var(--sun)}.night .chaps [aria-current]{color:var(--sun)}.night .ico:hover{background:#ffffff26}.night #panel .ico:hover{background:#1d173314}.night #round{background:radial-gradient(closest-side,transparent 86%,#3b2f5e 86.5% 88%,transparent 88.5%),#5a4a7d;box-shadow:0 9px 0 #191645}.night .view{background:#fff;color:var(--ink)}
+.pair{flex:1;display:flex;gap:10px}.pair button{flex:1;min-height:54px;border:3px solid var(--ink);border-radius:16px;font-weight:700;font-size:16px;padding:0 5px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--sun)}.pair svg{width:25px;height:25px;flex:none}.pair button:hover{filter:brightness(.94)}
+#list{position:absolute;inset:0;z-index:990;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:470px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;line-height:1.3;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+.host{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:5}.home .host{display:block}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+.pup{animation:look 7s infinite steps(1)}@keyframes look{0%{transform:none}35%{transform:translate(-9px,3px)}60%{transform:translate(5px,8px)}85%{transform:translate(7px,-6px)}}
+h1{font-size:clamp(33px,9vw,56px);line-height:1}
+.count{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;font-weight:600;max-width:340px}.count span{width:100%;line-height:1.1}@media(min-width:800px){.count{max-width:none;gap:6px}.count span{width:auto}}
+.count button{width:38px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--table);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:26px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+#cap.wrong{color:#b32011!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:var(--table)}
+dialog::backdrop{background:#1d1733b8}
+.guide{padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.guide h2{font-size:29px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700;flex:none}
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}.piece{display:flex;gap:12px;align-items:center}.piece p{font-size:16px}
+.mini{flex:none;width:104px;display:flex;gap:6px;justify-content:center}.mini svg{height:92px;width:auto;max-width:49px;overflow:visible}.mini svg:only-child{max-width:78px;height:106px}
+.xs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.xs button{padding:0 6px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:700}.xs [aria-pressed=true]{background:var(--ink);color:#fff}
+.script{margin:0;padding:14px 16px 14px 42px;background:#fff;border:3px solid var(--ink);border-radius:16px;display:grid;gap:9px;font-size:19px;line-height:1.3;font-weight:600}
+.wins td:last-child,.guide td.l,.wins td{text-align:left!important;padding:7px 10px!important}.guide .on td{background:var(--sun);font-weight:700}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+#panel #cap.long{font-size:16px;line-height:1.25}
+@media(min-width:800px){#panel #cap.long{font-size:19px}}
+.guide table{border-collapse:collapse;width:100%;background:#fff;border:3px solid var(--ink)}.guide th,.guide td{padding:7px 2px;text-align:center;border-top:2px solid var(--ink)}.guide tr:first-child th{border-top:0;font-size:14px;line-height:1.15}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:176px;gap:4px;padding-top:6px}#panel h2{font-size:22px}#panel p{line-height:1.25;font-size:16px}#panel #cap.long{font-size:15px}.home h1{font-size:33px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}.modes .f{font-size:23px}.modes button{padding:7px 10px;font-size:14px}.count button{height:44px}#panel #cap{min-height:3.7em;font-size:17px;line-height:1.22}.ctl .play{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){.pc,.in,.seat,#round{transition-duration:.01s}.role.hot::after,.pick .die.hot::after,.live .say.new,.blend,.pup{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const w=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen'];return{
+ goal:'In One Night Ultimate Werewolf, there are two teams, the village and the Werewolves. Everyone gets a secret card, which puts them on one of the teams.',
+ loop:'The game is just one night, and one day. At night, some players secretly look at cards, or swap them. In the day, everyone talks, and then votes for a player to die.',
+ win:'If a Werewolf dies, the village wins. If the Werewolves all survive, they win.',
+ three:`To set up, you need three more cards than players. So for ${w[n]} players, you need ${w[n+3]} cards.`,
+ cards:`${n>5?'Start with':'Use'} two Werewolves, the Seer, the Robber, the Troublemaker, and ${n===3?'one Villager':n===4?'two Villagers':'three Villagers'}. Everyone except the Werewolves is on the village team.`,
+ bigger:`Then add ${n===6?'the Minion':n===7?'the Minion, and the Drunk':n===8?'the Minion, the Drunk, and the Insomniac':n===9?'the Minion, the Drunk, the Insomniac, and the Hunter':'the Minion, the Drunk, the Insomniac, and both Masons'}. That’s our own suggestion for ${w[n]} players. Only the Minion is on the Werewolf team.`,
+ tokens:'Find the round tokens that match those cards, and put them in the center. They show everyone which roles are in the game. The other cards and tokens stay in the box.',
+ ready:'Count out your own cards. But don’t deal them, or look at who gets what, until this lesson is over. Tap the button when you’re ready.',
+ deal:'When it’s time to play, shuffle the cards, and deal one to each player, face down. Put the last three in the center. Nobody owns those.',
+ look:'Everyone secretly looks at their own card, then puts it back, face down, where everyone can reach it.',
+ eyes:'Now it’s night. One player is the announcer. They read out a short script, and play as normal too. We’ve turned the cards over, just to explain it. First, everyone closes their eyes, even the announcer.',
+ wolves:'The Werewolves wake up first, and look for each other. Here, Sam is the only one awake. So Sam knows the other Werewolf is in the center.',
+ minion:'Next is the Minion, who’s on the Werewolf team. The Werewolves stick out a thumb, with their eyes closed, so the Minion can see who they are. If the Minion dies instead of a Werewolf, the Werewolf team still wins.',
+ masons:'Then the two Masons wake up, and look for each other. They’re both on the village team.',
+ seer:'Then the Seer wakes up. The Seer can look at one other player’s card, or at two of the center cards. Mia looks at two center cards, and leaves them where they were.',
+ robber:'Next is the Robber. That’s you. The Robber can swap cards with another player, and then look at the new card. In a real game, it’s face down, so you don’t know what you’ll get. You swap with Sam.',
+ robbed:'You got the Werewolf! So now you’re on the Werewolf team. Sam has the Robber, so Sam is on the village team, but doesn’t know it. And you only wake up for the card you started with, not for a new one.',
+ trouble:n>3?'Then the Troublemaker wakes up, and can swap two other players’ cards, without looking at them. Leo swaps Sam’s card with Mia’s.':'Then the Troublemaker can swap two other players’ cards, without looking at them. But this time, the Troublemaker is in the center, so nobody wakes up.',
+ drunk:'Next is the Drunk, who has to swap their card with one from the center, without looking at it. So Zoe has a new role, but doesn’t know what it is.',
+ insomniac:'Last is the Insomniac, who looks at their own card, to see if it has changed. Nobody swapped Kai’s card, so it’s still the Insomniac.',
+ called:`After calling each role, the announcer silently counts to ten, then tells them to close their eyes. They call every role that wakes up, even if its card is in the center, so nobody can tell. ${n===9?'Villagers and the Hunter sleep':'Villagers sleep'} all night.`,
+ wake:'Before everyone wakes up, the announcer moves all the cards around a little, with their eyes closed. So nobody can tell which ones were touched. Then, everyone wakes up.',
+ now:'From now on, nobody can look at any card, not even their own. The card in front of you now is your role, and your team. It may have changed, without you knowing.',
+ glook:'Now let’s play an example, with a new deal. You look at your card. You’re the Seer, so you start on the village team.',
+ gseer:'It’s night, and the announcer calls the Seer. You look at Sam’s card. Sam is a Werewolf! You put the card back, and close your eyes. The night carries on without you.',
+ day:'Everyone wakes up, and it’s day. You have a few minutes to work out who the Werewolves are. You can say anything, even if it isn’t true. But you can never show your card.',
+ claim:'You tell everyone that you’re the Seer, and that Sam is a Werewolf. Sam says that isn’t true.',
+ swap:'Then Mia says, I’m the Troublemaker, and I swapped your card with Sam’s.',
+ team:'So if that’s true, which team are you on now? You saw that Sam’s card was the Werewolf, and now it’s in front of you. So you’re on the Werewolf team, and Sam is on the village team.',
+ plan:'You can’t check, because nobody can look at the cards. But if you believe Mia, you don’t want to die any more. That’s why it can help to wait, before you say what you know.',
+ vote:'When you’ve finished talking, the announcer says, three, two, one, vote! Everyone points at another player, at the same time. You point at someone else, and hope they get the most votes.',
+ count:`But ${w[{3:2,4:3,5:3,6:3,7:4,8:5,9:5,10:6}[n]]} players point at you. That’s the most votes, so you die, and turn over your card.`,
+ reveal:'It’s the Werewolf, so Mia was telling the truth. A Werewolf died, so the village team wins. That includes Sam, who has the Seer card now. But you lose, because you ended up as a Werewolf.',
+ tie:'If players tie for the most votes, with two or more each, they all die. If at least one of them is a Werewolf, the village still wins.',
+ hunter:'Your game also has the Hunter, who’s on the village team. If the Hunter dies, the player they’re pointing at dies too.',
+ wolfwin:'So, who wins? You’ve seen the village win. But if any player is a Werewolf, and no Werewolf dies, the Werewolf team wins.',
+ center:`Sometimes, all the Werewolf cards are in the center, so nobody is a Werewolf. Here, Mia still gets the most votes, and dies. Does the village win? No. When nobody is a Werewolf, the village only wins if nobody dies.${n>5?' Here, the Minion wins instead.':''}`,
+ none:'To make sure nobody dies, everyone has to get just one vote. So agree on it first, then all point at the player on your left.',
+ end:'Now you can shuffle and deal your own cards. The guide has the night script to read out, and every role you can add in later games.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askRobber:'Next is the Robber. That’s you. The Robber can swap cards with another player, and then look at the new card. In a real game, it’s face down, so you don’t know what you’ll get. Tap Sam’s card, to swap.',
+ askLook:'Now let’s play an example, with a new deal. Look at your card, but don’t show anyone. Tap your card.',
+ yesLook:'You’re the Seer, so you start on the village team.',
+ askSeer:'It’s night, and the announcer calls the Seer. You could look at two center cards, but this time, look at a player’s card. Tap Sam’s card.',
+ yesSeer:'Sam is a Werewolf! You put the card back, and close your eyes. The night carries on without you.',
+ askTeam:'So if that’s true, which team are you on now? Tap one.',
+ yesTeam:'Yes. Sam’s card was the Werewolf, and now it’s in front of you. So you’re on the Werewolf team, and Sam is on the village team.',
+ noTeam:'You started as the Seer. But only the card in front of you now counts. Try again.',
+ hintTeam:'You saw that Sam’s card was the Werewolf. Mia swapped it with yours. Try again.',
+ askVote:'When you’ve finished talking, the announcer says, three, two, one, vote! Everyone points at another player, at the same time. You don’t want to die, so point at someone else. Tap a player.',
+ noSelf:'You have to point at another player, not yourself. Try again.',
+ yesVote:'Now you just have to hope that they get the most votes.',
+ askCenter:'Sometimes, all the Werewolf cards are in the center, so nobody is a Werewolf. Here, Mia still gets the most votes, and dies. Does the village win? Tap yes or no.',
+ yesCenter:`Right, it doesn’t. When nobody is a Werewolf, the village only wins if nobody dies.${n>5?' Here, the Minion wins instead.':''}`,
+ noCenter:'There was no Werewolf to find, so the village killed one of its own. Try again.',
+ hintCenter:'When nobody is a Werewolf, the village wins only if nobody dies. Mia died. Try again.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:5,cc:true,fast:false,vote:'2'};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Night','Day','Vote','Win'];
+const NAMES=['You','Sam','Mia','Leo','Ana','Max','Zoe','Kai','Eli','Ivy']; // clockwise
+const COUNTS=[3,4,5,6,7,8,9,10];
+
+/* ================= the cards, and the example deals ================= */
+const all0=()=>[...Array(S.n).keys()];
+const DECK=['wolf','wolf','seer','robber','trouble','villager','villager','villager','minion','drunk','insomniac','hunter','mason','mason']; // one element each
+// the first six to eight are the rulebook's set; the rest is our suggestion for bigger tables
+const extraFor=n=>[...(n>5?['minion']:[]),...(n>6?['drunk']:[]),...(n>7?['insomniac']:[]),...(n===9?['hunter']:[]),...(n===10?['mason','mason']:[])];
+const baseFor=n=>['wolf','wolf','seer','robber','trouble',...Array(Math.min(n,5)-2).fill('villager')];
+const rolesFor=n=>[...baseFor(n),...extraFor(n)];
+// who gets what: seats 0 to 4, then the center. Seats 5 to 9 always hold the extra roles
+const V_='villager',DEALS={
+ demo:n=>n===3?[['robber','wolf','seer'],['wolf','trouble',V_]]:[['robber','wolf','seer','trouble',V_],['wolf',V_,V_]],
+ game:()=>[['seer','wolf','trouble',V_,V_],['wolf','robber',V_]],
+ wolves:()=>[['seer','wolf',V_,V_,V_],['wolf','robber','trouble']],
+ none:()=>[['seer','robber','trouble',V_,V_],['wolf','wolf',V_]]
+};
+const SLOTS=()=>[...Array.from({length:S.n-1},(_,i)=>i+1),0,'c0','c1','c2'].map(String); // dealing order: clockwise, you last, then the center
+const dealt=d=>{const [a,c]=DEALS[d](S.n),n=S.n,want={},free=DECK.map((r,i)=>i);[...a.slice(0,n),...extraFor(n)].forEach((r,p)=>want[p]=r);c.forEach((r,i)=>want['c'+i]=r);
+ if(n>6&&d==='wolves')[want[6],want.c1]=['robber','drunk'];if(n>6&&d==='none')[want[6],want.c2]=[V_,'drunk']; // the Drunk has always swapped with the center by then
+ return Object.fromEntries(Object.entries(want).map(([s,r])=>[s,free.splice(free.findIndex(i=>DECK[i]===r),1)[0]]))};
+const VOTES={ // who points at whom
+ game:()=>({0:+S.vote,1:0,2:0,3:0,4:1,5:2,6:0,7:0,8:1,9:0}),
+ tie:()=>({0:1,1:0,2:0,3:1,...Object.fromEntries(all0().slice(4).map(p=>[p,S.n%2&&p===S.n-1?2:p%2]))}),
+ hunter:()=>({0:8,1:8,2:8,3:8,4:8,5:1,6:1,7:0,8:0}),
+ round:()=>Object.fromEntries(all0().map(p=>[p,(p+1)%S.n])),
+ wolves:()=>Object.fromEntries(all0().map(p=>[p,p===2?1:2]))
+};
+const cut=v=>Object.fromEntries(Object.entries(v).filter(([p])=>+p<S.n));
+
+/* ================= artwork (original) ================= */
+const K='#1d1733',TOWN='#1c6e8c',WOLF='#b3261e',MOON='#ffd95a';
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const house=(x,y,s,f='#fff')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-11 0 0-10 11 0H8V10H3V3H-3V10H-8V0Z" fill="${f}"/>`;
+const paw=(x,y,s,f='#fff')=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${f}"><path d="M0-1q8 1 7 7-1 4-7 3-6 1-7-3-1-6 7-7Z"/><ellipse cx="-8" cy="-3" rx="2.500" ry="3.500"/><ellipse cx="8" cy="-3" rx="2.500" ry="3.500"/><ellipse cx="-3" cy="-8" rx="2.500" ry="3.500"/><ellipse cx="3" cy="-8" rx="2.500" ry="3.500"/></g>`;
+const TEAM={wolf:'w',minion:'w',tanner:'t'},teamOf=r=>TEAM[r]||'v';
+const badge=(t,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${t==='w'?WOLF:t==='t'?'#6b5a4a':TOWN}" stroke="${K}" stroke-width="${r*.18}"/>${t==='w'?paw(x,y+r*.05,r*.062):t==='t'?`<path d="M${x-r*.4} ${y-r*.4}l${r*.8} ${r*.8}m0 ${-r*.8}l${-r*.8} ${r*.8}" stroke="#fff" stroke-width="${r*.22}" stroke-linecap="round"/>`:house(x,y,r*.058)}`;
+const SK=['#f0c199','#8f5b38','#d79c6c','#f4d3b4','#6f452c'];
+const HEAD=(s,y=74)=>`<path d="M40 ${y-8}q0-24 20-24t20 24q0 30-20 34-20-4-20-34Z" fill="${s}"/>`;
+const EYE=(y=70)=>`<path d="M52 ${y}v3M68 ${y}v3" stroke-width="5"/>`;
+const BODY=c=>`<path d="M12 138q2-38 34-40h28q32 2 34 40Z" fill="${c}"/>`;
+const SMILE='<path d="M54 86q6 4 12 0" fill="none"/>';
+const BUST={
+ wolf:`${BODY('#6a3b2c')}<path d="M34 60 26 16l26 18h16l26-18-8 44q8 14 4 26l-10 4q-4 20-20 22-16-2-20-22l-10-4q-4-12 4-26Z" fill="#7c6f86"/><path d="M34 30l3 16 9-8ZM86 30l-3 16-9-8Z" fill="#e79aa0" stroke="none"/><path d="M46 78q14-12 28 0 0 26-14 30-14-4-14-30Z" fill="#e6dfea"/><path d="M53 77q7-5 14 0-2 8-7 8t-7-8Z" fill="${K}"/><path d="M50 92q10 8 20 0" fill="none"/><path d="M54 95l2 6 3-5M66 95l-2 6-3-5" fill="#fff" stroke-width="2.500"/><path d="M38 60l15 6-9 5ZM82 60l-15 6 9 5Z" fill="${MOON}" stroke-width="3"/>`,
+ seer:`<path d="M28 124Q18 26 60 24t32 100Z" fill="#7a4bb0"/>${BODY('#7a4bb0')}${HEAD(SK[2])}${EYE()}${SMILE}<path d="M39 60Q42 34 60 34t21 26q-21-10-42 0Z" fill="#7a4bb0"/><path d="M60 38l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="${MOON}" stroke-width="2.500"/><circle cx="60" cy="118" r="17" fill="#bfeaf2"/><path d="M50 114q4-8 12-7" stroke="#fff" fill="none"/>`,
+ robber:`${BODY('#2e5b46')}${HEAD(SK[0])}<path d="M38 62h44v14q-10 6-17-2h-10q-7 8-17 2Z" fill="${K}"/><path d="M52 68v3M68 68v3" stroke="#fff" stroke-width="5"/><path d="M52 90q8 4 14-2" fill="none"/><path d="M34 56q6-28 28-28t24 28q-26-8-52 0Z" fill="#2e5b46"/><path d="M80 132q-6-22 12-26l-3-9h16l-3 9q16 8 9 28Z" fill="#d9a441"/>`,
+ trouble:`${BODY('#e06a2c')}<path d="M36 78Q18 60 30 40 24 26 40 30 46 12 60 24q14-12 20 6 18-4 10 12 12 18-6 36Z" fill="#c23f17"/>${HEAD(SK[3],78)}<path d="M48 70l10 3M72 70l-10 3" /><path d="M53 76v3M67 76v3" stroke-width="5"/><path d="M50 88q12 10 20-3" fill="#fff"/><path d="M40 66q4-20 20-18t20 18q-8-10-20-8t-20 8Z" fill="#c23f17"/><path d="M22 122h20l-6-7M98 114H78l6 7" fill="none"/>`,
+ villager:`${BODY('#5f8f3a')}<path d="M44 98l6 40M76 98l-6 40" stroke="#fff" stroke-width="7"/>${HEAD(SK[1])}${EYE()}${SMILE}<path d="M16 56q20-10 26-8 0-24 18-24t18 24q6-2 26 8-44 14-88 0Z" fill="#edc65f"/><path d="M42 48q18 7 36 0" stroke="${WOLF}" stroke-width="6" fill="none"/>`,
+ minion:`${BODY('#8c2b3b')}<path d="M36 60Q14 54 18 36q10 14 24 8M84 60q22-6 18-24-10 14-24 8" fill="${SK[3]}"/>${HEAD(SK[3])}<path d="M46 62l11 5M74 62l-11 5"/>${EYE(71)}<path d="M48 85q12 12 24 0Z" fill="#fff"/><path d="M42 52q4-20 18-20t18 20l-9-6-9 7-9-7Z" fill="${K}"/><path d="M46 100l14 12 14-12-14 34Z" fill="#fff"/>`,
+ drunk:`${BODY('#8a6a3a')}${HEAD(SK[0])}<path d="M46 68l12 3M74 68l-12 3"/><circle cx="60" cy="79" r="6" fill="#e2705c" stroke-width="3"/><path d="M50 91q5-4 10 0t10 0" fill="none"/><path d="M38 60q-4-26 22-28 26 0 24 26l-10-7-8 6-9-7-8 8Z" fill="#6b4320"/><path d="M78 106h26v28H78Z" fill="#e0a53a"/><path d="M104 112h9v14h-9" fill="none"/><path d="M75 106q0-12 10-9 6-8 13 0 10-2 9 9Z" fill="#fff"/>`,
+ insomniac:`<path d="M34 104Q26 32 60 30t26 74Z" fill="#3c3550"/>${BODY('#9fb6e8')}${HEAD(SK[2])}<circle cx="51" cy="70" r="8" fill="#fff"/><circle cx="69" cy="70" r="8" fill="#fff"/><circle cx="51" cy="71" r="2.500" fill="${K}"/><circle cx="69" cy="71" r="2.500" fill="${K}"/><path d="M45 82q6 4 11 1M75 82q-6 4-11 1M55 92h10" fill="none"/><path d="M40 58Q42 34 60 36q20 0 20 22-20-14-40 0Z" fill="#3c3550"/><path d="M42 116q18 10 36 0" fill="none"/>`,
+ hunter:`<path d="M26 40q-14 46 2 88" fill="none" stroke-width="8"/>${BODY('#6b4a2a')}${HEAD(SK[1])}${EYE()}<path d="M44 80q4 28 16 28t16-28q-16 8-32 0Z" fill="#2a1c14"/><path d="M36 56q0-28 26-28 24 2 24 26l16 4q-38 10-66-2Z" fill="#3f7d3a"/><path d="M78 40q8-24 22-20 0 16-16 24Z" fill="${WOLF}"/>`,
+ mason:`${BODY('#7f8794')}<path d="M42 104l18 14 18-14v34H42Z" fill="#e9e3d3"/>${HEAD(SK[4])}${EYE()}${SMILE}<path d="M36 58q0-28 24-28t24 28Z" fill="#c9b08a"/><path d="M34 58h52" stroke-width="7"/><path d="M50 122l10-8 10 8M60 114v14" fill="none"/>`,
+ doppel:`${BODY('#c2558f')}${HEAD(SK[3])}<path d="M60 32q20 0 20 34 0 30-20 34Z" fill="#a9c7e8"/><path d="M60 32v68"/>${EYE()}<path d="M54 87h12"/><path d="M38 62q-4-34 22-34t22 34q-4-16-22-16T38 62Z" fill="#4b2a5e"/>`,
+ tanner:`${BODY('#a4683a')}<path d="M44 104h32v34H44Z" fill="#6b3f1f"/>${HEAD(SK[0])}<path d="M47 66l9-3M73 66l-9-3"/>${EYE(72)}<path d="M52 91q8-8 16 0" fill="none"/><path d="M40 60q0-26 20-26t20 26q-8-8-20-8t-20 8Z" fill="#8c8076"/>`
+};
+const CN={wolf:'Werewolf',seer:'Seer',robber:'Robber',trouble:'Troublemaker',villager:'Villager',minion:'Minion',drunk:'Drunk',insomniac:'Insomniac',hunter:'Hunter',mason:'Mason',doppel:'Doppelgänger',tanner:'Tanner'};
+const F2='font-family="Figtree,system-ui,sans-serif" font-weight="800" text-anchor="middle"';
+const HUE={v:['#bfe3ea',TOWN],w:['#f2ab9c',WOLF],t:['#e2d5bf','#6b5a4a']};
+const roleFront=r=>{const t=teamOf(r),[a,b]=HUE[t],l=CN[r].length;return `<svg viewBox="0 0 120 168" aria-hidden="true"><rect x="2" y="2" width="116" height="164" rx="12" fill="${a}" stroke="${K}" stroke-width="5"/><g stroke="${K}" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">${BUST[r]}</g><path d="M4 134h112v20q0 10-10 10H14q-10 0-10-10Z" fill="${b}" stroke="${K}" stroke-width="4"/><text x="60" y="155" ${F2} font-size="${l>10?16:21}" fill="#fff">${CN[r]}</text>${badge(t,19,20,12)}</svg>`};
+const roleBack=()=>`<svg viewBox="0 0 120 168" aria-hidden="true"><rect x="2" y="2" width="116" height="164" rx="12" fill="#fff" stroke="${K}" stroke-width="5"/><rect x="10" y="10" width="100" height="148" rx="7" fill="#3a3585"/><path d="M10 122l16-14 12 12 18-20 18 18 14-12 22 18v27q0 7-7 7H17q-7 0-7-7Z" fill="#262159"/><circle cx="60" cy="62" r="27" fill="${MOON}" stroke="${K}" stroke-width="4"/><path d="M50 74 47 52l9 6h8l9-6-3 22-10 8Z" fill="${K}"/><path d="M54 66l3 2M66 66l-3 2" stroke="${MOON}" stroke-width="2.500" stroke-linecap="round"/><path d="M24 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM96 96l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff"/></svg>`;
+const token=r=>`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="${HUE[teamOf(r)][0]}"/><svg x="6" y="5" width="48" height="50" viewBox="14 14 92 96"><g stroke="${K}" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">${BUST[r]}</g></svg><circle cx="30" cy="30" r="27" fill="none" stroke="#fff" stroke-width="9"/><circle cx="30" cy="30" r="27" fill="none" stroke="${HUE[teamOf(r)][1]}" stroke-width="5"/></svg>`;
+const SHIRT=['#ffcb3d','#ff8a5c','#b99cf0','#5cc3f2','#ff9fc0','#9bd46a','#f3f3ee','#f26d6d','#4fc0a5','#d9b48a'],SKIN=['#f3c49c','#8a5836','#f6d2b0','#c98f62','#e8b083','#6b432b','#f3c49c','#b87a4e','#8a5836','#f0c8a4'],HAIR=['#3a2418','#17110f','#b5432a','#17110f','#5b371f','#17110f','#e5b84a','#2b2b33','#17110f','#7a7f8c'];
+const CUT=['M12 24Q10 6 24 7q15 0 12 17-3-9-12-9t-12 9Z','M12 21Q11 7 24 7t12 14q-12-6-24 0Z','M9 34Q6 5 24 6q18-1 15 28l-5-2q1-14-7-17-12 1-13 18Z','M12 22q-3-8 3-11 2-6 9-4 7-3 9 3 6 3 3 12-4-7-12-7t-12 7Z','M24 1a6 6 0 0 1 4 10q9 2 8 13-4-8-12-8t-12 8q-1-11 8-13a6 6 0 0 1 4-10Z','M13 18Q13 8 24 8t11 10Z','M10 30Q7 6 24 7t14 23q-4-12-8-14-10 4-16 1-2 6-4 13Z','M12 22 10 10l7 2 3-7 6 5 7-4 1 7 5 2-3 7q-12-6-24 0Z','M12 22q-3-8 3-11 2-6 9-4 7-3 9 3 6 3 3 12-4-7-12-7t-12 7Z','M9 34Q6 5 24 6q18-1 15 28l-5-2q1-14-7-17-12 1-13 18Z'];
+const eyes={z:'<path d="M16.500 23.500q3 3.500 6 0M25.500 23.500q3 3.500 6 0" fill="none" stroke="#1d1733" stroke-width="2.200" stroke-linecap="round"/>',x:'<path d="M17 21.500l5 5m0-5-5 5M26 21.500l5 5m0-5-5 5" stroke="#1d1733" stroke-width="2.200" stroke-linecap="round"/>',o:'<circle cx="20" cy="24" r="3.200" fill="#fff"/><circle cx="28" cy="24" r="3.200" fill="#fff"/><circle cx="20" cy="24" r="1.900" fill="#1d1733"/><circle cx="28" cy="24" r="1.900" fill="#1d1733"/>'};
+const face=(p,k)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="${k==='x'?'#a9a3b8':SHIRT[p]}" stroke="${K}" stroke-width="3"/><path d="M13 22a11 12 0 0 0 22 0q0-10-11-10t-11 10Z" fill="${SKIN[p]}"/><path d="${CUT[p]}" fill="${HAIR[p]}"/>${eyes[k]}<path d="${k==='x'?'M20 32q4-3 8 0':'M20 30q4 3 8 0'}" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/></svg>`;
+const fist=p=>`<svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M20 28 26 6q9-3 10 6l-2 16Z" fill="${SKIN[p]}"/><path d="M10 34q0-10 10-10h22q10 0 10 9v10q0 12-13 12H22q-12 0-12-11Z" fill="${SKIN[p]}"/><path d="M24 34h27M25 44h26" fill="none"/></g></svg>`;
+// first screen: a Werewolf at the village fence, hiding under a Villager's straw hat
+const HOST=`<svg class="host" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g stroke="${K}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="200" cy="166" r="158" fill="${MOON}"/><g fill="#efbf3d" stroke="none"><circle cx="88" cy="120" r="17"/><circle cx="318" cy="198" r="22"/><circle cx="110" cy="216" r="11"/><circle cx="292" cy="92" r="10"/></g>
+<path d="M-60 372V262l44-44 44 44v-20l40-38 40 38v130ZM460 372V250l-44-46-44 46v22l-34-32-46 40v92Z" fill="#4a4399"/><path d="M-30 280h22v26h-22ZM56 262h24v28H56ZM404 274h24v28h-24ZM318 292h22v26h-22Z" fill="${MOON}" stroke-width="5"/>
+<path d="M90 372q6-72 74-76h72q68 4 74 76Z" fill="#5f8f3a"/><path d="M150 298l14 74M250 298l-14 74" stroke="#fff" stroke-width="15"/>
+<path d="M126 168l-24 38 14 8-12 26 22 6-2 22 26 2q14 46 50 50 36-4 50-50l26-2-2-22 22-6-12-26 14-8-24-38Z" fill="#7c6f86"/>
+<path d="M156 226q44-38 88 0 6 64-44 86-50-22-44-86Z" fill="#e6dfea"/><path d="M178 226q22-16 44 0-6 24-22 24t-22-24Z" fill="${K}"/><path d="M200 250v14M166 268q34 26 68 0" fill="none"/><path d="M178 274l5 16 9-12M222 274l-5 16-9-12" fill="#fff" stroke-width="5"/>
+<g class="look"><path d="M126 184l44 14q-6 20-22 18-20-6-22-32ZM274 184l-44 14q6 20 22 18 20-6 22-32Z" fill="#fff"/><g class="pup" stroke="none"><circle cx="152" cy="202" r="8" fill="${K}"/><circle cx="248" cy="202" r="8" fill="${K}"/></g></g>
+<path d="M112 140 92 62l58 44ZM288 140l20-78-58 44Z" fill="#7c6f86"/><path d="M116 122l-8-32 24 20ZM284 122l8-32-24 20Z" fill="#e79aa0" stroke="none"/>
+<path d="M38 172q54-30 84-28 4-82 78-82t78 82q30-2 84 28-162 44-324 0Z" fill="#edc65f"/><path d="M122 144q78 28 156 0" stroke="${WOLF}" stroke-width="17" fill="none"/><path d="M150 96q10-14 24-18M62 172q24-8 40-10M336 172q-20-8-36-9" fill="none" stroke="#b98a2c" stroke-width="5"/></g></svg>`;
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+stage.innerHTML='<div id="round"></div>'+HOST+'<div id="cards"></div><svg id="rays"></svg><div class="veil"></div><div id="tags"></div><div id="list" hidden></div>';
+const mk=(cls,html)=>{const el=document.createElement('div');el.className=cls;el.innerHTML=html;$('#cards').append(el);return el};
+const seats=NAMES.map(()=>mk('seat',''));
+const roles=DECK.map(r=>mk('pc role',`<div class="in"><div class="fr">${roleFront(r)}</div><div class="bk">${roleBack()}</div></div>`));
+const toks=DECK.map(r=>mk('pc tok',token(r)));
+const faces=NAMES.map(()=>mk('pc tok','')),hands=NAMES.map((_,p)=>mk('pc tok',fist(p)));
+let G,hot=[];
+const fresh=()=>{G={at:{},up:{},pile:false,row:0,tok:false,night:false,awake:null,thumbs:[],rays:[],peek:[],say:{},call:'',big:'',view:'',jig:0,point:{},count:false,dead:{},banner:'',asleep:false,plus:false,seats:false}};
+const inSet=()=>{const free=DECK.map((r,i)=>i);return rolesFor(S.n).map(r=>free.splice(free.findIndex(i=>DECK[i]===r),1)[0])};
+const V={ // verbs. A slot is a seat number, or c0, c1 and c2 for the center
+ seats(){G.seats=true},
+ pile(){Object.assign(G,{at:{},up:{},pile:true,seats:true,row:0,rays:[],peek:[],point:{},count:false,dead:{},banner:'',say:{},big:'',view:'',plus:false,call:'',jig:0})},
+ deal:(d,s)=>()=>{G.at={...G.at,[s]:dealt(d)[s]}},dealt:d=>()=>{G.at=dealt(d);G.pile=false},
+ swap:(a,b)=>()=>{const x=G.at;G.at={...x,[a]:x[b],[b]:x[a]}},
+ up:(...l)=>()=>{l.forEach(s=>G.up[s]=1)},down:(...l)=>()=>{l.forEach(s=>delete G.up[s])},
+ allUp(){G.up=Object.fromEntries(SLOTS().map(s=>[s,1]))},allDown(){G.up={}},
+ big:s=>()=>{G.big=s},peek:(...l)=>()=>{G.peek=l},view:v=>()=>{G.view=v},
+ plus:k=>()=>{G.plus=k},row:k=>()=>{G.row=k},tok(){G.tok=true},
+ night(){G.night=true},shut:(...l)=>()=>{G.awake=Object.fromEntries(l.map(p=>[p,1]))},
+ morning(){Object.assign(G,{night:false,awake:null,asleep:false,call:'',rays:[],peek:[],thumbs:[]})},
+ asleep(){G.asleep=true;G.awake={}},
+ thumbs:(...l)=>()=>{G.thumbs=l},rays:(...l)=>()=>{G.rays=l},
+ call:t=>()=>{G.call=t},quiet(){Object.assign(G,{call:'',rays:[],peek:[],thumbs:[],awake:{}})},
+ jig(){G.jig=1},say:(p,t)=>()=>{G.say={...G.say,[p]:t}},hush(){G.say={}},
+ point:(v,...l)=>()=>{const w=cut(VOTES[v]());G.point={...G.point,...Object.fromEntries((l.length?l:all0()).map(p=>[p,w[p]]))}},
+ count(){G.count=true},clear(){G.point={};G.count=false;G.banner=''},
+ dead:(...l)=>()=>{l.forEach(p=>{G.dead={...G.dead,[p]:1};G.up[p]=1})},
+ banner:(t,c='')=>()=>{G.banner=t;G.bc=c}
+};
+const each=(t,gap,list,fn)=>list.map((x,i)=>[t+i*gap,fn(x)]);
+const VIEW={all:'Every card shown, just to explain',you:'Your view'};
+
+let live=false; // false while silently replaying
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const n=S.n,home=S.view==='home',wide=Math.min(W,940),x0=(W-wide)/2,cx=W/2;
+ document.body.classList.toggle('night',!home&&G.night);
+ const put=(e,x,y,s,z,up,op=1,r=0)=>{e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e.style.zIndex=z;e.style.opacity=op;if(up!==undefined)e.classList.toggle('up',!!up)};
+ // seats clockwise: you at the bottom, up the left side, along the top, down the right
+ const [L,T]={3:[0,2],4:[0,3],5:[1,2],6:[1,3],7:[2,2],8:[2,3],9:[2,4],10:[3,3]}[n];
+ const cw=Math.min(66,wide*(L<2?.125:.099),H*(L>2?.078:.092)),ch=cw*1.4,sh=24+3+ch+(H>430?20:14),top=31,mw=Math.min(cw*1.25,H*.1),mh=mw*1.4;
+ const sideX=Math.max(cw*1.18+3,wide*.115),r0=top+sh,youY=H-32-mh/2;
+ const seat=p=>{ // centre of a player's place
+  if(!p)return[cx,youY,mw,mh];
+  if(p<=L||p>L+T){const left=p<=L,k=left?L-p:p-L-T-1,area=L===1?[r0,youY-mh/2-20]:[r0,H-22],y=area[0]+(area[1]-area[0])*(k+.5)/L;return[left?x0+sideX:x0+wide-sideX,y+(L===1?0:6),cw,ch]}
+  return[x0+wide*(p-L-.5)/T*(T>2?1:.72)+(T>2?0:wide*.14),top+27+ch/2,cw,ch]};
+ // the center: three cards, with the tokens under them
+ const m0=r0+4,m1=youY-mh/2-42,free=L?wide-4*sideX-6:Math.min(wide*.86,460),nt=n+3,per=nt>10?5:Math.min(5,Math.ceil(nt/2)),rows=Math.ceil(nt/per);
+ const kw=Math.min(free/3.35,74,(m1-m0-26)*.36),kh=kw*1.4,td=Math.min(free/per-2,30,(m1-m0-kh-34)/rows-2),tall=26+kh+10+rows*(td+2),cy=(m0+m1)/2-tall/2+26+kh/2,ty=cy+kh/2+10+td/2,noteY=cy-kh/2-31;
+ const spot=s=>{if(s[0]==='c')return[cx+(s[1]-1)*kw*1.13,cy,kw,kh];const [x,y,w,h]=seat(+s);return[x-w*.56,y,w,h]};
+ const eye=p=>{const [x,y,w,h]=seat(p);return[x+w*.62,y-h*.08,w*.49]};
+ const rd=$('#round'),rw=Math.min(wide-sideX*(L?1.4:.3),W*.9),rh=Math.min(H-top-ch*.9,rw*1.5);
+ rd.style.cssText=`left:${cx-rw/2}px;top:${(top+27+ch/2+youY)/2-rh/2}px;width:${rw}px;height:${rh}px;opacity:${home||G.row||!G.seats?0:1}`;
+ const on0=!home&&!G.row&&G.seats;
+ stage.classList.toggle('dim',!home&&!!G.big);stage.classList.toggle('shut',!home&&G.asleep);
+ // seats and faces
+ const got=p=>Object.values(G.point).filter(x=>x===p).length;
+ seats.forEach((e,p)=>{const on=on0&&p<n,[x,y,w,h]=seat(Math.min(p,n-1)),bwid=w*2.5,h2=hot.includes('p:'+p);
+  e.style.cssText=`width:${bwid}px;height:${h+42}px;transform:translate(${x-bwid/2}px,${y-h/2-30}px);opacity:${on?1:0};z-index:50`;
+  const t=`<b>${NAMES[p]}</b>`;if(e.dataset.h!==t){e.dataset.h=t;e.innerHTML=t}
+  e.classList.toggle('me',p===0);e.classList.toggle('hot',h2);if(h2)e.dataset.tap='p:'+p;else delete e.dataset.tap;a11y(e,h2&&NAMES[p])});
+ faces.forEach((e,p)=>{const on=on0&&p<n,k=G.dead[p]?'x':G.awake&&!G.awake[p]?'z':'o',[x,y,r]=eye(Math.min(p,n-1));if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=face(p,k)}put(e,x,y,r*2/60,92,undefined,on?1:0)});
+ hands.forEach((e,p)=>{const [x,y,w,h]=seat(Math.min(p,n-1));put(e,x+w*.66,y+h*.4,w/60,94,undefined,on0&&G.thumbs.includes(p)?1:0)});
+ // cards
+ const set=inSet(),where={};for(const s in G.at)where[G.at[s]]=s;
+ roles.forEach((e,i)=>{const s=where[i],k=set.indexOf(i);let hit=false;
+  if(home||k<0)put(e,cx,H+130,.3,1,0,0);
+  else if(G.row){ // the cards to count out: the rulebook's set, then the ones we add
+   const nb=baseFor(n).length,ne=set.length-nb,ex=k>=nb,cols=H<330?nb:4,rb=Math.ceil(nb/cols),lines=rb+(ne?1:0),gapT=ne?70:36,sc=Math.min((Math.min(W,600)-24)/(Math.max(cols,ne)*128),(H-gapT-8)/lines/176,.95);
+   const j=ex?k-nb:k,r=ex?0:Math.floor(j/cols),inRow=ex?ne:Math.min(cols,nb-r*cols),y0=(H-(lines*176*sc+gapT))/2+36+84*sc,y=y0+(ex?rb*176*sc+34:r*176*sc);
+   put(e,cx+(j%(ex?99:cols)-(inRow-1)/2)*128*sc,y,sc,100+i,1,ex&&G.row<2?0:1)}
+  else if(s!==undefined){const [x,y,w]=spot(s),pk=G.peek.includes(s),j=G.jig?[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%5-2:0;hit=hot.includes('card:'+s);
+   if(G.big===s)put(e,cx,H*.5,Math.min((H-90)/168,(W-80)/120,1.7),950,!!G.up[s]);
+   else put(e,x+j*1.5,y+(j%2)*3,w/120*(pk||hit?1.14:1),pk||hit?600:70,!!G.up[s],1,j*3.5)}
+  else if(G.pile)put(e,cx+(k%4)*1.5,cy-(k%5)*1.5,kw*1.12/120,300+k,0);
+  else put(e,cx,H+140,.3,1,0,0);
+  e.classList.toggle('hot',hit);if(hit)e.dataset.tap='card:'+s;else delete e.dataset.tap;a11y(e,hit&&(s==='0'?'Your card':NAMES[s]+'’s card'))});
+ toks.forEach((e,i)=>{const k=set.indexOf(i),r=Math.floor(k/per),inRow=Math.min(per,nt-r*per);if(k<0||!G.tok||!on0)put(e,cx,home||k<0?H+80:G.row?H*.5:H+60,.3,40,undefined,0);else put(e,cx+(k%per-(inRow-1)/2)*(td+2),ty+r*(td+2),td/60,60,undefined,Object.keys(G.point).length?.35:1)});
+ // who sees what (dotted), and who points at whom (arrows)
+ const target=q=>typeof q==='number'?eye(q):[...spot(q).slice(0,2),kw*.5];
+ const line=(a,b,c)=>{const [x1,y1,r1]=eye(a),[x2,y2,r2]=target(b),d=Math.hypot(x2-x1,y2-y1)||1,u=(x2-x1)/d,v=(y2-y1)/d,o=c?4:0,g=c?r2+7:c===0?r2:r2;return `<path class="${c?'pt':'see'}${c&&Object.keys(G.dead).length&&!G.dead[b]?' weak':''}" ${c?'marker-end="url(#ah)"':''} d="M${x1+u*r1-v*o} ${y1+v*r1+u*o}L${x2-u*g-v*o} ${y2-v*g+u*o}"/>`};
+ $('#rays').innerHTML=!on0?'':`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.600" markerHeight="3.600" orient="auto"><path d="M0 0 10 5 0 10Z" fill="${K}" stroke="none"/></marker></defs>`+(G.asleep?'':G.rays.map(([a,b])=>line(a,b,0)).join(''))+Object.entries(G.point).map(([a,b])=>line(+a,b,1)).join('');
+ // labels
+ const tag=(x,y,t,c='')=>tags.push(`<div class="tag ${c}" style="left:${x}px;top:${y}px">${t}</div>`);
+ if(!home){
+  if(G.row){const nb=baseFor(n).length,ne=set.length-nb,cols=H<330?nb:4,rb=Math.ceil(nb/cols),lines=rb+(ne?1:0),gapT=ne?70:36,sc=Math.min((Math.min(W,600)-24)/(Math.max(cols,ne)*128),(H-gapT-8)/lines/176,.95),y0=(H-(lines*176*sc+gapT))/2;
+   tag(cx,y0,G.row<2&&ne?`Start with these ${nb}`:ne?`The rulebook’s set for 5`:`${nb} cards for ${n} players`,'mid');if(ne&&G.row>1)tag(cx,y0+36+rb*176*sc-1,`Add ${ne}, to make ${set.length}`,'mid')}
+  else if(G.view)tags.push(`<div class="view">${VIEW[G.view]}</div>`);
+  if(on0&&!G.big){
+   if(G.plus)tag(cx,noteY,`${n} players + 3 = ${n+3} cards`,'mid');
+   for(const p in G.dead){const [x,y,w,h]=spot(p);tag(x,y+h/2-10,'Dies','evil sm')}
+   if(G.count)all0().forEach(p=>{const k=got(p),[x,y,w,h]=seat(p);if(k)tag(x+w*.62,y+h*.3,k===1?'1 vote':k+' votes','sm')});
+   for(const p in G.say){const [x,y,w,h]=seat(+p),t=G.say[p],est=t.length*7.4+26,left=Math.max(6,Math.min(W-est-6,x-est/2));tags.push(`<div class="say" style="left:${left}px;top:${y+h*.5-(+p?6:h+58)}px">${t}</div>`)}
+   if(G.banner)tag(cx,noteY,G.banner,'mid '+(G.bc||''));
+   else if(G.call)tag(cx,noteY,`“${G.call}”`,'mid call')}
+  if(G.asleep)tag(cx,H*.62,'Your eyes are closed','mid');
+ }
+ $('#tags').innerHTML=tags.join('');
+}
+const a11y=(e,l)=>{if(l){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',l)}else{e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}};
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= shared moves and choices ================= */
+const dealAll=(d,t,gap)=>each(t,gap,SLOTS(),s=>V.deal(d,s));
+const NIGHT=[[0,()=>{V.pile();V.dealt('demo')();V.allUp();V.view('all')()}],[0,V.night],[0,V.tok]]; // the face-up night, dealt
+const GAME=t=>[[0,V.morning],[0,V.pile],[0,V.tok],...dealAll('game',t,110)];
+const LOOK=t=>[[t,V.big('0')],[t+500,V.up('0')],[t+500,V.view('you')]];
+const SEE=[[0,V.big('1')],[450,V.up('1')]];
+const SLEEP=(t,t2,t3)=>[[t,V.down('1')],[t,V.big('')],[t2,V.asleep],[t2,()=>{if(S.n>6)V.swap('6','c2')()}],[t3,V.call('Troublemaker, wake up')],[t3+1500,V.call('Everyone, wake up')]]; // Zoe the Drunk swaps too
+const SWAP=t=>[[t,V.swap('0','1')]];
+const DIE=(t,p)=>[[t,V.dead(p)]];
+const scene=(d,v,dead)=>[[0,V.pile],[500,V.dealt(d)],[1100,V.allUp],[1100,V.view('all')],[1900,V.point(v)],[2300,V.count],...(dead?[[3000,V.dead(dead)]]:[])];
+// the learner's moves, the same in Text and Play along
+const PICK={
+ robber:{tap:'card:1',todo:'Tap Sam’s card',tl:[[0,V.swap('0','1')],[0,V.rays()]]},
+ look:{tap:'card:0',todo:'Tap your card',tl:LOOK(0)},
+ seer:{tap:'card:1',todo:'Tap Sam’s card',tl:SEE},
+ team:{hot:()=>['say:Village','say:Werewolves'],ok:['say:Werewolves'],also:()=>'noTeam',hint:'hintTeam',todo:'Tap a team',opts:[['Village','v'],['Werewolves','w']]},
+ vote:{hot:()=>all0().map(p=>'p:'+p),ok:['p:1','p:2','p:3','p:4','p:5','p:6','p:7','p:8','p:9'],also:()=>'noSelf',hint:'noSelf',save:'vote',todo:'Tap a player'},
+ center:{hot:()=>['say:Yes','say:No'],ok:['say:No'],also:()=>'noCenter',hint:'hintCenter',todo:'Tap yes or no',opts:[['Yes'],['No']]}
+};
+const CROSS=[[0,V.dead(2)]]; // the table already shows the answer
+const TEAMTL=[[0,V.say(0,'I’m a Werewolf now!')]];
+const VOTED=[[0,V.point('game',0)],[600,V.point('game')]];
+
+/* ================= TEXT: you play the round =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const n=S.n,big=n>5,ex=extraFor(n);return[
+{c:0,t:'goal',h:'Two teams: the village and the Werewolves',p:'Everyone gets a secret card, which puts them on one of the teams.',on:[[0,V.seats],[0,V.dealt('demo')],[700,V.allUp],[700,V.view('all')]]},
+{c:0,t:'loop',h:'One night, one day, one vote',p:'At night, some players look at cards or swap them. In the day, everyone talks, then votes for a player to die.',on:[[0,V.allDown],[0,V.view('')],[0,V.night],[600,V.swap('1','2')],[1800,V.morning],[2200,V.say(2,'It’s Sam!')],[2800,V.point('round')],[3000,V.hush]]},
+{c:0,t:'win',h:'If a Werewolf dies, the village wins',p:'If the Werewolves all survive, they win.',on:[[0,V.clear],[0,V.hush],[300,V.dead(2)],[300,V.banner('The village wins','good')]],btn:'Set up the game'},
+{c:1,t:'three',h:`${n} players need ${n+3} cards`,p:'You always need 3 more cards than players.',on:[[0,V.pile],...dealAll('game',400,90),[600+(n+3)*90,V.plus(true)]]},
+{c:1,t:'cards',h:`${big?'Start with':'Use'} 2 Werewolves, the Seer, Robber and Troublemaker, and ${Math.min(n,5)-2} Villager${n>3?'s':''}`,p:'Everyone except the Werewolves is on the village team.',on:[[0,V.pile],[0,V.row(1)]]},
+...(big?[{c:1,t:'bigger',h:ex.length>1?`Then add these ${ex.length}`:'Then add the Minion',p:'Our suggestion: the rulebook only gives sets for 3 to 5 players. Only the Minion is on the Werewolf team.',on:[[200,V.row(2)]]}]:[]),
+{c:1,t:'tokens',h:'Put the matching round tokens in the center',p:'They show everyone which roles are in the game. The other cards and tokens stay in the box.',on:[[0,V.pile],[500,V.tok]]},
+{c:1,t:'ready deal',h:'Shuffle, deal 1 card each, and put 3 in the center',p:'Keep them all face down. Don’t deal your own cards until this lesson is over.',on:[[0,V.pile],...dealAll('demo',400,130)]},
+{c:1,t:'look',h:'Look at your own card, then put it back',p:'Keep it secret, and leave it face down where everyone can reach it.',on:[[300,V.big('0')],[700,V.up('0')],[2300,V.down('0')],[2700,V.big('')]],btn:'Start the night'},
+{c:2,t:'eyes',h:'It’s night. Everyone closes their eyes',p:'One player is the announcer. They read out a script and play too, acting silently if their own role comes up.',on:[...NIGHT,[700,V.shut()],[700,V.call('Everyone, close your eyes')]]},
+{c:2,t:'wolves',h:'The Werewolves look for each other',p:'Only Sam is awake, so Sam knows the other Werewolf is in the center.',on:[[0,V.quiet],[200,V.call('Werewolves, wake up')],[700,V.shut(1)],[1700,V.peek('c0')]]},
+...(n>5?[{c:2,t:'minion',h:'The Werewolves stick out a thumb, and the Minion looks',p:'The Minion is on the Werewolf team. If the Minion dies instead of a Werewolf, that team still wins.',on:[[0,V.quiet],[200,V.call('Minion, wake up')],[700,V.shut(5)],[1000,V.thumbs(1)],[1500,V.rays([5,1])]]}]:[]),
+...(n===10?[{c:2,t:'masons',h:'The 2 Masons look for each other',p:'They’re both on the village team.',on:[[0,V.quiet],[200,V.call('Masons, wake up')],[700,V.shut(8,9)],[1200,V.rays([8,9])]]}]:[]),
+{c:2,t:'seer',h:'The Seer looks at 1 player’s card, or 2 center cards',p:'Mia looks at 2 center cards, and leaves them where they were.',on:[[0,V.quiet],[200,V.call('Seer, wake up')],[700,V.shut(2)],[1300,V.rays([2,'c0'],[2,'c1'])],[1300,V.peek('c0','c1')]]},
+{c:2,t:'robber',h:'You’re the Robber. Swap cards with Sam',p:'The Robber can swap with any player, then look. In a real game it’s face down, so you don’t know what you’ll get.',on:[[0,V.quiet],[200,V.call('Robber, wake up')],[600,V.shut(0)]],...PICK.robber},
+{c:2,t:'robbed',h:'You got the Werewolf, so that’s your team now',p:'Sam is on the village team, but doesn’t know it. You only wake up for the card you started with.',on:[[0,V.peek('0')]]},
+{c:2,t:'trouble',h:'The Troublemaker swaps 2 other players’ cards',p:n>3?'Leo swaps Sam’s card with Mia’s, without looking at them.':'They can’t look at them. This time the Troublemaker is in the center, so nobody wakes up.',on:[[0,V.quiet],[200,V.call('Troublemaker, wake up')],...(n>3?[[700,V.shut(3)],[1700,V.swap('1','2')]]:[[700,V.peek('c1')]])]},
+...(n>6?[{c:2,t:'drunk',h:'The Drunk has to swap with a center card',p:'Zoe doesn’t look at it. So Zoe has a new role, but doesn’t know what it is.',on:[[0,V.quiet],[200,V.call('Drunk, wake up')],[700,V.shut(6)],[1700,V.swap('6','c1')]]}]:[]),
+...(n>7?[{c:2,t:'insomniac',h:'The Insomniac looks at their own card',p:'Nobody swapped Kai’s card, so it’s still the Insomniac.',on:[[0,V.quiet],[200,V.call('Insomniac, wake up')],[700,V.shut(7)],[1500,V.peek('7')]]}]:[]),
+{c:2,t:'called',h:'Count silently to 10 after each role',p:`Then call the next one, even if its card is in the center, so nobody can tell. ${n===9?'Villagers and the Hunter sleep':'Villagers sleep'} all night.`,on:[[0,V.quiet],[200,V.call('Close your eyes')]]},
+{c:2,t:'wake',h:'The announcer moves all the cards a little',p:'They keep their eyes closed. Nobody can tell which cards were touched. Then everyone wakes up.',on:[[0,V.quiet],[0,V.allDown],[0,V.view('')],[600,V.jig],[1700,V.morning]]},
+{c:2,t:'now',h:'The card in front of you now is your role and your team',p:'It may have changed without you knowing. Nobody can look at any card from now on, not even their own.',on:[[300,V.peek('0')]],btn:'Play an example'},
+{c:3,t:'glook',h:'Here’s a new deal. Look at your card',p:'From here on, you see only what you would in a real game.',on:GAME(300),...PICK.look,tl:[...LOOK(0),[1500,()=>{}]]},
+{c:3,t:'glook',h:'You’re the Seer, so you start on the village team',p:'The Seer looks at 1 player’s card, or 2 center cards.'},
+{c:3,t:'gseer',h:'The announcer calls the Seer. Look at Sam’s card',p:'You could look at 2 center cards instead, but not this time.',on:[[0,V.down('0')],[0,V.big('')],[0,V.night],[0,V.shut(0)],[200,V.call('Seer, wake up')]],...PICK.seer,tl:[...SEE,[1500,()=>{}]]},
+{c:3,t:'gseer',h:'Sam is a Werewolf!',p:'You put the card back and close your eyes. The night carries on without you.',on:SLEEP(2200,2900,3700)},
+{c:3,t:'day',h:'It’s day. Work out who the Werewolves are',p:'You have a few minutes. You can say anything, even if it isn’t true. But you can never show your card.',on:[[0,V.jig],[0,V.morning]]},
+{c:3,t:'claim',h:'You say you’re the Seer, and that Sam is a Werewolf',p:'Sam says that isn’t true.',on:[[200,V.say(0,'Sam’s a Werewolf!')],[1200,V.say(1,'No, I’m not!')]]},
+{c:3,t:'swap',h:'Mia says: “I’m the Troublemaker, and I swapped your card with Sam’s”',p:'It happened in the night, while your eyes were closed.',on:[[0,V.hush],[300,V.say(2,'I swapped you two!')],...SWAP(1000)]},
+{c:3,t:'team',h:'If that’s true, which team are you on now?',p:'Tap a team.',on:[[0,()=>{}]],...PICK.team,tl:TEAMTL},
+{c:3,t:'team',h:'You’re on the Werewolf team now, and Sam is on the village team',p:'Sam’s card was the Werewolf, and now it’s in front of you.'},
+{c:3,t:'plan',h:'You can’t check, because nobody can look at the cards',p:'If you believe Mia, you don’t want to die any more. That’s why it can help to wait, before you say what you know.',on:[[0,V.hush]],btn:'Vote'},
+{c:4,t:'vote',h:'Three, two, one, vote! Point at someone',p:'Everyone points at another player, at the same time. You don’t want to die.',on:[[0,()=>{}]],...PICK.vote,tl:[...VOTED,[1600,()=>{}]]},
+{c:4,t:'count',h:`${cap1(MOST[n])} players point at you`,p:'That’s the most votes, so you die, and turn over your card.',on:[[0,V.count],...DIE(1300,0)]},
+{c:4,t:'reveal',h:'It’s the Werewolf, so the village team wins',p:'Mia told the truth. Sam wins too, with the Seer card. But you lose, because you ended up as a Werewolf.',on:[[200,V.banner('The village wins','good')]]},
+...(n>3?[{c:4,t:'tie',h:'If players tie for the most votes, they all die',p:'That’s with 2 or more votes each. If at least 1 of them is a Werewolf, the village still wins.',on:[[0,V.clear],[0,()=>{G.dead={};G.up={}}],[600,V.point('tie')],[1000,V.count],[1700,V.dead(0,1)],[2200,V.banner('The village wins','good')]]}]:[]),
+...(n===9?[{c:4,t:'hunter',h:'If the Hunter dies, the player they point at dies too',p:'Your game has the Hunter, who’s on the village team.',on:[[0,V.clear],[0,()=>{G.dead={};G.up={}}],[600,V.point('hunter')],[1000,V.count],[1700,V.dead(8)],[2600,V.dead(0)]]}]:[]),
+{c:5,t:'wolfwin',h:'If any player is a Werewolf, and no Werewolf dies, the Werewolves win',p:'Mia was a Villager. Sam is a Werewolf, and is still alive.',on:[...scene('wolves','wolves',2),[3600,V.banner('The Werewolves win','evil')]]},
+{c:5,t:'center',h:'Here, both Werewolves are in the center. Does the village win?',p:'Mia gets the most votes, and dies.',on:scene('none','wolves',2),...PICK.center,tl:CROSS},
+{c:5,t:'center',h:'No. If nobody is a Werewolf, the village only wins if nobody dies',p:n>5?'Here, the Minion wins instead.':'It happens when every Werewolf card is in the center.'},
+{c:5,t:'none',h:'To make sure nobody dies, all point at the player on your left',p:'Everyone gets 1 vote, so nobody dies. Agree on it first.',on:[[0,V.clear],[0,()=>{G.dead={}}],[600,V.point('round')],[1000,V.count],[1500,V.banner('Nobody dies','good')]]},
+{c:5,t:'end',h:'Now shuffle and deal your own cards',p:'The guide has the night script to read out, and every role you can add later.',on:[[0,V.pile]],btn:'Finish'}
+]};
+const MOST={3:'two',4:'three',5:'three',6:'three',7:'four',8:'five',9:'five',10:'six'},cap1=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken: at(line, phrase) is when that phrase starts, in ms.
+   Auto never asks for a move; its one stop is for the table to count out its own cards.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for a tap, then the move (tl) runs under the reply (r). */
+const at=(k,p,add=0)=>{const s=SAY(S.n)[k],i=s.indexOf(p);if(i<0)throw Error(`"${p}" is not in ${k}`);
+ const b=s.slice(0,i),m=re=>(b.match(re)||[]).length;return Math.max(0,b.length*PACE.ch+m(/,/g)*PACE.comma+m(/[.?!]/g)*PACE.stop)+add};
+const PACE={ch:48,comma:320,stop:310}; // measured from the recorded clips
+const AUDIO=()=>{const n=S.n,H=S.hands,or=(play,auto)=>H?play:auto,big=n>5;return[
+{c:0,t:'goal',s:'goal',a:[[0,V.seats],[0,V.dealt('demo')],[at('goal','the village'),V.allUp],[at('goal','the village'),V.view('all')]]},
+{c:0,t:'loop',s:'loop',a:[[0,V.allDown],[0,V.view('')],[at('loop','one night'),V.night],[at('loop','or swap'),V.swap('1','2')],[at('loop','In the day'),V.morning],[at('loop','everyone talks'),V.say(2,'It’s Sam!')],[at('loop','votes'),V.hush],[at('loop','votes'),V.point('round')]]},
+{c:0,t:'win',s:'win',a:[[0,V.clear],[600,V.dead(2)],[at('win','the village'),V.banner('The village wins','good')]]},
+{c:1,t:'three',s:'three',a:[[0,V.pile],...dealAll('game',at('three','three more'),130),[at('three','So for'),V.plus(true)]]},
+{c:1,t:'cards',s:'cards',a:[[0,V.pile],[0,V.row(1)]]},
+...(big?[{c:1,t:'bigger',s:'bigger',a:[[at('bigger','add'),V.row(2)]]}]:[]),
+{c:1,t:'tokens',s:'tokens',a:[[0,V.pile],[at('tokens','round'),V.tok]]},
+{c:1,t:'ready',s:'ready',wait:'Our cards are ready'},
+{c:1,t:'deal',s:'deal',a:[[0,V.pile],...each(at('deal','deal one'),130,SLOTS().slice(0,n),s=>V.deal('demo',s)),...each(Math.max(at('deal','Put the'),at('deal','deal one')+n*130+100),300,['c0','c1','c2'],s=>V.deal('demo',s))]},
+{c:1,t:'look',s:'look',a:[[at('look','looks')-300,V.big('0')],[at('look','looks',200),V.up('0')],[at('look','then'),V.down('0')],[at('look','then',400),V.big('')]]},
+{c:2,t:'eyes',s:'eyes',a:[...NIGHT.map(([t,f])=>[at('eyes','We’ve turned'),f]),[at('eyes','everyone closes'),V.shut()],[at('eyes','everyone closes'),V.call('Everyone, close your eyes')]]},
+{c:2,t:'wolves',s:'wolves',a:[[0,V.quiet],[0,V.call('Werewolves, wake up')],[700,V.shut(1)],[at('wolves','the other'),V.peek('c0')]]},
+...(n>5?[{c:2,t:'minion',s:'minion',a:[[0,V.quiet],[0,V.call('Minion, wake up')],[600,V.shut(5)],[at('minion','stick'),V.thumbs(1)],[at('minion','so the Minion'),V.rays([5,1])]]}]:[]),
+...(n===10?[{c:2,t:'masons',s:'masons',a:[[0,V.quiet],[0,V.call('Masons, wake up')],[700,V.shut(8,9)],[at('masons','look for'),V.rays([8,9])]]}]:[]),
+{c:2,t:'seer',s:'seer',a:[[0,V.quiet],[0,V.call('Seer, wake up')],[700,V.shut(2)],[at('seer','Mia looks'),V.rays([2,'c0'],[2,'c1'])],[at('seer','Mia looks'),V.peek('c0','c1')]]},
+...or([
+{c:2,t:'robber',s:'askRobber',a:[[0,V.quiet],[0,V.call('Robber, wake up')],[600,V.shut(0)]],...PICK.robber}
+],[
+{c:2,t:'robber',s:'robber',a:[[0,V.quiet],[0,V.call('Robber, wake up')],[600,V.shut(0)],[at('robber','You swap'),V.swap('0','1')],[at('robber','You swap'),V.rays()]]}
+]),
+{c:2,t:'robbed',s:'robbed',a:[[0,V.peek('0')]]},
+{c:2,t:'trouble',s:'trouble',a:[[0,V.quiet],[0,V.call('Troublemaker, wake up')],...(n>3?[[700,V.shut(3)],[at('trouble','Leo swaps'),V.swap('1','2')]]:[[at('trouble','the Troublemaker is'),V.peek('c1')]])]},
+...(n>6?[{c:2,t:'drunk',s:'drunk',a:[[0,V.quiet],[0,V.call('Drunk, wake up')],[700,V.shut(6)],[at('drunk','swap'),V.swap('6','c1')]]}]:[]),
+...(n>7?[{c:2,t:'insomniac',s:'insomniac',a:[[0,V.quiet],[0,V.call('Insomniac, wake up')],[700,V.shut(7)],[at('insomniac','looks'),V.peek('7')]]}]:[]),
+{c:2,t:'called',s:'called',a:[[0,V.quiet],[at('called','then tells')-300,V.call('Close your eyes')]]},
+{c:2,t:'wake',s:'wake',a:[[0,V.quiet],[0,V.allDown],[0,V.view('')],[at('wake','moves'),V.jig],[at('wake','everyone wakes up.'),V.morning]]},
+{c:2,t:'now',s:'now',a:[[at('now','The card'),V.peek('0')]]},
+...or([
+{c:3,t:'glook',s:'askLook',a:GAME(600),...PICK.look,r:'yesLook'}
+],[
+{c:3,t:'glook',s:'glook',a:[...GAME(600),...LOOK(at('glook','You look'))]}
+]),
+...or([
+{c:3,t:'gseer',s:'askSeer',a:[[0,V.down('0')],[0,V.big('')],[0,V.night],[0,V.shut(0)],[at('askSeer','the Seer'),V.call('Seer, wake up')]],...PICK.seer,r:'yesSeer',tl:[...SEE,...SLEEP(at('yesSeer','You put'),at('yesSeer','and close'),at('yesSeer','The night'))]}
+],[
+{c:3,t:'gseer',s:'gseer',a:[[0,V.down('0')],[0,V.big('')],[0,V.night],[0,V.shut(0)],[at('gseer','the Seer'),V.call('Seer, wake up')],...SEE.map(([t,f])=>[t+at('gseer','You look'),f]),...SLEEP(at('gseer','You put'),at('gseer','and close'),at('gseer','The night'))]}
+]),
+{c:3,t:'day',s:'day',a:[[0,V.jig],[0,V.morning]]},
+{c:3,t:'claim',s:'claim',a:[[at('claim','you’re the'),V.say(0,'Sam’s a Werewolf!')],[at('claim','Sam says'),V.say(1,'No, I’m not!')]]},
+{c:3,t:'swap',s:'swap',a:[[0,V.hush],[at('swap','I’m the'),V.say(2,'I swapped you two!')],...SWAP(at('swap','swapped'))]},
+...or([
+{c:3,t:'team',s:'askTeam',a:[[0,()=>{}]],...PICK.team,r:'yesTeam',tl:TEAMTL}
+],[
+{c:3,t:'team',s:'team',a:[[at('team','now it’s'),TEAMTL[0][1]]]}
+]),
+{c:3,t:'plan',s:'plan',a:[[0,V.hush]]},
+...or([
+{c:4,t:'vote',s:'askVote',a:[[at('askVote','three, two'),V.call('Three, two, one, vote!')]],...PICK.vote,r:'yesVote',tl:[[0,V.call('')],...VOTED]}
+],[
+{c:4,t:'vote',s:'vote',a:[[at('vote','three, two'),V.call('Three, two, one, vote!')],[at('vote','You point'),V.call('')],...VOTED.map(([t,f])=>[t+at('vote','You point'),f])]}
+]),
+{c:4,t:'count',s:'count',a:[[0,V.count],...DIE(at('count','you die'),0)]},
+{c:4,t:'reveal',s:'reveal',a:[[at('reveal','the village'),V.banner('The village wins','good')]]},
+...(n>3?[{c:4,t:'tie',s:'tie',a:[[0,V.clear],[0,()=>{G.dead={};G.up={}}],[400,V.point('tie')],[900,V.count],[at('tie','they all'),V.dead(0,1)],[at('tie','the village'),V.banner('The village wins','good')]]}]:[]),
+...(n===9?[{c:4,t:'hunter',s:'hunter',a:[[0,V.clear],[0,()=>{G.dead={};G.up={}}],[at('hunter','who’s'),V.point('hunter')],[at('hunter','who’s',500),V.count],[at('hunter','If the'),V.dead(8)],[at('hunter','dies too'),V.dead(0)]]}]:[]),
+{c:5,t:'wolfwin',s:'wolfwin',a:[...scene('wolves','wolves',2),[at('wolfwin','the Werewolf team'),V.banner('The Werewolves win','evil')]]},
+...or([
+{c:5,t:'center',s:'askCenter',a:[...scene('none','wolves'),[at('askCenter','and dies'),V.dead(2)]],...PICK.center,r:'yesCenter',tl:CROSS}
+],[
+{c:5,t:'center',s:'center',a:[...scene('none','wolves'),[at('center','and dies'),V.dead(2)]]}
+]),
+{c:5,t:'none',s:'none',a:[[0,V.clear],[0,()=>{G.dead={}}],[at('none','then all'),V.point('round')],[at('none','then all',500),V.count],[at('none','then all',1200),V.banner('Nobody dies','good')]]},
+{c:5,t:'end',s:'end',a:[[0,V.pile]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+// two answers to choose from, in the panel, so the table stays in view
+const pair=b=>`<div class="pair" role="group" aria-label="${b.todo}">${b.opts.map(([l,t])=>`<button data-tap="say:${l}">${t?`<svg viewBox="0 0 40 40" aria-hidden="true">${badge(t,20,20,17)}</svg>`:''}${l}</button>`).join('')}</div>`;
+const cap=t=>{const e=$("#cap");e.textContent=t;e.classList.toggle("long",t.length>130)}; // long lines get smaller captions
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[]);all(b.out||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;stage.classList.remove('pick');stage.classList.add('live');$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(b.todo)later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  cap(SAY(S.n)[b.s]);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.todo){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (hot) lights up every option, so it doesn't give the answer away
+function offer(b){hot=b.hot?b.hot():[b.tap];stage.classList.toggle('pick',!b.hot);layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];stage.classList.remove('pick');if(b.r)cap(SAY(S.n)[b.r]);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){const b=F[S.i];if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0;if(S.mode==='text'&&b.out&&!jump){all(b.out);layout()}
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function tapped(id){
+ if(S.view!=='learn'||!hot.includes(id))return;let b=F[S.i];const aud=S.mode==='audio';
+ if(b.ok&&!b.ok.includes(id)){ // a wrong pick: say why, then a clearer hint the second time
+  const again=misses++>0,w=SAY(S.n)[again?b.hint:b.also(id)],e=aud?$('#cap'):$('#panel p');
+  if(aud)halt();b.miss?.(id);if(again)b.help?.();layout();e.className='wrong';
+  if(!aud){e.textContent=w.replace(/ Try again\.$/,'');return}
+  cap(w);return speak(w,()=>{})}
+ if(b.save){S[b.save]=id.split(':')[1];F=flow();b=F[S.i]}
+ if(aud){$('#cap').className='';return moved(b)}
+ hot=[];stage.classList.remove('pick');$('.todo')?.replaceChildren();layout();act(b.tl,()=>next());
+}
+function checklist(){const n=S.n,e=$('#list'),ex=extraFor(n);e.hidden=false;
+ e.innerHTML=`<ol>${['2 Werewolves, 1 Seer, 1 Robber and 1 Troublemaker',`${Math.min(n,5)-2} Villager${n>3?'s':''}`,...(ex.length?[n===10?'1 Minion, 1 Drunk, 1 Insomniac and 2 Masons':'1 '+ex.map(r=>CN[r]).join(', 1 ')]:[]),`That’s ${n+3} cards for ${n} players. Find the ${n+3} matching tokens too`,'Put your cards in a face-down pile. Don’t deal them yet'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];stage.classList.remove('pick');$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn One Night Ultimate Werewolf</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Don’t deal the real cards yet. Unofficial guide: if your rulebook differs, follow it</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players"><span>Players</span> ${COUNTS.map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.opts?pair(b):b.todo?`<div class="todo">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+(b.opts?pair(b):`<div class="todo" role="status">${b.todo}</div>`)+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+// the guide: which roles are in your game decides what the announcer reads out
+const X_=['doppel','minion','mason','drunk','insomniac','lone'],extra=new Set();
+const XN={...CN,doppel:'Doppelgänger',mason:'2 Masons',lone:'Lone Werewolf looks'};
+const setExtra=()=>{extra.clear();extraFor(S.n).forEach(r=>X_.includes(r)&&extra.add(r))};
+const scriptFor=()=>{const h=k=>extra.has(k);return[
+ 'Everyone, close your eyes.',
+ ...(h('doppel')?['Doppelgänger, wake up and look at another player’s card. You are now that role. If it has a night action, do it now.',...(h('minion')?['Doppelgänger, if you are now the Minion, keep your eyes open. If not, close them. Werewolves, stick out a thumb.','Werewolves, put your thumbs away. Doppelgänger, close your eyes.']:['Doppelgänger, close your eyes.'])]:[]),
+ `Werewolves, wake up and look for other Werewolves.${h('lone')?' If you’re the only one, you may look at one center card.':''}`,'Werewolves, close your eyes.',
+ ...(h('minion')?['Minion, wake up. Werewolves, stick out a thumb so the Minion can see who you are.','Werewolves, put your thumbs away. Minion, close your eyes.']:[]),
+ ...(h('mason')?['Masons, wake up and look for the other Mason.','Masons, close your eyes.']:[]),
+ 'Seer, wake up. You may look at one other player’s card, or two center cards.','Seer, close your eyes.',
+ 'Robber, wake up. You may swap your card with another player’s, then look at your new card.','Robber, close your eyes.',
+ 'Troublemaker, wake up. You may swap the cards of two other players, without looking at them.','Troublemaker, close your eyes.',
+ ...(h('drunk')?['Drunk, wake up and swap your card with one from the center, without looking at it.','Drunk, close your eyes.']:[]),
+ ...(h('insomniac')?['Insomniac, wake up and look at your own card.','Insomniac, close your eyes.',...(h('doppel')?['Doppelgänger, if you became the Insomniac, wake up and look at your card.','Doppelgänger, close your eyes.']:[])]:[]),
+ '(Move all the cards around a little, with your eyes closed.)','Everyone, wake up!'].map(x=>`<li>${x}</li>`).join('')};
+const total=()=>`You always need 3 more cards than players: ${S.n+3} for ${S.n} players.`;
+function openGuide(done){pause();setExtra();
+ const mini=h=>`<div class="mini">${h}</div>`;
+ const ROLES=[
+ ['wolf','Werewolves','Wakes up and looks for the other Werewolf. If nobody else is awake, the other one is in the center.'],
+ ['seer','Village','May look at 1 other player’s card, or 2 center cards.'],
+ ['robber','Village','May swap cards with another player, then looks at the new card. Joins that card’s team, but doesn’t do its night action. Whoever gets the Robber card is on the village team.'],
+ ['trouble','Village','May swap 2 other players’ cards, without looking.'],
+ ['villager','Village','Sleeps all night.'],
+ ['minion','Werewolves','Sees who the Werewolves are, but they don’t know the Minion. Wins when the Werewolves win, even if the Minion died. If nobody is a Werewolf, the Minion wins if another player dies.'],
+ ['mason','Village','Always use both. They look for each other. If a Mason sees nobody, the other one is in the center.'],
+ ['drunk','New card’s team','Has to swap with a center card, without looking. The new card is their role, even though they don’t know it.'],
+ ['insomniac','Village','Looks at their own card last, to see if it changed. Only use it with the Robber or the Troublemaker.'],
+ ['hunter','Village','Sleeps all night. If the Hunter dies, the player they’re pointing at dies too.'],
+ ['tanner','Alone','Sleeps all night. Only wins by dying. If the Tanner dies and no Werewolf does, the Werewolves don’t win either. If a Werewolf dies as well, the village wins too.'],
+ ['doppel','Copied card’s team','Wakes up first, looks at another player’s card, and becomes that role. Best left until you know the others.']];
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Shuffle, deal 1 card each, and put 3 in the center. Look at your own card, then the announcer reads this out.</p>':''}
+ <h2>Night script to read out</h2><p>Count silently to 10 after each “wake up”. Keep your own eyes closed, but you can open them between roles to read. If it’s your own role, do it silently.</p>
+ <div class="xs" role="group" aria-label="Extra roles in your game">${X_.map(k=>`<button data-x="${k}" aria-pressed="${extra.has(k)}">${XN[k]}</button>`).join('')}</div><p class="fine">Tap the extra roles in your game, and the script changes. If you leave out the Seer, Robber or Troublemaker, skip their lines. The publisher also has a free app that reads the script for you.</p>
+ <ol class="script" id="script">${scriptFor()}</ol>
+ <h2>Who wins?</h2><table class="wins"><tr><th>What happened</th><th>Who wins</th></tr>${[['At least 1 Werewolf died, even if others did too','The village'],['A player is a Werewolf, and no Werewolf died','The Werewolves'],['Nobody is a Werewolf, and nobody died','The village'],['Nobody is a Werewolf, but someone died','Not the village. The Minion wins if another player died'],['The Tanner died','The Tanner. The village wins too if a Werewolf also died']].map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table>
+ <h2>Cards for a first game</h2><p id="total">${total()}</p><table><tr><th>Players</th><th>Cards to use</th></tr>${COUNTS.map(n=>`<tr${n===S.n?' class="on"':''}><td>${n}</td><td class="l">${n===3?'2 Werewolves, Seer, Robber, Troublemaker, 1 Villager':n===4?'Add 1 Villager (2)':n===5?'Add 1 Villager (3)':n===6?'Add the Minion':n===7?'Add the Drunk':n===8?'Add the Insomniac':n===9?'Add the Hunter':'Swap the Hunter for 2 Masons'}</td></tr>`).join('')}</table><p class="fine">3 to 5 is the rulebook’s set, and its advice for a first game. 6 to 10 is our suggestion. After that, mix any roles you like, adding 1 or 2 new ones at a time.</p>
+ <h2>Roles</h2><div class="pieces">${ROLES.map(([k,t,d])=>`<div class="piece">${mini(roleFront(k))}<div><h3>${CN[k]}</h3><p><b>${t}.</b> ${d}</p></div></div>`).join('')}</div>
+ <p class="fine">The team badges and colors on our cards are ours. Your cards look different.</p>
+ <h2>Tokens</h2><div class="piece">${mini(token('seer')+token('robber'))}<p>One for each card in the game, kept in the center. The numbers on them show the order roles wake up in. In the day, you can put them on cards to show who you think has what.</p></div>
+ <h2>Questions that come up</h2><dl>${[
+ ['Which team am I on if my card was swapped?','The team of the card in front of you now, even if you don’t know it changed.'],
+ ['Can I check my card after the night?','No. Nobody can look at any card until the vote is over.'],
+ ['I robbed the Seer. Do I look at a card too?','No. The Robber never does the new card’s night action.'],
+ ['My card was taken before my role was called. Do I still wake up?','Yes. Wake up for the card you looked at when it was dealt.'],
+ ['Do the Seer, Robber and Troublemaker have to do something?','No, they may choose not to. The Drunk has to swap.'],
+ ['Can I lie?','Yes, about anything. But you can never show your card.'],
+ ['Should I say what I know straight away?','Often it’s better to wait. Your card may have been swapped, and you could be a Werewolf now.'],
+ ['Can I vote for myself?','No, you point at another player.'],
+ ['What if it’s a tie?','Everyone tied for the most votes dies, unless nobody got more than 1 vote. Then nobody dies.'],
+ ['I’m the only Werewolf. Can I look at a center card?','Only if you all agree to use that option before you start. Tap “Lone Werewolf looks” above to add it to the script.'],
+ ['Somebody opened their eyes at the wrong time','The rulebook doesn’t say. We suggest shuffling and dealing again.'],
+ ['How long do we talk?','A few minutes. Bigger groups need longer. A timer helps once you know the game.'],
+ ['Which edition is this?','The base game for 3 to 10 players. Daybreak and the other One Night boxes add roles that aren’t here.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;if(!$('#guide').open)$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const tap=e.target.closest('[data-tap]');if(tap)return tapped(tap.dataset.tap);
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if(d.x){extra.has(d.x)?extra.delete(d.x):extra.add(d.x);b.setAttribute('aria-pressed',extra.has(d.x));$('#script').innerHTML=scriptFor();$('#total').textContent=total()}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('[role=button][data-tap]');if(t&&/^(Enter| )$/.test(e.key)){e.preventDefault();tapped(t.dataset.tap)}});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Exploding Kittens</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the card game Exploding Kittens. An animated deck on a bright yellow table, drawn like a comic, sorts, deals, draws and plays itself as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Covers the Original Edition for 2 to 5 players and the Party Pack for 2 to 10, with a card guide. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Londrina+Solid:wght@900&display=swap">
+<style>
+:root{color-scheme:light;--table:#ffc629;--ray:#ffb70f;--ink:#1b1418;--paper:#fff;--soft:#5f4d53;--go:#d12c1b;--back:#d12c1b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Londrina Solid","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;font-weight:900;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#1b141814}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#1b141830;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:#8f1408}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-19px 0 auto;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%2220%22%3E%3Cpath d=%22M0 21V12L17 5 29 14 47 2 60 13 84 7 97 15 118 3 131 13 150 6 163 14 187 2 201 13 222 6 240 12V21Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M0 12 17 5 29 14 47 2 60 13 84 7 97 15 118 3 131 13 150 6 163 14 187 2 201 13 222 6 240 12%22 fill=%22none%22 stroke=%22%231b1418%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(25px,6.9vw,38px);line-height:1.04;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:#b32011}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* cards: drawn at 200x280 and scaled */
+.card{position:absolute;left:0;top:0;width:200px;height:280px;transition:transform .5s cubic-bezier(.3,.85,.3,1),opacity .35s;perspective:900px;border-radius:15px}
+.now .card,.now .seat{transition:none}.now .in{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;border-radius:15px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 0 0 4px var(--ink)}
+.bk{background:var(--back);transform:rotateY(180deg);border:9px solid #fff;display:grid;place-items:center}
+.bk svg{width:62%}
+.fr{background:#fff;color:#1b1418;padding:9px;display:flex;flex-direction:column}
+.fr header{display:flex;align-items:center;gap:7px;height:38px;font-size:28px;line-height:.95;white-space:nowrap}
+.fr header.long{font-size:19.500px;gap:5px}
+.fr header.xl{font-size:14px}.pw{position:absolute;right:13px;top:52px;width:42px;height:42px;border-radius:50%;background:#fff;border:3px solid var(--ink);padding:6px;color:var(--c)}.pw svg{display:block}
+.fr header svg{width:35px;height:35px;flex:none;border-radius:50%;background:var(--c);color:#fff;padding:6px}
+.art{flex:1;min-height:0;border-radius:9px;background:var(--b);overflow:hidden;display:block;width:100%}
+.fr footer{height:60px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:16.500px;line-height:1.13;padding-top:4px}
+.dk .bk{box-shadow:0 0 0 3px var(--ink)}
+.slot{position:absolute;border:3px dashed #1b141870;border-radius:9px;transform:translate(-50%,-50%)}
+.hot{cursor:pointer}
+.hot::after{content:"";position:absolute;inset:-9px;border:9px solid var(--go);border-radius:24px;animation:ring 1.1s infinite alternate}
+@keyframes ring{to{opacity:.25;inset:-15px}}
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.pick #veil{opacity:.66}
+.seat{position:absolute;left:0;top:0;transition:transform .5s,opacity .4s;display:grid;justify-items:center;width:90px;margin-left:-45px;font-weight:700;font-size:14px;z-index:290;text-align:center}
+.seat span{padding:2px 12px;border-radius:14px}
+.seat.turn span{background:var(--ink);color:#fff}
+.seat.out{opacity:.45}.seat.out span{text-decoration:line-through}
+@keyframes pop{from{transform:scale(0)}}
+.tag{position:absolute;transform:translate(-50%,0);font-size:14px;font-weight:700;white-space:nowrap;z-index:700}
+.tag.n{background:var(--ink);color:#fff;border-radius:14px;padding:3px 12px;font-size:15px;animation:pop .35s}.tag.b{background:var(--go)}
+#fx{position:absolute;inset:0;z-index:850;pointer-events:none;display:grid;place-items:center}
+#fx svg{width:min(120vw,900px);max-width:none;animation:burst .75s forwards cubic-bezier(.1,.9,.3,1)}
+@keyframes burst{0%{transform:scale(0)}45%{opacity:1}100%{transform:scale(1.25) rotate(8deg);opacity:0}}
+.quake{animation:quake .45s}
+@keyframes quake{20%{transform:translate(-9px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,3px)}}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:9px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:17px;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+.host{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:5}.paws{z-index:30}
+.home .host{display:block}
+.home{background:repeating-conic-gradient(from 4deg at 50% 38%,var(--table) 0 10deg,var(--ray) 0 20deg)}
+.spark{transform-box:fill-box;transform-origin:center;animation:spark .5s infinite alternate steps(3)}@keyframes spark{to{transform:scale(.72) rotate(24deg)}}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(38px,10.4vw,62px);line-height:.98}
+.count{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.count span{min-width:6em;font-size:18px}.count :disabled{opacity:.3}.ed button{min-height:44px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--table);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:29px;line-height:1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#b32011!important}#cap.slide{min-height:0;width:100%;gap:6px;justify-items:center}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#b32011}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:var(--table)}
+dialog::backdrop{background:#1b1418b8}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:34px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+.mini{width:124px;height:174px;position:relative;justify-self:center}.mini .fr{width:200px;height:280px;inset:auto;transform:scale(.62);transform-origin:0 0}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:36px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.card,.in,.seat{transition-duration:.01s}.hot::after,.quake,.spark,#fx svg{animation:none}#fx svg{display:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Card guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=(n,party)=>{const w=['zero','one','two','three','four','five','six','seven','eight','nine','ten'],spare=party?(n<4?3:n<8?7:10)-n:Math.min(2,6-n),box=party?0:6-n-spare;return{
+ goal:'In Exploding Kittens, you win by being the last player left.',
+ goal2:'Some of the cards in this deck are Exploding Kittens. Draw one, and you’re out, unless you can defuse it.',
+ set1:'To set up, take out all the Exploding Kittens, and all the Defuse cards.',
+ set2:'Give each player one Defuse.',
+ set3:`Put ${w[spare]} more ${spare===1?'Defuse':'Defuses'} back in the deck.${box?` The other ${box===1?'one goes':w[box]+' go'} back in the box.`:''}`,
+ set4:'Shuffle the deck, and deal seven cards to each player. Look at yours, but keep them hidden.',
+ setq:'For a faster game, take about a third of the deck out now, before the kittens go in.',
+ set5:`Now add the Exploding Kittens. You need one fewer than the number of players. So with ${w[n]} players, that’s ${w[n-1]} ${n===2?'kitten':'kittens'}.`,
+ set6:'Shuffle again, and put the deck face down in the middle. This is the draw pile.',
+ set7:'Now set up your own deck. Tap the button when you’re ready to go on.',
+ turn1:'On your turn, you can play a card. Put it face up on the discard pile, and do what it says. This one shuffles the draw pile.',
+ turn2:'You can play as many cards as you like, or none at all.',
+ turn3:'To end your turn, draw a card. Then the next player goes, clockwise around the table.',
+ kit1:'If you draw an Exploding Kitten, show it right away.',
+ kit2:'If you have a Defuse, play it now, and you’re safe.',
+ kit3:'Then slide the kitten back into the draw pile, anywhere you like, without letting anyone see where. That ends your turn.',
+ kit4:'If you don’t have a Defuse, you explode, and you’re out of the game.',
+ card1:'The other cards help you stay alive. See the Future lets you secretly look at the top three cards. Put them back in the same order.',
+ card2:'Skip ends your turn without drawing. Perfect, if you know a kitten is next.',
+ card3:'Attack also ends your turn without drawing. And the next player has to take two turns.',
+ card4:'Favor makes another player give you a card. They choose which one.',
+ card5:'Cat cards do nothing on their own. But play two that match, and you steal a random card from another player.',
+ card6:'Nope cancels a card that somebody just played, even when it isn’t your turn. It works on everything except Exploding Kittens and Defuses.',
+ card7:'You can even Nope a Nope, so the first card works after all.',
+ end:'Keep playing until everyone else has exploded. The last player left wins.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askPlay:'On your turn, you can play a card. Put it face up on the discard pile, and do what it says. Try it. Tap Shuffle.',
+ yesPlay:'That one shuffles the draw pile.',
+ askDraw:'To end your turn, draw a card. Tap the draw pile.',
+ yesDraw:'Then the next player goes, clockwise around the table.',
+ askKitten:'Now it’s your turn again. You don’t have to play anything. Just draw a card.',
+ yesKitten:'That’s an Exploding Kitten. Show it to everyone right away.',
+ askDefuse:'If you have a Defuse, play it now, and you’re safe. Tap your Defuse.',
+ askHide:'Now slide the kitten back into the draw pile, anywhere you like, without letting anyone see where. You choose the spot.',
+ yesHide:'That ends your turn.',
+ askFuture:'The other cards help you stay alive. See the Future lets you secretly look at the top three cards. Tap it to look.',
+ yesFuture:'They go back in the same order, so you know what’s coming.',
+ askEscape:'A kitten is next. Which card in your hand gets you out of drawing it?',
+ yesSkip:'Yes. Skip ends your turn without drawing.',
+ yesAttack:'Yes. Attack ends your turn without drawing. And the next player has to take two turns.',
+ noFavor:'Favor gets you another card, but you’d still have to draw the kitten. Try another.',
+ noNope:'Nope can’t stop an Exploding Kitten. Try another.',
+ noCat:'Cat cards steal a card, but you’d still have to draw the kitten. Try another.',
+ noHint:'Look for a card that ends your turn without drawing.',
+ askCats:'Cat cards do nothing on their own. But play two that match, and you steal a random card from another player. Tap your pair.',
+ yesCats:'You take one card from Sam without seeing it first. This time, it’s a Defuse.',
+ askNope:'Sam just played Favor on you. Nope cancels a card that somebody just played, even when it isn’t your turn. Tap Nope.',
+ yesNope:'It works on everything except Exploding Kittens and Defuses.',
+ ...(party?{ // Party Pack: lines that differ, and its extra cards
+ set1:'To set up, take out all the Exploding Kittens.',
+ paw:`Some cards have a paw print in the corner. With ${w[n]} players, ${n<4?'keep only the cards that have one. The rest go back in the box.':n<8?'keep only the cards without one. The rest go back in the box.':'ignore the paw prints and use every card.'}`,
+ defOut:'Next, take out all the Defuses.',
+ set3:spare?`Put the ${spare===1?'extra Defuse':w[spare]+' extra Defuses'} back in the deck.`:'', // nobody has extras with 3, 7 or 10
+ target:`Targeted Attack works like Attack, but you choose who takes the two turns.${n>2?' After them, play carries on to their left.':''}`,
+ card5:'Cat cards do nothing on their own. But play two that match, and you steal a random card from another player. A Feral Cat matches any cat card.',
+ askCats:'Cat cards do nothing on their own. But play two that match, and you steal a random card from another player. A Feral Cat matches any cat card, so you have a pair. Tap it.',
+ yesCats:'You take one card from Sam without seeing it first.',
+ alter:'Alter the Future lets you secretly look at the top three cards, and put them back in any order you like. Then carry on with your turn.',
+ askAlter:'Alter the Future lets you secretly look at the top three cards, and put them back in any order you like. Which one do you want on top? Tap it.',
+ noTop:'That’s the Exploding Kitten. If it’s on top, you’ll draw it next. Try another card.',
+ yesTop:'Good. Now you won’t draw the kitten next.',
+ bottom:'Draw from the Bottom ends your turn. You take the bottom card, instead of the top one. If it’s an Exploding Kitten, you still need a Defuse.'
+ }:{})
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,ed:'orig',i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Turns','Kittens','Cards'];
+const NAMES=['You','Sam','Mia','Leo','Ana','Ben','Zoe','Max','Ivy','Kai'];
+const PP=()=>S.ed==='party'; // Party Pack: 120 cards, 2 to 10 players
+const line=k=>SAY(S.n,PP())[k];
+// Defuses left after everyone gets one: how many go back in the deck
+const spareN=()=>PP()?(S.n<4?3:S.n<8?7:10)-S.n:Math.min(2,6-S.n);
+
+/* ================= artwork (original) ================= */
+const g=(d,x='')=>`<g ${x}>${d}</g>`;
+const L='stroke="#1b1418" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+// a cat head: fur colour, pupil offsets, mouth path, optional eye size
+const cat=(fur,dx=0,dy=0,mouth='M40 66q10 8 20 0',{e=11,line='#1b1418',m='none'}={})=>`<path d="M19 50 22 13q1-4 5-1l16 14q7-2 14 0l16-14q4-3 5 1l3 37q3 31-31 31T19 50Z" fill="${fur}" stroke="${line}" stroke-width="3"/>
+<circle cx="36" cy="48" r="${e}" fill="#fff" stroke="#1b1418" stroke-width="2"/><circle cx="64" cy="48" r="${e+1.5}" fill="#fff" stroke="#1b1418" stroke-width="2"/><circle cx="${36+dx}" cy="${48+dy}" r="3.200" fill="#1b1418"/><circle cx="${64+dx}" cy="${48+dy}" r="4" fill="#1b1418"/><path d="${mouth}" fill="${m}" stroke="${fur==='#1b1418'?'#fff':'#1b1418'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+const K='#1b1418',GRIN='M34 63q16 6 32 0-2 15-16 15T34 63Z';
+const burst=(a,b)=>`<path fill="${a}" d="M50-6l11 26 24-19-2 30 30-5-20 24 24 13-27 9 14 28-29-8 0 31-22-22-19 26-7-32-30 13 9-31-31-6 25-19-19-26 32 4-1-32 23 20Z"/><path fill="${b}" d="M50 14l8 17 16-12-1 20 20-3-13 16 16 9-18 6 9 19-20-6 0 21-15-15-13 18-5-22-20 9 6-21-20-4 16-13-13-17 22 3-1-21 16 13Z"/>`;
+const ART={
+ kitten:burst('#f2541b','#ffcf33')+g(cat(K,3,2,GRIN,{line:'#fff',m:'#fff'})+'<path d="M50 24q-3-14 8-17" stroke="#8a5a2b" stroke-width="4" fill="none"/><path d="M58-4l3 7 8-2-4 7 7 4-8 2 0 8-6-6-7 4 2-8-7-4 8-2Z" fill="#fff"/>','transform="translate(9 14) scale(.82)"'),
+ defuse:`<circle cx="42" cy="62" r="29" fill="${K}"/><path d="M24 54q4-12 15-14" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="54" y="26" width="15" height="13" rx="3" transform="rotate(38 61 32)" fill="${K}"/><path d="M66 27q6-12 16-8" stroke="#8a5a2b" stroke-width="4" fill="none"/><path d="M88 12q8-5 14 2" stroke="#8a5a2b" stroke-width="4" fill="none"/><g ${L}><path d="M66 6 92 26M70 28 90 2" stroke="#e9eef0" stroke-width="6"/><path d="M90 26q12 6 9 24M88 28q-6 8-1 22" stroke="#d2281e" stroke-width="7" fill="none" transform="translate(-2 -1)"/></g><circle cx="34" cy="66" r="4" fill="#fff"/><circle cx="50" cy="66" r="4" fill="#fff"/><path d="M37 78q5-5 10 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ attack:`<path d="M30 50Q12 22-4 34q8 4 6 14 8-3 10 8 8-5 18 4ZM70 50q18-28 34-16-8 4-6 14-8-3-10 8-8-5-18 4Z" fill="#5b1f0a" ${L}/>`+g(cat(K,1,4,GRIN,{m:'#fff'})+'<path d="M22 32l20 9M78 30l-20 10" stroke="#ff8a1f" stroke-width="6" stroke-linecap="round"/>','transform="translate(15 20) scale(.7)"')+`<path d="M12 62 2 82h8l-4 16 14-22h-8l6-14ZM88 62l10 20h-8l4 16-14-22h8l-6-14Z" fill="#ffe14a" ${L}/>`,
+ skip:`<path d="M-2 40h22M-6 56h20M0 72h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><ellipse cx="42" cy="66" rx="24" ry="14" fill="${K}"/><path d="M26 74 12 90M36 78l-4 16M52 78l14 14M58 72l22 10" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M20 60Q4 50 10 34" stroke="${K}" stroke-width="7" fill="none" stroke-linecap="round"/>`+g(cat(K,4,0,'M42 65q8 6 18 0'),'transform="translate(38 14) scale(.58)"'),
+ favor:g(cat('#8c8494',0,-2,'M44 68q6-5 12 0',{e:14}),'transform="translate(3 0) scale(.78)"')+`<path d="M60 90Q50 74 66 70q8 2 12 0" fill="#8c8494" ${L}/><path d="M80 82C58 66 64 50 72 50q6 0 8 7 2-7 8-7c8 0 14 16-8 32Z" fill="#ff4d5e" ${L}/>`,
+ shuffle:`<g ${L} fill="#fff"><rect x="8" y="34" width="30" height="42" rx="4" transform="rotate(-24 23 55)"/><rect x="35" y="14" width="30" height="42" rx="4" transform="rotate(6 50 35)" fill="#b3261e"/><rect x="62" y="36" width="30" height="42" rx="4" transform="rotate(27 77 57)"/></g><path d="M22 90q28 14 56 0M70 84l9 5-5 9M30 10Q12 14 8 28M2 20l5 9 9-5" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 40l2-13 6 4 6-3 1 13q-7 7-15-1Z" fill="${K}"/>`,
+ future:g(cat(K,0,0,'M42 72q8 5 16 0'),'transform="translate(8 14) scale(.86)"')+`<g ${L}><path d="M20 42h26v24H16ZM54 42h26l4 24H54Z" fill="#6c2350"/><rect x="45" y="46" width="10" height="9" fill="#6c2350"/><circle cx="31" cy="66" r="16" fill="#c9f1ff"/><circle cx="69" cy="66" r="16" fill="#c9f1ff"/></g><path d="M31 56l3 6 7-2-4 6 5 4-7 1-1 7-5-5-6 3 1-7-6-4 7-2Z" fill="#f2541b"/><path d="M69 56l3 6 7-2-4 6 5 4-7 1-1 7-5-5-6 3 1-7-6-4 7-2Z" fill="#f2541b"/>`,
+ nope:g(cat(K,0,2,'M38 70q12-9 24 0')+'<path d="M24 38h22M54 37h24" stroke="#e8483b" stroke-width="6" stroke-linecap="round"/>','transform="translate(18 -4) scale(.64)"')+`<path d="M22 50h56l12 12v20L78 94H22L10 82V62Z" fill="#fff" ${L}/><text x="50" y="84" text-anchor="middle" font-family="Londrina Solid,Avenir Next Condensed,Arial Narrow,sans-serif" font-weight="900" font-size="35" textLength="64" lengthAdjust="spacingAndGlyphs" fill="#c4271b">NOPE</text>`,
+ targeted:g(cat(K,3,3,GRIN,{m:'#fff'})+'<path d="M22 32l20 9M78 30l-20 10" stroke="#ff8a1f" stroke-width="6" stroke-linecap="round"/>','transform="translate(17 20) scale(.66)"')+`<g fill="none" stroke="#fff" stroke-width="11"><circle cx="50" cy="52" r="37"/><path d="M50 4v24M50 76v24M2 52h24M74 52h24"/></g><g fill="none" stroke="#c4271b" stroke-width="5"><circle cx="50" cy="52" r="37"/><path d="M50 4v24M50 76v24M2 52h24M74 52h24"/></g>`,
+ alter:g(cat(K,0,4,'M42 66q8 5 16 0'),'transform="translate(18 18) scale(.64)"')+`<path d="M22 40 56-2q4 4 2 12l20 30Z" fill="#7a3fa0" ${L}/><path d="M14 42q36-14 72 0-36 10-72 0Z" fill="#5b2b7d" ${L}/><path d="M50 14l2 5 5 0-4 4 2 5-5-3-5 3 2-5-4-4 5 0Z" fill="#ffe14a"/><g ${L}><rect x="8" y="72" width="22" height="30" rx="3" fill="#fff" transform="rotate(-10 19 87)"/><rect x="39" y="70" width="22" height="32" rx="3" fill="#ffcf33"/><rect x="70" y="72" width="22" height="30" rx="3" fill="#fff" transform="rotate(10 81 87)"/></g>`,
+ bottom:`<g ${L}><rect x="20" y="50" width="56" height="13" rx="4" fill="#d12c1b"/><rect x="20" y="37" width="56" height="13" rx="4" fill="#fff"/><rect x="20" y="24" width="56" height="13" rx="4" fill="#d12c1b"/><rect x="34" y="66" width="56" height="13" rx="4" fill="#ffcf33"/></g>`+g(cat(K,2,6,'M42 66q8 5 16 0'),'transform="translate(27 -8) scale(.42)"')+`<path d="M104 104Q100 78 80 76q-12 0-10 9t18 7q4 6 4 16Z" fill="${K}"/><path d="M12 62v26M4 80l8 9 8-9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+ feral:`<path d="M50 6l8 12 13-10 1 16 17-3-7 15 16 5-13 11 11 13-17 2 4 17-16-6-4 16-13-11-13 11-4-16-16 6 4-17-17-2 11-13L2 41l16-5-7-15 17 3 1-16 13 10Z" fill="#c96a2b" ${L}/>`+g(cat('#e58a3f',-2,-2,'M36 68l5-5 5 5 5-5 5 5 5-5 4 5',{e:12}),'transform="translate(20 21) scale(.6)"'),
+ cat1:g(cat('#f0a04b',2,0,'M50 64v3')+`<path d="M50 64q-9-7-14 1-5 6-13 1 5 11 15 9 9-2 12-7 3 5 12 7 10 2 15-9-8 5-13-1-5-8-14-1Z" fill="${K}"/>`,'transform="translate(6 10) scale(.88)"'),
+ cat2:g(cat('#7fb069',-3,1)+'<ellipse cx="50" cy="18" rx="30" ry="6" fill="#d2281e"/><path d="M34 17q0-20 16-20t16 20Z" fill="#d2281e"/>','transform="translate(8 16) scale(.84)"'),
+ cat3:g(cat('#c9b18b',0,3,'M40 70q10-6 20 0'),'transform="translate(6 10) scale(.88)"'),
+ cat4:g(cat('#8ecae6',3,-2)+'<path d="M50 84l-18-9v18ZM50 84l18-9v18Z" fill="#d2281e"/>','transform="translate(8 4) scale(.84)"'),
+ cat5:g(cat('#e9a6c5',-2,3,GRIN,{m:'#fff'})+'<path d="M30 14l8 10M50 10v12M70 14l-8 10" stroke="#8a3b62" stroke-width="5" stroke-linecap="round"/>','transform="translate(6 10) scale(.88)"')
+};
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const paw='<g fill="currentColor" stroke="none"><ellipse cx="24" cy="32" rx="11" ry="9"/><circle cx="9" cy="20" r="5"/><circle cx="19" cy="11" r="5.500"/><circle cx="31" cy="11" r="5.500"/><circle cx="40" cy="20" r="5"/></g>';
+const EM={
+ kitten:ic('<circle cx="21" cy="29" r="14" fill="currentColor"/><path d="M31 18q3-9 11-8"/>'),defuse:ic('<path d="M12 6 32 32M36 6 16 32"/><circle cx="13" cy="38" r="5"/><circle cx="35" cy="38" r="5"/>'),
+ attack:ic('<path d="M28 4 11 27h11l-3 17 18-25H26Z" fill="currentColor" stroke-width="2"/>'),skip:ic('<path d="M6 32Q20 4 38 24M40 10v15H25"/>'),
+ favor:ic('<path d="M24 41C2 26 7 9 16 9q6 0 8 7 2-7 8-7c9 0 14 17-8 32Z" fill="currentColor" stroke="none"/>'),shuffle:ic('<path d="M5 14h8l20 20h9M5 34h8l20-20h9M37 8l6 6-6 6M37 28l6 6-6 6"/>'),
+ future:ic('<path d="M4 24q20-26 40 0-20 26-40 0Z"/><circle cx="24" cy="24" r="5" fill="currentColor"/>'),targeted:ic('<circle cx="24" cy="24" r="13"/><path d="M24 3v12M24 33v12M3 24h12M33 24h12"/>'),alter:ic('<path d="M15 40V8M7 16l8-8 8 8M33 8v32M25 32l8 8 8-8"/>'),bottom:ic('<path d="M24 5v26M14 22l10 10 10-10M8 42h32"/>'),feral:ic('<path d="M15 16q1-10 10-10 9 1 9 9 0 7-10 12v4M24 41v.5"/>'),nope:ic('<circle cx="24" cy="24" r="18"/><path d="M12 12 36 36"/>'),cat:ic(paw)};
+const T={ // name, emblem colour, picture colour, what it says
+ kitten:['Exploding Kitten','#1b1418','#33262c','You explode, unless you play a Defuse'],
+ defuse:['Defuse','#4f9e22','#a5d64c','Saves you from an Exploding Kitten'],
+ attack:['Attack','#e06a10','#ffb152','Don’t draw. Next player takes 2 turns'],
+ skip:['Skip','#2272c9','#7cbcf5','End your turn without drawing'],
+ favor:['Favor','#3b3440','#d9d3df','A player gives you a card they choose'],
+ shuffle:['Shuffle','#8b6b45','#e0c79e','Shuffle the draw pile'],
+ future:['See the Future','#d32f80','#f79ac4','Look at the top 3 cards'],
+ nope:['Nope','#c4271b','#f08f84','Cancel any card, at any time'],
+ targeted:['Targeted Attack','#b3361a','#ff9d6b','Don’t draw. Choose who takes 2 turns'],
+ alter:['Alter the Future','#7a3fa0','#cfb3e8','Look at the top 3 cards and reorder them'],
+ bottom:['Draw from the Bottom','#33566b','#9cc4d6','End your turn by taking the bottom card'],
+ feral:['Feral Cat','#16808a','#ffd9b0','Use it as any cat card'],
+ cat:['Cat card','#16808a','#ffe3a3','Play 2 that match to steal a card']
+};
+const kind=t=>t.startsWith('cat')?'cat':t;
+const front=(t,pw)=>{const k=kind(t),[n,c,b,s]=T[k];return `<div class="fr" style="--c:${c};--b:${{cat2:'#f6d9e4',cat3:'#cfe8d5',cat4:'#fff0c4',cat5:'#d6e6ff'}[t]||b}"><header class="f${n.length>16?' long xl':n.length>12?' long':''}">${EM[k]}${n}</header><svg class="art" viewBox="0 0 100 100" aria-hidden="true">${ART[t]}</svg>${pw?`<i class="pw">${ic(paw)}</i>`:''}<footer>${s}</footer></div>`};
+const backArt=`<svg viewBox="0 0 100 100" aria-hidden="true">${cat('#7d120c',0,0,GRIN,{line:'#ffcf33'}).replaceAll('#fff"','#ffcf33"')}</svg>`;
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every card to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+const pack=l=>l.flatMap(([t,a,b=0])=>[...Array(a).fill({t,pw:0}),...Array(b).fill({t,pw:1})]);
+const DECKS={orig:pack([['kitten',4],['defuse',6],['attack',4],['favor',4],['nope',5],['shuffle',4],['skip',4],['future',5],['cat1',4],['cat2',4],['cat3',4],['cat4',4],['cat5',4]]),
+ // Party Pack: how many without a paw print, then how many with one
+ party:pack([['kitten',9],['defuse',7,3],['attack',3,2],['targeted',3,2],['skip',6,4],['future',3,3],['alter',4,2],['shuffle',4,2],['bottom',4,3],['favor',4,2],['nope',5,4],['cat1',4,3],['cat2',4,3],['cat3',4,3],['cat4',4,3],['cat5',4,3],['feral',4,2]])};
+const HOST=`<svg class="host" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M70 345Q66 222 200 210q134 12 130 135Z" fill="${K}"/>
+<path d="M92 176 34 162M92 192l-54 6M308 176l58-14M308 192l54 6" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M200 62q-6-22 12-34" stroke="#8a4b1c" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M94 134 98 26q2-16 17-5l52 43q33-8 66 0l52-43q15-11 17 5l4 108q4 104-106 104T94 134Z" fill="${K}"/><path d="M113 40l33 27-34 8ZM287 40l-33 27 34 8Z" fill="#ff8a70"/><path d="M107 150q4 50 44 72" stroke="#55414a" stroke-width="7" fill="none" stroke-linecap="round"/>
+<circle cx="153" cy="132" r="32" fill="#fff"/><circle cx="249" cy="132" r="36" fill="#fff"/><circle cx="160" cy="145" r="11" fill="${K}"/><circle cx="243" cy="147" r="13" fill="${K}"/><path d="M112 92l78 24-4-34-70-6ZM294 88l-84 28 4-36 74-8Z" fill="${K}"/>
+<path d="M192 160h17l-8 9Z" fill="#ff8a70"/><path d="M148 172q52 24 106-2-4 48-52 48t-54-46Z" fill="#fff"/><path d="M174 181v30M200 184v34M227 181v30" stroke="${K}" stroke-width="3"/>
+<g transform="translate(194 7) scale(.4)"><g class="spark">${burst('#d12c1b','#fff')}</g></g></svg>`;
+const PAWS=`<svg class="host paws" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${[50,350].map(x=>`<g transform="translate(${x} 300)"><ellipse rx="36" ry="30" fill="${K}"/><path d="M-11-18v15M11-18v15" stroke="#55414a" stroke-width="5" stroke-linecap="round"/></g>`).join('')}</svg>`;
+stage.innerHTML=HOST+PAWS+'<div id="cards"></div><div id="tags"></div><div id="veil"></div><div id="fx"></div><div id="list" hidden></div>';
+const cards=Array.from({length:120},(_,i)=>{const el=document.createElement('div');el.className='card';el.innerHTML=`<div class="in"><div class="bk">${backArt}</div></div>`;$('#cards').append(el);const c={el,i,t:''};el.onclick=()=>tapped(c);el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();tapped(c)}};return c});
+const seats=NAMES.map((n,p)=>{const el=document.createElement('div');el.className='seat';$('#cards').append(el);return el});
+const setT=(c,t,pw=0)=>{if(c.t===t&&c.pw===pw)return;c.t=t;c.pw=pw;c.el.firstChild.querySelector('.fr')?.remove();c.el.firstChild.insertAdjacentHTML('beforeend',front(t,pw))};
+let G,hot=[];
+const fresh=()=>{const D=DECKS[S.ed],use=cards.slice(0,D.length);use.forEach((c,i)=>{const d=D[(i*23+7)%D.length];setT(c,d.t,d.pw)});G={deck:use,nz:[],pawTag:false,hands:NAMES.map(()=>[]),discard:[],kz:[],dz:[],box:[],show:[],dead:[],turn:-1,badge:{},shuf:0,ins:-1,play:false,tags:false}};
+// face-down cards can quietly swap identities so the demo always shows the right thing
+// (a kitten never swaps into a hand, and boxed Party Pack cards stay boxed)
+const swap=(a,b)=>{const {t,pw}=a;setT(a,b.t,b.pw);setT(b,t,pw)};
+const rig=(c,t)=>{if(!c||c.t===t)return;const deck=[...G.deck].reverse(),o=deck.concat(PP()?[]:G.box,...G.hands.slice(1)).find(x=>x!==c&&x.t===t);if(!o)return;
+ if(c.t==='kitten'&&!deck.includes(o)){const d=deck.find(x=>x!==c&&x.t!=='kitten');if(d)swap(c,d)}swap(c,o)};
+const move=(from,c,to)=>{from.splice(from.indexOf(c),1);to.push(c)};
+
+const V={ // verbs
+ out:(t,z)=>()=>{G.deck.filter(c=>c.t===t).forEach(c=>move(G.deck,c,G[z]));G.tags=true},
+ sort(){V.out('kitten','kz')();V.out('defuse','dz')()},
+ pawShow(){for(const w of [1,0])move(G.deck,G.deck.find(c=>c.pw===w&&c.t===(w?'skip':'nope')),G.show);G.pawTag=true},
+ pawBack(){G.deck.push(...G.show.splice(0));G.pawTag=false},
+ pawOut(){if(S.n<8)G.deck.filter(c=>c.pw===(S.n<4?0:1)).forEach(c=>move(G.deck,c,G.nz))},
+ pawBox(){G.box.push(...G.nz.splice(0))},
+ defuseTo:p=>()=>G.hands[p].push(G.dz.pop()),
+ spare(){for(let i=spareN();i--;)G.deck.splice(9+i*7,0,G.dz.pop())},
+ boxD(){G.box.push(...G.dz.splice(0))},
+ deal:(p,j)=>()=>{const c=G.deck[0];if(!p)rig(c,['shuffle','future','skip','favor','cat1',PP()?'feral':'cat1','nope'][j]);move(G.deck,c,G.hands[p])},
+ kitIn(){for(let i=S.n-1;i--;)G.deck.splice(5+i*4,0,G.kz.pop())},
+ boxK(){G.box.push(...G.kz.splice(0));G.tags=false},
+ third(){G.box.push(...G.deck.splice(4,Math.round(G.deck.length/3)))},
+ table(){G.play=true},
+ turn:p=>()=>{G.turn=p;G.badge={}},
+ play:(p,t)=>()=>{const h=G.hands[p];let c=h.find(x=>x.t===t);if(!c){c=h[h.length>>1];rig(c,t)}move(h,c,G.discard)},
+ up:t=>()=>{rig(G.deck[0],t);move(G.deck,G.deck[0],G.show)},           // draw and show it big
+ lift:t=>()=>{const c=G.hands[0].find(x=>x.t===t);if(c)move(G.hands[0],c,G.show)},
+ showTo:z=>()=>{G[z].push(...G.show.splice(0))},
+ keep(){G.hands[0].push(...G.show.splice(0))},
+ draw:p=>()=>{if(G.deck[0].t==='kitten')swap(G.deck[0],[...G.deck].reverse().find(c=>c.t!=='kitten'));move(G.deck,G.deck[0],G.hands[p])},
+ peek(){['kitten','cat4','favor'].forEach((t,i)=>{rig(G.deck[i],t)});G.show.push(...G.deck.splice(0,3))},
+ unpeek(){G.deck.unshift(...G.show.splice(0))},
+ // Alter the Future: the chosen card goes on top, the kitten to third
+ reorder(){const top=S.top||'cat4',k=c=>c.t===top?0:c.t==='kitten'?2:1;G.show.sort((a,b)=>k(a)-k(b))},
+ bottom(){const c=G.deck.at(-1);rig(c,'cat5');move(G.deck,c,G.show)},
+ insAt:i=>()=>{G.ins=Math.min(i,G.deck.length)},
+ insOn(){G.ins=Math.min(S.pos??8,G.deck.length)},
+ insOff(){const k=G.show.pop();G.deck.splice(Math.min(G.ins,G.deck.length),0,k);G.ins=-1},
+ give:(p,t)=>()=>{const h=G.hands[p],c=h[2];rig(c,t);move(h,c,G.show)},
+ badge:(p,t)=>()=>{G.badge={[p]:t}},
+ die:p=>()=>{rig(G.deck[0],'kitten');G.dead[p]=G.deck.shift();boom()}
+};
+const shuffle=t=>[[t,()=>{G.shuf=1}],[t+300,()=>{G.shuf=2}],[t+600,()=>{G.shuf=1}],[t+900,()=>{G.shuf=0}]];
+const each=(t,gap,fn)=>Array.from({length:S.n},(_,i)=>[t+i*gap,fn((i+1)%S.n)]);
+const dealAll=(t,gap)=>Array.from({length:7*S.n},(_,k)=>[t+k*gap,V.deal((k+1)%S.n,k/S.n|0)]);
+const round=(t,gap)=>[...Array.from({length:S.n-1},(_,i)=>[[t+i*gap,V.turn(i+1)],[t+i*gap+gap*.5,V.draw(i+1)]]).flat(),[t+(S.n-1)*gap,V.turn(0)]];
+const lastP=()=>S.n-1;
+const finale=(t,gap)=>Array.from({length:S.n-1},(_,i)=>[t+i*gap,V.die(i+1)]);
+
+let live=false; // false while silently replaying
+function boom(){if(!live)return;$('#fx').innerHTML=`<svg viewBox="-20 -20 140 140">${burst('#d12c1b','#fff')}</svg>`;stage.classList.remove('quake');void stage.offsetWidth;stage.classList.add('quake');if(S.mode==='audio')bang()}
+
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const cw=Math.min(W*.18,H*.155,128),ch=cw*1.4,cx=W/2,cy=Math.min(H*.5+(S.n>6?cw*.25:0),H-2.55*cw-54),big=Math.min(W*.5,H*.4,250);
+ const put=(c,x,y,w,r,z,up,o=1)=>{const e=c.el;e.style.transform=`translate(${x-100}px,${y-140}px) rotate(${r}deg) scale(${w/200})`;e.style.zIndex=z;e.style.opacity=o;e.classList.toggle('up',!!up);e.classList.toggle('dk',z>100&&z<=200&&!up);const h=hot.includes(c);e.classList.toggle('hot',h);if(h)e.style.zIndex=z<900?z+600:z;
+  if(h){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',up?T[kind(c.t)][0]:'Draw pile')}else{e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}};
+ if(S.view==='home'){ // a kitten holding the cards
+  const f=['nope','skip','defuse','kitten','attack','future','favor'],u=Math.min(W/400,H/340),w=92*u;
+  cards.forEach((c,i)=>{if(i<7){setT(c,f[i]);const a=i-3;put(c,cx+a*40*u,H-60*u+a*a*3.4*u,w,a*7,10+i,1)}else put(c,cx,H-60*u,w,0,0,0,0)});
+  seats.forEach(e=>e.style.opacity=0);$('#tags').innerHTML='';return}
+ cards.slice(DECKS[S.ed].length).forEach(c=>put(c,cx,-ch*2,cw,0,1,0,0));
+ const dx=G.play?cx-cw*.72:cx;
+ // draw pile
+ const N=G.deck.length;
+ G.deck.forEach((c,i)=>{
+  if(G.ins>=0){const m=N+1,k=i>=G.ins?i+1:i,sp=Math.min(cw*.5,(W-cw*1.5)/m);return put(c,cx+(k-m/2)*sp,cy,cw,0,100+k,0)}
+  const d=(N-1-i)*.4,s=G.shuf?(i%2?1:-1)*(G.shuf===1?cw*.62:cw*.05):0;
+  put(c,dx+s,cy-d,cw*1.12,G.shuf===1?(i%2?7:-7):0,200-i,0)});
+ if(G.play&&G.ins<0&&!G.show.length){tags.push(['Draw pile',dx,cy+ch*.6]);tags.push(['Discard pile',cx+cw*.72,cy+ch*.6])}
+ G.discard.forEach((c,i)=>put(c,cx+cw*.72,cy-i*.5,cw*1.12,(i*47%9)-4,210+i,1,G.ins>=0?0:1));
+ // set-aside piles during setup
+ for(const [z,x,name] of [[G.kz,W*.17,'Kittens'],[G.dz,W*.83,'Defuses'],[G.nz,W*.83,'To the box']]){const f=Math.min(1,5/z.length);z.forEach((c,i)=>put(c,x+(i-(z.length-1)/2)*cw*.13*f,cy,cw,(i-(z.length-1)/2)*7*f,220+i,1));if(z.length&&G.tags&&!G.pawTag)tags.push([z===G.nz?name:`${z.length} ${z.length===1?name.slice(0,-1):name}`,x,cy+ch*.66,'n'])}
+ G.box.forEach((c,i)=>put(c,cx,-ch*2,cw,0,1,0,0));
+ // hands
+ const m=S.n-1,rows=m>5?2:1,per=Math.ceil(m/rows),ow=cw*(rows>1?.44:.62),rh=38+ow*1.5,cv=rows>1?.45:1; // more than 5 others sit in two rows
+ for(let p=0;p<NAMES.length;p++){
+  const h=G.hands[p],k=h.length,e=seats[p];
+  if(!p){const w=cw*1.22,sp=Math.min(w*.8,(W-w-34)/Math.max(k-1,1)),y=H-w*.7-22-((k-1)/2)**2*1.3;
+   h.forEach((c,i)=>{const a=i-(k-1)/2;put(c,cx+a*sp,y+a*a*1.3-(hot.includes(c)?16:0),w,a*2.2,300+i,1)});
+   e.style.opacity=0;if(G.badge[0])tags.push([`You: ${G.badge[0]}`,cx,H-w*1.4-54,'n b']);continue}
+  const row=p>per?1:0,in_=row?m-per:per,x=row?W*(in_-(p-per)+.5)/in_:W*(p-.5)/in_,w=ow,y=30+w*.75+row*rh;
+  e.style.opacity=p<S.n&&(k||G.tags||G.dead[p])?'':0;e.style.transform=`translate(${x}px,${2+row*rh}px)`;e.classList.toggle('turn',G.turn===p);e.classList.toggle('out',!!G.dead[p]);
+  const b=G.badge[p]||(G.dead[p]?'Out':'');e.innerHTML=`<span>${NAMES[p]}</span>`;if(b)tags.push([b,x,y+w*(rows>1?.1:.86),'n b']);
+  const sp=Math.min(w*.3,(W/per-w-(rows>1?14:24))/Math.max(k-1,1));
+  h.forEach((c,i)=>{const a=i-(k-1)/2;put(c,x+a*sp,y+a*a*.7*cv,w,a*4*cv,300+i,0,G.dead[p]?.45:1)});
+  if(G.dead[p])put(G.dead[p],x,y+6,w*1.15,-6,340,1)}
+ // shown big in the middle
+ const s=G.show.length,sy=cy-ch*.22,sw=G.ins>=0?cw*1.1:G.pawTag?Math.min(W*.4,H*.42,220):s>1?Math.min(W*.27,H*.3,180):big;
+ G.show.forEach((c,i)=>{if(G.ins>=0){const m=N+1,sp=Math.min(cw*.5,(W-cw*1.5)/m);return put(c,cx+(G.ins-m/2)*sp,cy-ch*.42,sw,0,100+G.ins,1)}
+  put(c,cx+(i-(s-1)/2)*sw*1.12,sy,sw,0,900+i,1)});
+ if(G.pawTag&&s===2)['Paw print','No paw print'].forEach((t,i)=>tags.push([t,cx+(i-.5)*sw*1.12,sy+sw*.76,'n']));
+ if(s===3)['Next','2nd','3rd'].forEach((t,i)=>tags.push([t,cx+(i-1)*sw*1.12,sy+sw*.76,'n']));
+ $('#tags').innerHTML=tags.map(([t,x,y,k])=>`<div class="tag ${k||''}" style="left:${x}px;top:${y}px">${t}</div>`).join('')+(G.play&&!G.discard.length?`<div class="slot" style="left:${cx+cw*.72}px;top:${cy}px;width:${cw*1.12}px;height:${ch*1.12}px"></div>`:'');
+}
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= TEXT: you play the cards =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const pl=(k,w)=>`${k} ${w}${k===1?'':'s'}`;
+const pawRule=n=>n<4?'Keep only the cards with a paw print':n<8?'Keep only the cards without a paw print':'Use every card, with or without a paw print';
+const TARGET=()=>S.n>3?3:0; // who Sam's Targeted Attack hits: past the next player if there is one
+const TEXT=()=>{const n=S.n,sp=spareN(),P=PP(),bx=P?0:6-n-sp,X=lastP(),A=S.esc==='attack',Y=TARGET();return[
+{c:0,t:'goal',h:'Be the last player left',p:'Draw an Exploding Kitten and you’re out.',on:[[500,V.up('kitten')],[1000,boom]],btn:'Set up the game'},
+...(P?[
+{c:1,t:'takeout',h:'Take out all the Exploding Kittens',on:[[0,()=>{G.deck.unshift(...G.show.splice(0))}],[500,V.out('kitten','kz')]]},
+{c:1,t:'paw',h:pawRule(n),p:n<8?`That’s for ${n<4?'2 or 3':'4 to 7'} players. The rest go back in the box.`:'That’s for 8 to 10 players.',on:[[200,V.pawShow],[2200,V.pawBack],[2700,V.pawOut],[4000,V.pawBox]]},
+{c:1,t:'defout',h:'Now take out all the Defuses',on:[[400,V.out('defuse','dz')]]}
+]:[
+{c:1,t:'takeout',h:'Take out the Exploding Kittens and the Defuses',on:[[0,()=>{G.deck.unshift(...G.show.splice(0))}],[500,V.sort]]}
+]),
+{c:1,t:'defuse1',h:'Give every player 1 Defuse',p:'It can save you from an Exploding Kitten.',on:each(200,220,V.defuseTo)},
+...(sp?[{c:1,t:'spare',h:P?`Put the ${sp===1?'extra Defuse':sp+' extra Defuses'} back in the deck`:`Put ${pl(sp,'more Defuse')} in the deck`,p:bx?`The other ${bx===1?'one goes':bx+' go'} back in the box.`:'',on:[[300,V.spare],[1000,V.boxD]]}]:[]),
+{c:1,t:'deal fast',h:'Shuffle and deal 7 cards to each player',p:n<4&&!P?'Keep yours secret. For a faster game, now take out about a third of the deck.':'Look at yours, but keep them secret.',on:[...shuffle(100),...dealAll(1500,60)]},
+{c:1,t:'kitin',h:`Put ${pl(n-1,'Exploding Kitten')} in the deck`,p:'Always one fewer than the number of players.',on:[[300,V.kitIn],[1100,V.boxK]]},
+{c:1,t:'pile',h:'Shuffle, then put the deck face down in the middle',p:'This is the draw pile.',on:[...shuffle(100),[1400,V.table]],btn:'Take a turn'},
+{c:2,t:'play',h:'On your turn, play as many cards as you like, or none',p:'Do what each card says. Try Shuffle.',on:[[0,V.turn(0)]],tap:'shuffle',todo:'Tap Shuffle',tl:[[0,V.play(0,'shuffle')],...shuffle(600)]},
+{c:2,t:'draw',h:'Then draw a card to end your turn',p:'Play first, then draw. Every turn ends this way.',tap:'deck',todo:'Tap the draw pile',tl:[[0,V.up('attack')],[1100,V.keep],...round(1700,500)]},
+{c:3,t:'kitten',h:'Play went clockwise, and now it’s your turn again',p:'You don’t have to play anything. Just draw.',tap:'deck',todo:'Tap the draw pile',tl:[[0,V.up('kitten')],[450,boom]]},
+{c:3,t:'defuse out',h:'An Exploding Kitten! Show everyone, then play your Defuse',p:'No Defuse? You’re out of the game.',tap:'defuse',todo:'Tap Defuse',tl:[[0,V.play(0,'defuse')]]},
+{c:3,t:'hide',h:'Now hide the kitten anywhere in the draw pile',p:'Nobody else gets to see where. Then your turn is over.',on:[[0,V.insOn]],slide:1,btn:'Hide it here',out:[[0,V.insOff]]},
+{c:4,t:'future',h:'Worried about your next card? See the Future shows you the top 3',p:'Only you get to look.',on:[[0,V.turn(0)]],tap:'future',todo:'Tap See the Future',tl:[[0,V.play(0,'future')],[600,V.peek]]},
+{c:4,t:'skip',h:'A kitten is next. Which card gets you out of drawing it?',p:'The 3 cards go back in the same order.',tap:'skip',ok:['skip','attack'],also:{favor:'Favor gets you another card, but you’d still have to draw the kitten.',nope:'Nope can’t stop an Exploding Kitten.',cat1:'Cat cards steal a card, but you’d still have to draw the kitten.'},hint:'Look for a card that ends your turn without drawing.',todo:'Tap a card in your hand',tl:[[0,V.unpeek],[500,V.play(0,A?'attack':'skip')],[1000,V.turn(1)],...(A?[[1050,V.badge(1,'2 turns')]]:[])]},
+...(A?[
+{c:4,t:'attack',h:'Yes! Attack ends your turn, and the next player takes 2 turns',p:`Now ${NAMES[1]} has to deal with that kitten.`},
+{c:4,t:'skip',h:'Skip also ends your turn without drawing',p:'The next player takes 1 turn, as usual.',on:[[0,V.turn(0)]],tap:'skip',todo:'Tap Skip',tl:[[0,V.play(0,'skip')],[600,V.turn(1)],[1500,()=>{}]]}
+]:[
+{c:4,t:'skip',h:'Yes! Skip ends your turn without drawing',p:`Now ${NAMES[1]} has to deal with that kitten.`},
+{c:4,t:'attack',h:'Attack also ends your turn, and the next player takes 2 turns',on:[[0,V.turn(0)]],tap:'attack',todo:'Tap Attack',tl:[[0,V.play(0,'attack')],[600,V.turn(1)],[650,V.badge(1,'2 turns')],[1700,()=>{}]]}
+]),
+...(P?[{c:4,t:'targeted',h:'Targeted Attack: you choose who takes the 2 turns',p:`Sam picks ${Y?NAMES[Y]:'you'}.${n>2?` After ${Y?NAMES[Y]:'you'}, play carries on to the left.`:''}`,on:[[0,V.turn(1)],[500,V.play(1,'targeted')],[1200,V.turn(Y)],[1250,V.badge(Y,'2 turns')]]}]:[]),
+{c:4,t:'favor',h:'Favor makes another player give you a card',p:'They choose which one.',on:[[0,V.turn(0)]],tap:'favor',todo:'Tap Favor',tl:[[0,V.play(0,'favor')],[700,V.give(X,P?'alter':'cat3')],[1900,V.keep]]},
+...(P?[
+{c:4,t:'cats',h:'2 matching cat cards steal a random card from someone',p:'A Feral Cat matches any cat card.',tap:'cat1',ok:['cat1','feral'],save:'cat',todo:'Tap your pair',tl:[[0,V.play(0,'cat1')],[250,V.play(0,'feral')],[900,V.give(1,'bottom')],[2100,V.keep]]},
+{c:4,t:'alter',h:'Alter the Future lets you reorder the top 3 cards',p:'Which one do you want on top?',on:[[0,V.turn(0)],[300,V.play(0,'alter')],[1000,V.peek]],from:'show',tap:'cat4',ok:['cat4','favor'],save:'top',also:{kitten:'That’s the Exploding Kitten. If it’s on top, you’ll draw it next.'},hint:'Pick either of the other two.',todo:'Tap a card',tl:[[0,V.reorder],[1300,V.unpeek],[1700,()=>{}]]},
+{c:4,t:'bottom',h:'Draw from the Bottom: take the bottom card and end your turn',p:'If it’s an Exploding Kitten, you still need a Defuse.',on:[[300,V.play(0,'bottom')],[1200,V.bottom],[3000,V.keep]]}
+]:[
+{c:4,t:'cats',h:'Cat cards only work in matching pairs',p:'Play 2 the same to steal a random card from someone.',tap:'cat1',todo:'Tap your pair',tl:[[0,V.play(0,'cat1')],[250,V.play(0,'cat1')],[900,V.give(1,'defuse')],[2100,V.keep]]}
+]),
+{c:4,t:'nope',h:`${NAMES[1]} plays Favor on you. Stop it with Nope`,p:'You can play Nope at any time, even when it isn’t your turn.',on:[[0,V.turn(1)],[400,V.play(1,'favor')]],tap:'nope',todo:'Tap Nope',tl:[[0,V.play(0,'nope')]]},
+{c:4,t:'nope nope2',h:'Nope cancels anything except Exploding Kittens and Defuses',p:'You can even Nope a Nope, so the first card works after all.',on:[[1100,V.play(1,'nope')]]},
+{c:4,t:'end',h:'Last player left wins. Now you know how to play!',on:[[0,V.turn(-1)],...finale(500,Math.min(700,3500/S.n))],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Like a short video: every phrase is acted out as it is spoken. Times are ms into the line.
+   Auto never asks for a move; its one stop is for the table to set up its own deck.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap or slide, then the move (tl) runs under the reply (r). */
+const AUDIO=()=>{const X=lastP(),P=PP(),Y=TARGET(),dg=Math.min(75,375/S.n),H=S.hands,A=S.esc==='attack',or=(play,auto)=>H?play:auto;return[
+{c:0,t:'goal',s:'goal'},
+{c:0,t:'goal',s:'goal2',a:[[2300,V.up('kitten')],[4000,boom],[5600,()=>{G.deck.unshift(...G.show.splice(0))}]]},
+...(P?[
+{c:1,t:'takeout',s:'set1',a:[[1300,V.out('kitten','kz')]]},
+{c:1,t:'paw',s:'paw',a:[[300,V.pawShow],[2900,V.pawBack],[3700,V.pawOut],[5700,V.pawBox]]},
+{c:1,t:'defout',s:'defOut',a:[[700,V.out('defuse','dz')]]}
+]:[{c:1,t:'takeout',s:'set1',a:[[1500,V.sort]]}]),
+{c:1,t:'defuse1',s:'set2',a:each(300,Math.min(300,1500/S.n),V.defuseTo)},
+...(spareN()?[{c:1,t:'spare',s:'set3',a:[[500,V.spare],...(S.n<4&&!P?[[2600,V.boxD]]:[])]}]:[]),
+{c:1,t:'deal',s:'set4',a:[...shuffle(100),...dealAll(1700,dg)]},
+...(S.n<4&&!P?[{c:1,t:'fast',s:'setq',a:[[1900,V.third]]}]:[]),
+{c:1,t:'kitin',s:'set5',a:[[5200,V.kitIn],[6600,V.boxK]]},
+{c:1,t:'pile',s:'set6',a:[...shuffle(100),[2000,V.table]]},
+{c:1,t:'pile',s:'set7',wait:'Our deck is ready'},
+...or([
+{c:2,t:'play',s:'askPlay',a:[[0,V.turn(0)]],tap:'shuffle',todo:'Tap Shuffle',r:'yesPlay',tl:[[0,V.play(0,'shuffle')],...shuffle(600)]},
+{c:2,t:'play',s:'turn2',a:[]},
+{c:2,t:'draw',s:'askDraw',tap:'deck',todo:'Tap the draw pile',r:'yesDraw',tl:[[0,V.up('attack')],[1100,V.keep],...round(1500,Math.min(650,3250/S.n))]},
+{c:3,t:'kitten',s:'askKitten',tap:'deck',todo:'Tap the draw pile',r:'yesKitten',tl:[[0,V.up('kitten')],[450,boom]]},
+{c:3,t:'defuse',s:'askDefuse',tap:'defuse',todo:'Tap Defuse',tl:[[0,V.play(0,'defuse')]]},
+{c:3,t:'hide',s:'askHide',a:[[500,V.insOn]],slide:1,cue:'Slide to choose a spot',todo:'Hide it here',r:'yesHide',tl:[[0,V.insOff]]}
+],[
+{c:2,t:'play',s:'turn1',a:[[0,V.turn(0)],[900,V.lift('shuffle')],[2500,V.showTo('discard')],...shuffle(5600)]},
+{c:2,t:'play',s:'turn2',a:[]},
+{c:2,t:'draw',s:'turn3',a:[[900,V.up('attack')],[2000,V.keep],...round(2700,Math.min(650,3250/S.n))]},
+{c:3,t:'kitten',s:'kit1',a:[[600,V.up('kitten')],[1100,boom]]},
+{c:3,t:'defuse',s:'kit2',a:[[1200,V.play(0,'defuse')]]},
+{c:3,t:'hide',s:'kit3',a:[[500,V.insAt(2)],[1500,V.insAt(11)],[2500,V.insAt(6)],[4300,V.insOff]]}
+]),
+{c:3,t:'out',s:'kit4',a:[[600,V.turn(1)],[1900,()=>{G.keepDead=G.deck[0];rig(G.deck[0],'kitten');G.dead[1]=G.deck.shift();boom()}],[4600,()=>{G.deck.splice(4,0,G.dead[1]);G.dead=[]}]]},
+...or([
+{c:4,t:'future',s:'askFuture',a:[[0,V.turn(0)]],tap:'future',todo:'Tap See the Future',r:'yesFuture',tl:[[0,V.play(0,'future')],[600,V.peek]]},
+{c:4,t:A?'attack skip':'skip',s:'askEscape',tap:'skip',ok:['skip','attack'],also:{favor:'noFavor',nope:'noNope',cat1:'noCat'},hint:'noHint',todo:'Tap a card in your hand',r:A?'yesAttack':'yesSkip',tl:[[0,V.unpeek],[500,V.play(0,A?'attack':'skip')],[1000,V.turn(1)],...(A?[[1050,V.badge(1,'2 turns')]]:[])]},
+A?{c:4,t:'skip',s:'card2',a:[[0,V.turn(0)],[100,V.lift('skip')],[2300,V.showTo('discard')],[2900,V.turn(1)]]}
+ :{c:4,t:'attack',s:'card3',a:[[0,V.turn(0)],[200,V.lift('attack')],[2300,V.showTo('discard')],[3000,V.turn(1)],[3500,V.badge(1,'2 turns')]]}
+],[
+{c:4,t:'future',s:'card1',a:[[0,V.turn(0)],[1900,V.lift('future')],[3900,V.showTo('discard')],[4300,V.peek],[8300,V.unpeek]]},
+{c:4,t:'skip',s:'card2',a:[[100,V.lift('skip')],[2300,V.showTo('discard')],[2900,V.turn(1)]]},
+{c:4,t:'attack',s:'card3',a:[[0,V.turn(0)],[200,V.lift('attack')],[2300,V.showTo('discard')],[3000,V.turn(1)],[3500,V.badge(1,'2 turns')]]}
+]),
+...(P?[{c:4,t:'targeted',s:'target',a:[[0,V.turn(1)],[200,V.play(1,'targeted')],[3000,V.turn(Y)],[3050,V.badge(Y,'2 turns')]]}]:[]),
+{c:4,t:'favor',s:'card4',a:[[0,V.turn(0)],[100,V.lift('favor')],[1500,V.showTo('discard')],[1900,V.give(X,P?'alter':'cat3')],[3900,V.keep]]},
+...or([
+...(P?[
+{c:4,t:'cats',s:'askCats',tap:'cat1',ok:['cat1','feral'],save:'cat',todo:'Tap your pair',r:'yesCats',tl:[[0,V.play(0,'cat1')],[250,V.play(0,'feral')],[900,V.give(1,'bottom')],[2900,V.keep]]},
+{c:4,t:'alter',s:'askAlter',a:[[0,V.turn(0)],[200,V.lift('alter')],[1700,V.showTo('discard')],[2100,V.peek]],from:'show',tap:'cat4',ok:['cat4','favor'],save:'top',also:{kitten:'noTop'},todo:'Tap a card',r:'yesTop',tl:[[0,V.reorder],[1700,V.unpeek]]},
+{c:4,t:'bottom',s:'bottom',a:[[200,V.lift('bottom')],[1700,V.showTo('discard')],[2500,V.bottom],[4600,V.keep]]}
+]:[{c:4,t:'cats',s:'askCats',tap:'cat1',todo:'Tap your pair',r:'yesCats',tl:[[0,V.play(0,'cat1')],[250,V.play(0,'cat1')],[900,V.give(1,'defuse')],[4200,V.keep]]}]),
+{c:4,t:'nope',s:'askNope',a:[[0,V.turn(1)],[300,V.play(1,'favor')]],tap:'nope',todo:'Tap Nope',r:'yesNope',tl:[[0,V.play(0,'nope')]]}
+],[
+...(P?[
+{c:4,t:'cats',s:'card5',a:[[200,()=>{V.lift('cat1')();V.lift('feral')()}],[3700,V.showTo('discard')],[4200,V.give(1,'bottom')],[6000,V.keep]]},
+{c:4,t:'alter',s:'alter',a:[[0,V.turn(0)],[200,V.lift('alter')],[1700,V.showTo('discard')],[2100,V.peek],[4300,V.reorder],[6200,V.unpeek]]},
+{c:4,t:'bottom',s:'bottom',a:[[200,V.lift('bottom')],[1700,V.showTo('discard')],[2500,V.bottom],[4600,V.keep]]}
+]:[{c:4,t:'cats',s:'card5',a:[[200,()=>{V.lift('cat1')();V.lift('cat1')()}],[3700,V.showTo('discard')],[4200,V.give(1,'defuse')],[6000,V.keep]]}]),
+{c:4,t:'nope',s:'card6',a:[[0,V.turn(1)],[100,V.play(1,'favor')],[1200,V.lift('nope')],[2700,V.showTo('discard')]]}
+]),
+{c:4,t:'nope2',s:'card7',a:[[500,V.play(1,'nope')]]},
+{c:4,t:'end',s:'end',a:[[0,V.turn(-1)],...finale(700,Math.min(750,3750/S.n))]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const bang=()=>{try{ac||=new (window.AudioContext||webkitAudioContext)();ac.resume();const t=ac.currentTime,L=ac.sampleRate|0,b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*(1-i/L)**3;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(50,t+.9);v.gain.value=.35;s.connect(f).connect(v).connect(ac.destination);s.start()}catch{}};
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[]);all(b.out||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;stage.classList.remove('pick');$('#fx').innerHTML='';$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(b.tap)later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  $('#cap').textContent=line(b.s);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],line(b.s),()=>{if(b.wait)playing=false;else if(b.tap||b.slide){playing=false;waiting=true;if(b.tap)offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(line(n.s));
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+// act and speak together; carries on once both are over
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (also) shows no hint of the answer
+function offer(b){hot=b.tap==='deck'?[G.deck[0]]:G.hands[0].filter(c=>c.t===b.tap||b.ok?.includes(c.t)||b.also?.[c.t]);if(b.from)hot=[...G[b.from]];if(!b.also)stage.classList.add('pick');layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];stage.classList.remove('pick');if(b.r)$('#cap').textContent=line(b.r);controls();layout();tell(b.tl,b.r&&line(b.r),onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){const b=F[S.i];if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0;if(S.mode==='text'&&b.out&&!jump){all(b.out);layout()}
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function tapped(c){
+ if(S.view!=='learn'||!hot.includes(c))return;let b=F[S.i];const aud=S.mode==='audio';
+ if(aud&&b.also?.[c.t]){const w=line(misses++&&b.hint||b.also[c.t]);halt();$('#cap').textContent=w;$('#cap').className='wrong';return speak(w,()=>{})}
+ if(b.also?.[c.t]){$('#panel p').textContent=misses++?b.hint:b.also[c.t];$('#panel p').className='wrong';return}
+ if(b.ok){S[b.save||'esc']=c.t;F=flow();b=F[S.i]}
+ if(aud){$('#cap').className='';return moved(b)}
+ hot=[];stage.classList.remove('pick');$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){
+ const n=S.n,sp=spareN(),bx=PP()?0:6-n-sp,e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${[...(PP()?['Take out the 9 Exploding Kittens',pawRule(n),'Take out the Defuses']:['Take out the 4 Exploding Kittens and 6 Defuses']),`Give each player 1 Defuse`,...(sp?[PP()?`Put the other ${pl(sp,'Defuse')} back in the deck`:`Put ${pl(sp,'Defuse')} in the deck${bx?`, ${bx} in the box`:''}`]:[]),'Shuffle and deal 7 cards each',...(n<4&&!PP()?['Optional, for a faster game: take out about a third of the deck']:[]),`Add ${pl(n-1,'Exploding Kitten')}${n<(PP()?10:5)?', box the rest':''}`,'Shuffle and place face down'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];stage.classList.remove('pick');$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Exploding Kittens</h1><div class="seg ed" role="group" aria-label="Edition">${[['orig','Original'],['party','Party Pack']].map(([k,t])=>`<button data-ed="${k}" aria-pressed="${k===S.ed}">${t}</button>`).join('')}</div>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide. ${PP()?'Party Pack: 120 cards, 2 to 10 players':'Original Edition: 56 cards, 2 to 5 players'}</p>`;
+ later(0,layout)}
+const counter=()=>PP()?`<div class="count" role="group" aria-label="Number of players"><button data-step="-1" aria-label="Fewer players" ${S.n<3?'disabled':''}>−</button><span role="status">${S.n} players</span><button data-step="1" aria-label="More players" ${S.n>9?'disabled':''}>+</button></div>`:`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4,5].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Card guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p>${b.slide?`<input type="range" id="pos" aria-label="Where to hide the kitten" min="0" max="${G.deck.length}" value="${S.pos??8}">`:''}<div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.tap?`<div class="todo">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`;
+ slider()}
+const slider=()=>{const r=$('#pos');if(r)r.oninput=()=>{S.pos=G.ins=+r.value;layout()}};
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  if(b.slide){$('#cap').className='slide';$('#cap').innerHTML=`<label for="pos">${b.cue}</label><input type="range" id="pos" min="0" max="${G.deck.length}" value="${S.pos??8}">`;slider()}
+  c.innerHTML=back+(b.slide?`<button class="go" data-move>${b.todo}</button>`:`<div class="todo" role="status">${b.todo}</div>`)+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Card guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Play as many cards as you like, then draw one. Keep this open if you need to look up a card.</p>':''}
+ <div class="cards">${['kitten','defuse','skip','attack',...(PP()?['targeted']:[]),'future',...(PP()?['alter']:[]),'shuffle',...(PP()?['bottom']:[]),'favor','nope','cat1',...(PP()?['feral']:[])].map(t=>`<div class="mini">${front(t)}</div>`).join('')}</div>
+ <h2>Questions that come up</h2><dl>${[
+ ['I was attacked. Does Skip save me?','It ends 1 of your 2 turns. You’d need 2 Skips to end both.'],
+ ...(PP()?[]:[['Can I Attack when I’ve been attacked?','Yes. The next player takes the turns you still had left, plus 2 more.']]),
+ ['What if I run out of cards?','Nothing happens. Just draw at the end of your turn.'],
+ ['What if I explode?','Leave the kitten face up in front of you, and the rest of your cards face down.'],
+ ...(PP()?[
+  ['Which cards do we use?','2 or 3 players: only cards with a paw print. 4 to 7: only cards without. 8 to 10: all of them.'],
+  ['I was attacked and I play Attack or Targeted Attack. What happens?','Your untaken turns pass on, plus 2 more. Play it straight away and they take 4 turns. Take 1 turn first and they take 3.'],
+  ['Can a Feral Cat copy a Skip or a Shuffle?','No. It only stands in for cat cards.'],
+  ['Do we get a Noped card back?','No. It stays in the discard pile.']
+ ]:[['My rule sheet says to deal 4 cards, not 7','Some versions do. Follow the sheet in your box.']]),
+ ['Is there more to learn after our first game?',`Two combos. Any 2 matching cards, not only cats, steal a random card. Any 3 matching cards let you ask a player for a card by name, and you get it if they have it.${PP()?' Ignore what the cards normally do.':''}`]
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);S.pos=undefined;go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('move' in d){$('#cap').className='';moved(F[S.i])}
+ else if(d.ed){S.ed=d.ed;if(!PP())S.n=Math.min(5,S.n);home();$(`[data-ed=${d.ed}]`).focus()}
+ else if(d.step){S.n=Math.max(2,Math.min(10,S.n+ +d.step));home();($(`[data-step="${d.step}"]:enabled`)||$('[data-step]:enabled')).focus()}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

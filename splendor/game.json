@@ -1,0 +1,10 @@
+{
+  "name": "Splendor",
+  "aka": [],
+  "hook": "Take gems and buy cards that make the next ones cheaper.",
+  "players": [2,3,4],
+  "minutes": 30,
+  "level": 2,
+  "kinds": ["Cards","Strategy"],
+  "added": "2026-12-23"
+}

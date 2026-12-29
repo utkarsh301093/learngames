@@ -1,0 +1,10 @@
+{
+  "name": "King of Tokyo",
+  "aka": [],
+  "hook": "Roll giant-monster dice to smash rivals and hold the city.",
+  "players": [2,3,4,5,6],
+  "minutes": 30,
+  "level": 1,
+  "kinds": ["Dice","Family","Party"],
+  "added": "2026-12-23"
+}

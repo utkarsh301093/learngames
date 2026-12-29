@@ -1,0 +1,10 @@
+{
+  "name": "Sequence",
+  "aka": [],
+  "hook": "Play a card, place a chip, and line up five in a row.",
+  "players": [2,3,4,6,8,9,10,12],
+  "minutes": 30,
+  "level": 1,
+  "kinds": ["Cards","Board","Family"],
+  "added": "2026-12-23"
+}

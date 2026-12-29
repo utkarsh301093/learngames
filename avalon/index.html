@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Avalon</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for The Resistance: Avalon, the hidden-role game of Good, Evil and Merlin. Around an oak round table in a stone hall, cards are dealt, eyes close, votes flip and quest cards are revealed as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. For 5 to 10 players, with the opening script to read aloud. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Grenze:wght@800&display=swap">
+<style>
+:root{color-scheme:light;--table:#cbc4b2;--ink:#211a14;--paper:#fff;--soft:#574c42;--go:#1b6a48;--goh:#124f35;--sun:#ffcb3d;--good:#1f62c9;--evil:#c3261d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22144%22 height=%2296%22%3E%3Cpath d=%22M0 2H144M0 50H144M40 2V50M112 50V98M112 -46V2%22 stroke=%22%23b3ab97%22 stroke-width=%224%22/%3E%3C/svg%3E");color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:Grenze,Rockwell,Georgia,serif;font-weight:800;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#211a1414}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#211a1430;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:#0d4a30}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-20px 0 auto;height:21px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2256%22 height=%2221%22%3E%3Cpath d=%22M-2 23V17H14V2H42V17H58V23Z%22 fill=%22%23fff%22 stroke=%22%23211a14%22 stroke-width=%223%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(23px,6.2vw,36px);line-height:1.04;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+/* pieces: drawn at a fixed size and scaled */
+.pc{position:absolute;left:0;top:0;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);transition:transform .65s cubic-bezier(.3,.85,.3,1),opacity .35s;pointer-events:none}
+.now *,.now .pc{transition:none!important}
+.role,.quest{--w:120px;--h:168px;perspective:1200px}.vt{--w:76px;--h:96px;perspective:800px}.tok{--w:60px;--h:60px}
+.pc svg{display:block;width:100%;height:100%;overflow:visible}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.bk{transform:rotateY(180deg)}
+.pc.hot{pointer-events:auto;cursor:pointer}
+.pc.hot::after{content:"";position:absolute;inset:-9px;border:6px solid var(--sun);outline:4px solid var(--ink);border-radius:20px}.pick .pc.hot::after{animation:ring 1.1s infinite alternate}
+@keyframes ring{to{inset:-15px;opacity:.55}}
+.seat{position:absolute;left:0;top:0;text-align:center;font-weight:700;font-size:14px;pointer-events:none;border-radius:16px;min-height:0;transition:opacity .4s}
+.seat b{position:absolute;top:0;left:50%;transform:translateX(-50%);display:block;height:24px;line-height:20px;padding:0 8px 0 27px;border-radius:12px;border:2px solid var(--ink);background:#fff;white-space:nowrap}
+.scr .seat b{padding:0 9px}.seat.lead b{background:var(--sun)}.seat.me b{background:var(--ink);color:#fff}
+.seat.hot{box-shadow:0 0 0 3px var(--ink);background:#ffffff80;pointer-events:auto;cursor:pointer}.seat.hot:hover{background:var(--sun)}
+.tag{position:absolute;transform:translate(-50%,0);font-size:13px;line-height:18px;font-weight:700;white-space:nowrap;z-index:700;background:#fff;border:2px solid var(--ink);border-radius:11px;padding:0 6px}
+.tag.good{background:var(--good);color:#fff}.tag.evil{background:var(--evil);color:#fff}.tag.none{background:none;border:0}.tag.mid{font-size:16px;line-height:24px;border-radius:15px;padding:1px 11px;z-index:985}.tag.sm{padding:0 4px}
+.say{position:absolute;background:#fff;border:2.500px solid var(--ink);border-radius:13px;padding:2px 9px;white-space:nowrap;font-size:14px;line-height:19px;font-weight:700;z-index:720}
+.live .say{animation:say .35s}@keyframes say{from{transform:scale(0)}}
+.view{position:absolute;left:10px;top:4px;font-size:14px;line-height:24px;font-weight:700;background:var(--ink);color:#fff;border-radius:13px;padding:0 11px;z-index:700;white-space:nowrap}.view.good{background:var(--good)}.view.evil{background:var(--evil)}
+.veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:900}.dim .veil{opacity:.86}
+#round{position:absolute;border-radius:50%;background:radial-gradient(closest-side,transparent 86%,#a8652b 86.5% 88%,transparent 88.5%),#d99a55;border:4px solid var(--ink);box-shadow:0 9px 0 #7f7867;transition:opacity .4s}
+#board{position:absolute;z-index:20;transition:opacity .4s;pointer-events:none}#board svg{width:100%;height:100%;display:block;overflow:visible}
+#rays{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:640}
+#rays path{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}
+#list{position:absolute;inset:0;z-index:990;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:470px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;line-height:1.3;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+.host{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:5}.home .host{display:block}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+.pup{animation:look 7s infinite steps(1)}@keyframes look{0%{transform:none}35%{transform:translate(-9px,3px)}60%{transform:translate(5px,8px)}85%{transform:translate(7px,-6px)}}
+h1{font-size:clamp(33px,9vw,56px);line-height:1}
+.count{display:flex;gap:5px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:42px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--table);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:26px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+#cap.wrong{color:#b32011!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:var(--table)}
+dialog::backdrop{background:#211a14b8}
+.guide{padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.guide h2{font-size:29px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700;flex:none}
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}.piece{display:flex;gap:12px;align-items:center}.piece p{font-size:16px}
+.mini{flex:none;width:104px;display:flex;gap:6px;justify-content:center}.mini svg{height:92px;width:auto;max-width:49px;overflow:visible}.mini svg:only-child{max-width:78px;height:106px}
+.xs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.xs button{border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:700}.xs [aria-pressed=true]{background:var(--ink);color:#fff}
+.script{margin:0;padding:14px 16px 14px 42px;background:#fff;border:3px solid var(--ink);border-radius:16px;display:grid;gap:9px;font-size:19px;line-height:1.3;font-weight:600}
+.guide .on td{background:var(--sun);font-weight:700}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+#panel #cap.long{font-size:16px;line-height:1.25}
+@media(min-width:800px){#panel #cap.long{font-size:19px}}
+.guide table{border-collapse:collapse;width:100%;background:#fff;border:3px solid var(--ink)}.guide th,.guide td{padding:7px 2px;text-align:center;border-top:2px solid var(--ink)}.guide tr:first-child th{border-top:0;font-size:14px;line-height:1.15}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:176px;gap:4px;padding-top:6px}#panel h2{font-size:22px}#panel p{line-height:1.25;font-size:16px}#panel #cap.long{font-size:15px}.home h1{font-size:33px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}.modes .f{font-size:23px}.modes button{padding:7px 10px;font-size:14px}.count button{height:44px}#panel #cap{min-height:3.7em;font-size:17px;line-height:1.22}.ctl .play{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){.pc,.in,.seat,#round,#board{transition-duration:.01s}.role.hot::after,.pick .die.hot::after,.live .say.new,.blend,.pup{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const w=['zero','one','two','three','four','five','six','seven','eight','nine','ten'],good=[3,4,4,5,6,6][n-5],evil=n-good,big=n>7;return{
+ goal:'In Avalon, everyone is secretly on one of two sides. Most players are Good, and a few are Evil.',
+ quests:'There are up to five quests. Good needs three of them to succeed. Evil wins if three of them fail.',
+ merlin:'One Good player is Merlin, who knows who is Evil. But even if Good gets three quests, Evil can still win, by working out who Merlin is.',
+ board:`To set up, find the board for ${w[n]} players. Put the round marker on the first quest, and the vote marker on number one. Keep the Team Tokens, the Quest Cards, and the score markers beside it.`,
+ tokens:'Give everyone two Vote Tokens, Approve and Reject. Pick the first leader at random, and give them the Leader Token, with the crown. Here, it’s Sam.',
+ cards:`Now choose the character cards. For ${w[n]} players, you need ${w[good]} Good cards, Merlin and ${w[good-1]} Loyal Servants. And you need ${w[evil]} Evil cards, the Assassin and ${evil===2?'one Minion':w[evil-1]+' Minions'}.`,
+ spare:'Leave Percival, Mordred, Morgana and Oberon in the box for your first game.',
+ ready:'Count out your own cards. But don’t deal them, or look at who gets what, until this lesson is over. Tap the button when you’re ready.',
+ deal:'When it’s time to play, shuffle those cards, and deal one to each player, face down. Look at your own card, but don’t show anyone.',
+ eyes:'Then the leader reads out a short script. We’ve turned the cards over, just to explain it. First, everyone closes their eyes, and holds out a fist.',
+ evilsee:'The leader says, Minions of Mordred, open your eyes. That means every Evil player, including the Assassin. They see who else is Evil, then close their eyes.',
+ thumbs:'Next, the Evil players put a thumb up, with their eyes still closed. Merlin opens their eyes, and sees the thumbs. So now Merlin knows who is Evil.',
+ wake:'The thumbs go down, Merlin closes their eyes, and then everyone opens their eyes. The full script is in the guide, for your leader to read out.',
+ look:'Now let’s play an example, with a new deal. Your card says Loyal Servant of Arthur. That’s Good. But you don’t know what anyone else is.',
+ talk:'You can say anything you like about who you are, even if it isn’t true. But you can never show your card.',
+ team:`Each round, the leader picks a team to go on a quest. The board says how many players, so it’s ${big?'three':'two'} this time. The leader can be on the team too. Sam keeps one Team Token, and gives ${big?'the others to you and Ana':'the other to you'}.`,
+ debate:'Talk about the team before you vote. Mia says they don’t trust Sam.',
+ vote:'Now everyone votes in secret, even the leader. Pick Approve or Reject, and put that token face down. Rejecting a team doesn’t mean you’re Evil.',
+ count:'When everyone is ready, turn the tokens over together. More than half approve, so this team goes on the quest.',
+ give:'The leader gives each player on the team two Quest Cards, one Success and one Fail. Everyone gets both, so nobody can tell who is Evil.',
+ play:'Each of them plays one card, face down. Good players have to play Success. Only Evil players are allowed to play Fail.',
+ unused:'Put the cards you didn’t play in a separate pile, face down, so nobody sees them. Then shuffle the ones that were played.',
+ reveal:`Now turn over the cards that were played. One Fail is enough, so this quest fails. You know it wasn’t you, so it was Sam${big?', or Ana':''}. But the others can’t be sure.`,
+ score:'Put a red marker on that quest, move the round marker along, and collect the Quest Cards again. Then the Leader Token passes clockwise, and Mia picks the next team.',
+ reject:`But this time, ${n%2?'more than half reject the team':'the vote is a tie, and a tie means the team is rejected'}. So nobody goes. The vote marker moves up one, and the Leader Token passes to Leo, who picks a new team.`,
+ five:'If five teams in a row are rejected, Evil wins the whole game. But as soon as a team is approved, the vote marker goes back to one.',
+ evil:`Now let’s switch seats. You’re Leo, the Assassin. You know that ${n<7?'Sam is Evil too':n<10?'Sam and Zoe are Evil too':'Sam, Zoe and Ivy are Evil too'}. Leo picks a team, and more than half approve it.`,
+ choose:'You’re on this quest, and you’re Evil, so you can play either card. Fail hurts Good, but Success makes you look trustworthy. Leo plays Success this time, so the quest succeeds.',
+ skip:'Let’s skip ahead. You go on like this, with a new leader each time, until three quests have succeeded, or three have failed.',
+ four:'With seven or more players, the fourth quest is different. It takes two Fail cards to make it fail. There’s only one here, so it succeeds.',
+ last:'Good now has three successful quests. But Evil has one last chance. Without showing their cards, the Evil players talk it over, and then the Assassin names one player as Merlin.',
+ guess:'Merlin knew who was Evil from the start. So think back. Mia didn’t trust Sam, before the first quest had even started. Leo names Mia. Mia is Merlin, so Evil wins.',
+ merlin2:'If the Assassin names the wrong player, Good wins. So if you’re Merlin, help your side, but don’t make it obvious what you know.',
+ end:'Now you can shuffle and deal your own cards. The guide has the script to read out, and four special characters you can add in later games.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askLook:'Now let’s play an example, with a new deal. Look at your card, but don’t show anyone. Tap your card.',
+ yesLook:'You’re a Loyal Servant of Arthur. That’s Good. But you don’t know what anyone else is.',
+ askVote:'Now everyone votes in secret, even the leader. Should this team go on the quest? Tap Approve or Reject.',
+ yesApprove:'You approve this team. Keep your token face down until everyone is ready.',
+ yesReject:'You reject this team. That doesn’t mean you’re Evil. Keep your token face down until everyone is ready.',
+ askPlay:'Now play one of them, face down. Remember, you’re a Loyal Servant, so you’re Good. Tap the card you’re allowed to play.',
+ yesPlay:'Yes. Good players have to play Success. Only Evil players are allowed to play Fail.',
+ noFail:'Good players aren’t allowed to play Fail, even as a trick. Try again.',
+ hintPlay:'You’re Good, so you have to play Success. Try again.',
+ askChoose:'You’re on this quest, and you’re Evil, so you can play either card. Fail hurts Good, but Success makes you look trustworthy. Tap the one you want.',
+ yesSuccess:'Every card is a Success, so this quest succeeds. And people may trust Leo a bit more.',
+ yesFail:'There’s a Fail, so this quest fails. But now people will suspect Leo’s team.',
+ askGuess:'You’re the Assassin, and Merlin knew who was Evil from the start. So who seemed to know something? Tap them.',
+ yesGuess:'Mia didn’t trust Sam, before the first quest had even started. Mia is Merlin, so Evil wins.',
+ noEvil:'They’re Evil, like you. Merlin is always Good. Try someone else.',
+ noGuess:'Nothing shows that they knew about Sam. And in a real game, you only get one guess. Try someone else.',
+ hintGuess:'Look at the vote on Sam’s team again. Who said they didn’t trust Sam? Try again.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:5,cc:true,fast:false,vote:'Approve',leo:'Success'};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Vote','Quest','Evil','Merlin'];
+const NAMES=['You','Sam','Mia','Leo','Ana','Max','Zoe','Kai','Eli','Ivy']; // clockwise
+
+/* ================= the rules in numbers, and the example game ================= */
+const SIZE={5:[2,3,2,3,3],6:[2,3,4,3,4],7:[2,3,3,4,4],8:[3,4,4,5,5],9:[3,4,4,5,5],10:[3,4,4,5,5]}; // team for each quest
+const EVIL={5:2,6:2,7:3,8:3,9:3,10:4};
+// who is who, by seat. The first deal only explains the script; the second is the example game.
+const DEALS={demo:{merlin:3,evil:[4,2,5,7]},game:{merlin:2,evil:[3,1,6,9]}}; // the first Evil seat has the Assassin
+const evilOf=d=>DEALS[d].evil.slice(0,EVIL[S.n]);
+const all0=()=>[...Array(S.n).keys()];
+const TEAM1=()=>S.n>7?[1,0,4]:[1,0],TEAM2=()=>S.n>7?[2,0,5,7]:[2,0,4],TEAM3=()=>S.n>7?[3,4,2,5]:[3,4,2];
+const VOTE1=()=>Object.fromEntries(all0().map(p=>[p,p===2?'r':p?'a':S.vote==='Approve'?'a':'r'])); // Mia warned everyone
+const VOTE2=()=>Object.fromEntries(all0().map(p=>[p,evilOf('game').includes(p)||p===4||(S.n===9&&p===7)?'r':'a'])); // a tie with 6, 8 or 10
+const VOTE3=()=>Object.fromEntries(all0().map(p=>[p,p===2||!p?'r':'a']));
+
+/* ================= artwork (original) ================= */
+const K='#211a14',GOOD='#1f62c9',EVILC='#c3261d',GOLD='#ffcb3d';
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const star=(x,y,r,f='#fff')=>`<path d="M${[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')}Z" fill="${f}"/>`;
+const horns=(x,y,s,f='#fff')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-10-9q-1 9 5 10-3 9 5 9t5-9q6-1 5-10-3 6-7 5h-6q-4 1-7-5Z" fill="${f}"/>`;
+const sigil=(evil,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${evil?EVILC:GOOD}" stroke="${K}" stroke-width="${r*.18}"/>${evil?horns(x,y,r*.068):star(x,y+r*.04,r*.72)}`;
+// character busts: one body, different headgear
+const SK=['#f0c199','#8f5b38','#d79c6c','#f4d3b4','#6f452c'];
+const HEAD=(s,y=74)=>`<path d="M42 ${y-8}q0-22 18-22t18 22q0 28-18 32-18-4-18-32Z" fill="${s}"/>`;
+const EYE=(y=70)=>`<path d="M52 ${y}v3M68 ${y}v3" stroke-width="5"/>`;
+const BODY=c=>`<path d="M14 138q2-38 32-40h28q30 2 32 40Z" fill="${c}"/>`;
+const BUST={
+ merlin:`${BODY('#5b3fa8')}${HEAD(SK[3])}${EYE()}<path d="M41 74q-6 34 19 52 25-18 19-52-8 12-19 10-11 2-19-10Z" fill="#fff"/><path d="M28 58Q46 48 52 14q4-10 14-4l-3 9q6 30 29 39-32 10-64 0Z" fill="#5b3fa8"/>${star(58,40,7,GOLD)}`,
+ servant:`${BODY('#8fb4e8')}<path d="M60 98v40M44 118h32" stroke="#fff" stroke-width="9"/>${HEAD(SK[0])}${EYE()}<path d="M54 86q6 4 12 0" fill="none"/><path d="M36 86Q30 34 60 32t24 54l-9 6V66H64l-4 12-4-12H45v26Z" fill="#cfd6de"/>`,
+ assassin:`${BODY('#3c2f3f')}${HEAD(SK[2])}${EYE()}<path d="M42 78h36l-4 16-14 8-14-8Z" fill="${EVILC}"/><path d="M28 104Q24 30 60 26t32 78l-14 4q8-52-18-54-26 2-18 54Z" fill="#3c2f3f"/><path d="M96 74v34M88 108h16M96 108v12" stroke-width="13"/><path d="M96 74v34" stroke="#e6ebf0" stroke-width="7"/><path d="M88 108h16M96 108v12" stroke="${GOLD}" stroke-width="6"/>`,
+ minion:`${BODY('#6d2320')}<path d="M38 50Q18 46 18 24q8 12 24 12M82 50q20-4 20-26-8 12-24 12" fill="#f4ead2"/><path d="M36 102V58q2-24 24-24t24 24v44l-24 10Z" fill="#59606b"/><path d="M42 68l15 6M78 68l-15 6" stroke="${EVILC}" stroke-width="7"/><path d="M60 84v18M50 88v10M70 88v10"/>`,
+ percival:`${BODY('#2f8f6a')}<path d="M60 34Q56 8 88 12q12 6 8 22-14-12-32 2Z" fill="${GOLD}"/>${HEAD(SK[1])}${EYE()}<path d="M54 86q6 4 12 0" fill="none"/><path d="M36 86Q30 34 60 32t24 54l-9 4V64H45v26Z" fill="#cfd6de"/>`,
+ mordred:`${BODY('#2b2530')}${HEAD(SK[3])}${EYE()}<path d="M46 62l12 5M74 62l-12 5M54 90h12"/><path d="M38 56 32 22l14 14 14-20 14 20 14-14-6 34Z" fill="#565063"/><path d="M42 80q2 26 18 26t18-26q-6 12-18 12T42 80Z" fill="#2b2530"/>`,
+ morgana:`<path d="M30 122Q20 30 60 30t30 92Z" fill="#26202c"/>${BODY('#7c2a63')}${HEAD(SK[4])}${EYE()}<path d="M52 88q8 6 16 0" fill="none"/><path d="M40 64q2-26 20-26t20 26q-10-14-20-14T40 64Z" fill="#26202c"/><path d="M42 58q18-10 36 0" stroke="${GOLD}" stroke-width="6" fill="none"/>`,
+ oberon:`<path d="M44 46Q26 40 24 16M34 34 20 32M76 46Q94 40 96 16M86 34l14-2" stroke-width="13" fill="none"/><path d="M44 46Q26 40 24 16M34 34 20 32M76 46Q94 40 96 16M86 34l14-2" stroke="#b98146" stroke-width="6" fill="none"/>${BODY('#55702c')}${HEAD(SK[2])}${EYE()}<path d="M40 68q0-28 20-28t20 28q-10-12-20-12T40 68Z" fill="#55702c"/><path d="M42 80q2 30 18 32 16-2 18-32-6 10-18 10T42 80Z" fill="#7a4a22"/>`
+};
+const CN={merlin:'Merlin',servant:'Loyal Servant',assassin:'Assassin',minion:'Minion',percival:'Percival',mordred:'Mordred',morgana:'Morgana',oberon:'Oberon'};
+const BAD=['assassin','minion','mordred','morgana','oberon'];
+const F2='font-family="Figtree,system-ui,sans-serif" font-weight="800" text-anchor="middle"';
+const roleFront=r=>{const e=BAD.includes(r);return `<svg viewBox="0 0 120 168" aria-hidden="true"><rect x="2" y="2" width="116" height="164" rx="12" fill="${e?'#f3a08f':'#a9cdf7'}" stroke="${K}" stroke-width="5"/><g stroke="${K}" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round">${BUST[r]}</g><path d="M4 134h112v20q0 10-10 10H14q-10 0-10-10Z" fill="${e?EVILC:GOOD}" stroke="${K}" stroke-width="4"/><text x="60" y="155" ${F2} font-size="${r==='servant'?15:19}" fill="#fff">${CN[r]}</text>${sigil(e,19,20,12)}</svg>`};
+const lattice=(w,h,c)=>{let d='';for(let x=-h;x<w+h;x+=22)d+=`M${x} 0l${h} ${h}M${x} ${h}l${h} ${-h}`;return `<path d="${d}" stroke="${c}" stroke-width="3" fill="none"/>`};
+let clipN=0;const back=(w,h,a,b,mid)=>{const id='c'+clipN++;return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><clipPath id="${id}"><rect x="9" y="9" width="${w-18}" height="${h-18}" rx="7"/></clipPath><rect x="2" y="2" width="${w-4}" height="${h-4}" rx="12" fill="#fff" stroke="${K}" stroke-width="5"/><g clip-path="url(#${id})"><rect width="${w}" height="${h}" fill="${a}"/>${lattice(w,h,b)}</g><g stroke="${K}" stroke-width="4" stroke-linejoin="round">${mid}</g></svg>`};
+const roleBack=()=>back(120,168,'#2c7a56','#25694a',`<path d="M34 52h52v58q-10 16-26 24-16-8-26-24Z" fill="${GOLD}"/><path d="M46 92V74l8 8 6-14 6 14 8-8v18Z" fill="#fff"/>`);
+const sword='<path d="M60 34v72" stroke-width="16"/><path d="M60 34v72" stroke="#fff" stroke-width="8"/><path d="M42 106h36M60 106v22" stroke-width="14"/><path d="M42 106h36M60 106v22" stroke="#ffcb3d" stroke-width="6"/>';
+const questBack=()=>back(120,168,'#6b5a4a','#5d4e40',sword);
+const cup=(c,crack)=>`<g stroke="${K}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M34 34h52q2 40-20 46v18l16 12H38l16-12V80Q32 74 34 34Z" fill="${c}"/>${crack?'<path d="M62 34l-10 14 14 10-10 20" fill="none"/>':''}</g>`;
+const questFront=f=>`<svg viewBox="0 0 120 168" aria-hidden="true"><rect x="2" y="2" width="116" height="164" rx="12" fill="${f?'#f3a08f':'#a9cdf7'}" stroke="${K}" stroke-width="5"/>${cup(f?'#77706b':GOLD,f)}<path d="M4 124h112v30q0 10-10 10H14q-10 0-10-10Z" fill="${f?EVILC:GOOD}" stroke="${K}" stroke-width="4"/><text x="60" y="152" ${F2} font-size="${f?29:24}" fill="#fff">${f?'Fail':'Success'}</text></svg>`;
+const voteFront=a=>`<svg viewBox="0 0 76 96" aria-hidden="true"><rect x="2" y="2" width="72" height="92" rx="11" fill="${a?'#fff':'#3a3431'}" stroke="${K}" stroke-width="5"/><path d="${a?'M20 38l13 14 24-30':'M22 20l32 32M54 20 22 52'}" fill="none" stroke="${a?'#1b6a48':'#ff8d7d'}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><text x="38" y="82" ${F2} font-size="15.500" fill="${a?K:'#fff'}">${a?'Approve':'Reject'}</text></svg>`;
+const voteBack=()=>back(76,96,'#8a4fa0','#7a4290',`<circle cx="38" cy="48" r="15" fill="#fff"/><path d="M38 40v9M38 55v1" stroke-width="6" stroke-linecap="round"/>`);
+const shield=`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M7 7h46v24q-3 17-23 26Q10 48 7 31Z" fill="${GOLD}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M30 9v44M9 26h42" stroke="#c3261d" stroke-width="8"/></svg>`;
+const crown=`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 49 3 16l15 12L30 7l12 21 15-12-5 33Z" fill="${GOLD}" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="38" r="5" fill="#c3261d" stroke="${K}" stroke-width="2.500"/></svg>`;
+const mark=e=>`<svg viewBox="0 0 60 60" aria-hidden="true">${sigil(e,30,30,26)}</svg>`;
+const roundM=`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 57 14 34a21 21 0 1 1 32 0Z" fill="#1b6a48" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><circle cx="30" cy="22" r="8" fill="#fff"/></svg>`;
+const voteM=`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M22 14h16l-3 9q19 10 19 24 0 10-24 10T6 47q0-14 19-24Z" fill="#8a4fa0" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M20 23h20" stroke="${GOLD}" stroke-width="6" stroke-linecap="round"/></svg>`;
+const SHIRT=['#ffcb3d','#ff8a5c','#b99cf0','#5cc3f2','#ff9fc0','#9bd46a','#f3f3ee','#f26d6d','#4fc0a5','#d9b48a'],SKIN=['#f3c49c','#8a5836','#f6d2b0','#c98f62','#e8b083','#6b432b','#f3c49c','#b87a4e','#8a5836','#f0c8a4'],HAIR=['#3a2418','#17110f','#b5432a','#17110f','#5b371f','#17110f','#e5b84a','#2b2b33','#17110f','#7a7f8c'];
+const CUT=['M12 24Q10 6 24 7q15 0 12 17-3-9-12-9t-12 9Z','M12 21Q11 7 24 7t12 14q-12-6-24 0Z','M9 34Q6 5 24 6q18-1 15 28l-5-2q1-14-7-17-12 1-13 18Z','M12 22q-3-8 3-11 2-6 9-4 7-3 9 3 6 3 3 12-4-7-12-7t-12 7Z','M24 1a6 6 0 0 1 4 10q9 2 8 13-4-8-12-8t-12 8q-1-11 8-13a6 6 0 0 1 4-10Z','M13 18Q13 8 24 8t11 10Z','M10 30Q7 6 24 7t14 23q-4-12-8-14-10 4-16 1-2 6-4 13Z','M12 22 10 10l7 2 3-7 6 5 7-4 1 7 5 2-3 7q-12-6-24 0Z','M12 22q-3-8 3-11 2-6 9-4 7-3 9 3 6 3 3 12-4-7-12-7t-12 7Z','M9 34Q6 5 24 6q18-1 15 28l-5-2q1-14-7-17-12 1-13 18Z'];
+const face=(p,shut)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="${SHIRT[p]}" stroke="${K}" stroke-width="3"/><path d="M13 22a11 12 0 0 0 22 0q0-10-11-10t-11 10Z" fill="${SKIN[p]}"/><path d="${CUT[p]}" fill="${HAIR[p]}"/>${shut?`<path d="M16.500 23.500q3 3.500 6 0M25.500 23.500q3 3.500 6 0" fill="none" stroke="${K}" stroke-width="2.200" stroke-linecap="round"/>`:`<circle cx="20" cy="24" r="3.200" fill="#fff"/><circle cx="28" cy="24" r="3.200" fill="#fff"/><circle cx="20" cy="24" r="1.900" fill="${K}"/><circle cx="28" cy="24" r="1.900" fill="${K}"/>`}<path d="M20 30q4 3 8 0" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/></svg>`;
+const fist=(p,up)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${up?`<path d="M20 28 26 6q9-3 10 6l-2 16Z" fill="${SKIN[p]}"/>`:''}<path d="M10 34q0-10 10-10h22q10 0 10 9v10q0 12-13 12H22q-12 0-12-11Z" fill="${SKIN[p]}"/><path d="M24 34h27M25 44h26" fill="none"/>${up?'':`<path d="M14 28q12-3 16 4 1 7-8 6" fill="${SKIN[p]}"/>`}</g></svg>`;
+// first screen: a great helm, half Good and half Evil
+const HOST=`<svg class="host" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g stroke="${K}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-60 372a260 88 0 0 1 520 0Z" fill="#d99a55"/><path d="M-24 372a224 62 0 0 1 448 0" fill="none" stroke="#a8652b" stroke-width="6"/>
+<path d="M196 74Q150-6 78 30q-34 22-34 74 20-22 46-18-20 18-16 46 30-34 74-28Z" fill="${GOOD}"/><path d="M204 74q46-80 118-44 34 22 34 74-20-22-46-18 20 18 16 46-30-34-74-28Z" fill="${EVILC}"/>
+<path d="M200 62q-82 4-86 96l-6 118q0 34 92 58Z" fill="#a9cdf7"/><path d="M200 62q82 4 86 96l6 118q0 34-92 58Z" fill="#f3a08f"/>
+<path d="M200 62q30 2 50 18-20 90-6 238l-44 16Z" fill="#e58673" stroke="none"/><path d="M200 62v272" /><path d="M118 160h164l3 48H115Z" fill="${K}"/>
+<g class="look" stroke="none"><ellipse cx="160" cy="184" rx="19" ry="15" fill="#fff"/><ellipse cx="240" cy="184" rx="19" ry="15" fill="#fff"/><g class="pup"><circle cx="160" cy="185" r="8" fill="${K}"/><circle cx="240" cy="185" r="8" fill="${K}"/></g></g>
+<path d="M186 62h28v98h-28ZM186 208h28v122l-14 5-14-5Z" fill="${GOLD}"/><path d="M106 158h188M104 210h192" stroke-width="13"/><path d="M106 158h188M104 210h192" stroke="${GOLD}" stroke-width="4"/>
+<path d="M136 238v34M158 238v44M242 238v44M264 238v34" stroke-width="11"/></g>${star(148,114,20)}${horns(254,114,1.7)}</svg>`;
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+stage.innerHTML='<div id="round"></div><div id="board"></div>'+HOST+'<div id="cards"></div><svg id="rays"></svg><div class="veil"></div><div id="tags"></div><div id="list" hidden></div>';
+const mk=(cls,html)=>{const el=document.createElement('div');el.className=cls;el.innerHTML=html;$('#cards').append(el);return el};
+const two=(f,b)=>`<div class="in"><div class="fr">${f}</div><div class="bk">${b}</div></div>`;
+const seats=NAMES.map(()=>mk('seat',''));
+const roles=['merlin','servant','servant','servant','servant','servant','assassin','minion','minion','minion','percival','mordred','morgana','oberon'].map((r,i)=>({r,i,el:mk('pc role',two(roleFront(r),roleBack()))}));
+const votes=NAMES.map(()=>({a:mk('pc vt',two(voteFront(1),voteBack())),r:mk('pc vt',two(voteFront(0),voteBack()))}));
+const quests=[0,1,2,3,4].map(()=>({S:mk('pc quest',two(questFront(0),questBack())),F:mk('pc quest',two(questFront(1),questBack()))}));
+const shields=[0,1,2,3,4].map(()=>mk('pc tok',shield)),marks=[0,1,2,3,4].map(()=>mk('pc tok',''));
+const crownE=mk('pc tok',crown),roundE=mk('pc tok',roundM),voteE=mk('pc tok',voteM);
+const faces=NAMES.map(()=>mk('pc tok','')),hands=NAMES.map(()=>mk('pc tok',''));
+let G,hot=[];
+const fresh=()=>{G={deal:'',laid:4,at:{},up:{},row:0,board:false,tokens:false,crown:-1,team:[],res:[],round:0,track:1,votes:{},open:false,qs:'',on:[],plays:{},script:false,awake:{},thumbs:false,rays:'',say:{},big:-1,opts:'',mark:'',view:'',me:0,know:false,banner:''}};
+// which card each seat holds: Good seats take Merlin and the servants in order, Evil seats the Assassin and the Minions
+const cardOf=(d,p)=>{const e=evilOf(d),i=e.indexOf(p);if(i>=0)return 6+i;if(p===DEALS[d].merlin)return 0;return 1+all0().filter(q=>!e.includes(q)&&q!==DEALS[d].merlin).indexOf(p)};
+const inPlay=i=>i<6?i<S.n-EVIL[S.n]:i<6+EVIL[S.n];
+const V={ // verbs
+ pile:d=>()=>{Object.assign(G,{deal:d,at:{},up:{},row:0,script:false,awake:{},thumbs:false,rays:''})},
+ deal:p=>()=>{G.at={...G.at,[p]:1}},
+ up:l=>()=>{l.forEach(p=>G.up[p]=1)},down:l=>()=>{l.forEach(p=>delete G.up[p])},
+ view:v=>()=>{G.view=v},big:p=>()=>{G.big=p},
+ board(){G.board=true;G.laid=4},lay:k=>()=>{G.board=true;G.laid=k},gone(){G.board=false;G.tokens=false;G.res=[];G.round=0},
+ res:l=>()=>{G.res=l},round:k=>()=>{G.round=k},track:k=>()=>{G.track=k},
+ tokens(){G.tokens=true},crown:p=>()=>{G.crown=p},
+ row:k=>()=>{G.row=k},
+ script(){G.script=true;G.view='all'},awake:l=>()=>{G.awake=Object.fromEntries(l.map(p=>[p,1]))},thumbs:k=>()=>{G.thumbs=k},rays:k=>()=>{G.rays=k},
+ say:(p,t)=>()=>{G.say={...G.say,[p]:t}},hush(){G.say={}},
+ team:l=>()=>{G.team=l},
+ opts:k=>()=>{G.opts=k;G.mark=''},mark:t=>()=>{G.mark=t},
+ vote:(v,p)=>()=>{G.votes={...G.votes,[p]:v()[p]};if(!p)G.opts=''},allVote:v=>()=>{G.votes=v();G.opts=''},open(){G.open=true},clear(){G.votes={};G.open=false},
+ give:l=>()=>{G.on=l;G.plays={};G.qs='give'},
+ play:(p,c)=>()=>{G.plays={...G.plays,[p]:c()};if(p===G.me)G.opts=G.mark=''},
+ sort(){G.qs='sort'},show(){G.qs='show'},back(){G.qs='';G.on=[];G.plays={};G.team=[]},
+ leo(){G.me=3;G.know=true;G.up={3:1};G.view='leo'},
+ banner:t=>()=>{G.banner=t}
+};
+const each=(t,gap,list,fn)=>list.map((x,i)=>[t+i*gap,fn(x)]);
+const after=p=>Array.from({length:S.n-1},(_,i)=>(p+1+i)%S.n);
+const EX='Every card shown, just to explain';
+
+let live=false; // false while silently replaying
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const n=S.n,home=S.view==='home',wide=Math.min(W,940),x0=(W-wide)/2,cx=W/2;
+ const put=(e,x,y,s,z,up,op=1,r=0)=>{e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e.style.zIndex=z;e.style.opacity=op;if(up!==undefined)e.classList.toggle('up',!!up)};
+ // seats clockwise: you at the bottom, up the left side, along the top, down the right
+ const [L,T]={5:[1,2],6:[1,3],7:[2,2],8:[2,3],9:[2,4],10:[3,3]}[n];
+ const cw=Math.min(62,wide*(L<2?.118:.099),H*(L>2?.078:.088)),ch=cw*1.4,sh=24+3+ch+(H>430?20:14),top=31,mw=Math.min(cw*1.25,H*.1),mh=mw*1.4;
+ const sideX=Math.max(cw*1.18+3,wide*.115),r0=top+sh,youY=H-32-mh/2;
+ const seat=p=>{ // centre of a player's card row
+  if(!p)return[cx,youY,mw,mh];
+  if(p<=L||p>L+T){const left=p<=L,k=left?L-p:p-L-T-1,area=L===1?[r0,youY-mh/2-20]:[r0,H-22],y=area[0]+(area[1]-area[0])*(k+.5)/L;return[left?x0+sideX:x0+wide-sideX,y+(L===1?0:6),cw,ch]}
+  return[x0+wide*(p-L-.5)/T*(T>2?1:.72)+(T>2?0:wide*.14),top+27+ch/2,cw,ch]};
+ const cardAt=p=>{const [x,y,w,h]=seat(p);return[x-w*.56,y,w,h]},slot=p=>{const [x,y,w,h]=seat(p);return[x+w*.6,y,w,h]};
+ // the middle: the board, with the pieces under it
+ const m0=r0+2,m1=youY-mh/2-28,mid=(m0+m1)/2,bw=Math.min(wide-4*sideX-14,(m1-m0-24)/.76,400),bh=bw*.5,pr=Math.min(bw*.13,34),by=mid-pr-10,pileY=by+bh/2+pr*.95+4;
+ const noteY=by-bh/2-31<r0-6?pileY-14:by-bh/2-31; // no room above the board: over the spare pieces
+ const qx=i=>cx+(i-2)*bw*.188,qy=by-bh*.13,tx=i=>cx+(i-3)*bw*.13,ty=by+bh*.34;
+ const rd=$('#round'),rw=Math.min(wide-sideX*1.4,W*.86),rh=Math.min(H-top-ch*1.1,rw*1.5);
+ rd.style.cssText=`left:${cx-rw/2}px;top:${(top+27+ch/2+youY)/2-rh/2}px;width:${rw}px;height:${rh}px;opacity:${home||G.row?0:1}`;
+ const showing=!home&&G.qs==='show',sorting=!home&&G.qs==='sort',choosing=!home&&G.opts;
+ stage.classList.toggle('scr',G.script);stage.classList.toggle('dim',!home&&(G.big>=0||showing||sorting||!!choosing));
+ // board
+ const bd=$('#board');bd.style.cssText=`left:${cx-bw/2}px;top:${by-bh/2}px;width:${bw}px;height:${bh}px;opacity:${G.board&&!home&&!G.script&&!G.row?1:0}`;
+ bd.innerHTML=`<svg viewBox="0 0 200 100" aria-hidden="true"><rect x="1" y="1" width="198" height="98" rx="10" fill="#8dbb72" stroke="${K}" stroke-width="3"/><path d="M3 62Q50 48 100 60t97-4v33q0 9-9 9H12q-9 0-9-9Z" fill="#6ea257"/>${SIZE[n].map((k,i)=>`<circle cx="${100+(i-2)*37.6}" cy="37" r="16" fill="#fff" stroke="${i===G.round&&!G.res[i]?'#1b6a48':K}" stroke-width="${i===G.round&&!G.res[i]?4.500:2.500}"/><text x="${100+(i-2)*37.6}" y="44" ${F2} font-size="20" fill="${K}">${k}</text>`).join('')}${n>6?`<text x="137.600" y="66" ${F2} font-size="${bw<230?13*200/bw:12}" fill="${K}">2 Fails</text>`:''}${[1,2,3,4,5].map(i=>`<circle cx="${100+(i-3)*26}" cy="84" r="9" fill="${i===5?EVILC:'#fff'}" stroke="${K}" stroke-width="2"/><text x="${100+(i-3)*26}" y="88.500" ${F2} font-size="13" fill="${i===5?'#fff':K}">${i}</text>`).join('')}</svg>`;
+ const bOn=G.board&&!home&&!G.script&&!G.row?1:0,off=!bOn;
+ marks.forEach((e,i)=>{const r=G.res[i];if(e.dataset.r!==(r||'S')){e.dataset.r=r||'S';e.innerHTML=mark(r==='F')}put(e,r?qx(i):cx-pr*.5+i*2,r?qy:off||G.laid<4?H+80:pileY-i*2,r?bw*.176/60:pr*1.15/60,r?30:25+i,undefined,bOn)});
+ put(roundE,qx(Math.min(G.round,4)),off||G.laid<2?H+80:qy-bh*.2,Math.max(.36,bw*.11/60),34,undefined,G.laid>1?bOn:0);
+ put(voteE,tx(G.track),off||G.laid<3?H+80:ty-3,Math.max(.34,bw*.115/60),35,undefined,G.laid>2?bOn:0);
+ // seats
+ const seatOn=!home&&!G.row,evil=G.deal?evilOf(G.deal):[];
+ seats.forEach((e,p)=>{const on=seatOn&&p<n,[x,y,w,h]=seat(Math.min(p,n-1)),bwid=w*2.5,h2=hot.includes('p:'+p);
+  e.style.cssText=`width:${bwid}px;height:${h+42}px;transform:translate(${x-bwid/2}px,${y-h/2-30}px);opacity:${on?1:0};z-index:50`;
+  const t=`<b style="top:3px">${NAMES[p]}</b>`;if(e.dataset.h!==t){e.dataset.h=t;e.innerHTML=t}
+  e.classList.toggle('lead',G.crown===p);e.classList.toggle('me',p===G.me&&G.view!=='all'&&!!G.view);e.classList.toggle('hot',h2);if(h2)e.dataset.tap='p:'+p;else delete e.dataset.tap;a11y(e,h2&&NAMES[p])});
+ // faces: small beside the name, large during the script
+ const nameW=p=>[31,33,28,29,30,32,30,27,20,24][p];
+ faces.forEach((e,p)=>{const on=seatOn&&p<n,[x,y,w,h]=seat(Math.min(p,n-1)),big=G.script,k=big&&!G.awake[p]?'z':'o';if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=face(p,k==='z')}
+  big?put(e,x+w*.62,y-h*.13,w*.98/60,92,undefined,on?1:0):put(e,x-(nameW(p)+39)/2+14,y-h/2-15,.42,92,undefined,on?1:0)});
+ hands.forEach((e,p)=>{const on=seatOn&&p<n&&G.script,[x,y,w,h]=seat(Math.min(p,n-1)),t=G.thumbs&&evil.includes(p),k=t?'t':'f';if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=fist(p,t)}put(e,x+w*.66,y+h*.4,w*(t?1:.82)/60,94,undefined,on?1:0)});
+ // character cards
+ const holder={};if(G.deal)all0().forEach(p=>{if(G.at[p])holder[cardOf(G.deal,p)]=p});
+ roles.forEach(({r,i,el:e})=>{const p=holder[i];let hit=false;
+  if(home)put(e,cx,H+120,.3,1,0,0);
+  else if(G.row){const cg=n-EVIL[n],zone=i<6?0:i<10?1:2,k=[cg,EVIL[n],4][zone],j=i-[0,6,10][zone],shown=zone===2?G.row<2:inPlay(i),zh=(H-22)/3,s=Math.min((Math.min(W,760)-28)/Math.max(k,4)/126,(zh-42)/168,.8);
+   put(e,cx+(j-(k-1)/2)*126*s,shown?zh*(zone+.5)+18:H+150,s,100+i,1,shown?1:0)}
+  else if(p!==undefined){const [x,y,w]=cardAt(p);hit=p===0&&hot.includes('card');
+   if(G.big===p)put(e,cx,H*.5,Math.min((H-90)/168,(W-80)/120,1.7),950,!!G.up[p]);
+   else put(e,x,y,w/120*(hit?1.12:1),hit?600:70,!!G.up[p])}
+  else if(G.deal&&inPlay(i))put(e,cx+(i%4)*1.5,mid-(i%5)*1.5,Math.min(.5,cw*1.3/120),300+i,0); // the pile being dealt
+  else put(e,cx,H+140,.3,1,0,0);
+  e.classList.toggle('hot',hit);if(hit)e.dataset.tap='card';else delete e.dataset.tap;a11y(e,hit&&'Your card')});
+ // the two pieces to choose from, large, in the middle
+ const pick=(i,w,h)=>{const s=Math.min((W-90)/2/w,(H-150)/h,h>100?1.15:1.6);return[cx+(i?1:-1)*(w*s/2+21),H*.47,s]};
+ const hotFor=(e,id)=>{const on=hot.includes(id);e.classList.toggle('hot',on);if(on)e.dataset.tap=id;else delete e.dataset.tap;a11y(e,on&&id.slice(4))};
+ votes.forEach((v,p)=>['a','r'].forEach((c,i)=>{const e=v[c],on=G.tokens&&seatOn&&p<n,[x,y,w,h]=slot(Math.min(p,n-1)),s=w*.86/76,cast=G.votes[p]===c;
+  if(p===0&&choosing==='vote')put(e,...pick(i,76,96),960+i,1);
+  else if(!on||G.script)put(e,x,y,s*.5,40,0,0);
+  else if(cast)put(e,x,y+h*.1,s*1.06,82+i,G.open);
+  else put(e,x+(i?2.5:-1),y-h*(G.votes[p]?.2:.05)-i*2,s*.86,60+i,0,1,i?7:-5);
+  hotFor(e,p===0&&choosing==='vote'?'say:'+(i?'Reject':'Approve'):'none')}));
+ // team tokens and crown
+ shields.forEach((e,i)=>{const p=G.team[i];if(p!==undefined&&!home){const [x,y,w,h]=cardAt(p);put(e,x-w*.36,y+h*.36,w*.72/60,95)}else put(e,cx-bw*.36+i*2,off||G.laid<4?H+80:pileY-i*2,pr*1.15/60,25+i,undefined,bOn)});
+ if(G.crown>=0&&seatOn){const [x,y,w,h]=seat(G.crown);put(crownE,x+(nameW(G.crown)+39)/2+9,y-h/2-16,.46,96,undefined,1,10)}else put(crownE,cx,H+80,.5,96,undefined,0);
+ // quest cards
+ const k=G.on.length;quests.forEach((q,i)=>['S','F'].forEach((c,j)=>{const e=q[c],p=G.on[i],on=i<k&&!home,qw=pr*1.05,mine=p===G.me&&G.view!=='all',played=on&&G.plays[p]===c;let tap='none';
+  if(!on)put(e,cx+bw*.34+i*2+j,off||G.laid<4?H+80:pileY-i*2,qw/120,25+i*2+j,0,bOn);
+  else if(G.qs==='give'){const [x,y,w,h]=slot(p),done=G.plays[p];
+   if(mine&&choosing==='quest'){put(e,...pick(j,120,168),960+j,1);tap='say:'+(j?'Fail':'Success')}
+   else if(played)put(e,x+(cx-x)*(p?.3:0),y+(p?(mid-y)*.22:-h*.35),w*.92/120,98,0);
+   else put(e,x+(j?w*.17:-w*.1),y+h*.06,w*.84/120,84+j,mine&&!done,1,j?8:-8)}
+  else{ // collected: played cards on one side, the others on the other
+   const s=Math.min((W-90)/2/120,(H-150)/168,1),order=[...G.on].sort((a,b)=>(G.plays[a]==='F')-(G.plays[b]==='F')),fails=order.filter(a=>G.plays[a]==='F');
+   if(fails.length&&k>1){order.splice(order.indexOf(fails[0]),1);order.splice(k>2?1:1,0,fails[0])} // shuffled: never in seat order
+   const at=order.indexOf(p);
+   if(played&&G.qs==='show'){const g=Math.min((Math.min(W,820)-24)/k-10,120,(H-140)/1.4);put(e,cx+(at-(k-1)/2)*(g+10),H*.46,g/120,970+at,1)}
+   else if(played)put(e,cx-(120*s/2+16)+at*3,H*.46-at*3,s,960+at,0,1,at%2?2:-2);
+   else put(e,G.qs==='show'?W+160:cx+(120*s/2+16)+i*3,H*.46-i*3,s,960+i,0,G.qs==='show'?0:1,i%2?2:-2)}
+  hotFor(e,tap)}));
+ // rays: who sees whom
+ const c0=p=>{const [x,y,w,h]=seat(p);return[x+w*.62,y-h*.13]},c1=p=>{const [x,y,w,h]=seat(p);return[x+w*.66,y+h*.36]};
+ const lines=G.rays==='evil'?evil.flatMap((a,i)=>evil.slice(i+1).map(b=>[c0(a),c0(b)])):G.rays==='merlin'?evil.map(p=>[c0(DEALS[G.deal].merlin),c1(p)]):[];
+ $('#rays').innerHTML=home?'':lines.map(([a,b])=>`<path d="M${a.join(' ')}L${b.join(' ')}"/>`).join('');
+ // labels
+ const tag=(x,y,t,c='')=>tags.push(`<div class="tag ${c}" style="left:${x}px;top:${y}px">${t}</div>`);
+ if(!home){
+  if(G.row){const zh=(H-22)/3,g=n-EVIL[n];tag(cx,6,`${g} Good: Merlin and ${g-1} Loyal Servants`,'mid good');tag(cx,6+zh,`${EVIL[n]} Evil: the Assassin and ${EVIL[n]-1} Minion${EVIL[n]>2?'s':''}`,'mid evil');if(G.row<2)tag(cx,6+zh*2,'Leave in the box','mid')}
+  else if(G.view){const v={all:[EX,''],you:['Your view: you’re Good','good'],hid:['Your view',''],leo:['Leo’s view: you’re Evil','evil']}[G.view];tags.push(`<div class="view ${v[1]}">${v[0]}</div>`)}
+  if(seatOn&&G.big<0)all0().forEach(p=>{const [x,y,w,h]=seat(p),c=cardAt(p);if(G.view==='all'&&G.up[p]&&G.at[p]){const r=roles[cardOf(G.deal,p)].r;tag(c[0],y+h/2-9,r==='servant'?'Good':CN[r],(BAD.includes(r)?'evil':'good')+' sm')}
+   else if(G.know&&evil.includes(p)&&p!==G.me)tag(c[0],y-8,'Evil','evil sm')});
+  if(G.board&&!off&&G.big<0){const l=(x,t)=>tag(x,pileY+pr*.75,t,'none');if(H>440&&bw>250&&!G.votes[1]){l(cx-bw*.36,'Team Tokens');l(cx+bw*.36,'Quest Cards');l(cx,'Markers')}}
+  for(const p in G.say){const [x,y,w,h]=seat(+p),t=G.say[p],est=t.length*7.4+26,left=Math.max(6,Math.min(W-est-6,x-est/2));tags.push(`<div class="say" style="left:${left}px;top:${y+h*.5-6}px">${t}</div>`)}
+  if(sorting){const s=Math.min((W-90)/2/120,(H-150)/168,1);tag(cx-(60*s+16),H*.46+84*s+12,'Played','mid');tag(cx+(60*s+16),H*.46+84*s+12,'Not played','mid')}
+  if(showing){const f=Object.values(G.plays).filter(c=>c==='F').length,need=G.round===3&&n>6?2:1,g=Math.min((Math.min(W,820)-24)/k-10,120,(H-140)/1.4);tag(cx,H*.46+g*.7+16,f>=need?'This quest fails':'This quest succeeds','mid '+(f>=need?'evil':'good'))}
+  if(G.open&&!choosing){const v=Object.values(G.votes),a=v.filter(c=>c==='a').length;tag(cx,noteY,`${a} approve, ${n-a} reject`,'mid '+(a>n/2?'':''))}
+  if(G.mark){const [x,y,s]=pick(1,120,168);tag(x,y+84*s+12,G.mark,'mid evil')}
+  if(G.banner)tag(cx,noteY,G.banner,'mid evil');
+ }
+ $('#tags').innerHTML=tags.join('');
+}
+const a11y=(e,l)=>{if(l){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',l)}else{e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}};
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= shared moves and choices ================= */
+const T1=()=>TEAM1().map((_,i)=>V.team(TEAM1().slice(0,i+1))),T2=()=>TEAM2().map((_,i)=>V.team(TEAM2().slice(0,i+1))),T3=()=>TEAM3().map((_,i)=>V.team(TEAM3().slice(0,i+1)));
+const run1=(t,gap,l)=>l.map((f,i)=>[t+i*gap,f]);
+V.dealt=()=>{G.at=Object.fromEntries(all0().map(p=>[p,1]))};
+V.everyone=()=>{G.awake=Object.fromEntries(all0().map(p=>[p,1]))};
+V.allUp=()=>{G.up=Object.fromEntries(all0().map(p=>[p,1]))};
+V.demo=()=>{V.pile('demo')();V.dealt();G.view='all'};
+V.recall=()=>{G.votes=VOTE1();G.open=true;G.say={2:'I don’t trust Sam'}};
+V.four=()=>{G.on=all0().slice(0,SIZE[S.n][3]);G.plays=Object.fromEntries(G.on.map(p=>[p,p===1?'F':'S']));G.qs='show'};
+const R=()=>S.leo==='Success'?['F','S','F','S','S']:['F','F','S','S','S']; // how the example game goes: Good gets three either way
+const quest=k=>()=>{V.back();G.res=R().slice(0,k);G.round=Math.min(k,4);if(k<5)G.crown=k<2?2:(k+2)%S.n};
+const dealAll=(t,gap)=>each(t,gap,[...after(0),0],V.deal);
+const votesIn=(t,gap)=>each(t,gap,after(0),p=>V.vote(VOTE1,p));
+const FIRST=t=>[[t,V.play(0,()=>'S')],...TEAM1().filter(p=>p).map((p,i)=>[t+700+i*400,V.play(p,()=>p===1?'F':'S')])];
+const LEO=t=>[[t,V.play(3,()=>S.leo[0])],...TEAM3().slice(1).map((p,i)=>[t+500+i*250,V.play(p,()=>'S')]),[t+1700,V.sort],[t+2900,V.show]];
+const NAMED=(t,t2)=>[[t,()=>{V.clear();V.hush()}],[t,V.big(2)],[t+900,V.up([2])],[t2,V.big(-1)],[t2,V.banner('Evil wins')]];
+// the learner's moves, the same in Text and Play along
+const PICK={
+ look:{tap:'card',todo:'Tap your card',tl:[[0,V.big(0)],[500,V.up([0])],[500,V.view('you')]]},
+ vote:{hot:()=>['say:Approve','say:Reject'],save:'vote',todo:'Tap Approve or Reject'},
+ play:{hot:()=>['say:Success','say:Fail'],ok:['say:Success'],also:()=>'noFail',hint:'hintPlay',miss:()=>V.mark('Not allowed')(),todo:'Tap a card to play'},
+ choose:{hot:()=>['say:Success','say:Fail'],save:'leo',todo:'Tap a card to play'},
+ guess:{hot:()=>all0().filter(p=>p!==3).map(p=>'p:'+p),ok:['p:2'],also:id=>evilOf('game').includes(+id.slice(2))?'noEvil':'noGuess',hint:'hintGuess',help:V.recall,todo:'Tap a player'}
+};
+
+/* ================= TEXT: you play the round =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const n=S.n,evil=EVIL[n],good=n-evil,big=n>7,seven=n>6;return[
+{c:0,t:'goal',h:'Everyone is secretly Good or Evil',p:`With ${n} players, ${good} are Good and ${evil} are Evil.`,on:[[0,V.demo],[600,V.allUp]]},
+{c:0,t:'quests',h:'Good needs 3 quests to succeed. Evil wins if 3 fail',p:'There are up to 5 quests in a game.',on:[[0,V.board],[500,V.res(['S','F'])],[900,V.res(['S','F','S'])],[1300,V.res(['S','F','S','F'])],[1700,V.res(['S','F','S','F','S'])]]},
+{c:0,t:'merlin',h:'Merlin is Good, and knows who is Evil',p:'But if Evil works out who Merlin is at the end, Evil wins, even after 3 successful quests.',on:[[0,V.gone],[0,V.big(3)]],out:[[0,V.big(-1)],[0,V.say(4,'Is it Leo?')]],btn:'Set up the game'},
+{c:1,t:'board',h:`Find the board for ${n} players`,p:'Round marker on quest 1, vote marker on 1. Keep the Team Tokens, Quest Cards and score markers beside it.',on:[[0,V.hush],[0,V.pile('')],[0,V.view('')],[300,V.lay(1)],[900,V.lay(2)],[1400,V.lay(3)],[1900,V.board]]},
+{c:1,t:'tokens',h:'Everyone gets 2 Vote Tokens: Approve and Reject',p:'Pick the first leader at random, and give them the Leader Token (the crown). Here, it’s Sam.',on:[[0,V.tokens],[900,V.crown(1)]]},
+{c:1,t:'cards',h:`Choose ${good} Good cards and ${evil} Evil cards`,p:'Merlin and the Assassin are always in.',on:[[0,V.row(1)]]},
+{c:1,t:'spare ready',h:'Leave the 4 special characters in the box',p:'Don’t deal your own cards, or look at who gets what, until this lesson is over.',on:[[300,V.row(2)]]},
+{c:1,t:'deal',h:'Shuffle, and deal 1 card to each player, face down',p:'Look at your own card, but don’t show anyone.',on:[[0,V.pile('demo')],...dealAll(600,110),[1000+n*110,V.up([0])],[1000+n*110,V.view('hid')]]},
+{c:1,t:'eyes',h:'Everyone closes their eyes and holds out a fist',p:'The leader reads out a script. We’ve turned the cards over, just to explain it.',on:[[0,V.everyone],[0,V.allUp],[0,V.script],[1100,V.awake([])]]},
+{c:1,t:'evilsee',h:'“Minions of Mordred, open your eyes”',p:'That means every Evil player, including the Assassin. They see each other, then close their eyes.',on:[[500,V.awake(evilOf('demo'))],[900,V.rays('evil')]],out:[[0,V.awake([])],[0,V.rays('')]]},
+{c:1,t:'thumbs',h:'Evil thumbs go up, and Merlin looks',p:'The Evil players keep their eyes closed. Now Merlin knows who is Evil.',on:[[300,V.thumbs(true)],[1300,V.awake([3])],[1700,V.rays('merlin')]]},
+{c:1,t:'wake',h:'Thumbs down, Merlin’s eyes closed, then everyone looks up',p:'The full script is in the guide, for your leader to read out.',on:[[0,V.thumbs(false)],[0,V.rays('')],[700,V.awake([])],[1500,V.everyone]],btn:'Play a round'},
+{c:2,t:'look',h:'Here’s an example game. Look at your card',p:'We’ve dealt again, so you don’t know who anyone is.',on:[[0,V.pile('game')],[0,V.view('')],...dealAll(500,90)],...PICK.look,tl:[...PICK.look.tl,[1500,()=>{}]]},
+{c:2,t:'look',h:'You’re a Loyal Servant of Arthur, so you’re Good',p:'But you don’t know what anyone else is.'},
+{c:2,t:'talk',h:'Say anything you like, even if it isn’t true',p:'But you can never show your card.',on:[[0,V.big(-1)],[500,V.say(1,'I’m Good!')],[1300,V.say(3,'So am I!')]]},
+{c:2,t:'team',h:`The leader picks a team of ${big?3:2} for the first quest`,p:'The board says how many. The leader can be on the team too.',on:[[0,V.hush],...run1(500,500,T1())]},
+{c:2,t:'debate',h:'Talk about the team before you vote',p:'Mia doesn’t trust Sam.',on:[[400,V.say(2,'I don’t trust Sam')]]},
+{c:2,t:'vote',h:'Everyone votes in secret. Should this team go?',p:'Even the leader votes. Put your token face down.',on:[[0,V.hush],[0,V.opts('vote')]],...PICK.vote,tl:[[0,V.vote(VOTE1,0)],...votesIn(500,110)]},
+{c:2,t:'count',h:'Then turn the tokens over together',p:`More than half approve, so this team goes.${S.vote==='Reject'?' It’s fine that you didn’t. Rejecting a team doesn’t mean you’re Evil.':' Rejecting a team doesn’t mean someone is Evil.'}`,on:[[500,V.open]],btn:'Go on the quest'},
+{c:3,t:'give',h:'Each player on the team gets 2 Quest Cards',p:'One Success and one Fail. Everyone gets both, so nobody can tell who is Evil.',on:[[0,V.clear],[200,V.give(TEAM1())]]},
+{c:3,t:'play',h:'Play 1 of them, face down. Which are you allowed to play?',p:'Remember, you’re Good.',on:[[0,V.opts('quest')]],...PICK.play,tl:[...FIRST(0),[2200,()=>{}]]},
+{c:3,t:'play',h:'Good players have to play Success',p:'Only Evil players are allowed to play Fail.'},
+{c:3,t:'unused',h:'Put the cards you didn’t play in another pile',p:'Keep them face down, so nobody sees them. Then shuffle the ones that were played.',on:[[200,V.sort]]},
+{c:3,t:'reveal',h:'1 Fail is enough, so this quest fails',p:`You know it wasn’t you, so it was Sam${big?' or Ana':''}. But the others can’t be sure.`,on:[[200,V.show]]},
+{c:3,t:'score',h:'Put a red marker on the quest, and pass the crown clockwise',p:'Move the round marker along, and collect the Quest Cards again. Mia picks the next team.',on:[[300,V.res(['F'])],[900,V.round(1)],[1500,V.back],[2100,quest(1)]]},
+{c:3,t:'reject',h:n%2?'More than half reject Mia’s team, so nobody goes':'It’s a tie, so Mia’s team is rejected',p:n%2?'A tie would count as rejected too.':'A team needs more than half the votes.',on:[...run1(300,350,T2()),[1800,V.allVote(VOTE2)],[2700,V.open]]},
+{c:3,t:'reject',h:'The vote marker moves up 1, and the crown moves on',p:'Leo is the leader now, and picks a new team for the same quest.',on:[[0,V.clear],[0,V.team([])],[400,V.track(2)],[900,V.crown(3)]]},
+{c:3,t:'five',h:'5 rejected teams in a row, and Evil wins the game',p:'When a team is approved, the vote marker goes back to 1.',on:[[500,V.track(3)],[1000,V.track(4)],[1500,V.track(5)],[1700,V.banner('Evil wins')]],out:[[0,V.banner('')],[0,V.track(1)]],btn:'See the Evil side'},
+{c:4,t:'evil',h:'Now you’re Leo, the Assassin',p:`You know that ${n<7?'Sam is':n<10?'Sam and Zoe are':'Sam, Zoe and Ivy are'} Evil too. Leo picks a team, and it’s approved.`,on:[[0,V.leo],...run1(900,300,T3()),[2300,V.allVote(VOTE3)],[3000,V.open]]},
+{c:4,t:'choose',h:'You’re Evil, so you can play either card',p:'Fail hurts Good. Success makes you look trustworthy.',on:[[0,V.clear],[0,V.give(TEAM3())],[700,V.opts('quest')]],...PICK.choose,tl:LEO(0)},
+{c:4,t:'choose',h:S.leo==='Success'?'All Success, so this quest succeeds':'There’s a Fail, so this quest fails',p:S.leo==='Success'?'People may trust Leo a bit more.':'But now people will suspect Leo’s team.'},
+{c:4,t:'skip',h:'Keep going until 3 quests succeed, or 3 fail',p:'There’s a new leader each time. Let’s skip ahead.',on:[[0,quest(2)],[900,quest(3)],...(seven?[]:[[1800,quest(4)]])]},
+...(seven?[{c:4,t:'four',h:'The 4th quest needs 2 Fails to fail',p:'That’s only with 7 or more players. There’s just 1 Fail here, so it succeeds.',on:[[300,V.four]]}]:[]),
+{c:5,t:'last',h:'Good has 3 quests. But Evil has one last chance',p:'The Evil players talk it over, without showing their cards. Then the Assassin names one player as Merlin.',on:[[0,quest(4)],[700,quest(5)],[1500,V.say(1,'Who’s Merlin?')]]},
+{c:5,t:'guess',h:'You’re the Assassin. Who seemed to know something?',p:'Merlin knew who was Evil from the start.',on:[[0,V.hush]],...PICK.guess,tl:[...NAMED(0,2600),[3000,()=>{}]]},
+{c:5,t:'guess',h:'Mia is Merlin, so Evil wins',p:'Mia didn’t trust Sam, before the first quest had even started.'},
+{c:5,t:'merlin2',h:'If the Assassin is wrong, Good wins',p:'So if you’re Merlin, help your side, but don’t make it obvious what you know.',on:[[0,V.banner('Wrong player? Good wins')]]},
+{c:5,t:'end',h:'Now shuffle and deal your own cards',p:'The guide has the script to read out, and 4 special characters for later games.',on:[[0,V.banner('')],[0,V.pile('')]],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken: at(line, phrase) is when that phrase starts, in ms.
+   Auto never asks for a move; its one stop is for the table to count out its own cards.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for a tap, then the move (tl) runs under the reply (r). */
+const at=(k,p,add=0)=>{const s=SAY(S.n)[k],i=s.indexOf(p);if(i<0)throw Error(`"${p}" is not in ${k}`);
+ const b=s.slice(0,i),m=re=>(b.match(re)||[]).length;return Math.max(0,b.length*PACE.ch+m(/,/g)*PACE.comma+m(/[.?]/g)*PACE.stop)+add};
+const PACE={ch:48,comma:320,stop:310}; // measured from the recorded clips
+const AUDIO=()=>{const n=S.n,H=S.hands,or=(play,auto)=>H?play:auto,seven=n>6;return[
+{c:0,t:'goal',s:'goal',a:[[0,V.demo],[at('goal','Most'),V.allUp]]},
+{c:0,t:'quests',s:'quests',a:[[0,V.board],[at('quests','Good needs'),V.res(['S','F'])],[at('quests','three of them to'),V.res(['S','F','S'])],[at('quests','Evil wins'),V.res(['S','F','S','F'])],[at('quests','three of them fail'),V.res(['S','F','S','F','S'])]]},
+{c:0,t:'merlin',s:'merlin',a:[[0,V.gone],[at('merlin','Merlin'),V.big(3)],[at('merlin','But even'),V.big(-1)],[at('merlin','working out'),V.say(4,'Is it Leo?')]]},
+{c:1,t:'board',s:'board',a:[[0,V.hush],[0,V.pile('')],[0,V.view('')],[at('board','find the'),V.lay(1)],[at('board','Put the round'),V.lay(2)],[at('board','the vote marker'),V.lay(3)],[at('board','Keep the'),V.board]]},
+{c:1,t:'tokens',s:'tokens',a:[[0,V.tokens],[at('tokens','Here'),V.crown(1)]]},
+{c:1,t:'cards',s:'cards',a:[[0,V.row(1)]]},
+{c:1,t:'spare',s:'spare',a:[[at('spare','in the box'),V.row(2)]]},
+{c:1,t:'ready',s:'ready',wait:'Our cards are ready'},
+{c:1,t:'deal',s:'deal',a:[[0,V.pile('demo')],...dealAll(at('deal','deal one'),130),[Math.max(at('deal','Look at'),at('deal','deal one')+n*130+300),V.up([0])],[Math.max(at('deal','Look at'),at('deal','deal one')+n*130+300),V.view('hid')]]},
+{c:1,t:'eyes',s:'eyes',a:[[at('eyes','We’ve turned'),V.everyone],[at('eyes','We’ve turned'),V.allUp],[at('eyes','We’ve turned'),V.script],[at('eyes','everyone closes'),V.awake([])]]},
+{c:1,t:'evilsee',s:'evilsee',a:[[at('evilsee','open your'),V.awake(evilOf('demo'))],[at('evilsee','They see'),V.rays('evil')],[at('evilsee','then close'),V.awake([])],[at('evilsee','then close'),V.rays('')]]},
+{c:1,t:'thumbs',s:'thumbs',a:[[at('thumbs','put a thumb'),V.thumbs(true)],[at('thumbs','Merlin opens'),V.awake([3])],[at('thumbs','and sees'),V.rays('merlin')]]},
+{c:1,t:'wake',s:'wake',a:[[0,V.thumbs(false)],[0,V.rays('')],[at('wake','Merlin closes'),V.awake([])],[at('wake','then everyone'),V.everyone]]},
+...or([
+{c:2,t:'look',s:'askLook',a:[[0,V.pile('game')],[0,V.view('')],...dealAll(600,120)],...PICK.look,r:'yesLook'}
+],[
+{c:2,t:'look',s:'look',a:[[0,V.pile('game')],[0,V.view('')],...dealAll(600,120),[at('look','Your card'),V.big(0)],[at('look','says'),V.up([0])],[at('look','says'),V.view('you')]]}
+]),
+{c:2,t:'talk',s:'talk',a:[[0,V.big(-1)],[at('talk','who you are'),V.say(1,'I’m Good!')],[at('talk','even if'),V.say(3,'So am I!')]]},
+{c:2,t:'team',s:'team',a:[[0,V.hush],...run1(at('team','Sam keeps'),1100,T1())]},
+{c:2,t:'debate',s:'debate',a:[[at('debate','Mia'),V.say(2,'I don’t trust Sam')]]},
+...or([
+{c:2,t:'vote',s:'askVote',a:[[0,V.hush],[at('askVote','Should'),V.opts('vote')]],...PICK.vote,r:S.vote==='Approve'?'yesApprove':'yesReject',tl:[[0,V.vote(VOTE1,0)],...votesIn(700,130)]}
+],[
+{c:2,t:'vote',s:'vote',a:[[0,V.hush],[at('vote','Pick'),V.opts('vote')],[at('vote','put that'),V.vote(VOTE1,0)],...votesIn(at('vote','put that',500),130)]}
+]),
+{c:2,t:'count',s:'count',a:[[at('count','turn the'),V.open]]},
+{c:3,t:'give',s:'give',a:[[0,V.clear],[at('give','gives'),V.give(TEAM1())]]},
+...or([
+{c:3,t:'play',s:'askPlay',a:[[at('askPlay','Remember'),V.opts('quest')]],...PICK.play,r:'yesPlay',tl:FIRST(0)}
+],[
+{c:3,t:'play',s:'play',a:[[at('play','Good players'),V.opts('quest')],[at('play','Only Evil'),V.mark('Not allowed')],...FIRST(at('play','allowed',600)).map(([t,f],i)=>[t,i?f:()=>{V.mark('')();f()}])]}
+]),
+{c:3,t:'unused',s:'unused',a:[[at('unused','in a separate'),V.sort]]},
+{c:3,t:'reveal',s:'reveal',a:[[at('reveal','turn over'),V.show]]},
+{c:3,t:'score',s:'score',a:[[at('score','red'),V.res(['F'])],[at('score','move the'),V.round(1)],[at('score','collect'),V.back],[at('score','Leader Token'),quest(1)]]},
+{c:3,t:'reject',s:'reject',a:[...run1(0,250,T2()),[at('reject',n%2?'more than':'the vote is')-200,V.allVote(VOTE2)],[at('reject',n%2?'more than':'the vote is',600),V.open],[at('reject','The vote marker'),V.clear],[at('reject','The vote marker'),V.team([])],[at('reject','The vote marker',300),V.track(2)],[at('reject','the Leader Token'),V.crown(3)]]},
+{c:3,t:'five',s:'five',a:[[300,V.track(3)],[900,V.track(4)],[1500,V.track(5)],[at('five','Evil wins'),V.banner('Evil wins')],[at('five','But as'),V.banner('')],[at('five','the vote marker'),V.track(1)]]},
+{c:4,t:'evil',s:'evil',a:[[at('evil','You’re Leo'),V.leo],...run1(at('evil','Leo picks'),200,T3()),[at('evil','and more')-300,V.allVote(VOTE3)],[at('evil','and more',600),V.open]]},
+...or([
+{c:4,t:'choose',s:'askChoose',a:[[0,V.clear],[0,V.give(TEAM3())],[at('askChoose','you can play'),V.opts('quest')]],...PICK.choose,r:S.leo==='Success'?'yesSuccess':'yesFail',tl:LEO(0)}
+],[
+{c:4,t:'choose',s:'choose',a:[[0,V.clear],[0,V.give(TEAM3())],[at('choose','you can play'),V.opts('quest')],...LEO(at('choose','Leo plays'))]}
+]),
+{c:4,t:'skip',s:'skip',a:[[0,quest(2)],[at('skip','with a new'),quest(3)],...(seven?[]:[[at('skip','three quests'),quest(4)]])]},
+...(seven?[{c:4,t:'four',s:'four',a:[[at('four','It takes'),V.four]]}]:[]),
+{c:5,t:'last',s:'last',a:[[0,quest(4)],[at('last','three'),quest(5)],[at('last','the Evil players'),V.say(1,'Who’s Merlin?')]]},
+...or([
+{c:5,t:'guess',s:'askGuess',a:[[0,V.hush]],...PICK.guess,r:'yesGuess',tl:NAMED(0,at('yesGuess','so Evil'))}
+],[
+{c:5,t:'guess',s:'guess',a:[[0,V.hush],[at('guess','Mia didn’t'),V.recall],...NAMED(at('guess','Leo names'),at('guess','so Evil')+300)]}
+]),
+{c:5,t:'merlin2',s:'merlin2',a:[[0,V.banner('Wrong player? Good wins')]]},
+{c:5,t:'end',s:'end',a:[[0,V.banner('')],[0,V.pile('')]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+const cap=t=>{const e=$("#cap");e.textContent=t;e.classList.toggle("long",t.length>130)}; // long lines get smaller captions
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[]);all(b.out||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;stage.classList.remove('pick');stage.classList.add('live');$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(b.todo)later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  cap(SAY(S.n)[b.s]);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.todo){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (hot) lights up every option, so it doesn't give the answer away
+function offer(b){hot=b.hot?b.hot():[b.tap];stage.classList.toggle('pick',!b.hot);layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];stage.classList.remove('pick');if(b.r)cap(SAY(S.n)[b.r]);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){const b=F[S.i];if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0;if(S.mode==='text'&&b.out&&!jump){all(b.out);layout()}
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function tapped(id){
+ if(S.view!=='learn'||!hot.includes(id))return;let b=F[S.i];const aud=S.mode==='audio';
+ if(b.ok&&!b.ok.includes(id)){ // a wrong pick: say why, then a clearer hint the second time
+  const again=misses++>0,w=SAY(S.n)[again?b.hint:b.also(id)],e=aud?$('#cap'):$('#panel p');
+  if(aud)halt();b.miss?.(id);if(again)b.help?.();layout();e.className='wrong';
+  if(!aud){e.textContent=w.replace(/ Try (again|another|someone else)\.$/,'');return}
+  cap(w);return speak(w,()=>{})}
+ if(b.save){S[b.save]=id.slice(4);F=flow();b=F[S.i]}
+ if(aud){$('#cap').className='';return moved(b)}
+ hot=[];stage.classList.remove('pick');$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){const n=S.n,e=$('#list'),ev=EVIL[n];e.hidden=false;
+ e.innerHTML=`<ol>${[`Good: Merlin and ${n-ev-1} Loyal Servants`,`Evil: the Assassin and ${ev-1} Minion${ev>2?'s':''}`,`That’s ${n} cards for ${n} players. Leave the other characters in the box`,'Put your cards in a face-down pile. Don’t deal them yet'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];stage.classList.remove('pick');$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Avalon</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Don’t deal the characters yet. Unofficial guide: if your rulebook differs, follow it</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players"><span>Players</span> ${[5,6,7,8,9,10].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.todo?`<div class="todo">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+const extra=new Set(); // special characters ticked in the guide
+const scriptFor=()=>{const h=k=>extra.has(k);return[
+ 'Everyone, close your eyes and hold out a fist.',
+ `Minions of Mordred${h('oberon')?', but not Oberon':''}, open your eyes and see who else is Evil.`,
+ 'Minions of Mordred, close your eyes.',
+ `Minions of Mordred${h('mordred')?', but not Mordred himself':''}, put your thumb up.`,
+ 'Merlin, open your eyes and see who is Evil.',
+ 'Thumbs down. Merlin, close your eyes.',
+ ...(h('percival')?[`Merlin${h('morgana')?' and Morgana':''}, put your thumb up.`,h('morgana')?'Percival, open your eyes. One of these two is Merlin.':'Percival, open your eyes and see Merlin.','Thumbs down. Percival, close your eyes.']:[]),
+ 'Check that all eyes are closed and all hands are fists.','Everyone, open your eyes.'].map(x=>`<li>${x}</li>`).join('')};
+function openGuide(done){pause();
+ const mini=(...h)=>`<div class="mini">${h.join('')}</div>`,B={percival:'Good. Sees who Merlin is at the start, so can help keep Merlin safe. With 5 players, add Mordred or Morgana too.',mordred:'Evil. Merlin doesn’t see Mordred at the start.',morgana:'Evil. Looks like a second Merlin to Percival. Only useful with Percival in the game.',oberon:'Evil, but doesn’t know the other Evil players, and they don’t know Oberon. The booklet doesn’t say if Oberon puts a thumb up for Merlin, so agree on that first.'};
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Shuffle your characters and deal one each. Then the leader reads this out, slowly.</p>':''}
+ <h2>Script to read out</h2><p>“Minions of Mordred” means every Evil player, including the Assassin. The leader closes their eyes too.</p>
+ <div class="xs" role="group" aria-label="Special characters in your game">${Object.keys(B).map(k=>`<button data-x="${k}" aria-pressed="${extra.has(k)}">${CN[k]}</button>`).join('')}</div><p class="fine">Playing with special characters? Tap them, and the script changes.</p>
+ <ol class="script" id="script">${scriptFor()}</ol>
+ <h2>Players on each team</h2><table><tr><th>Players</th><th>Good</th><th>Evil</th>${[1,2,3,4,5].map(i=>`<th>Q${i}</th>`).join('')}</tr>${[5,6,7,8,9,10].map(n=>`<tr${n===S.n?' class="on"':''}><td>${n}</td><td>${n-EVIL[n]}</td><td>${EVIL[n]}</td>${SIZE[n].map((k,i)=>`<td>${k}${i===3&&n>6?'*':''}</td>`).join('')}</tr>`).join('')}</table><p class="fine">Q1 to Q5 show how many players go on each quest. * This quest needs 2 Fails to fail.</p>
+ <h2>Characters</h2><div class="pieces">${[['merlin','Good. Knows who is Evil. If the Assassin names Merlin at the end, Evil wins.'],['servant','Good. Knows nothing about anyone else.'],['assassin','Evil. If Good gets 3 quests, names one player as Merlin.'],['minion','Evil. Knows the other Evil players.'],...Object.entries(B)].map(([k,d])=>`<div class="piece">${mini(roleFront(k))}<div><h3>${CN[k]}</h3><p>${d}</p></div></div>`).join('')}</div>
+ <p>The last four are optional. Add one at a time, in place of a Loyal Servant or a Minion.</p>
+ <h2>Pieces</h2><div class="pieces">${[
+ [voteFront(1)+voteFront(0),'Vote Tokens','Approve or reject the leader’s team. Everyone votes, in secret, then turns them over together.'],
+ [questFront(0)+questFront(1),'Quest Cards','Only players on the team get them. Good has to play Success. Evil can play either.'],
+ [crown,'Leader Token','The leader picks the team. It passes clockwise after every quest, and after every rejected team.'],
+ [shield,'Team Tokens','They show who is on the team. One each at most.'],
+ [roundM+voteM,'Round marker and vote marker','One shows the quest you’re on. The other counts teams rejected in a row.'],
+ [mark(false)+mark(true),'Score markers','Blue for a quest that succeeded, red for one that failed.']
+ ].map(([m,t,d])=>`<div class="piece">${mini(m)}<div><h3>${t}</h3><p>${d}</p></div></div>`).join('')}</div>
+ <h2>Questions that come up</h2><dl>${[
+ ['Can I lie about who I am?','Yes, at any time. But you can’t show your card, or talk about the picture on it.'],
+ ['Can a Good player play Fail?','No, never.'],['Does Evil have to play Fail?','No. Playing Success can help you look Good.'],
+ ['The vote is a tie','The team is rejected. It needs more than half.'],
+ ['What if we keep rejecting teams?','If 5 in a row are rejected for the same quest, Evil wins the game.'],
+ ['Can the leader be on the team?','Yes, but they don’t have to be.'],
+ ['Can Merlin tell people who is Evil?','Merlin can say anything. But if it’s obvious who Merlin is, the Assassin will name them.'],
+ ['Do we play all 5 quests?','Only if you need to. Stop as soon as 3 succeed or 3 fail.'],
+ ['Can Evil show their cards when they guess Merlin?','No. They can talk openly, but the Assassin names someone before any cards are shown.'],
+ ['Somebody opened their eyes at the wrong time','The booklet doesn’t say. We suggest shuffling and dealing again.'],
+ ['What is the Lady of the Lake?','An optional token, best with 7 or more. It starts with the player on the leader’s right. After quests 2, 3 and 4, its holder picks a player, who secretly passes them the Good or Evil Loyalty Card that matches their side. That player then gets the token. You can’t pick anyone who has already used it.'],
+ ['Which edition is this?','The standard English box for 5 to 10 players. If your box has other characters, use its own booklet for them.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;if(!$('#guide').open)$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const tap=e.target.closest('[data-tap]');if(tap)return tapped(tap.dataset.tap);
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if(d.x){extra.has(d.x)?extra.delete(d.x):extra.add(d.x);b.setAttribute('aria-pressed',extra.has(d.x));$('#script').innerHTML=scriptFor()}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('[role=button][data-tap]');if(t&&/^(Enter| )$/.test(e.key)){e.preventDefault();tapped(t.dataset.tap)}});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

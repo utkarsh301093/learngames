@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Learning Games</title>
+<meta name="description" content="Free interactive tutorials that get your table playing a new board or card game fast. Listen and play along, watch, or read.">
+<meta name="claude:search" content="A searchable library of interactive board and card game tutorials. Search by name, or fill in a sentence with how many people, how much time and what kind of game, then open a tutorial. A blue first screen holds one large search box, and the list sits on a white table below with cover art for each game. Also known as a how-to-play directory or board game finder.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2b5be3,#2447b4);--panel:light-dark(#fff,#0f1330);--text:light-dark(#14102b,#f4f5ff);--soft:light-dark(#565170,#b4b9dc);--quiet:light-dark(#eef1fb,#222850);--ink:#14102b;--sun:#ffd23c;--gap:max(5vw,20px);--bar:112px;--hero:clamp(460px,100svh - 250px,780px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.brand,.box b{font-family:"Lilita One","Arial Black",Impact,sans-serif;font-weight:400}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}button,select,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:calc(1040px + 2*var(--gap));margin:auto;padding-inline:var(--gap)}
+
+/* First screen: a title, a search box, and the list just showing below */
+header{height:calc(var(--hero)*.46);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,3.4vh,32px) clamp(20px,3.4vw,48px) 20px;text-align:center}
+.brand{font-size:22px;text-align:left}
+h1{margin:0;font-size:clamp(46px,6.2vw,80px);line-height:1;text-wrap:balance}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);height:var(--bar);padding:16px var(--gap);box-shadow:0 -1px var(--bg),0 1px var(--bg)}
+#bar>div{display:flex;gap:12px;max-width:720px;margin:auto}
+#find{flex:1;position:relative}
+#q{width:100%;height:80px;padding:0 72px;border:4px solid var(--ink);border-radius:26px;background:#fff;color:var(--ink);font-size:22px;appearance:none}
+#q::placeholder{color:#66617c;opacity:1}
+#q::-webkit-search-cancel-button{display:none}
+#find>svg{position:absolute;left:27px;top:26px;width:28px;pointer-events:none;color:var(--ink)}
+#x{position:absolute;right:16px;top:18px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--ink);display:grid;place-items:center}
+#x svg{width:20px}
+#up{flex:none;padding:0 22px;border:4px solid var(--ink);border-radius:26px;background:var(--sun);color:var(--ink);font-weight:800}
+#scene{position:relative;height:calc(var(--hero)*.54 - var(--bar));text-align:center}
+#head{display:flex;justify-content:space-between;align-items:center;gap:24px}
+#recent{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px}
+#recent a{color:#fff;font-weight:700;margin-left:12px;text-underline-offset:4px;padding:8px 0;display:inline-block}
+/* For people who don't have a game in mind yet */
+#say{position:relative;z-index:1;padding:6px var(--gap) 0;font-size:clamp(20px,2vw,25px);line-height:1.75}
+#say p{margin:0;text-wrap:balance}
+.slot{position:relative;display:inline-block;white-space:nowrap;font-weight:800;line-height:1.3;border-bottom:3px solid var(--sun);border-radius:3px}
+.slot::after{content:"";display:inline-block;width:.42em;height:.42em;margin:0 .18em .2em .4em;border:solid var(--sun);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.slot select{position:absolute;inset:-6px 0;width:100%;height:auto;padding:0;opacity:0;font-size:16px}
+.slot:focus-within{outline:4px solid var(--sun);outline-offset:4px}
+.slot.on{background:var(--sun);color:var(--ink);padding-left:.3em}.slot.on::after{border-color:var(--ink)}
+@media(hover:hover){.slot:not(.on):hover{background:#fff3}}
+#show{height:48px;margin-top:10px;padding:0 24px;border:4px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink);font-size:17px;font-weight:800;line-height:1}
+#scene svg{position:absolute;bottom:-3px;display:block}
+.card{left:5.5%;width:clamp(72px,8.6vw,124px);transform:rotate(-10deg);transform-origin:50% 100%}
+.pawn{left:calc(5.5% + clamp(62px,7.4vw,106px));width:clamp(100px,12vw,172px)}
+#pick{position:absolute;right:7%;bottom:0;width:clamp(84px,9.6vw,138px);padding:0;border:0;background:none;color:#fff;font-weight:700;line-height:1.2;text-wrap:balance}
+#pick svg{position:static;width:100%;margin:8px 0 -3px;transition:transform .35s cubic-bezier(.3,1.5,.5,1);transform-origin:50% 60%}
+@media(hover:hover){#pick:hover svg{transform:rotate(-14deg) translateY(-6px)}}
+
+/* The table */
+#panel{position:relative;min-height:100vh;background:var(--panel);color:var(--text);border-top:5px solid var(--ink)}
+#tools{display:flex;align-items:center;gap:10px;padding-block:30px 18px}
+#count{flex:1;margin:0;font-size:25px;line-height:1.15}
+.short,#undo{display:none}
+#set{display:flex;gap:10px}
+select{height:46px;padding:0 36px 0 17px;border:0;border-radius:23px;font-size:16px;font-weight:700;appearance:none;background:var(--quiet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237a7f9f' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 15px center/12px}
+select.on{background-color:var(--sun);color:var(--ink)}
+option{background:var(--panel);color:var(--text)}
+#clear{height:46px;padding:0 8px;border:0;background:none;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+main{display:flex;gap:16px;align-items:start;padding-bottom:88px}
+#list{flex:1;list-style:none;margin:0;padding:0}
+#list li{scroll-margin:120px}
+.box{display:grid;grid-template-columns:136px minmax(0,1fr) 100px 58px 64px 112px;align-items:center;column-gap:24px;padding:14px 16px;margin-inline:-16px;border-radius:22px;color:var(--text);text-decoration:none}
+.box img{width:100%;height:98px;object-fit:cover;border-radius:14px;display:block;background:var(--c);transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.box b{display:block;font-size:28px;line-height:1.08}
+.box span{display:block}
+.box .hook{margin-top:6px;color:var(--soft);line-height:1.35}
+.box .facts{display:contents;font-weight:700;font-size:16px}
+.box .go{display:flex;align-items:center;justify-content:center;gap:9px;height:48px;border-radius:24px;background:light-dark(#2b5be3,#3d68e6);color:#fff;font-weight:800;transition:background .15s,color .15s}
+.go svg{width:13px;flex:none}.go i{font-style:normal}
+.box.pick .go{background:var(--ink)}
+.box:focus-visible{outline-offset:-4px}
+.box.pick,.box.pick .hook{background:var(--sun);color:var(--ink)}
+@media(hover:hover){.box:hover{background:var(--quiet)}.box:not(.pick):hover .go{background:var(--sun);color:var(--ink)}.box.pick:hover{background:var(--sun)}.box:hover img{transform:rotate(-3deg) scale(1.04)}}
+#more{height:1px}
+
+#az{position:sticky;top:calc(var(--bar) + 8px);display:flex;flex-direction:column;width:28px;margin-right:-28px}
+#az button{height:calc((100vh - var(--bar) - 24px)/27);max-height:26px;padding:0;border:0;border-radius:6px;background:none;color:var(--soft);font-size:13px;font-weight:700;line-height:1}
+#az button:disabled{opacity:.4;cursor:default}
+#az button:not(:disabled):hover{background:var(--sun);color:var(--ink)}
+#none{flex:1;padding:56px 0}
+#none h2{margin:0 0 8px;font-size:32px;line-height:1.1}
+#none p{margin:0 0 24px;max-width:52ch;color:var(--soft)}
+#none button{height:52px;padding:0 24px;border:0;border-radius:26px;background:var(--sun);color:var(--ink);font-weight:800}
+footer{padding-block:32px 40px;font-size:15px;position:relative;border-top:5px solid var(--ink)}
+footer p{margin:0;max-width:75ch}
+
+@media(max-width:900px){
+ header{height:calc(var(--hero)*.4)}#scene{height:calc(var(--hero)*.6 - var(--bar))}
+ .box{grid-template-columns:120px minmax(0,1fr) auto 108px;column-gap:18px}.box img{height:88px}
+ .box .facts{display:grid;text-align:right;font-size:15px}.box b{font-size:25px}.box .hook{font-size:16px}
+}
+@media(max-width:600px){
+ :root{--bar:88px;--hero:clamp(480px,100svh - 184px,680px)}
+ header{height:calc(var(--hero)*.38);text-align:left;padding-bottom:12px}h1{font-size:clamp(42px,13vw,56px)}.brand{font-size:19px}
+ #bar{padding-block:12px}#q{height:64px;padding:0 50px 0 54px;border-radius:20px;font-size:18px}#find>svg{left:18px;top:20px;width:24px}#x{right:6px;top:10px}
+ #up{padding:0 14px;border-radius:20px}
+ #scene{height:calc(var(--hero)*.62 - var(--bar));text-align:left}#say{padding-top:0;font-size:20px;line-height:1.65}#show{height:44px;margin-top:6px;padding:0 18px;font-size:16px}
+ .card{width:62px}.pawn{left:calc(5.5% + 52px);width:80px}#pick{width:72px}#recent a:nth-of-type(n+2){display:none}
+
+ #undo{display:inline-block;height:44px;margin-left:14px;padding:0;border:0;background:none;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px}#clear{display:none}#count{white-space:nowrap}
+ .long{display:none}.short{display:inline}
+ #tools{padding-block:20px 6px}#tools #set{margin:0;padding:0;overflow:visible}#count{font-size:22px}select{padding:0 30px 0 14px;background-position:right 11px center}
+ .box{grid-template-columns:92px minmax(0,1fr) 44px;column-gap:14px;row-gap:5px;padding-block:12px;align-content:center}
+ .box img{height:74px;grid-row:1/3}.box .hook{display:none}.box .go{grid-area:1/3/3/4;width:44px;height:44px}.go i{position:absolute;opacity:0}.box .tx{align-self:end}.box b{font-size:22px}
+ .box .facts{display:flex;flex-wrap:wrap;gap:0 9px;text-align:left;grid-area:2/2;font-weight:500;color:var(--soft);align-self:start}
+ .box.pick .facts{color:var(--ink)}
+ #az{width:22px;margin-right:-16px}main{gap:4px}
+}
+@media(max-height:560px){#scene svg:not(#pick svg){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><div id="head"><div class="brand">Learning Games</div><div id="recent" hidden></div></div><h1>What are you playing?</h1></header>
+<div id="bar" role="search"><div>
+ <div id="find">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5 22 22"/></svg>
+  <input id="q" type="search" aria-label="Search games" placeholder="Catan, or co-op for 5" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <button id="x" aria-label="Clear search" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M3 3l14 14M17 3 3 17"/></svg></button>
+ </div>
+ <button id="up" hidden>Filters</button>
+</div></div>
+<div id="scene">
+ <div id="say" role="group" aria-label="Help us choose">
+  <p>There are <label class="slot"><span></span><select id="players" aria-label="How many of you"></select></label> with <label class="slot"><span></span><select id="time" aria-label="How long you have"><option value="">some time</option><option value="0-20">20 minutes</option><option value="0-45">45 minutes</option><option value="60-9999">an hour or more</option></select></label> for <label class="slot"><span></span><select id="kind" aria-label="Kind of game"></select></label></p>
+  <button id="show" hidden></button><button id="undo" hidden>Clear</button>
+ </div>
+ <svg class="card" viewBox="0 0 90 124" aria-hidden="true" stroke="#14102b" stroke-width="5" stroke-linejoin="round"><rect x="4" y="4" width="82" height="116" rx="11" fill="#fff"/><rect x="16" y="16" width="58" height="92" rx="5" fill="#ff5a45"/><path d="M45 38 62 62 45 86 28 62Z" fill="#ffd23c"/></svg>
+ <svg class="pawn" viewBox="66 34 132 132" aria-hidden="true" stroke="#14102b" stroke-width="4.5" stroke-linejoin="round"><path d="M132 40c15 0 24 10 24 22 0 6-2 10-5 14 20 5 37 13 37 23 0 8-9 9-26 10 3 21 14 35 22 57h-38l-14-24-14 24H80c8-22 19-36 22-57-17-1-26-2-26-10 0-10 17-18 37-23-3-4-5-8-5-14 0-12 9-22 24-22Z" fill="#2fc48d"/></svg>
+ <button id="pick">Pick one for us<svg viewBox="186 92 78 78" aria-hidden="true" stroke="#14102b" stroke-width="4" stroke-linejoin="round"><path d="M190 110 224 96 260 110 260 150 226 166 190 151Z" fill="#fff"/><path d="M226 125 260 110V150L226 166Z" fill="#cfd6f2"/><path d="M190 110 226 125" fill="none"/><g fill="#14102b" stroke="none"><ellipse cx="225" cy="110" rx="6" ry="3.6"/><circle cx="201" cy="126" r="4"/><circle cx="208" cy="138" r="4"/><circle cx="215" cy="149" r="4"/><circle cx="236" cy="147" r="4"/><circle cx="250" cy="126" r="4"/></g></svg></button>
+</div>
+<div id="panel">
+ <section id="tools" class="wrap" aria-label="Filters">
+  <h2 id="count" role="status"></h2>
+  <div id="set">
+   <button id="clear" hidden>Clear</button>
+   <select id="level" aria-label="Difficulty"><option value="">Level</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Deep</option></select>
+   <select id="sort" aria-label="Sort by"><option value="az">A to Z</option><option value="new">Newest</option><option value="quick">Shortest</option><option value="easy">Easiest</option></select>
+  </div>
+ </section>
+ <main class="wrap"><ol id="list"></ol><div id="none" hidden><h2></h2><p></p><button></button></div><nav id="az" aria-label="Jump to a letter" hidden></nav></main>
+</div>
+<footer><div class="wrap"><p>Unofficial guides with original artwork and wording. Player counts are the ones each tutorial covers, and times are typical for a full game, so your box may differ.</p></div></footer>
+<script src="games.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const store=(s,k,v)=>{try{if(v===undefined)return JSON.parse(s().getItem(k));s().setItem(k,JSON.stringify(v))}catch{return null}};
+const ses=()=>sessionStorage,loc=()=>localStorage;
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g,'').replace(/co-?op\w*/g,'coop').replace(/[^a-z0-9]+/g,' ').trim();
+const LEVEL=['','Easy','Medium','Deep'];
+// Other words people type for each kind
+const SAME={'Co-op':'coop together','Party':'party group fun','Cards':'card cards','Board':'board','Tiles':'tile tiles','Dice':'dice die','Strategy':'strategy thinky','Family':'family kids children','Bluffing':'bluffing lying hidden roles secret social','Deduction':'deduction mystery detective clues','Words':'words word','Teams':'teams team','Speed':'speed fast reaction reflex'};
+// How each kind reads in the sentence
+const SAID={Cards:'card',Tiles:'tile',Words:'word',Teams:'team',Speed:'fast'};
+const kindly=k=>SAID[k]||k.toLowerCase();
+const href=g=>g.id+(location.protocol==='file:'?'/index.html':'/');
+const sortKey=g=>norm(g.name).replace(/^the /,'');
+const G=(window.GAMES||[]).map(g=>{const n=norm(g.name),k=sortKey(g);return {...g,n,k,L:/^[a-z]/.test(k)?k[0].toUpperCase():'#',
+  names:[n,...g.aka.map(norm)],tight:[g.name,...g.aka].map(a=>norm(a).replace(/ /g,'')),kw:norm(g.kinds.map(k=>SAME[k]||k).join(' ')+' '+LEVEL[g.level]).split(' '),hw:norm(g.hook).split(' ')}})
+ .sort((a,b)=>a.k.localeCompare(b.k,'en',{numeric:true}));
+const byId=new Map(G.map(g=>[g.id,g]));
+const S={q:'',players:0,time:'',level:'',kinds:[],sort:'az',...store(ses,'home')};
+S.kinds=S.kinds.filter(k=>G.some(g=>g.kinds.includes(k))).slice(0,1);
+
+/* ---- Search: "co-op for 5 under 30 min" becomes 5 players, 30 minutes and the word co-op ---- */
+const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+const STOP=new Set('a an the for of and with to in game games play playing we us are'.split(' '));
+function parse(q){
+  let s=' '+norm(q)+' ',players=0,max=0;const N='(\\d+|'+Object.keys(NUM).join('|')+')',val=x=>NUM[x]||+x;
+  const eat=(re,f)=>{s=s.replace(re,(...m)=>{f(m);return ' '})};
+  eat(/ (?:under |less than |up to |in |max |about )?(\d+) ?(?:m|min|mins|minute|minutes) /,m=>max=+m[1]);
+  eat(/ (?:under |less than |up to |in )?(?:an|1|one) hour /,()=>max=60);
+  eat(new RegExp(` (?:for |with )?${N} ?(?:p|player|players|people|person|persons|of us) `),m=>players=val(m[1]));
+  eat(new RegExp(` for ${N} `),m=>players=val(m[1]));
+  eat(/ solo /,()=>players=1);
+  eat(/ (?:quick|short) /,()=>max=max||20);
+  const all=s.trim().split(' ').filter(Boolean),words=all.filter(w=>!STOP.has(w));
+  return {players,max,words:words.length?words:players||max?[]:all,tight:s.replace(/ /g,'')};
+}
+function near(a,b,lim){ // edit distance, with swapped letters counted once
+  if(Math.abs(a.length-b.length)>lim)return false;let p2,p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1)}p2=p;p=c}
+  return p[b.length]<=lim}
+function score(g,p,loose){
+  if(!p.words.length)return 1;
+  let t=0;const starts=g.tight.findIndex(x=>x.startsWith(p.tight));
+  if(p.tight.length>1&&starts>=0)t+=g.tight[starts]===p.tight?500:200;
+  else if(p.tight.length>3&&g.tight.some(x=>x.includes(p.tight)))t+=90;
+  const whole=t>0;
+  for(const w of p.words){let b=0;
+    g.names.forEach((n,i)=>{for(const x of n.split(' ')){if(x===w)b=Math.max(b,100-i);else if(x.startsWith(w))b=Math.max(b,80-i)}});
+    if(!b&&g.kw.some(x=>x.startsWith(w)&&(w.length>2||x===w)))b=40;
+    if(!b&&w.length>2&&g.hw.some(x=>x.startsWith(w)))b=12;
+    if(!b&&loose&&w.length>3){const lim=w.length>6?2:1;if(g.names.some(n=>n.split(' ').some(x=>near(w,x,lim)||x.length>w.length&&near(w,x.slice(0,w.length),1))))b=30}
+    if(!b&&loose&&p.tight.length>4&&g.tight.some(x=>near(p.tight,x,2)))b=30;
+    if(!b&&!whole)return 0;t+=b}
+  return t;
+}
+const timeOk=(g,v)=>{if(!v)return true;const [a,b]=v.split('-');return g.minutes>=a&&g.minutes<=b};
+const forP=(g,n)=>!n||(n>=9?g.players.some(x=>x>=(n===9?9:n)):g.players.includes(n));
+const passes=(g,f,p)=>forP(g,p.players||f.players)&&(!p.max||g.minutes<=p.max)&&timeOk(g,f.time)&&(!f.level||g.level==f.level)&&f.kinds.every(k=>g.kinds.includes(k));
+function search(f){
+  const p=parse(f.q);let loose=false,hit=G.map(g=>[g,score(g,p)]).filter(x=>x[1]);
+  if(!hit.length&&p.words.length){loose=true;hit=G.map(g=>[g,score(g,p,true)]).filter(x=>x[1])}
+  const out=hit.filter(x=>passes(x[0],f,p));
+  const by={az:p.words.length?(a,b)=>b[1]-a[1]:null,new:(a,b)=>a[0].added<b[0].added?1:a[0].added>b[0].added?-1:0,quick:(a,b)=>a[0].minutes-b[0].minutes,easy:(a,b)=>a[0].level-b[0].level||a[0].minutes-b[0].minutes}[f.sort];
+  if(by)out.sort(by);
+  return {p,loose,hits:hit.length,games:out.map(x=>x[0])};
+}
+
+/* ---- List: a page of boxes at a time, so thousands stay quick ---- */
+let res,shown=0;const PAGE=40,list=$('#list');
+const range=g=>{const a=g.players[0],b=g.players.at(-1);return a===b?a:`${a}–${b}`};
+const long=m=>m<60?`${m} min`:`${Math.floor(m/60)}${['','¼','½','¾'][Math.round(m%60/15)]} hr`;
+const box=g=>`<li style="--c:${esc(g.color)}"><a class="box" data-id="${esc(g.id)}" href="${esc(href(g))}"><img src="covers/${esc(g.id)}.jpg" alt="" width="136" height="98" loading="lazy" decoding="async"><span class="tx"><b>${esc(g.name)}</b><span class="hook">${esc(g.hook)}</span></span><span class="facts"><span>${range(g)} players</span><span>${long(g.minutes)}</span><span>${LEVEL[g.level]}</span></span><span class="go"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 2v10l8.5-5Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><i>Learn</i></span></a></li>`;
+function grow(to=shown+PAGE){const add=res.games.slice(shown,to);if(!add.length)return;list.insertAdjacentHTML('beforeend',add.map(box).join(''));shown+=add.length}
+const end=document.createElement('div');end.id='more';$('main').after(end);
+const seen=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){grow();if(shown<res.games.length){seen.unobserve(end);seen.observe(end)}}},{rootMargin:'1400px'});
+
+const plural=(n,w)=>`${n.toLocaleString()} ${w}${n===1?'':'s'}`;
+// The search alone would find something, but the filters remove it
+const hidden=()=>res.p.words.length>0&&res.hits>0&&filters()>0;
+const filters=()=>(S.players?1:0)+(S.time?1:0)+(S.level?1:0)+S.kinds.length;
+function describe(){const p=res.p,n=p.players||S.players,k=S.kinds[0],t=$('#time').selectedOptions[0];
+  return plural(res.games.length,(k?kindly(k)+' ':'')+'game')+(n?` for ${n===9&&!p.players?'9 or more':n} player${n===1?'':'s'}`:'')+(p.max?`, ${long(p.max)} or less`:S.time?`, ${S.time==='60-9999'?'':'up to '}${t.textContent}`:'')}
+function draw(){
+  res=search(S);store(ses,'home',S);const n=res.games.length,typed=!!res.p.words.length,on=filters();
+  list.innerHTML='';shown=0;grow();seen.unobserve(end);seen.observe(end);
+  $('#x').hidden=!S.q;$('#clear').hidden=!(on||S.q);$('#pick').disabled=!n;
+  $('#up').textContent=on?`Filters (${on})`:'Filters';
+  $('#sort').options[0].textContent=typed?'Best match':'A to Z';
+  for(const id of ['time','level','sort']){$('#'+id).value=S[id];$('#'+id).classList.toggle('on',!!S[id]&&S[id]!=='az')}
+  const np=res.p.players?Math.min(res.p.players,9):S.players;$('#players').value=np||'';
+  // Kinds that would leave nothing can't be picked
+  const any=S.kinds.length?search({...S,kinds:[]}).games:res.games;
+  for(const o of [...$('#kind').options].slice(1)){const c=any.filter(g=>g.kinds.includes(o.value)).length;o.disabled=!c&&o.value!==S.kinds[0]}
+  $('#kind').value=S.kinds[0]||'';
+  document.querySelectorAll('.slot').forEach(l=>{const c=l.querySelector('select');l.firstElementChild.textContent=c.selectedOptions[0].textContent;l.classList.toggle('on',!!c.value)});
+  const said=np||S.time||S.kinds.length;$('#show').hidden=!said;$('#undo').hidden=!(on||S.q);$('#show').disabled=!n;$('#show').textContent=n?`Show ${plural(n,'game')}`:'Nothing fits all of that';
+  // Phones get the short heading, since the sentence and the Filters button already say the rest
+  const near1=res.loose&&n,head=near1?`No exact match. ${n===1?'Did you mean this?':'Did you mean one of these?'}`:describe();
+  $('#count').innerHTML=`<span class="long">${esc(head)}</span><span class="short">${near1?'Closest match':plural(n,'game')}</span>`;
+  const rec=(store(loc,'recent')||[]).map(i=>byId.get(i)).filter(Boolean).slice(0,3);
+  $('#recent').hidden=!rec.length;$('#recent').innerHTML='Recent'+rec.map(g=>`<a href="${esc(href(g))}" data-id="${esc(g.id)}">${esc(g.name)}</a>`).join('');
+  $('#none').hidden=n>0;list.hidden=!n;
+  if(!n){const blocked=hidden();
+    $('#none h2').textContent=blocked?'Your filters hide every match':typed?`No tutorial for “${S.q.trim()}” yet`:'No game fits all of that';
+    $('#none p').textContent=blocked?'Clear the filters to see what your search finds.':typed?'Check the name on the box, or browse everything we have.':'Try fewer filters or a different number of players.';
+    $('#none button').textContent=blocked?'Clear filters':'Show all games'}
+  const rail=!typed&&S.sort==='az'&&n>60;$('#az').hidden=!rail;
+  if(rail){const have=new Set(res.games.map(g=>g.L));$('#az').innerHTML=[...'#ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>`<button value="${l}" aria-label="${l==='#'?'Numbers':l}"${have.has(l)?'':' disabled'}>${l}</button>`).join('')}
+}
+// The table's top edge, just under the search bar
+const table=()=>Math.round($('#panel').getBoundingClientRect().top+scrollY-$('#bar').offsetHeight);
+// After a change made while scrolled down, start again from the first game
+function update(){draw();const y=table();if(scrollY>y)scrollTo(0,y)}
+// Typing brings the results up under the search box
+function rise(){const y=table();if(S.q&&scrollY<y-2)scrollTo({top:y,behavior:smooth()})}
+const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+function reset(all){Object.assign(S,{players:0,time:'',level:'',kinds:[]});if(all){S.q='';$('#q').value=''}update()}
+
+const top9=[...new Set(G.flatMap(g=>g.players.map(n=>Math.min(n,9))))].sort((a,b)=>a-b);
+$('#players').innerHTML='<option value="">a few of us</option>'+top9.map(n=>`<option value="${n}">${n===9?'9 or more':n} of us</option>`).join('');
+const tally={};G.forEach(g=>g.kinds.forEach(k=>tally[k]=(tally[k]||0)+1));
+$('#kind').innerHTML='<option value="">any game</option>'+Object.keys(tally).sort().map(k=>`<option value="${esc(k)}">a ${esc(kindly(k))} game</option>`).join('');
+$('#show').onclick=()=>scrollTo({top:table(),behavior:smooth()});
+
+$('#q').value=S.q;
+$('#q').addEventListener('input',e=>{S.q=e.target.value;update();rise()});
+$('#x').onclick=()=>{S.q=$('#q').value='';update();$('#q').focus()};
+$('#players').onchange=e=>{const p=parse(S.q);
+  // The menu replaces a player count that was typed
+  if(p.players)S.q=$('#q').value=(p.words.join(' ').replace('coop','co-op')+(p.max?` ${p.max} min`:'')).trim();
+  S.players=+e.target.value;update()};
+$('#kind').onchange=e=>{S.kinds=e.target.value?[e.target.value]:[];update()};
+for(const id of ['time','level','sort'])$('#'+id).onchange=e=>{S[id]=e.target.value;update()};
+$('#clear').onclick=$('#undo').onclick=()=>reset(true);
+$('#none button').onclick=()=>reset(!hidden());
+$('#up').onclick=()=>{scrollTo({top:0,behavior:smooth()});$('#players').focus({preventScroll:true})};
+$('#pick').onclick=()=>{const old=$('.pick')?.dataset.id;let i;do i=Math.floor(Math.random()*res.games.length);while(res.games[i].id===old);
+  grow(Math.max(shown,i+5));$('.pick')?.classList.remove('pick');const a=list.children[i].firstChild;a.classList.add('pick');a.focus({preventScroll:true});a.scrollIntoView({block:'center',behavior:smooth()})};
+$('#az').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=res.games.findIndex(g=>g.L===b.value);if(i<0)return;grow(Math.max(shown,i+20));list.children[i].scrollIntoView();list.children[i].firstChild.focus({preventScroll:true})};
+const opened=e=>{const a=e.target.closest('a[data-id]');if(a)store(loc,'recent',[a.dataset.id,...(store(loc,'recent')||[]).filter(x=>x!==a.dataset.id)].slice(0,8))};
+addEventListener('click',opened);addEventListener('auxclick',opened);
+addEventListener('pageshow',e=>{if(e.persisted)draw()});
+const cur=()=>document.activeElement?.closest?.('#list li');
+addEventListener('keydown',e=>{const q=$('#q'),inQ=document.activeElement===q;
+  if(e.key==='/'&&!inQ&&!e.metaKey&&!e.ctrlKey){e.preventDefault();q.focus();q.select();return}
+  // Just start typing, from anywhere
+  if(/^[a-z0-9]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&(document.activeElement===document.body||cur())){q.focus();return}
+  if(e.key==='Escape'&&inQ&&S.q){e.preventDefault();$('#x').click();return}
+  if(e.isComposing)return;
+  if(e.key==='Enter'&&inQ){e.preventDefault();if(S.q.trim()&&res.games.length)list.querySelector('.box').click();return}
+  const at=cur();
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&(inQ||at)){e.preventDefault();const to=at?(e.key==='ArrowDown'?at.nextElementSibling:at.previousElementSibling):e.key==='ArrowDown'&&list.firstElementChild;
+    if(to){to.firstChild.focus({preventScroll:true});to.scrollIntoView({block:'nearest'})}else if(at&&e.key==='ArrowUp')q.focus()}});
+const past=new IntersectionObserver(e=>$('#up').hidden=e[0].isIntersecting||e[0].boundingClientRect.top>0,{rootMargin:'-112px 0px 0px'});past.observe($('#say'));
+draw();
+}
+</script>
+</body></html>

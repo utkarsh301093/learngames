@@ -1,0 +1,10 @@
+{
+  "name": "Qwirkle",
+  "aka": [],
+  "hook": "Build lines that share a color or a shape, with no repeats.",
+  "players": [2,3,4],
+  "minutes": 45,
+  "level": 1,
+  "kinds": ["Tiles","Family"],
+  "added": "2026-12-23"
+}

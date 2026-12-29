@@ -1,0 +1,10 @@
+{
+  "name": "Monopoly",
+  "aka": [],
+  "hook": "Buy streets, build houses, and be the last one with money.",
+  "players": [2,3,4,5,6],
+  "minutes": 120,
+  "level": 1,
+  "kinds": ["Board","Dice","Family"],
+  "added": "2026-12-23"
+}

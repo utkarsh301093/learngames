@@ -1,0 +1,10 @@
+{
+  "name": "7 Wonders",
+  "aka": ["Seven Wonders"],
+  "hook": "Everyone picks a card at once and builds an ancient city.",
+  "players": [3,4,5,6,7],
+  "minutes": 30,
+  "level": 2,
+  "kinds": ["Cards","Strategy"],
+  "added": "2026-12-23"
+}

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Rummikub</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the tile game Rummikub. Ivory number tiles leave a wooden rack, form runs and groups, and rearrange themselves on a green table as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Covers 2 to 4 players, with a tile guide and answers to common questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@800;900&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--table:#12734f;--ink:#15241f;--paper:#fff;--soft:#47594f;--go:#1d4ed0;--goh:#163da6;--sun:#ffd447;--wood:#d98b3f;--woodl:#f0ad63;--woodd:#a9622a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22168%22%20height%3D%22168%22%3E%3Cg%20fill%3D%22%230f6846%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2234%22%20r%3D%2213%22/%3E%3Cpath%20d%3D%22M114%2016l18%2018-18%2018-18-18Z%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22104%22%20width%3D%2226%22%20height%3D%2226%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M142%20100l17%2029h-34Z%22/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:Rubik,"Arial Black","Avenir Next",system-ui,sans-serif;font-weight:900}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+
+#top{color:#fff;width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}.ico:hover{background:#ffffff26}.ico svg{width:25px}
+.seg{color:var(--ink);display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px;padding:0}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#ffffff40;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--sun);transition:width .3s}
+.chaps [aria-current]{font-weight:700;color:var(--sun)}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel h2{font-size:clamp(19px,5.2vw,30px);line-height:1.14;text-wrap:balance;max-width:24em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#b32011!important;font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:34px;accent-color:var(--go);margin:0}
+
+#veil{position:absolute;inset:0;background:var(--table);opacity:0;transition:opacity .3s;pointer-events:none;z-index:800}
+.pick #veil{opacity:.66}.dim #veil{opacity:.9}
+@keyframes pop{from{transform:translate(-50%,0) scale(0)}}
+.tag{color:#fff;position:absolute;transform:translate(-50%,0);font-size:14px;line-height:1.25;font-weight:700;white-space:nowrap;z-index:700;pointer-events:none;text-align:center}
+.tag.l{transform:translate(-100%,-50%);text-align:right}.tag.r{transform:translate(0,-50%);text-align:left}
+.tag.n{background:var(--ink);color:#fff;border-radius:14px;padding:3px 10px;z-index:960}
+.tag.b{background:var(--go);color:#fff;border:3px solid var(--ink);font-size:17px;border-radius:16px;padding:2px 11px;z-index:850;animation:pop .35s}
+.tag.big{font-size:28px;font-weight:900;padding:4px 20px;border-radius:24px}
+.tag svg{width:58px;display:block}
+.tag.good{background:var(--sun);color:var(--ink)}
+#sheet{position:absolute;left:50%;transform:translateX(-50%);top:18%;width:min(94%,560px);background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:6px 10px;z-index:910;animation:rise .35s}#sheet.tight{padding:6px 4px}
+@keyframes rise{from{transform:translate(-50%,40px);opacity:0}}
+#list{color:#fff;position:absolute;inset:0;z-index:970;background:var(--table);display:grid;place-items:center;padding:14px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:460px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:18px;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:700;display:grid;place-items:center}
+.home #top{position:relative;z-index:3}.home #app{overflow:hidden}
+.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(30px,9vw,54px);line-height:1.05}
+.count{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-weight:600}
+.count span{flex-basis:100%}.count button{width:40px;border-radius:14px;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--sun);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:24px;line-height:1.1;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:7px 6px;border-bottom:2px solid var(--ink)}td:first-child{font-weight:700;vertical-align:top}
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.8vw,22px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.long#cap{font-size:clamp(16px,4.2vw,20px);line-height:1.25}
+.longer#cap{font-size:clamp(15px,4vw,19px);line-height:1.22}
+.wrong#cap{color:#b32011!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#0d2a1ee0}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:26px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:204px;gap:5px}.home h1{font-size:28px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+#top{position:relative;z-index:3}
+.chaps{grid-template-columns:repeat(6,auto)}
+#panel::before{content:"";position:absolute;inset:-14px 0 auto;height:14px;background:linear-gradient(var(--woodl) 0 4px,var(--wood) 4px);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);pointer-events:none}
+/* tiles: drawn at 100x136 and scaled */
+.tile{position:absolute;left:0;top:0;width:100px;height:136px;transition:transform .55s cubic-bezier(.3,.85,.3,1),opacity .35s;perspective:600px;border-radius:15px}
+.now .tile,.now .seat,.now #rack{transition:none}.now .in{transition:none!important}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s;transform:rotateY(180deg)}
+.up>.in{transform:none}
+.fr,.bk{position:absolute;inset:0;width:100px;height:136px;border-radius:15px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 5px var(--ink)}
+.bk{background:linear-gradient(#f3e3bd 0 88%,#cfb27c 88%);transform:rotateY(180deg)}
+.fr{display:block}.fr text{font-family:Rubik,"Arial Black","Avenir Next",system-ui,sans-serif;font-weight:800}
+.tile.new .fr,.tile.new .bk{box-shadow:0 0 0 5px var(--ink),0 0 0 13px var(--sun)}
+.hot{cursor:pointer}
+.hot::after{content:"";position:absolute;inset:-7px;border:10px solid var(--go);border-radius:20px;box-shadow:0 0 0 4px #fff;animation:ring 1.1s infinite alternate}
+.quiet .hot::after{display:none}.quiet .hot:hover .fr{filter:brightness(1.08)}
+@keyframes ring{to{opacity:.35}}
+#rack{position:absolute;left:50%;border:3px solid var(--ink);border-bottom:0;border-radius:16px 16px 0 0;background:var(--wood);z-index:5;transition:opacity .35s;overflow:hidden}
+#rack i{position:absolute;left:0;right:0;height:11px;background:var(--woodl);border-top:3px solid var(--ink);border-bottom:4px solid var(--woodd)}
+#pool{position:absolute;z-index:861;border-radius:14px;min-height:0}
+#pool.hot::after{border-width:5px;inset:-3px;border-radius:14px;box-shadow:0 0 0 2px #fff}
+.seat{position:absolute;left:0;top:0;transition:opacity .4s;width:120px;margin-left:-60px;font-weight:700;font-size:14px;line-height:19px;z-index:15;text-align:center;color:#fff}
+.seat.on{color:var(--sun)}.seat.on::before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid var(--sun);border-right:0;margin-right:4px}
+.seat.me{font-size:15px}
+.tag.no{background:#b32011;color:#fff;border-radius:14px;padding:3px 10px;z-index:960}
+.tag.tick{background:var(--sun);color:var(--ink);border-radius:12px;padding:0 8px;z-index:200}
+.tag.rowl{transform:translate(0,-50%);z-index:960}
+#sheet table{font-size:15px;table-layout:fixed}#sheet td,#sheet th{padding:0 2px;height:30px;text-align:center;border:0}#sheet td:first-child,#sheet th:first-child{text-align:left;width:4.4em}
+#sheet tr+tr td{border-top:1px solid #0002}#sheet .sum td{font-weight:700;border-top:3px solid var(--ink);font-size:17px}#sheet .top{background:var(--sun);border-radius:6px;font-weight:700}.winner{text-align:center;font-size:17px;line-height:1.2;padding:8px 0 4px}
+.exs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.mini{display:flex;gap:5px;margin:3px 3px 8px}.mini .fr{position:static;flex:none;width:44px;height:60px;border-radius:7px;box-shadow:0 0 0 2.5px var(--ink)}.bad .mini{position:relative;width:max-content}.bad .mini::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;border-top:5px solid #b32011;transform:rotate(-14deg)}
+@media(prefers-reduced-motion:reduce){.tile,.in,.seat{transition-duration:.01s}.hot::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Tile guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>{const two=n===2,total=['','','twenty-five','fifty-four','ninety-three'][n],num=['','','two','three','four'][n];return{
+ goal:'In Rummikub, you want to get rid of your tiles. The first player to play every tile on their rack wins the game.',
+ tiles:'The tiles go from one to thirteen, in four colors: black, red, blue and orange. There are two of each, plus two jokers.',
+ group:'You play tiles in sets, of at least three. One kind is a group. That’s three or four of the same number, all in different colors. So two red eights can’t go together.',
+ run:'The other kind is a run. That’s three or more numbers in a row, all in one color. One is always low, so it can’t come after thirteen.',
+ mix:`Put all the tiles face down, and mix them up. Everyone picks one, and the highest number goes first. Here, that’s you, with a twelve. Then put them back, and mix again.`,
+ take:'Now take fourteen tiles each, and stand them on your rack, where only you can see them. Leave the rest face down. That’s the pool.',
+ ready:'Now set up your own game, if you haven’t already. Tap the button when you’re ready to go on.',
+ turn:'On your turn, you either play tiles from your rack, or draw one tile from the pool.',
+ first:'Your first play has to add up to thirty points or more, using only tiles from your own rack. Each tile is worth its number.',
+ draw:'The only set you have is three, four, five. That’s just twelve points, so you can’t start yet. Draw a tile instead, and that ends your turn. It’s a black seven. But you can’t play a tile on the turn you draw it.',
+ next:`Then ${two?'Sam goes':'the next player goes, clockwise'}. Sam has a run that adds up to exactly thirty, so Sam can play it.`,
+ meld:'On your next turn, you have two sets. Three, four and five make twelve. The three sevens make twenty-one. That’s thirty-three altogether, so you’re in. And because you played, you don’t draw.',
+ add:'From then on, you can add to any set on the table, even if somebody else played it. Here, your red five goes on the front of Sam’s run.',
+ steal:'You can also use tiles that are already on the table. Say you have two nines, and need a third. Take the red nine from the end of this run. Five to eight is still a run, and now you have three nines.',
+ split:'You can split a long run, too. Add another four in the middle, and it becomes two runs. Each part still needs at least three tiles.',
+ valid:'When your turn ends, every set on the table has to be complete, with nothing left over. You can’t keep a tile from the table. And you have to play at least one tile from your own rack.',
+ stuck:'If it doesn’t work out, put the table back how it was, take back your tiles, and draw three. The official limit is one minute a turn.',
+ joker:'A joker can stand for any tile. Sam plays one here, between the orange ten and twelve. So it’s the orange eleven.',
+ swap:'Once you’ve made your first play, you can swap a joker for the tile it stands for. You have the orange eleven. So that goes in, and the joker comes out.',
+ reuse:'But you can’t save the joker for later. You have to play it this turn, in a new set, with at least one tile from your rack. Here, it goes with your two thirteens.',
+ rest:'Keep taking turns like that. If you can’t play, or don’t want to, draw a tile.',
+ end:'When you play your last tile, call out, Rummikub! That ends the game right away, and you win it.',
+ score:`${two?'Sam adds up the tiles Sam has left, and loses':'Everyone else adds up the tiles they have left, and loses'} that many points. A joker left on a rack costs thirty. The winner gets the total. Here, that’s plus ${total} for you.`,
+ games:`Play ${num} games, one for each player. Whoever wins the most games wins overall. If that’s a tie, the higher score wins.`,
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askDraw:'The only set you have is three, four, five. That’s just twelve points, so you can’t start yet. Tap the pool, to draw a tile instead.',
+ yesDraw:'It’s a black seven, which makes a set of sevens. But you can’t play a tile on the turn you draw it. So your turn’s over.',
+ askRun:'Your turn again, and now you have two sets. Tap the blue run, to play it.',
+ yesRun:'Three, four and five make twelve. That’s not enough yet.',
+ askSevens:'You can add a second set in the same turn. Tap the three sevens.',
+ yesSevens:'That’s twenty-one more, so thirty-three altogether. You’re in. And because you played, you don’t draw.',
+ askAdd:'From now on, you can add to any set on the table, even if somebody else played it. Tap your red five, to put it on the front of Sam’s run.',
+ askSteal:'You can also use tiles that are already on the table, as long as every set stays complete. You have two nines, and need a third. Which nine can you take?',
+ yesSteal:'Yes. Five to eight is still a run. And now you have three nines.',
+ noShort:'That would leave only a ten and an eleven. Every set needs at least three tiles.',
+ noNine:'That won’t go with your two nines. You need another nine.',
+ hintSteal:'Look for a nine at the end of a long run.',
+ askSwap:'Once you’ve made your first play, you can swap a joker for the tile it stands for. Tap your orange eleven, to swap them.',
+ askReuse:'But you can’t save the joker for later. You have to play it this turn, in a new set, with at least one tile from your rack. Tap your thirteens.',
+ yesReuse:'Now the joker is a thirteen. It can stand for a different tile every time it moves.',
+ askEnd:'You have one tile left, an orange six. Tap it, to add it to the sixes.',
+ yesEnd:'When you play your last tile, call out, Rummikub! That ends the game right away, and you win it.'
+}};
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Turns','Rearrange','Jokers','End'];
+const NAMES=['You','Sam','Mia','Leo'];
+
+/* ================= the example game =================
+   A real, legal game. K black, R red, B blue, O orange, J joker; ' marks the second copy of a tile.
+   RACKS: the 14 tiles each player starts with. ROUNDS: every turn, in order round the table.
+   "+K7" draws that tile. "a=R5 R6 R7" makes the table set called a hold exactly those tiles; ";" joins sets that change
+   together, and "/" splits a turn into parts shown one at a time. check-game.mjs replays and checks all of it. */
+const RACKS=["B3 B4 B5 B7 O7 R5 K9 O9 O11 K13 B13 R1 K1 O6","R6 R7 R8 R9 B9 B10 B11 O10 J O12 R6' O4 K8 R11","R12 K12 K3 K4 R4 O4' B4' R7' B8 R2 B5' O8 K11 O3","R11' R12' K3' R3 O3' K8' O8' R8' R2' O1' O5 B10' K12' O2'"];
+const ROUNDS=[
+ ["+K7","a=R6 R7 R8 R9","+B12","+K7'"],
+ ["b=B3 B4 B5/c=B7 K7 O7","d=B9 B10 B11","m=R12 K12 B12","+R13"],
+ ["a=R5 R6 R7 R8 R9","+K6","+K5","l=R11' R12' R13"],
+ ["a=R5 R6 R7 R8;e=K9 O9 R9","f=O10 J O12","n=K3 K4 K5","+O13"],
+ ["f=O10 O11 O12/g=K13 B13 J","+B6","o=R4 O4' B4'","q=K3' R3 O3'"],
+ ["+O1","+O2","c=B7 K7 O7 R7'","s=K8' O8' R8'"],
+ ["h=R1 K1 O1","i=K6 B6 R6'","d=B8 B9 B10 B11","f=O10 O11 O12 O13"],
+ ["i=K6 B6 R6' O6"]];
+const ORDER="B3 B4 B5 B7 K7 O7 R5 K9 O9 O11 K13 B13 R1 K1 O1 O6".split(' '); // how you sort your rack
+const PICKS=["K12'","R8'","O5'","B10'"]; // drawn to see who goes first
+const ALL=[...'KRBO'].flatMap(c=>Array.from({length:13},(_,i)=>[c+(i+1),c+(i+1)+"'"]).flat()).concat('J',"J'");
+const val=c=>c[0]==='J'?0:parseInt(c.slice(1)),kind=c=>c.replace("'",''),worth=c=>val(c)||30;
+const parts=s=>s.split('/').map(p=>p.split(';').map(x=>{const [k,v]=x.split('=');return [k,v.split(' ')]}));
+function isSet(a){ // a whole group or run, in order, with jokers allowed
+ if(a.length<3)return false;const real=a.map((c,i)=>[c,i]).filter(x=>x[0][0]!=='J');
+ const group=a.length<5&&new Set(real.map(x=>val(x[0]))).size<2&&new Set(real.map(x=>x[0][0])).size===real.length;
+ const starts=real.map(([c,i])=>val(c)-i),run=new Set(real.map(x=>x[0][0])).size<2&&new Set(starts).size<2&&(!starts.length||starts[0]>0&&starts[0]+a.length<15);
+ return group||run}
+const deckFor=n=>{const racks=RACKS.slice(0,n).map(r=>r.split(' ')),d=[];for(let k=0;k<14;k++)for(let p=0;p<n;p++)d.push(racks[p][k]);
+ for(const r of ROUNDS)for(const t of r.slice(0,n))if(t[0]==='+')d.push(t.slice(1));
+ const used=new Set(d),rest=ALL.filter(c=>!used.has(c));return d.concat(rest.map((_,i)=>rest[i*29%rest.length]))};
+// games after this one, with made-up scores: who wins, and what everyone else loses
+const LATER={2:[[1,[18,0]]],3:[[1,[18,0,31]],[0,[0,22,16]]],4:[[1,[18,0,31,12]],[0,[0,22,16,9]],[2,[14,27,0,35]]]};
+/* end of game */
+
+/* ================= the tiles (original artwork) ================= */
+const ic=(d)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const K='#15241f',INK={K:'#1d1b22',R:'#d1202b',B:'#1b57cc',O:'#dd6a00'},WORD={K:'Black',R:'Red',B:'Blue',O:'Orange'};
+// a shape for each color, so nobody has to rely on color alone
+const MARK={K:'<circle cx="50" cy="104" r="9"/>',R:'<path d="M50 92l12 12-12 12-12-12Z"/>',B:'<rect x="41" y="95" width="18" height="18" rx="2"/>',O:'<path d="M50 93l12 20H38Z"/>'};
+const HAT=`<g stroke="${K}" stroke-width="4.5" stroke-linejoin="round"><path d="M22 86Q8 50 24 34 38 40 42 62Z" fill="#d1202b"/><path d="M78 86Q92 50 76 34 62 40 58 62Z" fill="#1b57cc"/><path d="M22 86Q32 44 50 22 68 44 78 86Z" fill="#ffd447"/><rect x="18" y="82" width="64" height="15" rx="7" fill="#fff"/><circle cx="24" cy="32" r="7" fill="#fff"/><circle cx="76" cy="32" r="7" fill="#fff"/><circle cx="50" cy="20" r="7" fill="#fff"/></g>`;
+const front=c=>`<svg class="fr" viewBox="0 0 100 136" aria-hidden="true"><rect width="100" height="136" rx="15" fill="#cfb27c"/><path d="M0 15A15 15 0 0 1 15 0H85A15 15 0 0 1 100 15V112A12 12 0 0 1 88 124H12A12 12 0 0 1 0 112Z" fill="#fff6df"/>${c[0]==='J'?HAT+`<text x="50" y="117" text-anchor="middle" font-size="17" fill="${K}">JOKER</text>`:`<text x="50" y="77" text-anchor="middle" font-size="${val(c)>9?66:76}" letter-spacing="${val(c)>9?-3:0}" fill="${INK[c[0]]}">${val(c)}</text><g fill="${INK[c[0]]}">${MARK[c[0]]}</g>`}</svg>`;
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every tile to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+stage.innerHTML='<div id="rack"><i></i><i></i></div><div id="cards"></div><button id="pool" aria-label="Draw a tile from the pool" hidden></button><div id="tags"></div><div id="sheet" hidden></div><div id="veil"></div><div id="list" hidden></div>';
+const mk=(code,spare)=>{const el=document.createElement('div');el.className='tile';el.innerHTML='<div class="in"><div class="bk"></div></div>';$('#cards').append(el);const c={el,code,f:null,spare};if(!spare){el.onclick=()=>tapped(c);el.onkeydown=e=>{if(/Enter| /.test(e.key)){e.preventDefault();tapped(c)}}}return c};
+const T=Object.fromEntries(ALL.map(c=>[c,mk(c)])),tiles=Object.values(T),spare=Array.from({length:56},()=>mk('',true)); // spare: only for examples shown over the table
+$('#pool').onclick=()=>tapped('pool');
+const seats=NAMES.map(()=>{const el=document.createElement('div');el.className='seat';$('#cards').append(el);return el});
+// fronts are drawn only when a tile first turns face up
+const face=c=>{if(c.f===c.code)return;c.f=c.code;const i=c.el.firstChild;i.querySelector('.fr')?.remove();i.insertAdjacentHTML('beforeend',front(c.code))};
+const tileName=c=>c[0]==='J'?'Joker':`${WORD[c[0]]} ${val(c)}`;
+let G,hot=[];
+const fresh=()=>{G={pool:deckFor(S.n),rack:NAMES.map(()=>[]),table:{},loose:[],turn:-1,play:false,shuf:0,demo:[],pick:false,last:[],pts:0,tick:false,sums:false,sheet:0,call:false}};
+const sortMine=()=>G.rack[0].sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+const change=(p,sets)=>{ // put sets on the table; new tiles come from player p's rack
+ const before=new Set([...Object.values(G.table).flat(),...G.loose]);G.last=[];
+ for(const [k,v] of sets)G.table[k]=v;
+ const now=new Set(Object.values(G.table).flat());
+ for(const c of now)if(!before.has(c)){G.rack[p]=G.rack[p].filter(x=>x!==c);G.last.push(c)}
+ G.loose=[...before].filter(c=>!now.has(c));if(G.loose.length)G.last=[...G.loose]};
+const V={ // verbs
+ demo:sets=>()=>{G.demo=sets},
+ undemo(){G.demo=[]},
+ pick(){G.pick=true},unpick(){G.pick=false},
+ deal:p=>()=>{G.rack[p].push(G.pool.shift());if(!p&&G.rack[0].length===14)sortMine()},
+ table(){G.play=true},
+ turn:(r,p)=>()=>{const t=ROUNDS[r][p];G.turn=p;G.pts=0;if(t[0]==='+'){const c=G.pool.shift();G.rack[p].push(c);G.last=p?[]:[c];if(!p)sortMine()}else parts(t).forEach(x=>change(p,x))},
+ part:(r,k)=>()=>{G.turn=0;change(0,parts(ROUNDS[r][0])[k])},
+ mine(){G.turn=0;G.last=[]},
+ pts:k=>()=>{G.pts=k},
+ tick(){G.tick=true;G.last=[]},untick(){G.tick=false;G.last=[]},
+ call(){G.call=true},
+ sums(){G.call=false;G.sums=true;G.turn=-1;G.last=[]},
+ sheet:k=>()=>{G.sums=false;G.sheet=k}
+};
+const shuffle=t=>[[t,()=>{G.shuf=1}],[t+450,()=>{G.shuf=2}],[t+900,()=>{G.shuf=3}]];
+const dealAll=(t,ms)=>Array.from({length:14*S.n},(_,k)=>[t+k*ms/(14*S.n),V.deal(k%S.n)]);
+const from=(tl,...ts)=>tl.map(([t,f],i)=>[ts[i]??t,f]); // the same moves, at other times
+const late=(tl,t)=>tl.map(([a,f])=>[a+t,f]);
+const others=(r,t,gap=900)=>Array.from({length:S.n-1},(_,i)=>[t+i*gap,V.turn(r,i+1)]);
+const w=s=>s.split(' ');
+// Every move of the example game. Text and Audio both use these, so their tables always match.
+const M=()=>{const n=S.n;return{
+ goal:[[0,V.demo([{v:w('O2 O3 O4 K8 R8 B8'),rack:1}])],[1800,V.demo([{v:w('O2 O3 O4')},{v:w('K8 R8 B8'),rack:1}])],[2900,V.demo([{v:w('O2 O3 O4')},{v:w('K8 R8 B8')},{v:[],rack:1,l:'Empty rack: you win'}])]],
+ tiles:[[0,V.demo([...'KRBO'].map(c=>({v:ALL.filter(x=>x[0]===c&&!x.includes("'"))})))],[2600,V.demo([...[...'KRBO'].map(c=>({v:ALL.filter(x=>x[0]===c&&!x.includes("'"))})),{v:['J',"J'"],l:'2 of every tile, plus 2 jokers'}])]],
+ group:[[0,V.demo([{v:w('K8 R8 B8'),l:'Group'}])],[2500,V.demo([{v:w('K8 R8 B8'),l:'Group'},{v:w("K8 R8 R8'"),l:'Two reds: not a group',no:1}])]],
+ run:[[0,V.demo([{v:w('B4 B5 B6 B7'),l:'Run'}])],[2500,V.demo([{v:w('B4 B5 B6 B7'),l:'Run'},{v:w('B12 B13 B1'),l:'1 can’t follow 13',no:1}])]],
+ mix:[[0,V.undemo],...shuffle(300),[1900,V.pick],[4600,V.unpick],...shuffle(4900)],
+ take:[...dealAll(300,2400),[3200,V.table]],
+ turn:[[300,V.mine]],
+ first:[],
+ draw:[[0,V.turn(0,0)]],
+ next:others(0,500,1100),
+ run1:[[0,V.part(1,0)],[300,V.pts(1)]],
+ sevens:[[0,V.part(1,1)],[300,V.pts(2)]],
+ back:others(1,0),
+ add:[[0,V.turn(2,0)]],
+ back2:others(2,0),
+ steal:[[0,V.turn(3,0)]],
+ split:[[0,V.demo([{v:w('K2 K3 K4 K5 K6'),l:'One run'},{v:["K4'"],l:'From your rack'}])],[2200,V.demo([{v:w("K2 K3 K4"),l:'A run'},{v:w("K4' K5 K6"),l:'Another run'}])]],
+ valid:[[0,V.undemo],[600,V.tick]],
+ stuck:[[0,V.untick],[300,V.demo([{v:w('B9 B10'),l:'Not a set',no:1}])],[2600,V.demo([{v:w('B9 B10'),l:'Put it back',no:1},{v:['?','?','?'],l:'Draw 3'}])]],
+ joker:[[0,V.undemo],[700,V.turn(3,1)],...others(3,2600).slice(1)],
+ swap:[[0,V.part(4,0)]],
+ reuse:[[0,V.part(4,1)]],
+ rest:[...others(4,300,500),...[0,1,2,3].slice(0,n).map(p=>[2000+p*650,V.turn(5,p)]),...[0,1,2,3].slice(0,n).map(p=>[2000+(n+p)*650,V.turn(6,p)])],
+ last:[[0,V.turn(7,0)],[500,V.call]],
+ score:[[300,V.sums]],
+ games:LATER[n].reduce((a,_,i)=>[...a,[1300+i*900,V.sheet(i+2)]],[[200,V.sheet(1)]])
+}};
+const gone=(p)=>G.rack[p].reduce((s,c)=>s+worth(c),0);
+
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!(W>0))return;
+ const cx=W/2,n=S.n,quiet=stage.classList.contains('quiet'),used=new Set();
+ const over=G.demo.length&&G.play||G.sheet||G.sums;
+ stage.classList.toggle('dim',!!over);
+ const put=(c,x,y,w,r,z,up,op=1)=>{const e=c.el,h=hot.includes(c);used.add(c);if(up)face(c);e.style.transform=`translate(${x-50}px,${y-68}px) rotate(${r}deg) scale(${w/100})`;e.style.zIndex=h&&!quiet?860+z%30:z;e.style.opacity=op;e.classList.toggle('up',!!up);e.classList.toggle('hot',h);e.classList.toggle('new',!c.spare&&S.view!=='home'&&!over&&G.last.includes(c.code));
+  if(h){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',tileName(c.code))}else['tabindex','role','aria-label'].forEach(a=>e.removeAttribute(a))};
+ const rackEl=$('#rack'),shelf=(w,h,cols)=>{const rw=Math.min(W+6,cols*(w+4)+34);rackEl.style.cssText=`width:${rw}px;margin-left:${-rw/2}px;height:${h}px;top:${H-14-h}px;opacity:1`};
+ const pool=$('#pool');
+ if(S.view==='home'){ // a big rack of tiles, with the joker jumping out
+  const cols=W>760?11:7,w=Math.min(W/(cols-1.35),H*.25,118),h=w*1.36,g=w*1.05,base=H-22;
+  const A=w>0?(cols>7?"R4 R5 R6 R7' R8 R9 R10 K12 R12 B12' O12":"B5 B6 B7' B8 B9 B10 B11").split(' '):[],B=(cols>7?'O1 K1 B1 K7 R7 B7 O7 B9 B10 B11 B12':'K3 R3 K7 R7 B7 O7 K13').split(' ');
+  shelf(w*1.05,h*1.45,cols+2);const is=rackEl.children;is[0].style.top=h*.42+'px';is[1].style.top=h*1.45-14+'px';
+  A.forEach((c,i)=>put(T[c],cx+(i-(cols-1)/2)*g,base-h*1.52,w,0,3,1));B.forEach((c,i)=>put(T[c],cx+(i-(cols-1)/2)*g,base-h*.5,w,0,8,1));
+  put(T.J,cx+w*.2,Math.max(w*.72,base-h*2.35),w*1.2,11,9,1);
+  tiles.forEach(c=>{if(!used.has(c))put(c,cx,H+w*2,w,0,0,0,0)});spare.forEach(c=>put(c,cx,H+w*2,w,0,0,0,0));
+  seats.forEach(e=>e.style.opacity=0);pool.hidden=true;$('#tags').innerHTML='';$('#sheet').hidden=true;return}
+ // your rack
+ const tw=Math.min((W-22)/8-4,H*.105,64),th=tw*1.36,rackH=th*2+20,rackTop=H-14-rackH,mine=G.rack[0],demoRack=G.demo.some(d=>d.rack);
+ const slot=(i,k)=>{const rows=k>8?2:1,top=rows>1&&i<8,m=top?8:rows>1?k-8:k,j=top||rows<2?i:i-8;return [cx+(j-(m-1)/2)*(tw+4),top?rackTop+th*.5+1:rackTop+th*1.5+12]};
+ shelf(tw,rackH,8);rackEl.children[0].style.top=th-1+'px';rackEl.children[1].style.top=rackH-11+'px';
+ if(!G.play&&!mine.length&&!demoRack)rackEl.style.opacity=0;
+ mine.forEach((c,i)=>{const [x,y]=slot(i,mine.length);put(T[c],x,y,tw,0,20+i,1)});
+ // the other players
+ const o=n-1,cW=Math.min(W/o,300),any=G.rack[1].length>0;
+ for(let p=0;p<4;p++){const e=seats[p],on=p<n&&(G.play||any),x=p?cx+(p-1-(o-1)/2)*cW:cx,k=G.rack[p].length;
+  e.style.opacity=on&&(p||G.play)?1:0;e.classList.toggle('on',G.turn===p);e.classList.toggle('me',!p);
+  e.style.transform=p?`translate(${x}px,3px)`:`translate(${x}px,${rackTop-22}px)`;
+  const txt=p?`${NAMES[p]}: ${k} tiles`:'You';if(e.textContent!==txt)e.textContent=txt;
+  if(p&&p<n&&!G.sums){const st=Math.min((cW-26)/Math.max(14,k),18),mw=st*1.15;G.rack[p].forEach((c,i)=>put(T[c],x+(i-(k-1)/2)*st,24+mw*.68,mw,0,20+i,0))}}
+ // the pool: spread out while mixing, then in stacks
+ const P=G.pool,yPool=58;
+ if(!G.play){const cols=W>620?18:12,rows=Math.ceil(106/cols),y0=any?62:14,y1=(any?rackTop:H-20)-10,sx=Math.min((W-20)/cols,46),sy=Math.min((y1-y0)/rows,sx*1.4),ww=Math.min(sx*.86,sy*.66);
+  P.forEach((c,i)=>{const j=(i+106-P.length+G.shuf*31)*37%106,q=(j*53+G.shuf*17)%11-5;put(T[c],cx+(j%cols-(cols-1)/2)*sx+q*.5,(y0+y1)/2+((j/cols|0)-(rows-1)/2)*sy+(q*7%5)*.7,ww,q*3,30+i%60,0,G.demo.length?0:1)});
+  if(G.pick){const pw=Math.min(W/n-16,H*.17,84);PICKS.slice(0,n).forEach((c,p)=>{const x=cx+(p-(n-1)/2)*(pw+18);put(T[c],x,H*.42,pw,0,700+p,1);tags.push([NAMES[p]+(p?'':' first'),x,H*.42+pw*.68+8,p?'n':'n good'])})}
+  pool.hidden=true}
+ else{const k=Math.ceil(P.length/7),pw=Math.min((W-96)/12-3,26),full=k*(pw+4)+48,x0=cx-full/2+48+pw/2;
+  P.forEach((c,i)=>{const s=(P.length-1-i)/7|0,l=(P.length-1-i)%7;put(T[c],x0+(k-1-s)*(pw+4),yPool+pw*.68+8-l*1.1,pw,0,40+l,0)});
+  tags.push(['Pool',x0-pw/2-26,yPool+pw*.68-4,'']);
+  const h=hot.includes('pool');pool.hidden=false;pool.style.cssText=`left:${cx-full/2-8}px;top:${yPool-6}px;width:${full+14}px;height:${pw*1.36+20}px;pointer-events:${h?'auto':'none'}`;pool.classList.toggle('hot',h);pool.tabIndex=h?0:-1;if(h)P.forEach(c=>{T[c].el.style.zIndex=850})}
+ // sets on the table, as large as will fit
+ if(G.play){const y0=yPool+48,y1=rackTop-26,list=Object.values(G.table).filter(a=>a.length);if(G.loose.length)list.push(G.loose);const under=G.pts||G.tick?22:0;let rows,s;
+  const flow=w=>{const out=[[]];let x=0;for(const a of list){const l=a.length*(w+2);if(x&&x+l>W-20){out.push([]);x=0}out.at(-1).push(a);x+=l+w*.55}return out};
+  for(s=Math.min(54,W*.13);s>12;s-=.5){rows=flow(s);if(rows.length*(s*1.36+under+9)-9<=y1-y0)break}
+  const rh=s*1.36+under+9,Y=(y0+y1)/2-(rows.length*rh-9-under)/2+s*.68-(under?under/2:0);
+  rows.forEach((r,ri)=>{let x=cx-(r.reduce((t,a)=>t+a.length*(s+2)+s*.55,0)-s*.55)/2;for(const a of r){const x0=x;a.forEach(c=>{put(T[c],x+s/2,Y+ri*rh,s,0,100,1);x+=s+2});
+   const mid=(x0+x)/2,ty=Y+ri*rh+s*.68+4;if(G.tick)tags.push(['✓',mid,ty,'tick']);
+   if(G.pts&&a===G.table.b)tags.push(['12',mid,ty,'tick']);if(G.pts>1&&a===G.table.c)tags.push(['21',mid,ty,'tick']);x+=s*.55}});
+  if(G.pts)tags.push([G.pts>1?'12 + 21 = 33 points':'12 points',cx,rackTop-54,'b good'])}
+ // examples, big in the middle
+ {const D=G.demo,free=[...spare],rows=D.filter(d=>!d.rack),wide=Math.max(3,...rows.map(d=>d.v.length)),lab=rows.some(d=>d.l)?34:0,bot=G.play||demoRack?rackTop:H-20;
+  const cw=Math.min((W-28)/wide-4,((bot-16)/Math.max(rows.length,1)-lab-12)/1.36,rows.length>2?62:84),rh=cw*1.36+lab+(rows.length>2?8:18);
+  const take=c=>{let i=free.findIndex(s=>s.code===c&&s.at);if(i<0)i=free.findIndex(s=>!s.at);if(i<0)i=0;const s=free.splice(i,1)[0];s.code=c;s.at=1;return s};
+  const wants=D.flatMap(d=>d.v);spare.forEach(s=>{if(s.at&&!wants.includes(s.code))s.at=0});
+  D.forEach(d=>{const ri=rows.indexOf(d),y=(bot)/2+(ri-(rows.length-1)/2)*rh-lab/2;
+   d.v.forEach((c,j)=>{const s=take(c);if(d.rack){const [x,yy]=slot(j,d.v.length);put(s,x,yy,tw,0,900+j,1)}else put(s,cx+(j-(d.v.length-1)/2)*(cw+4),y,cw,0,900+j,c!=='?')});
+   if(d.l)tags.push(d.rack?[d.l,cx,rackTop+th*.6,'n good']:[d.l,cx,y+cw*.68+7,d.no?'no':'n good'])});
+  spare.forEach(c=>{if(!used.has(c)){c.at=0;put(c,cx,bot/2,40,0,890,1,0)}})}
+ // tiles left when somebody goes out
+ if(G.sums){const top=62,rh=Math.min((rackTop-30-top)/o,92);for(let p=1;p<n;p++){const a=G.rack[p],tw2=Math.min((W-36)/Math.max(a.length,5)-3,(rh-32)/1.36,52),y=top+(p-1)*rh+rh/2;
+   tags.push([`${NAMES[p]}: −${gone(p)} points`,cx,y-rh/2,'n']);a.forEach((c,i)=>put(T[c],cx+(i-(a.length-1)/2)*(tw2+3),y+13,tw2,0,900+i,1))}
+  tags.push([`You: +${NAMES.slice(1,n).reduce((s,_,i)=>s+gone(i+1),0)} points`,cx,rackTop+rackH*.3,'b good big f'])}
+ if(G.call)tags.push(['Rummikub!',cx,rackTop+rackH*.25,'b good big f']);
+ tiles.forEach(c=>{if(!used.has(c))put(c,cx,-80,30,0,0,0,0)});
+ $('#tags').innerHTML=tags.map(([t,x,y,k])=>`<div class="tag ${k||''}" style="left:${x}px;top:${y}px">${t}</div>`).join('');
+ const s=$('#sheet'),v=G.sheet;s.hidden=!v;if(v){
+  const ps=[0,1,2,3].slice(0,n),lost=[[0,[0,...ps.slice(1).map(gone)]],...LATER[n]].slice(0,v),rows=lost.map(([win,l])=>{const t=l.reduce((a,b)=>a+b,0);return ps.map(p=>p===win?t:-l[p])});
+  const sum=ps.map(p=>rows.reduce((a,r)=>a+r[p],0)),wins=ps.map(p=>lost.filter(x=>x[0]===p).length),end=v===LATER[n].length+1,num=x=>(x<0?'−':x?'+':'')+Math.abs(x);
+  s.innerHTML=`<table><tr><th></th>${ps.map(p=>`<th>${NAMES[p]}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr><td>Game ${i+1}</td>${r.map(x=>`<td class="${x>0?'top':''}">${num(x)}</td>`).join('')}</tr>`).join('')}<tr class="sum"><td>Wins</td>${wins.map(x=>`<td>${x}</td>`).join('')}</tr><tr><td>Score</td>${sum.map(x=>`<td>${num(x)}</td>`).join('')}</tr></table>`;
+  if(end)s.insertAdjacentHTML('beforeend',`<p class="winner f">${n===2?'1 win each, and your score is higher. You win!':'You won the most games. You win!'}</p>`)}
+}
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+const PACE=[49,322]; // ms for each letter, and for each pause: how fast the recorded voice speaks
+// Why a tile on the table can't be taken for your two nines. Nothing means it can.
+const whyNine=c=>{if(val(c)!==9)return 'nine';const a=Object.values(G.table).find(x=>x.includes(c));return isSet(a.filter(x=>x!==c))?'':'short'};
+const RUN=w('B3 B4 B5'),SEVENS=w('B7 K7 O7'),THIRTEENS=w('K13 B13');
+/* ================= TEXT: you play the tiles =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const m=M(),two=S.n===2;return[
+{c:0,t:'goal',h:'Be the first to play every tile on your rack',on:m.goal},
+{c:0,t:'tiles',h:'Tiles go from 1 to 13, in 4 colors',p:'There are 2 of each, plus 2 jokers: 106 in all.',on:m.tiles},
+{c:0,t:'group',h:'A group is 3 or 4 of the same number',p:'They all have to be different colors.',on:m.group},
+{c:0,t:'run',h:'A run is 3 or more in a row, in one color',p:'1 is always low, so it can’t come after 13.',on:m.run,btn:'Set up the game'},
+{c:1,t:'mix',h:'Mix the tiles face down. Everyone picks one',p:'The highest number goes first. Then put them back and mix again.',on:m.mix},
+{c:1,t:'take ready',h:'Take 14 tiles each and stand them on your rack',p:'Keep them hidden. The rest stay face down, as the pool.',on:m.take,btn:'Take a turn'},
+{c:2,t:'turn',h:'On your turn, play tiles or draw 1',p:'Tiles come from your rack, or you draw from the pool.',on:m.turn},
+{c:2,t:'first',h:'Your first play has to be worth 30 or more',p:'Use only tiles from your own rack. Each is worth its number.',on:m.first},
+{c:2,t:'draw',h:'You only have 3, 4, 5. That’s 12, so draw a tile',tap:'pool',todo:'Tap the pool',tl:m.draw},
+{c:2,t:'next',h:`You can’t play a tile you just drew. ${two?'Sam goes':'Play goes clockwise'}`,p:'Sam has a run worth exactly 30, so Sam can play it.',on:m.next},
+{c:2,t:'meld',h:'Now you have two sets. Play the blue run',tap:RUN,todo:'Tap the blue run',tl:m.run1},
+{c:2,t:'meld',h:'12 isn’t enough yet. Play the sevens too',tap:SEVENS,todo:'Tap the sevens',tl:m.sevens},
+{c:2,t:'add',h:'You’re in. Now you can add to any set on the table',p:'Even one somebody else played. Your red 5 fits on Sam’s run.',on:m.back,tap:['R5'],todo:'Tap your red 5',tl:m.add},
+{c:3,t:'steal',h:'You need a third 9. Which one can you take?',p:'You can use tiles from the table, if every set stays complete.',on:m.back2,tap:'table',why:whyNine,todo:'Tap a tile on the table',also:{short:'That would leave only a 10 and an 11. Every set needs at least 3 tiles.',nine:'That won’t go with your two 9s. You need another 9.'},hint:'Look for a 9 at the end of a long run.',tl:m.steal},
+{c:3,t:'split',h:'You can split a long run, too',p:'Each part still needs at least 3 tiles.',on:m.split},
+{c:3,t:'valid',h:'End your turn with every set complete',p:'Nothing left over, no table tiles kept, and at least 1 played from your rack.',on:m.valid},
+{c:3,t:'stuck',h:'Doesn’t work out? Put it all back and draw 3',p:'The official limit is 1 minute a turn.',on:m.stuck},
+{c:4,t:'joker',h:'A joker can stand for any tile',p:'Sam’s joker is the orange 11.',on:m.joker},
+{c:4,t:'swap',h:'You have the orange 11, so swap it for the joker',p:'You can do this once you’ve made your first play.',tap:['O11'],todo:'Tap your orange 11',tl:m.swap},
+{c:4,t:'reuse',h:'Now play the joker in a new set, this turn',p:'You can’t save it. Use at least 1 tile from your rack with it.',tap:THIRTEENS,todo:'Tap your 13s',tl:m.reuse},
+{c:5,t:'rest',h:'Keep taking turns',p:'If you can’t play, or don’t want to, draw a tile.',on:m.rest},
+{c:5,t:'end',h:'One tile left. Add your orange 6 to the sixes',tap:['O6'],todo:'Tap your last tile',tl:m.last},
+{c:5,t:'score',h:'You’re out, so you win this game',p:`${two?'Sam loses':'The others lose'} the points left on ${two?'Sam’s rack':'their racks'}, and you get the total. A joker costs 30.`,on:m.score},
+{c:5,t:'games',h:`Play ${S.n} games, one for each player`,p:'Whoever wins the most games wins overall. If it’s a tie, the higher score wins.',on:m.games,btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken. Times are ms into the line; at() finds when a phrase is said.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const at=(k,phrase)=>{const s=SAY(S.n)[k],i=s.indexOf(phrase);if(i<0)throw new Error(`"${phrase}" is not in ${k}`);const b=s.slice(0,i);return Math.round(PACE[0]*b.length+PACE[1]*(b.match(/[,.!?:]/g)||[]).length)};
+const AUDIO=()=>{const m=M(),or=(play,auto)=>S.hands?play:auto;return[
+{c:0,t:'goal',s:'goal',a:from(m.goal,0,at('goal','The first'),at('goal','play every')+400)},
+{c:0,t:'tiles',s:'tiles',a:from(m.tiles,0,at('tiles','There are'))},
+{c:0,t:'group',s:'group',a:from(m.group,0,at('group','So two'))},
+{c:0,t:'run',s:'run',a:from(m.run,0,at('run','One is always'))},
+{c:1,t:'mix',s:'mix',a:[[0,V.undemo],...shuffle(at('mix','and mix')-200),[at('mix','Everyone'),V.pick],[at('mix','Then put'),V.unpick],...shuffle(at('mix','and mix again'))]},
+{c:1,t:'take',s:'take',a:[...dealAll(200,2600),[at('take','Leave the rest'),V.table]]},
+{c:1,t:'ready',s:'ready',wait:'We’re ready'},
+{c:2,t:'turn',s:'turn',a:m.turn},
+{c:2,t:'first',s:'first',a:m.first},
+...or([
+{c:2,t:'draw',s:'askDraw',tap:'pool',todo:'Tap the pool',r:'yesDraw',tl:m.draw}
+],[
+{c:2,t:'draw',s:'draw',a:from(m.draw,at('draw','Draw a tile')+300)}
+]),
+{c:2,t:'next',s:'next',a:from(m.next,at('next','Sam has'),...[0,1].map(i=>at('next','so Sam can')+1300+i*700))},
+...or([
+{c:2,t:'meld',s:'askRun',tap:RUN,todo:'Tap the blue run',r:'yesRun',tl:from(m.run1,0,at('yesRun','make twelve'))},
+{c:2,t:'meld',s:'askSevens',tap:SEVENS,todo:'Tap the three sevens',r:'yesSevens',tl:from(m.sevens,0,at('yesSevens','so thirty'))},
+{c:2,t:'add',s:'askAdd',a:m.back,tap:['R5'],todo:'Tap your red five',tl:m.add},
+{c:3,t:'steal',s:'askSteal',a:m.back2,tap:'table',why:whyNine,todo:'Tap a tile on the table',also:{short:'noShort',nine:'noNine'},hint:'hintSteal',r:'yesSteal',tl:m.steal}
+],[
+{c:2,t:'meld',s:'meld',a:[[at('meld','Three, four'),m.run1[0][1]],[at('meld','make twelve'),m.run1[1][1]],[at('meld','The three sevens'),m.sevens[0][1]],[at('meld','That’s thirty'),m.sevens[1][1]]]},
+{c:2,t:'add',s:'add',a:[...m.back,[at('add','your red five')+300,m.add[0][1]]]},
+{c:3,t:'steal',s:'steal',a:[...m.back2,[at('steal','Take the red')+300,m.steal[0][1]]]}
+]),
+{c:3,t:'split',s:'split',a:from(m.split,0,at('split','and it becomes'))},
+{c:3,t:'valid',s:'valid',a:from(m.valid,0,at('valid','every set'))},
+{c:3,t:'stuck',s:'stuck',a:from(m.stuck,0,200,at('stuck','take back'))},
+{c:4,t:'joker',s:'joker',a:[[0,V.undemo],[at('joker','Sam plays'),V.turn(3,1)],...others(3,at('joker','So it')+700,600).slice(1)]},
+...or([
+{c:4,t:'swap',s:'askSwap',tap:['O11'],todo:'Tap your orange eleven',tl:m.swap},
+{c:4,t:'reuse',s:'askReuse',tap:THIRTEENS,todo:'Tap your thirteens',r:'yesReuse',tl:m.reuse}
+],[
+{c:4,t:'swap',s:'swap',a:from(m.swap,at('swap','So that goes'))},
+{c:4,t:'reuse',s:'reuse',a:from(m.reuse,at('reuse','it goes with'))}
+]),
+{c:5,t:'rest',s:'rest',a:m.rest},
+or({c:5,t:'end',s:'askEnd',tap:['O6'],todo:'Tap your last tile',r:'yesEnd',tl:from(m.last,0,at('yesEnd','Rummikub'))},
+ {c:5,t:'end',s:'end',a:from(m.last,600,at('end','Rummikub'))}),
+{c:5,t:'score',s:'score',a:m.score},
+{c:5,t:'games',s:'games',a:from(m.games,200,...LATER[S.n].map((_,i)=>1200+i*900))}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[])}
+ live=true;
+}
+const caption=k=>{const e=$('#cap'),t=SAY(S.n)[k];e.textContent=t;e.classList.toggle('long',t.length>105);e.classList.toggle('longer',t.length>165)}; // long lines are set smaller, to clear the controls
+const asks=b=>b.tap!==undefined;
+const calm=()=>stage.classList.remove('pick','quiet');
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;calm();$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(asks(b))later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  caption(b.s);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(asks(b)){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (why) shows no hint of the answer
+function offer(b){G.turn=0;hot=b.tap==='pool'?['pool']:(b.tap==='table'?Object.values(G.table).flat():b.tap).map(c=>T[c]);stage.classList.add(b.why?'quiet':'pick');layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];calm();if(b.r)caption(b.r);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0||asks(F[S.i])&&hot.length>0;
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function wrong(text){if(S.mode==='text'){$('#panel p').textContent=text;$('#panel p').className='wrong';return}
+ halt();caption(text);$('#cap').classList.add('wrong');speak(SAY(S.n)[text],()=>{})}
+function tapped(c){
+ if(S.view!=='learn'||!hot.includes(c))return;const b=F[S.i],no=b.why?.(c.code);
+ if(no)return wrong(misses++?b.hint:b.also[no]);
+ done(b)}
+function done(b){
+ if(S.mode==='audio'){$('#cap').classList.remove('wrong');return moved(b)}
+ hot=[];calm();$('.todo')?.replaceChildren();layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Put all 106 tiles face down and mix them','Everyone picks one. The highest number goes first','Put those back and mix again','Take 14 tiles each and stand them on your rack, hidden','Leave the rest face down as the pool. Stacks of 7 keep it tidy'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];calm();$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Rummikub</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the classic 106-tile game</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players"><span>How many players?</span>${[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="7" y="8" width="21" height="29" rx="4"/><path d="M34 13h3q4 0 4 4v19q0 4-4 4H20"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Tile guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Tile guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${asks(b)?`<div class="todo" role="status">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const again=done===true,row=(s,t,no)=>`<div class="ex${no?' bad':''}"><div class="mini">${s.split(' ').map(front).join('')}</div><p>${t}</p></div>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${again?'You’re ready to play':'Tile guide'}</h2><button class="pill" data-close>Close</button></div>
+ <h2>On your turn</h2><table><tbody>${[
+ ['First play','30 points or more, in one or more sets, all from your own rack.'],['After that','Play new sets, add to any set on the table, or move table tiles around. Use at least 1 tile from your rack.'],['Or draw 1','If you can’t play, or don’t want to. That ends your turn, and the new tile waits until your next one.'],['Before you finish','Every set on the table has to be complete, with nothing left over.']
+ ].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>Sets</h2><div class="exs">${row('K8 R8 B8 O8','<b>Group.</b> 3 or 4 of one number, all different colors.')+row('B4 B5 B6 B7','<b>Run.</b> 3 or more in a row, all one color.')+row("K8 R8 R8'",'<b>Not a group.</b> Two tiles are red.',1)+row('O12 O13 O1','<b>Not a run.</b> 1 is always the lowest.',1)}</div>
+ <h2>Moving tiles on the table</h2><table><tbody>${[
+ ['Take one away','From a group of 4, or the end of a run of 4 or more. What’s left has to be at least 3 tiles.'],['Split a run','Into two runs of 3 or more. A tile from your rack can fill the gap.'],['Combine moves','Do as many as you like in one turn, across any sets.']
+ ].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <h2>Jokers</h2><div class="exs">${row('O10 J O12','This joker is the orange 11. Put the real one in its place, and the joker is yours to play.')+row("K5 R5 J","In a group of 3, either missing color can replace the joker: here, the blue 5 or the orange 5.")}</div><p>Play a swapped-out joker the same turn, in a new set, with at least 1 tile from your rack. You need to have made your first play before you can take one.</p>
+ <h2>Questions that come up</h2><dl>${[
+ ['Do I draw a tile after I play?','No. You draw only on a turn when you play nothing.'],
+ ['Can I add to other sets in my first play?','No. The 30 points have to come from complete sets off your own rack.'],
+ ['What’s a joker worth?','In your first play, the same as the tile it stands for. Left on your rack at the end, it costs you 30.'],
+ ['Can I hold tiles back?','Yes. You can draw even when you could play. But if somebody goes out, those tiles count against you.'],
+ ['Can I move a joker without swapping it out?','Yes. A set with a joker can be added to or split like any other, as long as every set ends up complete.'],
+ ['What if I run out of time?','Draw 1, and your turn ends. If you’d started moving tiles, put everything back and draw 3 instead.'],
+ ['What if the pool runs out?','Keep playing without drawing, until nobody can play. The lowest total left on a rack wins. Everyone else loses the difference between their total and the winner’s, and the winner gets those points.'],
+ ['How many games do we play?','One for each player makes a round. Agree how many rounds to play. Most games won wins, and a tie goes to the higher score.'],
+ ['What if two players pick the same number to go first?','The rulebook doesn’t say. Those two can just pick again.'],
+ ['Our rules look a bit different','Older boxes vary. In a 2009 US box, a swapped-out joker needs 2 or more tiles from your rack, turns last 2 minutes, and the highest score wins overall. Follow your own box.'],
+ ['We have 160 tiles','That’s the set for up to 6 players, with 4 jokers. Turns work the same way.'],
+ ['Why do these tiles have small shapes?','They help you tell the colors apart here. Your tiles may not have them.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl><p class="fine">Follows the publisher’s English rules for the classic set (2019 printing), for 2 to 4 players. If your box says something different, follow your box. Unofficial, with original artwork.</p></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

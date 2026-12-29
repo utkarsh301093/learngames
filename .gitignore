@@ -1,0 +1,15 @@
+# Generated: one-file copies for offline use (each game's make-narration.mjs rebuilds them)
+learn-*.html
+# Raw recordings and working files behind the narration
+voice/*/
+voice/words
+voice-samples/
+# Private notes
+private-pages.md
+tutorial-queue.md
+.claude/settings.local.json
+
+.DS_Store
+__pycache__/
+node_modules/
+.wrangler/

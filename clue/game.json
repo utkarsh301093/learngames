@@ -1,0 +1,10 @@
+{
+  "name": "Clue",
+  "aka": ["Cluedo"],
+  "hook": "Work out who did it, with what, and in which room.",
+  "players": [2,3,4,5,6],
+  "minutes": 45,
+  "level": 1,
+  "kinds": ["Board","Deduction","Family"],
+  "added": "2026-12-23"
+}

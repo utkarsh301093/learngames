@@ -1,0 +1,10 @@
+{
+  "name": "Carcassonne",
+  "aka": [],
+  "hook": "Lay tiles to grow cities and roads, then claim them with meeples.",
+  "players": [2,3,4,5],
+  "minutes": 40,
+  "level": 2,
+  "kinds": ["Tiles","Strategy","Family"],
+  "added": "2026-12-23"
+}

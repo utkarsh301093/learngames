@@ -1,0 +1,10 @@
+{
+  "name": "Skull King",
+  "aka": ["Grandpa Beck's Skull King", "Skull King Card Game"],
+  "hook": "Bid the exact number of tricks you'll win each round. Highest score after 10 rounds wins.",
+  "players": [2,3,4,5,6,7,8],
+  "minutes": 30,
+  "level": 2,
+  "kinds": ["Cards","Family","Party"],
+  "added": "2026-12-26"
+}

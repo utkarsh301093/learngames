@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Pandemic</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for the board game Pandemic. A bold cartoon world map on bright lime fills with disease cubes, then zooms in as pawns travel, cards fly and outbreaks spread. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. Nine short chapters for 2 to 4 players, with roles, actions, epidemics and rules questions. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Passion+One&display=swap">
+<style>
+:root{color-scheme:light;--table:#b4e34d;--ink:#1d1440;--paper:#fff;--soft:#544a75;--go:#5b2be0;--goh:#4519bd;--sun:#ffd02e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Passion One","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b3fa8;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#1d144018}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+.chaps::-webkit-scrollbar{display:none}
+.chaps button{font-size:14px;font-weight:600;display:grid;gap:5px;align-content:center;flex:1 0 62px}
+.chaps i{height:6px;border-radius:3px;background:#1d144038;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper)}
+#panel::before{content:"";position:absolute;inset:-17px 0 auto;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22110%22 height=%2218%22%3E%3Cpath d=%22M0 19V10a13 9 0 0 1 26 0 8 5 0 0 1 16 0 17 9 0 0 1 34 0 7 4 0 0 1 14 0 10 7 0 0 1 20 0V19Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M0 10a13 8.500 0 0 1 26 0 8 5 0 0 1 16 0 17 8.500 0 0 1 34 0 7 4 0 0 1 14 0 10 7 0 0 1 20 0%22 fill=%22none%22 stroke=%22%231d1440%22 stroke-width=%223%22/%3E%3C/svg%3E") 50% 0 repeat-x;pointer-events:none}
+#panel h2{font-size:clamp(23px,6.3vw,35px);line-height:1.08;text-wrap:balance;max-width:26em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:16px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:var(--goh)}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:700;color:var(--go)}
+.wrong{color:#a53310!important;font-weight:600}
+
+/* the map */
+#board{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#cam{transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.now #cam,.now #cam *,.now .card{transition:none!important;animation:none!important}
+#roads path{stroke:var(--ink);stroke-width:7;stroke-linecap:round;fill:none}
+#tray{position:absolute;z-index:5;inset:0;background:#8fc62f;border-top:3px solid var(--ink)}
+.city text{font:700 var(--fs,29px) Figtree,system-ui,sans-serif;text-anchor:middle;fill:var(--ink);stroke:#f6fbdc;stroke-width:8;paint-order:stroke;stroke-linejoin:round;opacity:0;transition:opacity .3s}
+.city.named text{opacity:1}.wide .city text{opacity:0}.home #board{display:none}
+.pc{transition:transform .75s cubic-bezier(.3,.85,.3,1),opacity .3s}
+.gone{opacity:0}.pc.gone{transition:transform .65s cubic-bezier(.4,0,.6,1),opacity .2s .45s}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse .7s infinite alternate;opacity:.85}
+@keyframes pulse{to{transform:scale(1.25)}}
+.hit{position:absolute;transform:translate(-50%,-50%);z-index:900;border-radius:50%;min-height:0}
+.hit.open{border:3px dashed var(--ink);background:#ffffff30}.hit.open:hover{background:#ffffffb0}
+.hit.card1:hover,.hit.open.pcd:hover{background:#ffffff40}
+.hit.ring::after{content:"";position:absolute;inset:0;border:6px solid var(--go);border-radius:inherit;animation:ring .9s infinite alternate;box-shadow:0 0 0 3px #fff,inset 0 0 0 3px #fff}
+@keyframes ring{to{inset:-7px;opacity:.55}}
+
+/* cards: player and role cards are 100x140, infection cards 140x100, then scaled */
+.card{position:absolute;left:0;top:0;transition:transform .65s cubic-bezier(.3,.85,.3,1),opacity .2s;pointer-events:none;border:4px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;display:grid;text-align:center}
+.card.gone{transition:transform .65s cubic-bezier(.3,.85,.3,1),opacity .2s .4s}
+.pc1{width:100px;height:140px;grid-template-rows:27px 1fr 43px}
+.pc1 header{display:grid;place-items:center;font-size:21px;line-height:27px}.pc1 header svg{width:21px;height:21px}
+.pc1>svg{width:100%;height:100%;border-block:3px solid var(--ink)}
+.pc1 b,.ic1 b{display:grid;place-content:center;font-size:18px;line-height:1.02;padding:0 2px}.pc1 b.sm{font-size:15px}.pc1 small{display:block;font-size:11px;line-height:1.05;font-weight:600;margin-top:2px}
+.pc1 ol{margin:0;padding:8px 4px 0;list-style:none;counter-reset:a;font-weight:700;font-size:16px;text-align:left;background:#b4e34d;grid-row:2/4;border-top:3px solid var(--ink);display:grid;align-content:space-evenly}
+.pc1 li{counter-increment:a}.pc1 li::before{content:counter(a) " "}
+.back{background:#3f7df0}
+.ic1{width:140px;height:100px;grid-template-rows:1fr 32px;background:#23133f;color:#fff}.ic1 svg{width:62px;height:62px;margin:auto}.ic1 b{background:#fff;color:var(--ink);border-top:3px solid var(--ink);white-space:nowrap}
+
+.seat{position:absolute;top:3px;z-index:290;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:1px 8px 1px 4px;font-weight:700;font-size:15px;white-space:nowrap;height:36px}
+.seat svg{width:21px;height:29px;flex:none}.seat.turn{background:var(--ink);color:#fff}
+@media(max-width:480px){.seat{font-size:14px;gap:2px;padding:1px 4px 1px 2px}.seat svg{width:18px}}
+.seat em{font-style:normal;background:#8db4ff;color:var(--ink);border:2px solid var(--ink);border-radius:5px;padding:0 5px;font-size:14px;line-height:20px}
+#strip{position:absolute;z-index:280;left:50%;transform:translateX(-50%);display:flex;gap:5px;white-space:nowrap}
+#strip span{display:flex;align-items:center;gap:5px;background:#f6fbdc;border:3px solid var(--ink);border-radius:16px;height:32px;padding:0 9px 0 4px;font-weight:700;font-size:14px}
+#strip b{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}
+#strip .now1{background:var(--go);color:#fff}#strip .now1 b{background:#fff;color:var(--ink)}
+#strip em{display:flex;gap:3px}#strip i{width:10px;height:10px;border-radius:50%;border:2px solid #fff}#strip i.on{background:var(--sun)}
+.sup{position:absolute;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;gap:2px 5px;font-weight:700;font-size:13px;line-height:1;z-index:240;background:#f6fbdc;border:3px solid var(--ink);border-radius:12px;padding:3px 5px}
+.sup span{display:flex;align-items:center;gap:2px}.sup svg{width:19px;height:19px}
+.pile{position:absolute;z-index:230;transform:translate(-50%,-50%);width:36px;height:48px;border:3px dashed var(--ink);border-radius:7px;display:grid;place-items:center}
+.pile.k0,.pile.k1{width:56px;height:41px}.pile.k0,.pile.k2{border-style:solid;box-shadow:3px 3px 0 var(--ink)}.pile.k0{background:#23133f}.pile.k2{background:#3f7df0}
+.pile svg{width:30px;height:30px}
+.pile span{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:13px;line-height:1;font-weight:700}.pile.k2 span,.pile.k3 span{top:calc(100% + 1px)}
+.live .mix{animation:mix .5s 2}@keyframes mix{25%{rotate:-9deg}75%{rotate:9deg}}
+.tag{position:absolute;transform:translate(-50%,0);font-size:15px;font-weight:700;white-space:nowrap;z-index:870;background:var(--ink);color:#fff;border-radius:14px;padding:3px 12px}
+.tag.say{background:#fff;color:var(--ink);border:3px solid var(--ink)}.tag.big{font-size:22px;padding:7px 20px;border-radius:22px}
+.track,.lose{position:absolute;left:50%;transform:translateX(-50%);z-index:780;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 10px 9px;text-align:center;max-width:calc(100% - 12px)}
+.track h3,.lose h3{font-size:16px;line-height:1.3}
+.track div{display:flex;gap:4px;justify-content:center}
+.track span{min-width:32px;height:32px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px}
+.track .on{background:var(--go);color:#fff;box-shadow:0 0 0 3px var(--sun)}.track .end{border-radius:12px;padding:0 5px;background:#ff5a1f;color:var(--ink)}
+.track .fl{border:0;border-radius:0;height:auto;width:76px}.fl svg{width:42px;height:50px}.fl small{font-size:13px}
+.stacks{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;gap:12px;z-index:780}
+.stacks div{position:relative;width:70px;height:120px}.stacks i,.stacks u{position:absolute;width:64px;height:88px;left:0;border:4px solid var(--ink);border-radius:9px}
+.stacks i{bottom:0;background:#3f7df0;box-shadow:3px 3px 0 var(--ink);z-index:2}.stacks u{top:-22px;background:#b4e34d;font-size:13px;font-weight:700;text-decoration:none;text-align:center;padding-top:3px;transition:top .5s}
+.live .stacks .in u{animation:drop .7s both}.stacks .in u{top:30px}@keyframes drop{from{top:-22px}}
+.lose{transform:translate(-50%,-50%);width:min(350px,94%);display:grid;gap:4px;padding:10px 14px}.lose h3{font-size:19px}
+.lose div{display:grid;grid-template-columns:50px 1fr;gap:12px;align-items:center;text-align:left;line-height:1.2;transition:opacity .3s}.lose svg{width:46px;height:46px}.off{opacity:0}.ghost{opacity:.4}
+.mini{width:100px;justify-self:center;position:relative}.guide .mini ol{padding:8px 4px 0;font-size:15px}.mini .card{position:relative;transition:none}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:10px 14px 26px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:470px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:16.500px;line-height:1.3}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+#hero{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:600}
+.home #hero{display:block}.home #panel{height:auto;gap:12px;padding-bottom:24px}.home #top{justify-items:end}
+h1{font-size:clamp(38px,10.4vw,60px);line-height:1}
+.count{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:16px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--table);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:27px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(17px,4.5vw,21px);line-height:1.3;font-weight:600;color:var(--ink)!important}
+.wrong#cap{color:#a53310!important}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:var(--goh)}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+
+dialog{border:3px solid var(--ink);border-radius:22px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:#f1fbd3}
+dialog::backdrop{background:#1d1440b8}
+.guide{padding:18px;display:grid;gap:14px}.guide h2{font-size:29px;line-height:1.1}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}.guide ul,.guide ol{margin:0;padding-left:1.3em}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:18px;font-size:16px}}
+@media(max-height:680px){#panel{height:190px;gap:5px}.home h1{font-size:36px}.modes svg{display:none}.home #panel{gap:8px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){#cam,#cam *,.card{transition-duration:.01s!important}.hit.ring::after,.pulse,.mix,.stacks u{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Rules guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'In Pandemic, everyone is on the same team. Four diseases are spreading around the world. Find a cure for each one, and you all win together.',
+ danger:'You all lose together too. That happens after eight outbreaks, or when you need a disease cube or a card, and there are none left.',
+ map:'The board is a map with forty-eight cities, in four colors. Each color is a different disease. The lines show which cities are connected. A line that leaves one edge of the map comes back in on the other.',
+ sup:'Sort the disease cubes into four piles, by color. Put one research station in Atlanta, and keep the other five beside the board.',
+ mark:'Put the outbreaks marker on zero, and the infection rate marker on the first two. The four cure markers wait next to the board.',
+ inf9:'Next, shuffle the infection cards, and flip three. Put three cubes on each of those cities, matching the city’s color.',
+ inf9b:'Flip three more, for two cubes each. Then three more, for one cube each. Those nine cards start the infection discard pile.',
+ role:'Deal everyone a role card, face up. Take the pawn that matches, and start in Atlanta. Each role has its own special power. You’re the Dispatcher, and Sam is the Medic.',
+ deal:`Take the epidemic cards out of the player cards, but leave the events in, and shuffle. With ${['two','three','four'][n-2]} players, deal ${['four','three','two'][n-2]} cards each. In your first game, keep all hands face up.`,
+ deck:'For your first game, use four epidemics, and leave the other two in the box. Split the player cards into four equal piles, and shuffle one epidemic into each.',
+ deck2:'Then stack the piles. If some are smaller, they go at the bottom.',
+ first:'City cards show how many people live there. Whoever holds the biggest city goes first. Here, that’s you, with New York.',
+ ready:'Now set up your own board. Tap the button when you’re ready to go on.',
+ turn:'Every turn has three parts. Do up to four actions. Draw two player cards. Then infect cities.',
+ drive:'One action is to move to a connected city. Chicago has three blue cubes, and that’s the most a city can hold. So you go there first.',
+ treat:'Another action is to treat disease. That takes one cube off the city you’re in.',
+ treat2:'Do it twice more, and Chicago is clear. That’s four actions. You can repeat an action, but you can’t save any for later.',
+ draw:'Next, draw two cards from the player deck. City cards go in your hand, which can hold up to seven. You’ll need them to travel, and to find cures.',
+ inf:'Last, infect cities. The infection rate is two, so flip two infection cards. Each of those cities gets one cube.',
+ sam:'Then the player on your left takes a turn. Sam is the Medic, so one treat action clears every cube of a color. Miami is safe again.',
+ oth:'Every turn ends with more infections. Plan together, and share advice. But the player whose turn it is makes the final choice.',
+ fly:'Now it’s your turn again. City cards can take you further. Discard one, and fly straight to the city it shows. That’s a direct flight.',
+ fly2:'But every card you spend is one less for a cure. Drive when you can. From Lima, you drive to Mexico City.',
+ chart:'You’re also holding the card for the city you’re in. You could discard it to fly anywhere on the map. That’s a charter flight.',
+ build:'Or, use that same card to build a research station here. You’ll need stations to find cures.',
+ shut:'They’re handy for travel too. For one action, and no card, a shuttle flight takes you from one station to any other.',
+ epi:'Then draw your two cards. One is an Epidemic. Stop, and do its three steps right away.',
+ e1:'First, increase. Move the infection rate marker up one space. It’s still two for now, but later you’ll flip three cards a turn, and then four.',
+ e2:'Second, infect. Take the bottom card of the infection deck, and put three cubes on that city. Then discard the card.',
+ e2b:'If the city already has some of that color, only fill it up to three. Then it has an outbreak, which you’ll see in a moment.',
+ e3:'Third, intensify. Shuffle just the infection discard pile, and put it back on top of the deck. So the same cities will soon be hit again.',
+ e4:'Take the epidemic out of the game. You don’t draw another card to replace it.',
+ out:'Now infect two cities, as usual. The first is Buenos Aires, which already has three cubes. A city never gets a fourth cube of the same color. It has an outbreak instead.',
+ out2:'Move the outbreaks marker up one. Then every connected city gets one cube of that color.',
+ chain:'São Paulo takes one. But Bogotá already has three, so it has an outbreak too. This is a chain reaction.',
+ chain2:'Move the marker again, and add a cube to each city connected to Bogotá. But not Buenos Aires. A city can only have one outbreak for each infection card.',
+ sec:'Then carry on with your second infection card. New York gets a cube, and your turn is over.',
+ need:'To win, you need cures. For each one, go to any research station, and discard five city cards of the same color.',
+ need2:'Let’s jump ahead a few turns. You have four blue cards, so you need one more. Sam is in Atlanta with you, and has some cards that might help.',
+ share:'You can only take the card that matches the city you’re both in. Here, that’s Atlanta. Sam agrees, and it costs one action. You can give a card the same way.',
+ cure:'Now you have five blue cards, and there’s a station here. Use an action to discard them, and blue is cured. The station’s own color doesn’t matter.',
+ cured:'Blue cubes stay on the map, and more can still appear. But now, one treat action removes every blue cube in a city.',
+ erad:'Those were the last blue cubes, so blue is eradicated. Flip its marker. From now on, blue infection cards do nothing. That helps, but you don’t need it to win.',
+ lim:'Later still, you start with seven cards, and that’s the most you can hold. Draw two more, and you’re over the limit.',
+ ev:'You can discard cards, or play events. This Airlift moves any pawn to any city. Events don’t cost an action, and you can play them on other players’ turns too.',
+ disc:'You still have eight cards, so discard one. Pick one your team won’t miss. Five of these are black, so keep those for a cure.',
+ win:'Find all four cures, and you win right away, even if the map is covered in cubes.',
+ lose:'But you lose at the eighth outbreak. You lose if you need a cube, and that color has run out. And you lose if you can’t draw two player cards.',
+ lose2:'So don’t spend every turn treating. Clear the cities with three cubes, and keep collecting for cures before the cards run out.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askDrive:'One action is to move to a connected city. Chicago has three blue cubes, and that’s the most a city can hold. Tap Chicago to go there.',
+ yesDrive:'Any city joined by a line is one action away.',
+ askTreat:'Another action is to treat disease. That takes one cube off the city you’re in. Tap the cubes in Chicago.',
+ askDraw:'Next, draw two cards from the player deck. Tap the deck.',
+ yesDraw:'City cards go in your hand, which can hold up to seven. You’ll need them to travel, and to find cures.',
+ askInf:'Last, infect cities. The infection rate is two, so flip two infection cards. Tap the infection deck.',
+ yesInf:'Each of those cities gets one cube.',
+ askFly:'Now it’s your turn again. City cards can take you further. Discard one, and fly straight to the city it shows. Tap your Lima card.',
+ yesFly:'That’s called a direct flight.',
+ askBuild:'Or, use that same card to build a research station here. Which card do you need?',
+ noBuild:'That card is for a different city.',
+ noBuildHint:'You’re in Mexico City, so you need the Mexico City card.',
+ yesBuild:'You’ll need stations to find cures.',
+ askE1:'First, increase. Tap the infection rate marker, to move it up one space.',
+ yesE1:'It’s still two for now, but later you’ll flip three cards a turn, and then four.',
+ askE2:'Second, infect. This time, take the bottom card of the infection deck. Tap it.',
+ yesE2:'That city gets three cubes at once, and the card goes on the discard pile.',
+ askE3:'Third, intensify. Shuffle just the infection discard pile, and put it back on top of the deck. Tap the discard pile.',
+ yesE3:'So the same cities will soon be hit again.',
+ askChain:'Move the marker again. Now each city connected to Bogotá gets a cube, except for one. Which one gets nothing?',
+ yesChain:'Right. Buenos Aires has had its outbreak, and a city can only have one for each infection card. São Paulo does get a second cube.',
+ noChain:'That city hasn’t had an outbreak yet, so it does get a cube.',
+ noChainHint:'Look for the city where this all started.',
+ askShare:'You can take a card from another player, if you’re both in the city on that card. Which of these can you take from Sam?',
+ yesShare:'Yes, because you’re both in Atlanta. It costs one action, and Sam has to agree. You can give a card the same way.',
+ noLondon:'London is blue, but you’re not in London.',
+ noJakarta:'You’re not in Jakarta, and that card isn’t blue.',
+ noShareHint:'The card has to match the city you’re both in.',
+ askCure:'Now you have five blue cards, and there’s a station here. Tap your blue cards to find the cure.',
+ yesCure:'Blue is cured, for one action. The station’s own color doesn’t matter.',
+ askEv:'You can discard cards, or play events. Tap Airlift to play it.',
+ yesEv:'It moves any pawn to any city. Events don’t cost an action, and you can play them on other players’ turns too.'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Turn','Travel','Epidemic','Outbreak','Cures','Extras','End'];
+const NAMES=['You','Sam','Mia','Leo'],INK='#1d1440';
+const DEAL=[0,0,4,3,2]; // starting hand by number of players
+
+/* ================= artwork (original) =================
+   Every disease has a colour and a shape, so nobody has to rely on colour alone. */
+const L=`stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
+const HUE={b:['#3f7df0','#2657b8','#8db4ff','Blue','#fff'],y:['#ffd02e','#d79a00','#ffec9c','Yellow',INK],k:['#4b4559','#2a2536','#8d86a0','Black','#fff'],r:['#f0503c','#b22a1b','#ff9c8c','Red','#fff']};
+const SHAPE={b:'<circle r="8"/>',y:'<path d="M0-10 10 8H-10Z"/>',k:'<path d="M-8-8H8V8H-8Z"/>',r:'<path d="M0-11 10 0 0 11-10 0Z"/>'};
+const sym=(c,s=1,f=HUE[c][4])=>`<g transform="scale(${s})" fill="${f}">${SHAPE[c]}</g>`;
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const cube=c=>`<path d="M-17-9-8-19H18L9-9Z" fill="${HUE[c][2]}" ${L}/><path d="M9-9 18-19V7L9 17Z" fill="${HUE[c][1]}" ${L}/><path d="M-17-9H9V17H-17Z" fill="${HUE[c][0]}" ${L}/><g transform="translate(-4 4)">${sym(c,.72)}</g>`;
+const PAWN=['#ff8ec4','#ff9a3d','#ffffff','#a86b43'],ROLE=['Dispatcher','Medic','Scientist','Researcher'];
+const pawn=p=>`<ellipse cy="24" rx="19" ry="7" fill="${INK}" opacity=".25"/><path d="M-17 22Q-18 14-8 8L-6-10H6L8 8Q18 14 17 22Z" fill="${PAWN[p]}" ${L}/><circle cy="-18" r="12" fill="${PAWN[p]}" ${L}/><path d="M-5-21q2-4 6-4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const lab=`<path d="M-20 18V-6L0-22 20-6V18Z" fill="#fff" ${L}/><path d="M-20-6 0-22 20-6" fill="none" stroke="#5b2be0" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M-3-7h6v7l8 13H-11L-3 0Z" fill="#b4e34d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+const flask=(c,st)=>`<svg viewBox="-24 -30 48 60" aria-hidden="true"><path d="M-8-24H8V-8Q20 0 20 12 20 24 8 24H-8Q-20 24-20 12-20 0-8-8Z" fill="${st?HUE[c][0]:'#fff'}" ${L} ${st?'':'stroke-dasharray="6 6"'}/><path d="M-12-25h24" ${L} stroke-width="6"/><g transform="translate(0 8)">${st===2?`<path d="M-9-9 9 9M9-9-9 9" stroke="${HUE[c][4]}" stroke-width="6" stroke-linecap="round"/>`:sym(c,1,st?HUE[c][4]:HUE[c][0])}</g></svg>`;
+const germ=(c,e,k=INK)=>`<g stroke="${k}" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0-26V-40" transform="rotate(${a})"/><circle cy="-42" r="5" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="29" fill="${c}"/></g>${e||''}`;
+/* ================= the map =================
+   Our own simplified drawing. Connections are drawn only in the Americas, where the lesson plays. */
+const CITY=Object.fromEntries(`San Francisco,b,90,330|Chicago,b,310,290|Montréal,b,500,250|New York,b,665,320|Washington,b,585,445|Atlanta,b,390,450|Los Angeles,y,115,510|Mexico City,y,270,630|Miami,y,520,610|Bogotá,y,470,790|Lima,y,365,930|Santiago,y,395,1110|Buenos Aires,y,560,1080|São Paulo,y,700,930|London,b,980,270|Madrid,b,985,415|Paris,b,1085,345|Essen,b,1150,250|Milan,b,1185,340|St. Petersburg,b,1310,200|Lagos,y,1030,720|Khartoum,y,1245,690|Kinshasa,y,1140,820|Johannesburg,y,1220,970|Algiers,k,1060,530|Cairo,k,1230,550|Istanbul,k,1270,420|Moscow,k,1400,270|Baghdad,k,1370,470|Tehran,k,1480,360|Riyadh,k,1390,600|Karachi,k,1520,490|Delhi,k,1620,420|Kolkata,k,1720,480|Mumbai,k,1535,610|Chennai,k,1625,680|Beijing,r,1770,290|Seoul,r,1900,280|Tokyo,r,2030,330|Shanghai,r,1800,400|Osaka,r,2040,450|Taipei,r,1930,510|Hong Kong,r,1815,530|Bangkok,r,1725,620|Ho Chi Minh City,r,1820,700|Manila,r,1960,670|Jakarta,r,1740,810|Sydney,r,2020,1010`.split('|').map(s=>{const [n,c,x,y]=s.split(',');return[n,{n,c,x:+x,y:+y}]}));
+const ROAD=`San Francisco-Chicago|San Francisco-Los Angeles|Chicago-Los Angeles|Chicago-Mexico City|Chicago-Atlanta|Chicago-Montréal|Montréal-New York|Montréal-Washington|New York-Washington|Washington-Atlanta|Washington-Miami|Atlanta-Miami|Los Angeles-Mexico City|Mexico City-Miami|Mexico City-Bogotá|Mexico City-Lima|Miami-Bogotá|Bogotá-Lima|Bogotá-São Paulo|Bogotá-Buenos Aires|Lima-Santiago|São Paulo-Buenos Aires`.split('|').map(r=>r.split('-'));
+const near=c=>ROAD.filter(r=>r.includes(c)).map(r=>r[0]===c?r[1]:r[0]);
+const AMER=new Set(ROAD.flat());
+const LAND=['M30 150Q150 80 300 115T560 70Q720 90 700 220L745 285Q720 370 660 420L620 490Q570 540 560 610L525 625 505 555Q440 530 385 555 360 610 400 660L470 720 455 740Q360 730 290 690 200 640 175 560 90 480 60 380 5 250 30 150Z','M445 740Q540 715 650 800 790 850 770 920 735 1040 650 1090 575 1130 540 1240L470 1245Q440 1130 445 1040 385 950 395 870 410 790 445 740Z','M790 60Q900 20 930 90 900 190 830 200 770 140 790 60Z','M950 300Q940 240 980 215 1020 240 1010 300Z','M945 445Q930 390 980 380 1050 370 1045 330L1100 230Q1160 110 1280 100 1650 30 2020 130L2110 210Q2040 270 1985 280L1950 350Q1900 420 1890 480L1865 590Q1850 640 1865 740L1790 750Q1770 640 1735 640L1700 640Q1660 730 1630 745L1560 640Q1500 560 1480 560L1450 670 1370 660 1300 500Q1240 490 1200 460L1080 430 1010 460Z','M985 540Q1090 490 1210 530L1310 560 1360 690 1430 730Q1350 800 1330 880 1300 1010 1220 1080L1160 1070Q1130 930 1110 820 980 830 940 720 920 610 985 540Z','M1850 990Q1930 920 2040 945 2140 1010 2110 1110 1990 1160 1880 1110 1810 1070 1850 990Z','M1690 790Q1760 770 1850 850 1780 870 1720 850Z','M2010 290Q2075 330 2065 470 2020 480 2005 400Z'];
+const ALL=[1075,640,2150,1230],NORTH=[375,425,700,480],SOUTH=[490,860,640,720],AMERICA=[400,690,800,1120],MID=[385,740,720,640],TRAVEL=[330,625,600,800],CENTRE=[390,630,700,560];
+const RATE=[2,2,2,3,3,4,4];
+
+/* ================= cards ================= */
+const sky=n=>{let h=7;for(const c of n)h=(h*31+c.codePointAt(0))%9973;return Array.from({length:6},(_,i)=>{h=(h*137+41)%9973;const t=22+h%38;return `<path d="M${4+i*15.500} 78V${78-t}h15.500V78Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M${9+i*15.500} ${86-t}h5" stroke="${INK}" stroke-width="3"/>`}).join('')};
+const cityCard=n=>{const c=CITY[n].c;return `<header style="background:${HUE[c][0]};color:${HUE[c][4]}"><svg viewBox="-12 -12 24 24" aria-hidden="true">${sym(c)}</svg></header><svg viewBox="0 0 100 78" style="background:${HUE[c][2]}" aria-hidden="true">${sky(n)}</svg><b class="${n.length>9?'sm':''}">${n}</b>`};
+const infCard=n=>{const c=CITY[n].c;return `<svg viewBox="-60 -60 120 120" aria-hidden="true">${germ(HUE[c][0],sym(c,1.7),'#fff')}</svg><b>${n}</b>`};
+const plane='<path d="M50 12q8 0 8 16v10l32 20v9L58 58v18l10 8v7l-18-5-18 5v-7l10-8V58L10 67v-9l32-20V28q0-16 8-16Z" fill="#fff" stroke="#1d1440" stroke-width="5" stroke-linejoin="round"/>';
+const EVENTS={Airlift:['Move any pawn to any city. Ask its owner first',plane],'Government Grant':['Build a research station in any city, with no city card',`<g transform="translate(50 52) scale(1.900)">${lab}</g>`],Forecast:['Look at the top 6 infection cards. Put them back in any order',[0,1,2].map(i=>`<rect x="${14+i*24}" y="${22+i*8}" width="26" height="42" rx="4" fill="#fff" stroke="${INK}" stroke-width="4"/>`).join('')],'One Quiet Night':['Skip the next infect cities step',`<path d="M62 14A36 36 0 1 0 88 66 30 30 0 0 1 62 14Z" fill="#ffe27a" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`],'Resilient Population':['Take 1 card in the infection discard pile out of the game',`<path d="M50 10 84 24V52Q80 80 50 92 20 80 16 52V24Z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M34 50l12 13 21-25" fill="none" stroke="#5b2be0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`]};
+const evCard=n=>`<header class="f" style="background:#ff9a3d">Event</header><svg viewBox="0 0 100 100" style="background:#ffd9b0" aria-hidden="true">${EVENTS[n][1]}</svg><b class="${n.length>9?'sm':''}">${n}</b>`;
+const epiCard=`<header class="f" style="background:#1d6b2c;color:#fff">Epidemic</header><ol><li>Increase</li><li>Infect</li><li>Intensify</li></ol>`;
+const POWER=['Move other players’ pawns','Treat clears all of a color','Cure with 4 cards, not 5','Give any city card'];
+const roleCard=p=>`<header class="f" style="background:${PAWN[p]}">Role</header><svg viewBox="-34 -38 68 72" style="background:#ece6ff" aria-hidden="true">${pawn(p)}</svg><b class="sm">${ROLE[p]}<small>${POWER[p]}</small></b>`;
+
+$('#stage').innerHTML=`<svg id="board" aria-hidden="true"><g id="cam"><g id="land">${LAND.map(d=>`<path d="${d}" fill="#f6fbdc" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`).join('')}</g><g id="roads">${ROAD.map(([a,b])=>`<path data-r="${a}-${b}" d="M${CITY[a].x} ${CITY[a].y}L${CITY[b].x} ${CITY[b].y}"/>`).join('')}</g><g id="burst"></g>
+<g id="cities">${Object.values(CITY).map(c=>`<g class="city${AMER.has(c.n)?'':' far'}" data-c="${c.n}" transform="translate(${c.x} ${c.y})"><circle r="25" fill="${HUE[c.c][0]}" stroke="#fff" stroke-width="13"/><circle r="25" fill="${HUE[c.c][0]}" ${L} stroke-width="5"/>${sym(c.c,1.25)}<text y="42" dy=".72em">${c.n}</text></g>`).join('')}</g><g id="things"></g></g></svg>
+<div id="tray"></div><div id="strip"></div><div id="seats"></div><div id="row"></div><div id="cards"></div><div id="ui"></div><div id="hits"></div><div id="list" hidden></div>
+<svg id="hero" viewBox="0 0 400 340" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="200" cy="330" r="208" fill="#7fd6e8" ${L} stroke-width="6"/><clipPath id="gl"><circle cx="200" cy="330" r="205"/></clipPath><g clip-path="url(#gl)"><path d="M20 190Q80 130 150 160T210 215Q190 270 140 280T120 360H-20V230Z" fill="#f6fbdc" ${L}/><path d="M270 180Q330 170 370 230L420 360H300Q250 320 262 270T270 180Z" fill="#f6fbdc" ${L}/><path d="M330 330A208 208 0 0 0 330 170L420 170V360Z" fill="${INK}" opacity=".13"/></g>
+<path d="M92 236 200 176 312 226 M200 176 214 296" fill="none" stroke="${INK}" stroke-width="7" stroke-dasharray="1 15" stroke-linecap="round"/>
+<g transform="translate(92 236)"><circle r="24" fill="#3f7df0" ${L}/>${sym('b',1.3)}</g><g transform="translate(312 226)"><circle r="24" fill="#f0503c" ${L}/>${sym('r',1.3)}</g><g transform="translate(214 300)"><circle r="24" fill="#ffd02e" ${L}/>${sym('y',1.3)}</g>
+<g transform="translate(300 176) scale(2)">${cube('r')}</g><g transform="translate(344 190) scale(2)">${cube('r')}</g><g transform="translate(322 128) scale(2)">${cube('r')}</g><g transform="translate(70 186) scale(2)">${cube('b')}</g><g transform="translate(118 178) scale(2)">${cube('b')}</g>
+<g transform="translate(200 112) scale(3)">${pawn(1)}</g></svg>`;
+const svg=(tag,html,cls='')=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);e.innerHTML=html;e.setAttribute('class',cls);return e};
+
+// every card in the lesson is one permanent element. p: player card, i: infection card, r: role
+const CARD={},mk=(k,html,cls)=>{const el=document.createElement('div');el.className=`card ${cls} gone`;el.innerHTML=html;$('#cards').append(el);CARD[k]=el};
+'New York,Lima,Cairo,Tokyo,Montréal,Mexico City,Washington,Chicago,Atlanta,London,Jakarta,Karachi,Riyadh,Delhi,Lagos,Baghdad,São Paulo'.split(',').forEach(n=>mk('p:'+n,cityCard(n),'pc1'));
+mk('p:Airlift',evCard('Airlift'),'pc1');mk('p:Epidemic',epiCard,'pc1');['back1','back2'].forEach(k=>mk('p:'+k,'','pc1 back'));
+'Bogotá,Chicago,Hong Kong,Cairo,Miami,Delhi,New York,Tokyo,Lima,São Paulo,Mexico City,Paris,Essen,Santiago,Milan,Lagos,Seoul,Buenos Aires'.split(',').forEach(n=>mk('i:'+n,infCard(n),'ic1'));
+[0,1,2,3].forEach(p=>mk('r:'+p,roleCard(p),'pc1'));
+const NINE=['Bogotá','Chicago','Hong Kong','Cairo','Miami','Delhi','New York','Tokyo','Lima'];
+const START=['New York','Lima','Cairo','Tokyo'];
+
+/* ================= the game =================
+   G is the game. Lessons change G; layout() moves every piece and card to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. Nothing is random, so replaying gives the same table. */
+let G,hot=[],order=0;
+const bad=m=>console.error('ILLEGAL MOVE',S.mode,S.i,m);
+const fresh=()=>{order=0;G={loc:{},ord:{},cubes:{},lab:['Atlanta'],at:[],n:[0,0,0,0],cam:ALL,land:1,play:0,piles:0,sup:0,turn:-1,ph:0,act:-1,rate:0,out:0,cure:{},track:'',note:'',burst:[],arcs:'',big:'',lose:0,epis:4};
+ for(const k in CARD)G.loc[k]=k[0]==='i'?'ideck':k[0]==='r'?'box':'deck';
+ for(const [c,k] of [['Bogotá',3],['Chicago',2],['Miami',1],['São Paulo',1],['Cairo',3],['Delhi',2],['Tokyo',2],['Hong Kong',3],['Paris',1],['Lagos',2]])G.cubes[c+':'+CITY[c].c]=k;
+ G.at=['Atlanta','Lima','Cairo','Tokyo'].slice(0,S.n)};
+const put=(k,z)=>{if(!CARD[k])bad('no card '+k);G.loc[k]=z;G.ord[k]=++order};
+const inn=z=>Object.keys(G.loc).filter(k=>G.loc[k]===z).sort((a,b)=>(G.ord[a]||0)-(G.ord[b]||0));
+const cubes=(c,h)=>G.cubes[c+':'+h]||0;
+const add=(c,k=1,h=CITY[c].c)=>{const v=cubes(c,h)+k;if(v>3)bad(`4th cube on ${c}`);G.cubes[c+':'+h]=v};
+const spend=()=>{if(G.act<1)bad('no actions left');G.act--};
+const V={ // verbs
+ look:c=>()=>{G.cam=c},
+ bare(){Object.assign(G,{cubes:{},lab:[],at:[],play:0,piles:0,sup:0,track:'',turn:-1,ph:0})},
+ sup(){G.sup=1},lab0(){G.lab=['Atlanta']},
+ track:t=>()=>{G.track=t},
+ piles(){G.piles=1},pdeck(){G.piles=2},
+ note:t=>()=>{G.note=t},
+ seed:c=>()=>{const i=NINE.indexOf(c);if(i%3===0)V.toss();put('i:'+c,'ishow');add(c,3-(i/3|0))},
+ toss(){inn('ishow').forEach(k=>put(k,'idis'))},
+ roles(){for(let p=0;p<S.n;p++)put('r:'+p,'show')},
+ pawns(){G.play=1;G.at=Array(S.n).fill('Atlanta');inn('show').forEach(k=>put(k,'box'))},
+ deal(){START.slice(0,DEAL[S.n]).forEach(n=>put('p:'+n,'hand'));for(let p=1;p<S.n;p++)G.n[p]=DEAL[S.n]},
+ stacks:k=>()=>{G.stacks=k},
+ turn:p=>()=>{V.toss();G.turn=p;G.ph=1;G.act=4;G.track='';['p:back1','p:back2'].forEach(k=>G.loc[k]='deck')},
+ ph:k=>()=>{if(k>1&&G.act>0&&!G.turn)bad('actions left');G.ph=k;if(k>1)G.act=-1},
+ go:(p,c)=>()=>{if(!near(G.at[p]).includes(c))bad(`${G.at[p]} to ${c}`);G.at[p]=c;spend()},
+ treat:(p,all)=>()=>{const c=G.at[p],h=CITY[c].c,k=c+':'+h;if(!G.cubes[k])bad('nothing to treat');spend();G.cubes[k]=all?0:G.cubes[k]-1;if(G.cure[h]&&!Object.keys(G.cubes).some(x=>x.endsWith(h)&&G.cubes[x]))G.last=h},
+ draw:(...c)=>()=>c.forEach(x=>put('p:'+x,'show')),
+ keep(){inn('show').forEach(k=>put(k,k==='p:Epidemic'?'epi':'hand'));if(G.loc['p:Airlift']==='hand')put('p:Airlift','hand');if(inn('hand').length>7&&!G.over)bad('over 7')},
+ drawFor:p=>()=>{G.ph=2;G.act=-1;['p:back1','p:back2'].forEach(k=>put(k,'s'+p));G.n[p]+=2},
+ flip:c=>()=>{V.toss();G.ph=3;G.act=-1;if(G.loc['i:'+c]!=='ideck')bad(c+' is not in the infection deck');put('i:'+c,'ishow')},
+ hit:c=>()=>add(c),
+ discard:n=>()=>{if(G.loc['p:'+n]!=='hand')bad('not holding '+n);put('p:'+n,'dis')},
+ fly:c=>()=>{V.discard(c)();G.at[0]=c;spend()},
+ build(){const c=G.at[0];V.discard(c)();G.lab.push(c);spend()},
+ shuttle:c=>()=>{if(!G.lab.includes(G.at[0])||!G.lab.includes(c))bad('shuttle');G.at[0]=c;spend()},
+ arcs:c=>()=>{G.arcs=c},
+ rate(){G.rate++},
+ bottom(){V.toss();put('i:Buenos Aires','ishow')},three(){add('Buenos Aires',3)},
+ shuffle(){V.toss();G.mix=(G.mix||0)+1;inn('idis').forEach(k=>put(k,'ideck'))},
+ epiOut(){put('p:Epidemic','box')},
+ burst:(...c)=>()=>{G.burst=c},
+ out(){G.out++},
+ ring:c=>()=>near('Bogotá').filter(x=>x!==c).forEach(x=>add(x)),
+ later(){ // the same game, a few turns on; both steps that use this say so
+  V.toss();Object.assign(G,{note:'A few turns later',burst:[],track:'',turn:0,ph:1,act:4,rate:2,out:2,cubes:{'Chicago:b':3,'Bogotá:y':2,'São Paulo:y':1,'Cairo:k':2,'Delhi:k':3,'Hong Kong:r':2,'Tokyo:r':1,'Lagos:y':1},lab:['Atlanta','Mexico City'],at:['Atlanta','Atlanta','Bogotá','Miami'].slice(0,S.n)});
+  Object.keys(CARD).forEach(k=>{if(k[0]==='p')G.loc[k]='deck'});['Lima','Mexico City'].forEach(n=>put('p:'+n,'dis'));['New York','Montréal','Washington','Chicago','Cairo','Karachi'].forEach(n=>put('p:'+n,'hand'));G.n=[0,3,4,5].slice(0,S.n)},
+ samHand(){['Jakarta','London','Atlanta'].forEach(n=>put('p:'+n,'sam'))},
+ take(){if(G.at[0]!=='Atlanta'||G.at[1]!=='Atlanta')bad('share');put('p:Atlanta','hand');G.n[1]--;spend()},
+ samAway(){inn('sam').forEach(k=>put(k,'s1'))},
+ cure(){const h=inn('hand').filter(k=>CITY[k.slice(2)]?.c==='b');if(h.length!==5||!G.lab.includes(G.at[0]))bad('cure');h.forEach(k=>put(k,'dis'));G.cure.b=1;spend()},
+ erad(){if(G.last!=='b')bad('erad');G.cure.b=2},
+ later2(){V.toss();Object.assign(G,{note:'Later still',track:'',turn:0,ph:2,act:-1,over:1,cubes:{'Bogotá:y':3,'São Paulo:y':1,'Cairo:k':3,'Delhi:k':1,'Hong Kong:r':3,'Tokyo:r':2,'Lagos:y':2},at:['Mexico City','Atlanta','Lima','Miami'].slice(0,S.n)});
+  Object.keys(CARD).forEach(k=>{if(k[0]==='p'&&G.loc[k]!=='box'&&G.loc[k]!=='dis')G.loc[k]='deck'});['Airlift','Cairo','Karachi','Riyadh','Delhi','Lagos','Tokyo'].forEach(n=>put('p:'+n,'hand'));G.n=[0,2,4,5].slice(0,S.n)},
+ airlift(){V.discard('Airlift')();G.at[1]='Bogotá'},
+ fit(){G.over=0;if(inn('hand').length>7)bad('over 7')},
+ cures:k=>()=>{'bykr'.split('').slice(0,k).forEach(h=>G.cure[h]||=1)},
+ lose:k=>()=>{G.lose=k}
+};
+const seq=(t,gap,fns)=>fns.map((f,i)=>[t+i*gap,f]);
+
+let live=false; // false while silently replaying
+const pcs={}; // cubes, pawns and stations on the map, by key
+let K={k:1,x:0,y:0}; // screen = map * k + offset
+const scr=(x,y)=>[x*K.k+K.x,y*K.k+K.y];
+const names=['Infection deck','Discard','Player deck','Discard'];
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight;if(!W)return;
+ const home=S.view==='home',cw=Math.min(W*.155,H*.15,80),ch=cw*1.4,top=G.play?44:6,strip=G.ph?38:0,side=W>=860,row=(G.sup||G.piles)&&!side?66:0,hand=inn('hand'),low=G.play?ch+30:side&&(G.sup||G.piles)?90:20,y0=top+strip,y1=H-low-row,rowY=side?H-low/2-2:y1+28;
+ // camera
+ const [cx,cy,vw,vh]=home?[620,560,W>700?1500:1100,900]:G.cam;
+ K.k=home?Math.max(W/vw,H/1100):Math.min(W/vw,(y1-y0)/vh);K.x=W/2-cx*K.k;K.y=(home?H*.36:(y0+y1)/2)-cy*K.k;
+ $('#board').style.clipPath=home?'':`inset(${G.play?y0-8:0}px 0 ${H-y1}px)`;$('#tray').style.cssText=home||!(G.sup||G.piles||G.play)?'display:none':`top:${y1}px`;
+ $('#board').style.setProperty('--fs',Math.min(46,Math.max(29,12.5/K.k))+'px');
+ $('#cam').style.transform=`translate(${K.x}px,${K.y}px) scale(${K.k})`;
+ stage.classList.toggle('wide',!home&&G.cam===ALL);
+ const base=W/2-Math.min(W/2-4,190),span=Math.min(W-8,380),px=side?[W/2-330,W/2-262,W/2+270,W/2+326]:[.37,.54,.745,.91].map(f=>base+span*f),supX=side?W/2-425:base+span*.125;
+ // pieces on the map travel from the supply below it, and back
+ const sup=[(supX-K.x)/K.k,(rowY-K.y)/K.k],want={},big=G.cam===ALL&&!home?1.9:1;
+ for(const [k,v] of Object.entries(G.cubes)){const [c,h]=k.split(':'),o=CITY[c],up=Object.keys(G.cubes).filter(x=>x.startsWith(c+':')&&G.cubes[x]).indexOf(k);for(let i=0;i<v;i++)want[k+i]=[o.x+(i-(v-1)/2)*37*big+3,o.y-(44+up*38)*big,cube(h),big]}
+ G.lab.forEach(c=>want['lab'+c]=[CITY[c].x+52*big,CITY[c].y+(big>1?26:4),lab,big]);
+ G.at.forEach((c,p)=>{const pal=G.at.map((x,i)=>x===c?i:-1).filter(i=>i>=0),i=pal.indexOf(p);want['pawn'+p]=[CITY[c].x-(48+(pal.length-1-i)*30)*big,CITY[c].y+(4+i%2*8)*big,pawn(p),big]});
+ for(const k in pcs)if(!want[k]){const el=pcs[k];delete pcs[k];el.classList.add('gone');el.style.transform=`translate(${sup[0]}px,${sup[1]}px)`;live?setTimeout(()=>el.remove(),650):el.remove()}
+ for(const k in want){const [x,y,h,s]=want[k];if(!pcs[k]){const el=svg('g',h,'pc');el.style.transform=live?`translate(${sup[0]}px,${sup[1]}px)`:'';$('#things').append(el);if(live)void el.getBoundingClientRect();pcs[k]=el}pcs[k].style.transform=`translate(${x}px,${y}px) scale(${s})`}
+ // outbreaks: arrows along every line from the city; charter flight: arcs to everywhere
+ const line=(a,b,f)=>{const A=CITY[a],B=CITY[b],d=Math.hypot(B.x-A.x,B.y-A.y),u=(B.x-A.x)/d,w=(B.y-A.y)/d;return f(A.x+u*36,A.y+w*36,B.x-u*46,B.y-w*46,u,w)};
+ $('#burst').innerHTML=G.burst.map((c,i)=>`<circle class="pulse" cx="${CITY[c].x}" cy="${CITY[c].y}" r="48" fill="#ff5a1f" stroke="${INK}" stroke-width="5"/>`+(i<G.burst.length-1?'':near(c).map(b=>line(c,b,(x,y,X,Y,u,w)=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${INK}" stroke-width="24" stroke-linecap="round"/><path d="M${x} ${y}L${X} ${Y}" stroke="#ff5a1f" stroke-width="14" stroke-linecap="round"/><path d="M${X+u*8} ${Y+w*8}L${X-u*22-w*20} ${Y-w*22+u*20} ${X-u*22+w*20} ${Y-w*22-u*20}Z" fill="#ff5a1f" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`)).join(''))).join('')
+  +(G.arcs?['Tokyo','Cairo','Paris','Sydney','Johannesburg','São Paulo','Delhi'].map(b=>{const A=CITY[G.arcs],B=CITY[b];return `<path d="M${A.x} ${A.y}Q${(A.x+B.x)/2} ${Math.min(A.y,B.y)-190} ${B.x} ${B.y}" fill="none" stroke="#5b2be0" stroke-width="13" stroke-dasharray="4 26" stroke-linecap="round"/>`}).join(''):'');
+ document.querySelectorAll('.city').forEach(e=>{const c=e.dataset.c;e.classList.toggle('named',AMER.has(c)||Object.entries(G.cubes).some(([k,v])=>v&&k.startsWith(c+':')))});
+ // whose turn, and which part of it
+ $('#strip').style.top=top+'px';$('#strip').innerHTML=home||!G.ph?'':[['Actions',G.act>=0?Array.from({length:4},(_,i)=>`<i class="${i<G.act?'on':''}"></i>`).join(''):''],['Draw 2',''],[`Infect ${RATE[G.rate]}`,'']].map(([t,x],i)=>`<span class="${G.ph===i+1?'now1':''}"><b>${i+1}</b>${t}${G.ph===1&&!i?`<em aria-label="${G.act} actions left">${x}</em>`:''}</span>`).join('');
+ const sx=p=>(p+.5)*W/S.n;
+ $('#seats').innerHTML=home||!G.play?'':G.at.map((_,p)=>`<div class="seat${G.turn===p?' turn':''}" style="left:${sx(p)}px"><svg viewBox="-20 -32 40 60" aria-hidden="true">${pawn(p)}</svg>${NAMES[p]}<em aria-label="${p?G.n[p]:hand.length} cards">${p?G.n[p]:hand.length}</em></div>`).join('');
+ // supply and piles
+ const used=h=>Object.entries(G.cubes).reduce((s,[k,v])=>s+(k.endsWith(':'+h)?v:0),0),idis=inn('idis').at(-1),dis=inn('dis').at(-1);
+ $('#row').innerHTML=home?'':(G.sup?`<div class="sup" style="left:${supX}px;top:${rowY}px" aria-label="Cube supply">${'bykr'.split('').map(h=>`<span><svg viewBox="-20 -22 42 42" aria-hidden="true">${cube(h)}</svg>${24-used(h)}</span>`).join('')}</div>`:'')
+  +(G.piles?[0,1,2,3].filter(i=>i<2||G.piles>1).map(i=>`<div class="pile k${i}${G.mix&&!i?' mix':''}" style="left:${px[i]}px;top:${rowY-6}px">${i===1&&!idis||i===3&&!dis?'':i%2?'':i?'<svg viewBox="0 0 48 48"><path d="M10 34V20l9 6 9-14 10 22Z" fill="#fff"/></svg>':`<svg viewBox="-50 -50 100 100">${germ('#b4e34d','','#fff')}</svg>`}<span>${names[i].replace(' deck','')}</span></div>`).join(''):'');
+ // cards
+ const show=inn('show'),is=inn('ishow'),sam=inn('sam'),midY=(y0+y1)/2;
+ const m=hand.length,gap=Math.min(cw*1.06,((side?470:W-20)-cw)/Math.max(m-1,1)),hx=i=>W/2+(i-(m-1)/2)*gap,hy=H-22-ch/2;
+ const set=(k,x,y,w,z,on)=>{const e=CARD[k],bw=k[0]==='i'?140:100,bh=k[0]==='i'?100:140;e.style.transform=`translate(${x-bw/2}px,${y-bh/2}px) scale(${w/bw})`;e.style.zIndex=z;e.classList.toggle('gone',!on)};
+ const sw=Math.min((W-16)/Math.max(show.length,2)-8,(y1-y0)*.6,show.length>2?120:130),iw=is.length>1?Math.min((W-16)/3-6,130):Math.min(W*.3,130);
+ for(const k in CARD){const z=G.loc[k],o=G.ord[k]||0;
+  if(home){set(k,W/2,H,10,1,0);continue}
+  if(z==='hand'){const i=hand.indexOf(k);set(k,hx(i),hy-(hot.includes('pc:'+k)?8:0),cw,300+i,1)}
+  else if(z==='show')set(k,W/2+(show.indexOf(k)-(show.length-1)/2)*(sw+8),midY,sw,800+show.indexOf(k),1);
+  else if(z==='sam')set(k,W/2+(sam.indexOf(k)-(sam.length-1)/2)*(Math.min(W*.27,110)+8),y0+Math.min(W*.27,110)*.75+30,Math.min(W*.27,110),800,1);
+  else if(z==='ishow')set(k,is.length>1||NINE.includes(k.slice(2))&&!G.ph?W/2+(is.indexOf(k)-(is.length-1)/2)*(iw+6):iw/2+8,y1-iw*.36-4,iw,700+is.indexOf(k),1);
+  else if(z==='idis')set(k,px[1],rowY-6,54,250+o%40,k===idis);
+  else if(z==='ideck')set(k,px[0],rowY-6,54,240,0);
+  else if(z==='dis')set(k,px[3],rowY-6,33,250+o%40,k===dis);
+  else if(z[0]==='s')set(k,sx(+z[1]),22,30,260,0);
+  else if(z==='epi')set(k,W-46,y1-62,66,760,1);
+  else if(z==='box')set(k,W/2,-90,60,260,0);
+  else set(k,px[2],rowY-6,33,240,0)}
+ if(home){$('#ui').innerHTML=$('#hits').innerHTML='';return}
+ // tracks and notes
+ const T=G.track,dot=(t,on,x='')=>`<span class="${on?'on':''} ${x}">${t}</span>`,ty=y0+4;
+ const tr=T==='rate'?`<div class="track" style="top:${ty}px"><h3>Infection rate</h3><div>${RATE.map((r,i)=>dot(r,i===G.rate)).join('')}</div></div>`
+  :T==='out'?`<div class="track" style="top:${ty}px"><h3>Outbreaks</h3><div>${Array.from({length:9},(_,i)=>dot(i<8?i:'Lose',i===G.out,i>7?'end':'')).join('')}</div></div>`
+  :T==='cure'?`<div class="track" style="top:${ty}px"><h3>Cures</h3><div>${'bykr'.split('').map(h=>`<span class="fl">${flask(h,G.cure[h]||0)}<small>${['Not yet','Cured','Eradicated'][G.cure[h]||0]}</small></span>`).join('')}</div></div>`:'';
+ const stacks=G.stacks?`<div class="stacks" style="top:${midY}px">${[0,1,2,3].map(i=>`<div class="${G.stacks>1?'in':''}"><i></i><u>Epidemic</u></div>`).join('')}</div>`:'';
+ const LO=[['8 outbreaks','<svg viewBox="-60 -60 120 120">'+germ('#ff5a1f')+'</svg>'],['A cube is needed, and that color has run out','<svg viewBox="-24 -26 50 50" class="ghost">'+cube('y')+'</svg>'],['You can’t draw 2 player cards','<svg viewBox="0 0 48 48"><rect x="12" y="6" width="26" height="36" rx="5" fill="none" stroke="#1d1440" stroke-width="4" stroke-dasharray="6 5"/></svg>']];
+ const lose=G.lose?`<div class="lose" style="top:${midY}px"><h3>You all lose if</h3>${LO.map(([t,i],k)=>`<div class="${k<G.lose?'':'off'}">${i}<b>${t}</b></div>`).join('')}</div>`:'';
+ $('#ui').innerHTML=tr+stacks+lose+(G.note?`<div class="tag big" style="left:${W/2}px;top:${midY-20}px">${G.note}</div>`:'')+(G.big?`<div class="tag" style="left:${Math.max(hx(0)+20,120)}px;top:${hy-ch/2-36}px">${G.big}</div>`:'')+(sam.length?`<div class="tag say" style="left:${W/2}px;top:${y0+2}px">Sam’s cards</div>`:'');
+ // what can be tapped
+ $('#hits').innerHTML=hot.map(k=>{const a=k.slice(0,k.indexOf(':')),b=k.slice(k.indexOf(':')+1),open=!!F[S.i]?.opts;let x,y,w=52,h,n,cl=open?'open':'ring',rad='50%';
+  if(a==='city'){[x,y]=scr(CITY[b].x,CITY[b].y);w=open?46:Math.max(48,80*K.k);n=b}
+  if(a==='cubes'){[x,y]=scr(CITY[b].x+3,CITY[b].y-42);w=Math.max(66,140*K.k);h=48;n='Cubes in '+b;rad='14px'}
+  if(a==='deck'){x=px[2];y=rowY-6;w=48;h=60;n='Player deck';rad='10px'}
+  if(a==='ideck'||a==='idis'){x=px[a==='idis'?1:0];y=rowY-6;w=64;h=52;n='Infection '+(a==='idis'?'discard pile':'deck');rad='10px'}
+  if(a==='rate'){const e=$('.track .on');if(e){const r=e.getBoundingClientRect(),s=stage.getBoundingClientRect();x=r.left-s.left+r.width/2;y=r.top-s.top+r.height/2}w=48;n='Infection rate marker'}
+  if(a==='pc'){const i=hand.indexOf(b);x=hx(i)+(i<m-1?(gap-cw)/2:0);y=hy-8;w=Math.min(gap,cw)+(i<m-1?0:cw-Math.min(gap,cw));h=ch;if(i===m-1)x=hx(i);n=b.slice(2)+' card';rad='9px'}
+  if(a==='sam'){const c=Math.min(W*.27,110);x=W/2+(sam.indexOf(b)-1)*(c+8);y=y0+c*.75+30;w=c+4;h=c*1.4+4;n=b.slice(2)+' card';rad='12px';cl='card1'}
+  return `<button class="hit ${cl}" data-hit="${k}" aria-label="${n}" style="left:${x}px;top:${y}px;width:${w}px;height:${h||w}px;border-radius:${rad}"></button>`}).join('');
+}
+const still=fn=>{const was=live;live=false;stage.classList.add('now');fn();live=false;layout();void stage.offsetWidth;live=was||S.view==='learn';requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+// when a phrase is heard in a line, in ms. Fitted to the recorded clips (Samantha, rate 178).
+const at=(k,words)=>{const s=SAY(S.n)[k],i=s.indexOf(words);if(i<0)console.error('phrase not in line',k,words);const p=s.slice(0,i);return p.length*45+(p.match(/[.?!]/g)||[]).length*482+(p.match(/,/g)||[]).length*395};
+
+/* ================= shared moves =================
+   The same example game runs under Text, Play along and Auto. */
+const flip=(t,c)=>[[t,V.flip(c)],[t+600,V.hit(c)]];
+const M={
+ bare:t=>[[t,V.bare],[t,V.look(ALL)]],
+ seed:(t,from,gap)=>NINE.slice(from,from+3).map((c,i)=>[t+i*gap,V.seed(c)]),
+ drive:t=>[[t,V.go(0,'Chicago')]],
+ treat:t=>[[t,V.treat(0)]],
+ draw:t=>[[t,V.ph(2)],[t+100,V.draw('Montréal','Mexico City')],[t+1900,V.keep]],
+ infect:t=>[[t,V.ph(3)],...flip(t+100,'São Paulo'),...flip(t+1700,'Mexico City')],
+ sam:t=>[[t,V.turn(1)],[t+500,V.go(1,'Miami')],[t+1900,V.treat(1,1)],[t+3400,V.go(1,'Washington')],[t+4300,V.go(1,'New York')]],
+ rest:t=>[[t,V.drawFor(1)],...flip(t+900,'Paris'),...flip(t+1900,'Essen'),...[['Washington','Montréal','Santiago','Milan'],['Chicago','Los Angeles','Lagos','Seoul']].slice(0,S.n-2).flatMap(([a,b,x,y],i)=>{const s=t+3000+i*2900,p=i+2;return[[s,V.turn(p)],[s+100,V.go(p,a)],[s+600,V.go(p,b)],[s+1100,V.drawFor(p)],...flip(s+1300,x),...flip(s+2100,y)]})],
+ restEnd:()=>3200+(S.n-2)*2900,
+ build:t=>[[t,V.build]],
+ shut:t=>[[t,V.shuttle('Atlanta')]],
+ epi:t=>[[t,V.ph(2)],[t+100,V.draw('Washington','Epidemic')],[t+2200,V.keep]],
+ e2:t=>[[t,V.bottom],[t+700,V.three],[t+2300,V.toss]],
+ ring1:t=>[[t,V.out],[t+900,V.burst('Buenos Aires')],[t+1300,V.hit('São Paulo')]],
+ ring2:t=>[[t,V.burst('Bogotá')],[t+400,V.ring('Buenos Aires')]],
+ cure:t=>[[t,V.cure],[t+900,V.track('cure')]],
+ air:t=>[[t,V.airlift]]
+};
+const BLUES=['New York','Montréal','Washington','Chicago','Atlanta'].map(n=>'pc:p:'+n);
+const held=()=>[...START.slice(0,DEAL[S.n]).filter(n=>n!=='Lima'),'Montréal','Mexico City'].map(n=>'pc:p:'+n);
+const NEXT=near('Bogotá').map(c=>'city:'+c),SAMS=['Jakarta','London','Atlanta'].map(n=>'sam:p:'+n);
+const noShare=k=>k.endsWith('London')?'noLondon':'noJakarta';
+const NO={noBuild:'That card is for a different city.',noBuildHint:'You’re in Mexico City, so you need its card.',noChain:'That city hasn’t had an outbreak yet, so it does get a cube.',noChainHint:'Look for the city where this all started.',noLondon:'London is blue, but you’re not in London.',noJakarta:'You’re not in Jakarta, and that card isn’t blue.',noShareHint:'The card has to match the city you’re both in.'};
+
+/* ================= TEXT: you make the moves =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const TEXT=()=>{const n=S.n;return[
+{c:0,t:'goal',h:'Cure all 4 diseases, and you all win together',p:'Everyone is on the same team, against the game.'},
+{c:0,t:'danger',h:'There are 3 ways to lose together',p:'8 outbreaks, or needing a cube or a card when there are none left.',btn:'Set up the game'},
+{c:1,t:'map',h:'48 cities, 4 colors, 1 disease for each color',p:'Lines connect cities. A line that leaves one edge comes back in on the other.',on:[...M.bare(0),[900,V.look(AMERICA)]]},
+{c:1,t:'supplies',h:'Sort the cubes by color, and put a research station in Atlanta',p:'There are 24 cubes of each color. Keep the other 5 stations nearby.',on:[[300,V.sup],[1000,V.lab0]]},
+{c:1,t:'markers',h:'Outbreaks start at 0, and the infection rate at the first 2',p:'Keep the 4 cure markers next to the board.',on:[[0,V.look(ALL)],[200,V.track('out')],[2000,V.track('rate')],[3800,V.track('cure')]]},
+{c:1,t:'infect9',h:'Infect 9 cities: 3 with 3 cubes, 3 with 2, 3 with 1',p:'Flip infection cards to see which. They start the infection discard pile.',on:[[0,V.track('')],[0,V.piles],...M.seed(500,0,600),...M.seed(3000,3,600),...M.seed(5500,6,600),[8300,V.toss]]},
+{c:1,t:'roles',h:'Deal everyone a role, and start its pawn in Atlanta',p:'Each has a special power. You’re the Dispatcher. Sam is the Medic.',on:[[200,V.roles],[2600,V.pawns]]},
+{c:1,t:'deal',h:`With ${n} players, deal ${DEAL[n]} player cards each`,p:'Take the epidemics out first, but leave the events in. Play face up in your first game.',on:[[300,V.pdeck],[1000,V.deal]]},
+{c:1,t:'deck',h:'Split the rest into 4 equal piles, and shuffle 1 epidemic into each',p:'Stack them, with any smaller piles at the bottom. 2 epidemics stay in the box.',on:[[200,V.stacks(1)],[1700,V.stacks(2)]]},
+{c:1,t:'first',h:'The biggest city goes first. You have New York',p:'City cards show how many people live there. Look through your starting hands.',on:[[0,V.stacks(0)],[0,V.look(NORTH)]],btn:'Take a turn'},
+{c:2,t:'turn',h:'Each turn: do up to 4 actions, draw 2 cards, infect cities',p:'The bar at the top shows where you are.',on:[[0,V.turn(0)],[0,V.look(NORTH)]]},
+{c:2,t:'drive',h:'Move to a connected city for 1 action',p:'Chicago has 3 cubes, the most a city can hold of 1 color. Go there.',on:[[0,V.look(NORTH)]],tap:'city:Chicago',todo:'Tap Chicago',tl:M.drive(0)},
+{c:2,t:'treat',h:'Treat disease: remove 1 cube from the city you’re in',p:'You can repeat an action, but you can’t save any for later.',tap:'cubes:Chicago',todo:'Tap the cubes',tl:[...M.treat(0),...M.treat(900),...M.treat(1700)]},
+{c:2,t:'draw',h:'After your actions, draw 2 player cards',p:'You can hold up to 7. You’ll need them to travel, and to find cures.',tap:'deck:',todo:'Tap the player deck',tl:M.draw(0)},
+{c:2,t:'infect',h:'Last, infect cities. The rate is 2, so flip 2 infection cards',p:'Each of those cities gets 1 cube.',on:[[0,V.ph(3)],[0,V.look(MID)]],tap:'ideck:',todo:'Tap the infection deck',tl:[...M.infect(0),[3600,()=>{}]]},
+{c:2,t:'medic',h:'Play goes left. Sam’s Medic clears a whole color with 1 action',p:'That’s the Medic’s power. Everyone else removes 1 cube at a time.',on:[[0,V.look(NORTH)],...M.sam(300)]},
+{c:2,t:'others',h:'Plan together, but the active player decides',p:'Every player’s turn ends with more infections.',on:[[0,V.look(ALL)],...M.rest(300)],btn:'Your next turn'},
+{c:3,t:'direct',h:'Direct flight: discard a card to fly to that city',p:'Every card you spend is 1 less for a cure.',on:[[0,V.turn(0)],[0,V.look(TRAVEL)]],tap:'pc:p:Lima',todo:'Tap your Lima card',tl:[[0,V.fly('Lima')]]},
+{c:3,t:'cost',h:'Drive when you can, and save your cards',p:'From Lima, you drive to Mexico City.',on:[[600,V.go(0,'Mexico City')]]},
+{c:3,t:'charter',h:'Charter flight: discard the card for the city you’re in',p:'Then fly anywhere on the map. Mexico City’s card would let you.',on:[[0,V.look(ALL)],[500,V.arcs('Mexico City')]]},
+{c:3,t:'build',h:'Or discard that card to build a research station here',p:'You’ll need stations to find cures. Which card do you use?',on:[[0,V.arcs('')],[0,V.look(NORTH)]],tap:'pc:p:Mexico City',opts:held(),no:()=>'noBuild',hint:'noBuildHint',todo:'Tap a card',tl:M.build(0)},
+{c:3,t:'shuttle',h:'Shuttle flight: move between any 2 stations, with no card',p:'It takes 1 action, like the others.',on:M.shut(600),btn:'Draw cards'},
+{c:4,t:'epidemic',h:'You drew an Epidemic! Do its 3 steps right away',p:'Washington goes in your hand as usual.',on:M.epi(200)},
+{c:4,t:'increase',h:'1. Increase: move the infection rate up 1 space',p:'Still 2 for now. Later you’ll flip 3 cards a turn, then 4.',on:[[0,V.track('rate')]],tap:'rate:',todo:'Tap the marker',tl:[[0,V.rate],[1500,()=>{}]]},
+{c:4,t:'bottom',h:'2. Infect: put 3 cubes on the city from the bottom card',p:'Take the bottom card of the infection deck, then discard it.',on:[[0,V.track('')],[0,V.look(SOUTH)]],tap:'ideck:',todo:'Tap the infection deck',tl:M.e2(0)},
+{c:4,t:'fill',h:'Already some of that color there? Only fill it up to 3',p:'Then that city has an outbreak, which is coming up next.'},
+{c:4,t:'intensify',h:'3. Intensify: shuffle only the discards, back on top of the deck',p:'So the same cities will soon be hit again.',tap:'idis:',todo:'Tap the discard pile',tl:[[0,V.shuffle],[900,()=>{}]]},
+{c:4,t:'noreplace',h:'Take the epidemic out of the game',p:'You don’t draw another card to replace it.',on:[[400,V.epiOut]],btn:'Infect cities'},
+{c:5,t:'outbreak',h:'Buenos Aires already has 3 cubes, so it has an outbreak',p:'A city never gets a 4th cube of the same color.',on:[[0,V.look(SOUTH)],[300,V.flip('Buenos Aires')],[1100,V.burst('Buenos Aires')]]},
+{c:5,t:'spread',h:'Move the marker up 1, then add 1 cube to each connected city',p:'São Paulo gets one. But Bogotá already has 3, so it has an outbreak too.',on:[[0,V.track('out')],...M.ring1(300),[2200,V.track('')],[2500,V.burst('Bogotá')]]},
+{c:5,t:'chain',h:'Bogotá’s connected cities get a cube, except one. Which gets nothing?',p:'This is a chain reaction, so the marker has moved up again.',on:[[0,V.out],[0,V.track('out')],[1500,V.track('')]],tap:'city:Buenos Aires',opts:NEXT,no:()=>'noChain',hint:'noChainHint',todo:'Tap a city',tl:[...M.ring2(0),[1500,()=>{}]]},
+{c:5,t:'chain',h:'Right. A city has only 1 outbreak for each infection card',p:'Buenos Aires had its own already. São Paulo does get a second cube.'},
+{c:5,t:'second',h:'Then flip your second infection card, as usual',p:'New York gets 1 cube, and your turn is over.',on:[[0,V.burst()],[0,V.look(NORTH)],...flip(500,'New York')]},
+{c:6,t:'need',h:'A cure takes 5 city cards of 1 color, at any research station',p:'You have 4 blue cards, so you need 1 more.',on:[[0,V.later],[0,V.look(NORTH)],[1700,V.note('')]]},
+{c:6,t:'share',h:'You and Sam are in Atlanta. Which of Sam’s cards can you take?',p:'You both have to be in the city on the card. It costs 1 action.',on:[[0,V.samHand]],tap:'sam:p:Atlanta',opts:SAMS,no:noShare,hint:'noShareHint',todo:'Tap a card',tl:[[0,V.take],[500,V.samAway]]},
+{c:6,t:'cure',h:'5 blue cards and a station. Discard them to cure blue',p:'1 action. The station’s own color doesn’t matter.',tap:BLUES,todo:'Tap your blue cards',tl:[...M.cure(0),[2600,()=>{}]]},
+{c:6,t:'cured',h:'Now 1 treat action removes every blue cube in a city',p:'Cured cubes stay on the map, and more can still appear.',on:[[0,V.track('')],[500,V.go(0,'Chicago')],[1500,V.treat(0,1)]]},
+{c:6,t:'eradicate',h:'No blue cubes left? Blue is eradicated',p:'Flip its marker. Blue infection cards now do nothing. You don’t need this to win.',on:[[0,V.look(ALL)],[400,V.track('cure')],[1100,V.erad]]},
+{c:7,t:'limit',h:'You can only hold 7 cards. Now you have 9',p:'Get back to 7 by discarding cards or playing events.',on:[[0,V.later2],[0,V.look(CENTRE)],[1500,V.note('')],[1700,V.draw('Baghdad','São Paulo')],[3300,V.keep]]},
+{c:7,t:'event',h:'Events don’t cost an action. Play Airlift',p:'It moves any pawn to any city. Anyone can play an event, on any player’s turn.',tap:'pc:p:Airlift',todo:'Tap Airlift',tl:[...M.air(0),[1500,()=>{}]]},
+{c:7,t:'discard',h:'8 left, so discard 1 your team won’t miss',p:'5 of these are black. Keep those for a cure.',on:[[700,V.discard('Tokyo')],[700,V.fit]],btn:'How it ends'},
+{c:8,t:'win',h:'Find the 4th cure, and you win right away',p:'It doesn’t matter how many cubes are left on the map.',on:[[0,V.look(ALL)],[0,V.track('cure')],...seq(500,600,[2,3,4].map(V.cures))]},
+{c:8,t:'lose',h:'You lose if any of these happens',p:'Clear cities with 3 cubes, but keep collecting cards for cures too.',on:[[0,V.track('')],...seq(200,900,[1,2,3].map(V.lose))],btn:'Finish'}
+]};
+
+/* ================= AUDIO: watch and listen =================
+   Like a short video: every phrase is acted out as it is spoken. Times are ms into the line.
+   Auto never asks for a move; its one stop is for the table to set up its own board.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for tap, then the move (tl) runs under the reply (r). */
+const AUDIO=()=>{const H=S.hands,or=(play,auto)=>H?play:auto;return[
+{c:0,t:'goal',s:'goal'},
+{c:0,t:'danger',s:'danger',a:[[0,V.look(AMERICA)]]},
+{c:1,t:'map',s:'map',a:[...M.bare(0),[at('map','The lines'),V.look(AMERICA)],[at('map','A line that'),V.look(ALL)]]},
+{c:1,t:'supplies',s:'sup',a:[[600,V.sup],[at('sup','Put one'),V.look(AMERICA)],[at('sup','in Atlanta'),V.lab0]]},
+{c:1,t:'markers',s:'mark',a:[[0,V.look(ALL)],[200,V.track('out')],[at('mark','infection rate'),V.track('rate')],[at('mark','The four'),V.track('cure')]]},
+{c:1,t:'infect9',s:'inf9',a:[[0,V.track('')],[300,V.piles],...M.seed(at('inf9','flip three'),0,900)]},
+{c:1,t:'infect9',s:'inf9b',a:[...M.seed(300,3,600),...M.seed(at('inf9b','Then three'),6,500),[at('inf9b','start the'),V.toss]]},
+{c:1,t:'roles',s:'role',a:[[600,V.roles],[at('role','pawn that'),V.pawns]]},
+{c:1,t:'deal',s:'deal',a:[[200,V.pdeck],[at('deal','players, deal'),V.deal]]},
+{c:1,t:'deck',s:'deck',a:[[at('deck','Split the'),V.stacks(1)],[at('deck','shuffle one'),V.stacks(2)]]},
+{c:1,t:'deck',s:'deck2',a:[]},
+{c:1,t:'first',s:'first',a:[[0,V.stacks(0)],[0,V.look(NORTH)]]},
+{c:1,t:'first',s:'ready',wait:'Our board is ready'},
+{c:2,t:'turn',s:'turn',a:[[0,V.turn(0)],[0,V.look(NORTH)],[at('turn','Draw two'),()=>{G.ph=2}],[at('turn','Then infect'),()=>{G.ph=3}],[at('turn','Then infect')+1500,()=>{G.ph=1}]]},
+or({c:2,t:'drive',s:'askDrive',tap:'city:Chicago',todo:'Tap Chicago',r:'yesDrive',tl:M.drive(0)},
+{c:2,t:'drive',s:'drive',a:M.drive(at('drive','So you go'))}),
+or({c:2,t:'treat',s:'askTreat',tap:'cubes:Chicago',todo:'Tap the cubes',r:'treat2',tl:[...M.treat(0),...M.treat(1100),...M.treat(2000)]},
+{c:2,t:'treat',s:'treat',a:M.treat(at('treat','That takes')+500)}),
+...or([],[{c:2,t:'treat',s:'treat2',a:[...M.treat(300),...M.treat(1100)]}]),
+or({c:2,t:'draw',s:'askDraw',tap:'deck:',todo:'Tap the player deck',r:'yesDraw',tl:M.draw(0)},
+{c:2,t:'draw',s:'draw',a:M.draw(500)}),
+or({c:2,t:'infect',s:'askInf',a:[[0,V.ph(3)],[0,V.look(MID)]],tap:'ideck:',todo:'Tap the infection deck',r:'yesInf',tl:M.infect(0)},
+{c:2,t:'infect',s:'inf',a:[[0,V.look(MID)],...M.infect(at('inf','so flip'))]}),
+{c:2,t:'medic',s:'sam',a:[[0,V.look(NORTH)],...M.sam(400)]},
+{c:2,t:'others',s:'oth',a:[[0,V.look(ALL)],...M.rest(300)]},
+{c:3,t:'direct',s:H?'askFly':'fly',a:[[0,V.turn(0)],[0,V.look(TRAVEL)],...or([],[[at('fly','and fly'),V.fly('Lima')]])],...or({tap:'pc:p:Lima',todo:'Tap your Lima card',r:'yesFly',tl:[[0,V.fly('Lima')]]},{})},
+{c:3,t:'cost',s:'fly2',a:[[at('fly2','you drive'),V.go(0,'Mexico City')]]},
+{c:3,t:'charter',s:'chart',a:[[at('chart','You could')-300,V.look(ALL)],[at('chart','fly anywhere'),V.arcs('Mexico City')]]},
+or({c:3,t:'build',s:'askBuild',a:[[0,V.arcs('')],[0,V.look(NORTH)]],tap:'pc:p:Mexico City',opts:held(),no:()=>'noBuild',hint:'noBuildHint',todo:'Tap a card',r:'yesBuild',tl:M.build(0)},
+{c:3,t:'build',s:'build',a:[[0,V.arcs('')],[0,V.look(NORTH)],...M.build(at('build','build a'))]}),
+{c:3,t:'shuttle',s:'shut',a:M.shut(at('shut','takes you'))},
+{c:4,t:'epidemic',s:'epi',a:M.epi(200)},
+or({c:4,t:'increase',s:'askE1',a:[[0,V.track('rate')]],tap:'rate:',todo:'Tap the marker',r:'yesE1',tl:[[0,V.rate]]},
+{c:4,t:'increase',s:'e1',a:[[0,V.track('rate')],[at('e1','up one'),V.rate]]}),
+or({c:4,t:'bottom',s:'askE2',a:[[0,V.track('')],[0,V.look(SOUTH)]],tap:'ideck:',todo:'Tap the infection deck',r:'yesE2',tl:M.e2(0)},
+{c:4,t:'bottom',s:'e2',a:[[0,V.track('')],[0,V.look(SOUTH)],...M.e2(at('e2','bottom card'))]}),
+{c:4,t:'fill',s:'e2b',a:[]},
+or({c:4,t:'intensify',s:'askE3',tap:'idis:',todo:'Tap the discard pile',r:'yesE3',tl:[[0,V.shuffle]]},
+{c:4,t:'intensify',s:'e3',a:[[at('e3','put it back'),V.shuffle]]}),
+{c:4,t:'noreplace',s:'e4',a:[[400,V.epiOut]]},
+{c:5,t:'outbreak',s:'out',a:[[0,V.look(SOUTH)],[at('out','The first'),V.flip('Buenos Aires')],[at('out','It has an'),V.burst('Buenos Aires')]]},
+{c:5,t:'spread',s:'out2',a:[[0,V.track('out')],...M.ring1(500),[at('out2','every connected'),V.track('')]]},
+{c:5,t:'spread',s:'chain',a:[[at('chain','it has an'),V.burst('Bogotá')]]},
+or({c:5,t:'chain',s:'askChain',a:[[0,V.track('out')],[500,V.out],[2000,V.track('')]],tap:'city:Buenos Aires',opts:NEXT,no:()=>'noChain',hint:'noChainHint',todo:'Tap a city',r:'yesChain',tl:M.ring2(0)},
+{c:5,t:'chain',s:'chain2',a:[[0,V.track('out')],[500,V.out],[1900,V.track('')],...M.ring2(at('chain2','add a cube'))]}),
+{c:5,t:'second',s:'sec',a:[[0,V.burst()],[0,V.look(NORTH)],...flip(at('sec','infection card'),'New York')]},
+{c:6,t:'need',s:'need',a:[]},
+{c:6,t:'need',s:'need2',a:[[0,V.later],[0,V.look(NORTH)],[1900,V.note('')],[at('need2','some cards'),V.samHand]]},
+or({c:6,t:'share',s:'askShare',tap:'sam:p:Atlanta',opts:SAMS,no:noShare,hint:'noShareHint',todo:'Tap a card',r:'yesShare',tl:[[0,V.take],[500,V.samAway]]},
+{c:6,t:'share',s:'share',a:[[at('share','Sam agrees'),V.take],[at('share','Sam agrees')+700,V.samAway]]}),
+or({c:6,t:'cure',s:'askCure',tap:BLUES,todo:'Tap your blue cards',r:'yesCure',tl:M.cure(0)},
+{c:6,t:'cure',s:'cure',a:M.cure(at('cure','discard them'))}),
+{c:6,t:'cured',s:'cured',a:[[0,V.track('')],[500,V.go(0,'Chicago')],[at('cured','removes every'),V.treat(0,1)]]},
+{c:6,t:'eradicate',s:'erad',a:[[0,V.look(ALL)],[600,V.track('cure')],[at('erad','Flip its'),V.erad]]},
+{c:7,t:'limit',s:'lim',a:[[0,V.later2],[0,V.look(CENTRE)],[2000,V.note('')],[at('lim','Draw two'),V.draw('Baghdad','São Paulo')],[at('lim','Draw two')+1900,V.keep]]},
+or({c:7,t:'event',s:'askEv',tap:'pc:p:Airlift',todo:'Tap Airlift',r:'yesEv',tl:M.air(0)},
+{c:7,t:'event',s:'ev',a:M.air(at('ev','moves any'))}),
+{c:7,t:'discard',s:'disc',a:[[at('disc','so discard'),V.discard('Tokyo')],[at('disc','so discard'),V.fit]]},
+{c:8,t:'win',s:'win',a:[[0,V.look(ALL)],[0,V.track('cure')],...seq(400,450,[2,3,4].map(V.cures))]},
+{c:8,t:'lose',s:'lose',a:[[0,V.track('')],[100,V.lose(1)],[at('lose','You lose if you need'),V.lose(2)],[at('lose','And you lose'),V.lose(3)]]},
+{c:8,t:'lose',s:'lose2',a:[]}
+].flat()};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+/* ================= steps ================= */
+let F=[]; // the current flow
+const tapsOf=b=>[].concat(b.tap||[]);
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i)){all((S.mode==='audio'?b.a:b.on)||[]);all(b.tl||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  layout();panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[],b.tap&&(()=>offer(b)));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  $('#cap').textContent=SAY(S.n)[b.s];playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();layout();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.tap){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a choice (opts) shows no hint of the answer
+function offer(b){hot=(b.opts||tapsOf(b));layout();if(S.mode==='text'&&$('.todo'))$('.todo').textContent=b.todo}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];if(b.r)$('#cap').textContent=SAY(S.n)[b.r];controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the pieces where they are; jumping rebuilds the table
+function next(jump=false){if(S.i+1>=F.length)return finish();go(S.i+1,{jump:jump||timers.size>0||hot.length>0})}
+let misses=0;
+function tapped(k){
+ if(S.view!=='learn'||!hot.includes(k))return;const b=F[S.i],aud=S.mode==='audio',line=aud?$('#cap'):$('#panel p');
+ if(!tapsOf(b).includes(k)){const w=misses++?b.hint:b.no(k);if(!aud){line.textContent=NO[w];line.className='wrong';return}
+  halt();line.textContent=SAY(S.n)[w];line.className='wrong';return speak(SAY(S.n)[w],()=>{})}
+ line.className='';if(!aud)line.textContent=b.p||'';
+ if(aud)return moved(b);
+ hot=[];$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${['Cubes sorted by color. 1 research station in Atlanta, 5 beside the board','Outbreaks marker on 0, infection rate marker on the first 2, 4 cure markers nearby','9 infected cities: 3 cubes, 2 cubes, then 1 cube, three cities each. Those cards face up in the infection discard pile','1 role card each, with its pawn in Atlanta',`${DEAL[S.n]} player cards each, face up, and no epidemics among them`,'The rest in 4 piles with 1 epidemic shuffled into each, then stacked'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Pandemic</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide to the 2013 base game</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',BOOK='<path d="M24 12Q14 6 5 9v28q9-3 19 3 10-6 19-3V9q-9-3-19 3v28"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button>`;return}
+ const at=F[S.i].c,x=$('.chaps')?.scrollLeft||0;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Rules guide">${ic(BOOK)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`;
+ const n=$('.chaps'),c=n.children[at];n.scrollLeft=x;n.scrollLeft=c.offsetLeft-n.offsetLeft-(n.clientWidth-c.offsetWidth)/2}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.tap?`<div class="todo">${b.on?.length?'Watch':b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return} // Play along: waiting for the learner's move
+ c.innerHTML=waiting?`<button class="go" data-next>${b.wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button>${back}<button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button>${fwd.replace('Skip this','Next')}<button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();const mini=(h,c='pc1')=>`<div class="mini"><div class="card ${c}">${h}</div></div>`,dl=a=>`<dl>${a.map(([q,t])=>`<div><dt>${q}</dt><dd>${t}</dd></div>`).join('')}</dl>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Rules guide'}</h2><button class="pill" data-close>Close</button></div>${done===true?'<p>Four actions, two cards, infect. Keep this open for powers and questions as you play.</p>':''}
+ <h2>Your turn</h2><ol><li>Do up to 4 actions.</li><li>Draw 2 player cards. Do any epidemic, then get down to 7 cards.</li><li>Infect cities: flip as many infection cards as the infection rate.</li></ol>
+ <h2>Actions</h2><p>Each costs 1 action. You can repeat them.</p>${dl([
+ ['Drive or ferry','Move to a city joined to yours by a line.'],['Direct flight','Discard a city card. Fly to that city.'],['Charter flight','Discard the card for the city you’re in. Fly anywhere.'],['Shuttle flight','Move from one research station to another. No card needed.'],['Build a research station','Discard the card for the city you’re in. If all 6 are on the map, move one of them.'],['Treat disease','Remove 1 cube from your city, or all cubes of that color if it’s cured.'],['Share knowledge','Give or take the card for the city you’re both in. You both have to agree.'],['Discover a cure','At any research station, discard 5 city cards of 1 color.']])}
+ <h2>Epidemic</h2><ol><li>Increase: move the infection rate marker up 1 space.</li><li>Infect: draw the bottom infection card, put 3 cubes there, and discard the card.</li><li>Intensify: shuffle the infection discard pile and put it on top of the infection deck.</li></ol><p>Then take the epidemic out of the game. The infection rate goes 2, 2, 2, 3, 3, 4, 4.</p>
+ <h2>Outbreak</h2><ol><li>When a city would get a 4th cube of a color, don’t add it.</li><li>Move the outbreaks marker up 1.</li><li>Add 1 cube of that color to every connected city.</li><li>If one of those already has 3, it has an outbreak too. Each city has only 1 for each infection card.</li></ol>
+ <h2>Roles</h2>${dl([
+ ['Contingency Planner','As an action, take an event from the player discard pile and keep it on your role card. It doesn’t count toward your 7 cards. After you play it, it leaves the game. You can store 1 at a time.'],
+ ['Dispatcher','Move other pawns as if they were yours, using your own cards for flights. Or, as an action, move any pawn to a city with another pawn. Ask the owner first.'],
+ ['Medic','Treating removes all cubes of 1 color. Once a disease is cured, its cubes come off for free wherever the Medic is, and no new ones can be placed there.'],
+ ['Operations Expert','Build a station where you are without a card. Once a turn, at a station, discard any city card to move to any city, as an action.'],
+ ['Quarantine Specialist','No cubes are placed, and no outbreaks happen, in your city or any city connected to it. This doesn’t apply during setup.'],
+ ['Researcher','You can give any city card when sharing, not just the one for your city. This also works when another player takes a card from you on their turn. You still both have to be in the same city.'],
+ ['Scientist','You need only 4 cards of a color to find a cure.']])}
+ <h2>Cards and pieces</h2><div class="cards">${mini(cityCard('Lima'))}${mini(evCard('Airlift'))}${mini(epiCard)}${mini(roleCard(1))}</div><p>City, event and epidemic cards share the player deck. Infection cards have their own deck, with a different back. Only city and event cards count toward your 7. Your role card doesn’t.</p>
+ <h2>Events</h2><p>Playing one doesn’t cost an action. Any player can do it, on anyone’s turn, but not between flipping a card and doing what it says.</p>${dl(Object.entries(EVENTS).map(([k,v])=>[k,v[0]+'.']))}
+ <h2>Winning and losing</h2><p>You win the moment all 4 diseases are cured. You lose at the 8th outbreak, when you need a cube and that color has run out, or when you can’t draw 2 player cards.</p>
+ <h2>Questions that come up</h2>${dl([
+ ['Can I take any card from another player?','No. It has to be the card for the city you’re both in. The Researcher is the exception, and can give any city card.'],
+ ['Do we have to clear every cube to win?','No. You only need the 4 cures.'],
+ ['Does the station’s color have to match the cure?','No. Any research station works for any color.'],
+ ['What’s the difference between cured and eradicated?','Cured means you’ve found the cure, but cubes can still appear. Eradicated means it’s cured and no cubes of that color are left, so its infection cards do nothing.'],
+ ['Can a city hold cubes of different colors?','Yes, up to 3 of each. Outbreaks can spread a color into another color’s region.'],
+ ['What if the bottom card is a city that already has cubes?','If they’re that card’s color, fill it up to 3, then it has an outbreak.'],
+ ['Can a city get 2 cubes from the same chain?','Yes, if two outbreaking cities both connect to it. But it can only have 1 outbreak itself.'],
+ ['What if I draw 2 epidemics at once?','Do all three steps for the first, then all three for the second. You can play events in between.'],
+ ['Do I draw another card after an epidemic?','No.'],
+ ['When do I discard down to 7?','As soon as you go over, after any epidemic. That includes cards from another player. You can play events instead of discarding.'],
+ ['Can we look through the discard piles?','Yes, both of them, at any time.'],
+ ['Can we show each other our cards?','With 4 epidemics, yes. The rules suggest keeping them hidden with 5 or 6, though you can still say what you have.'],
+ ['We drew the last 2 player cards. Did we lose?','Not yet. You lose when someone has to draw and there aren’t 2 left.'],
+ ['How do we make it harder?','Use 5 epidemics for a standard game, or 6 for a heroic one. Make the same number of piles.']])}
+ <p class="fine">Based on the 2013 edition. Older boxes have 5 roles, and some powers differ, so follow your own cards. This guide is unofficial, with original artwork and wording.</p></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.hit)tapped(d.hit);
+ else if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t;setWay(d.mode);go(flow().findIndex(x=>x.t===t))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));still(()=>fresh())}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>
+</html>

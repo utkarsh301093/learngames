@@ -1,0 +1,10 @@
+{
+  "name": "The Crew: Mission Deep Sea",
+  "aka": ["Crew"],
+  "hook": "Win the right tricks together, while barely being allowed to talk.",
+  "players": [3,4,5],
+  "minutes": 20,
+  "level": 2,
+  "kinds": ["Co-op","Cards"],
+  "added": "2026-12-23"
+}

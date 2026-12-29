@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Learn Codenames</title>
+<meta name="claude:search" content="An unofficial interactive tutorial for Codenames, the team word-guessing game with spymasters and secret agents. On a manila folder table, 25 word cards are laid out, a key card is read, clues are given and tiles cover the words as each rule is explained. Play along with the narrator and make the moves yourself, let Auto play it like a short how-to-play video, or use Text to read at your own pace. For 4 to 8 or more players, with a piece guide. Also a rules explainer or how to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Figtree:wght@400;600;700;800&family=Saira+Stencil+One&display=swap">
+<style>
+:root{color-scheme:light;--table:#ecc274;--ink:#1b1d26;--paper:#fff;--soft:#4b4a4d;--go:#c4301a;--red:#df4326;--blue:#1f74b8;--sun:#ffe37a;--card:#fff6df}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--table);color:var(--ink);font:17px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,.f{font-family:"Saira Stencil One","Stencil","Avenir Next Condensed",Impact,system-ui,sans-serif;font-weight:400;font-synthesis:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation;padding:0}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}h1:focus,h2:focus{outline:0}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+
+#top{width:100%;max-width:1100px;margin:auto;padding:8px 14px 0;display:grid;gap:2px;position:relative;z-index:3}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.ico:hover{background:#1b1d2618}.ico svg{width:25px}
+.seg{display:flex;border:3px solid var(--ink);background:var(--paper);border-radius:24px}
+.seg button{padding:0 clamp(9px,3vw,18px);white-space:nowrap;border-radius:20px;font-weight:700}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.chaps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.chaps button{font-size:13px;font-weight:600;display:grid;gap:5px;align-content:center}
+.chaps i{height:6px;border-radius:3px;background:#1b1d2630;overflow:hidden;display:block}
+.chaps i b{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chaps [aria-current]{font-weight:800}
+
+#stage{position:relative;overflow:hidden;isolation:isolate}
+#panel{height:210px;padding:10px 20px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:2;background:var(--paper);border-top:3px solid var(--ink)}
+#panel::before{content:"";position:absolute;left:50%;top:-17px;width:148px;height:17px;margin-left:-74px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 148 17%22%3E%3Cpath d=%22M0 15.500H6L18 3.500Q20 1.500 23 1.500H125Q128 1.500 130 3.500L142 15.500H148V17H0Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M0 15.500H6L18 3.500Q20 1.500 23 1.500H125Q128 1.500 130 3.500L142 15.500H148%22 fill=%22none%22 stroke=%22%231b1d26%22 stroke-width=%223%22/%3E%3C/svg%3E") 0 0/100% 100%;pointer-events:none}
+#panel::after{content:"";position:absolute;left:50%;top:-4px;width:134px;height:6px;margin-left:-67px;background:#fff}
+#panel>*{position:relative;z-index:1}
+#panel h2{font:800 clamp(22px,5.900vw,34px)/1.1 Figtree,system-ui,sans-serif;text-wrap:balance;max-width:24em;letter-spacing:-.01em}
+#panel p{color:var(--soft);text-wrap:balance;max-width:44em}
+.foot{margin-top:auto;display:flex;gap:10px;width:100%;max-width:460px;align-items:center;justify-content:center}
+.go{background:var(--go);color:#fff;border:3px solid var(--ink);border-radius:14px;min-height:54px;flex:1;font-weight:700;font-size:18px}
+.go:hover{background:#a02412}
+.todo{flex:1;min-height:54px;display:grid;place-items:center;font-weight:800;color:var(--go)}
+#panel .wrong{color:#8f1d08;font-weight:700}
+
+/* pieces: every one is there all the time; layout() moves them */
+#cards>*{position:absolute;left:0;top:0;transition:transform .55s cubic-bezier(.3,.85,.3,1),opacity .3s;pointer-events:none}
+.now *,.now #cards>*{transition:none!important}
+.wc,.tile{width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);perspective:700px}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s}
+.wc.flip>.in{transform:rotateX(180deg)}.wc>.in{transition-delay:var(--d)}
+.fr,.bk{position:absolute;inset:0;border-radius:min(8px,calc(var(--w)*.09));backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:2px solid var(--ink)}
+.wc .fr,.wc .bk{background:#d9b778;font:700 var(--fs)/1 "Barlow Condensed","Arial Narrow","Avenir Next Condensed",sans-serif;text-align:center}
+.wc .bk{transform:rotateX(180deg);background:#c9a45f}
+.wc s{position:absolute;left:0;right:0;top:9%;text-decoration:none;transform:rotate(180deg);font-size:.68em;opacity:.65}
+.wc b{position:absolute;left:5%;right:5%;bottom:9%;height:53%;background:var(--card);border-radius:3px;display:grid;place-items:center;transition:background .25s,color .25s}
+.wc .l7{font-size:.93em}.wc .l8{font-size:.84em}
+.wc em{position:absolute;right:4%;top:6%;width:auto;height:30%;aspect-ratio:1;opacity:0}.wc em svg{width:100%;height:100%;display:block}
+.x .wc.r .fr{background:var(--red)}.x .wc.b .fr{background:#5aa5de}.x .wc.n .fr{background:#d9b778}.x .wc.k .fr{background:#23252e}.x .wc em{opacity:1}.x .wc.r s,.x .wc.b s,.x .wc.k s{opacity:0}
+.wc.ring .fr{box-shadow:0 0 0 3px var(--sun),0 0 0 6px var(--ink)}.wc.ring{z-index:300!important}.wc.fade{opacity:.35!important}
+.wc.hot,.hit.hot,.opt.hot{pointer-events:auto!important;cursor:pointer}
+.wc.hot:hover b{background:var(--sun)}.wc.hot b{box-shadow:0 0 0 2px var(--ink)}
+.tile .bk{transform:rotateY(180deg)}.tile.up>.in{transform:rotateY(180deg)}
+.tile svg{width:100%;height:100%;display:block}
+.tile .fr,.tile .bk{border-width:2px}
+.key{width:150px;height:172px;margin:-86px 0 0 -75px;perspective:900px}.key .in{transform:rotateY(180deg)}.key.up .in{transform:none}
+.key .fr,.key .bk{border:0;border-radius:0;overflow:visible}.key .bk{transform:rotateY(180deg)}.key svg{width:100%;height:100%;display:block;overflow:visible}
+.face{width:48px;height:48px;margin:-24px 0 0 -24px}.face svg{width:100%;height:100%;display:block;overflow:visible}
+.hand{width:44px;height:44px;margin:-22px 0 0 -22px}
+.hit{border:4px solid var(--go);border-radius:14px;opacity:0;padding:0;min-height:0;background:none}.hit.hot{animation:ring 1s infinite alternate}@keyframes ring{to{box-shadow:0 0 0 6px #c4301a55}}
+.opt{background:#fff;border:3px solid var(--ink);border-radius:14px;font-weight:800;font-size:18px;line-height:1.1;min-height:0;color:var(--ink)}
+.opt small{display:block;font-size:13px;font-weight:600}.opt.bad{background:#ffd5cb}.opt.good{background:var(--sun)}.opt.hot:hover{background:var(--sun)}
+.clue{border:3px solid var(--ink);border-radius:16px;background:var(--red);color:#fff;font-weight:800;font-size:19px;line-height:1.1;text-align:center;padding:5px 12px;white-space:nowrap}
+.clue.b{background:var(--blue)}.clue div{display:flex;gap:4px;justify-content:center;margin-top:3px}
+.clue i{font:700 13px/17px Figtree,system-ui,sans-serif;width:21px;height:21px;border-radius:11px;border:2px solid var(--ink);background:#fff;color:var(--ink)}.clue i.p{width:29px}.clue i.d{background:var(--sun)}.clue i.no{background:var(--ink);color:#fff}
+.t{position:absolute;transform:translate(-50%,0);white-space:nowrap;font-weight:700;font-size:14px;line-height:20px;z-index:320}
+.t.team{border-radius:11px;padding:0 9px;border:2px solid transparent;line-height:18px}.t.on{color:#fff;border-color:var(--ink)}.t.on.r{background:var(--go)}.t.on.b{background:var(--blue)}
+.t.pill{background:var(--ink);color:#fff;border-radius:11px;padding:0 9px}
+.t.say{background:#fff;border:2.500px solid var(--ink);border-radius:12px;padding:2px 9px;z-index:640}.live .t.say{animation:say .3s}@keyframes say{from{transform:translate(-50%,0) scale(0)}}
+.t.big{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:9px 20px;font-size:clamp(20px,6vw,30px);line-height:1.1;z-index:700}.t.big.r{background:var(--go);color:#fff}.t.big.b{background:var(--blue);color:#fff}
+.view{position:absolute;left:14px;top:3px;font-size:14px;line-height:22px;font-weight:700;background:var(--ink);color:#fff;border-radius:12px;padding:0 11px;z-index:700;white-space:nowrap}
+.view.old{left:auto;right:14px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.view.what{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+#list{position:absolute;inset:0;z-index:950;background:var(--table);display:grid;place-items:center;padding:12px 18px;overflow:auto}
+#list ol{margin:0;padding:0;list-style:none;display:grid;gap:11px;max-width:480px;counter-reset:a}
+#list li{counter-increment:a;display:grid;grid-template-columns:32px 1fr;gap:10px;font-size:17px;line-height:1.3;align-items:start}
+#list li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center}
+
+/* home */
+.host{display:none;position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;z-index:5}.home .host{display:block}
+.home{background:linear-gradient(97deg,var(--red) 0 49.850%,var(--ink) 49.850% 50.300%,var(--blue) 50.300%)}
+.home #panel{height:auto;gap:12px;padding-bottom:22px}.home #top{justify-items:end}.home #top .ico{background:#fff;border:3px solid var(--ink)}
+.look{animation:look 6s infinite steps(1)}@keyframes look{0%{transform:none}40%{transform:translateX(6px)}75%{transform:none}}
+h1{font-size:clamp(35px,10vw,60px);line-height:1}
+.count{display:flex;gap:5px;align-items:center;justify-content:center;font-weight:600}
+.count button{width:44px;border-radius:50%;border:3px solid var(--ink);font-weight:700;font-size:18px}
+.count [aria-pressed=true]{background:var(--ink);color:#fff}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px}
+.modes button{border:3px solid var(--ink);border-radius:14px;padding:12px;background:var(--go);color:#fff;line-height:1.25;font-size:15px}
+.modes button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.modes button:first-child svg{margin:0;width:38px;flex:none}
+.modes button+button{background:var(--table);color:var(--ink)}
+.modes svg{width:32px;display:block;margin:0 auto 4px}.modes .f{font-size:26px;line-height:1.05;display:block;margin-bottom:2px}
+.modes button:hover{filter:brightness(.94)}
+.fine{font-size:13px}
+
+/* audio */
+#panel #cap{min-height:3.9em;display:grid;place-items:center;font-size:clamp(18px,4.800vw,22px);line-height:1.3;font-weight:600;color:var(--ink)}
+#panel #cap.wrong{color:#8f1d08}
+.ctl{gap:16px}.ctl .ico{width:52px;height:52px}
+.ctl .play{width:68px;height:68px;background:var(--go);color:#fff;border:3px solid var(--ink)}.ctl .play:hover{background:#a02412}.ctl .play svg{width:30px}
+.ctl .txt{width:52px;font-weight:700;font-size:15px;border-radius:14px}.ctl .txt[aria-pressed=true]{background:var(--ink);color:#fff}
+#panel #cap.long{font-size:16px;line-height:1.25}
+
+dialog{border:3px solid var(--ink);border-radius:20px;padding:0;width:min(860px,calc(100% - 20px));max-height:calc(100% - 20px);color:var(--ink);background:var(--table)}
+dialog::backdrop{background:#1b1d26b8}
+.guide{padding:18px;display:grid;gap:16px}.guide h2{font-size:32px;line-height:1.05}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill2{background:var(--ink);color:#fff;border-radius:22px;padding:0 18px;font-weight:700}
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}.piece{display:grid;grid-template-columns:104px 1fr;gap:4px 14px;align-content:start}.piece>div{grid-row:span 2}.piece p{font-size:16px}
+.mini{position:relative;height:104px}.mini>*{--w:104px;--h:68px;--fs:21px;position:absolute;margin:0;left:0;top:0}.mini .key{width:92px;height:105px}.mini>.tile+.tile{left:0;top:34px}
+.guide dl{margin:0;display:grid;gap:12px}.guide dt{font-weight:700}.guide dd{margin:0}
+.guide table{border-collapse:collapse;width:100%;background:#fff;border:3px solid var(--ink)}.guide th,.guide td{padding:8px 10px;text-align:left;border-top:2px solid var(--ink);font-size:16px;line-height:1.3;vertical-align:top}.guide tr:first-child td{border-top:0}.guide td:first-child{font-weight:800;width:3.500em}
+@media(min-width:800px){.chaps button{font-size:15px}#panel{height:220px}.modes button{padding:16px;font-size:16px}#panel #cap.long{font-size:19px}}
+@media(max-height:680px){#panel{height:176px;gap:4px;padding-top:6px}#panel h2{font-size:21px}#panel p{line-height:1.25;font-size:16px}#panel #cap{min-height:3.7em;font-size:17px;line-height:1.22}#panel #cap.long{font-size:15px}.home h1{font-size:33px}.modes svg{display:none}.modes button:first-child svg{display:block}.home #panel{gap:8px;padding-bottom:14px}.modes .f{font-size:23px}.modes button{padding:7px 10px;font-size:14px}.ctl .play{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){#cards>*,.in{transition-duration:.01s!important}.hit.hot,.live .t.say,.look{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div id="top"></div><main id="stage"></main><section id="panel" aria-label="Lesson"></section></div>
+<dialog id="guide" aria-label="Piece guide"></dialog>
+<script src="audio/pace.js"></script>
+<script>
+/* What the narrator says. make-narration.mjs reads this block to record the clips. */
+const SAY=n=>({
+ goal:'Codenames is a word game for two teams. There are twenty-five words on the table. Each one secretly belongs to the red team, to the blue team, or to nobody.',
+ goal2:'Only the spymasters know which is which. They give one-word clues, to help their own team find its words. The first team to find them all wins.',
+ danger:'But one word is the assassin. If your team picks that one, you lose straight away.',
+ teams:`First, split into two teams of about the same size. With ${n===8?'eight':['four','five','six','seven'][n-4]} players, that’s ${({4:'two on each team',5:'three against two',6:'three on each team',7:'four against three',8:'four on each team'})[n]}.`,
+ seats:'Each team chooses a spymaster. The two spymasters sit side by side, so they both see the key the right way up. Everyone else is an operative, and sits opposite.',
+ grid:'Mix up the word cards. Lay out twenty-five of them, in five rows of five.',
+ key:'The spymasters take one key card at random, and slide it into the stand. Any side can be up. Operatives must never see it.',
+ start:'The four triangles on the edge of the key show which team goes first. This time, it’s red. The first team has nine words to find. The other team has eight.',
+ tiles:'Each spymaster takes eight tiles in their team’s color. Seven bystanders, and one assassin, go in between. The last tile is the double agent. It goes to the team that starts, with their color facing up.',
+ ready:'Now set up your own table in the same way. Tap the button when you’re ready to go on.',
+ role:'For this turn, you’re the red spymaster, so you can see the key. It matches the table. The top left square is for the top left word, and so on.',
+ read:'Red squares are your words. Blue squares belong to the other team. Plain tan squares are innocent bystanders. And the black square is the assassin.',
+ spot:'Here, the black square is in the fourth row, second from the left. So the assassin is Pool. You’ll want to keep your team away from that word.',
+ clue:'The red team goes first. Think of a word that links two or more of your words, like Rainbow and Umbrella. Your clue is that one word, and one number. The number says how many words it’s for.',
+ rules:'Your clue has to be about what the words mean, not their letters, or where they are on the table. And you can’t say a word that’s still showing, or any form or part of it.',
+ pick:'So for Rainbow and Umbrella, you can’t say Rain, because it’s part of Rainbow. Wet is allowed, but your team might touch Pool, and that’s the assassin. Weather is a good clue. So you say, Weather, two.',
+ check:'If you’re not sure a clue is allowed, quietly ask the other spymaster first. If they say it’s fine, it’s fine.',
+ debate:'Now your operatives talk it over. Keep a straight face. Don’t say anything else, and don’t reach for a tile until they’ve touched a word.',
+ cover:'Touching a word is how they guess. They touch Umbrella. It’s red on the key, so you cover it with a red tile. They were right, so they can guess again. But they don’t get another clue.',
+ bystander:'Next, they touch Coat. That’s an innocent bystander, so you cover it with a bystander tile, and their turn ends. They missed Rainbow, but you’re not allowed to tell them.',
+ other:'Now it’s blue’s turn. Their clue is Music, two. They touch Drum, and that’s blue. Then they touch Record. But Record is red, so it gets a red tile. Their turn ends, and they’ve helped the red team.',
+ assassin:'The worst mistake is the assassin. If anyone on your team touches it, the game is over, and your team loses.',
+ undo:'Luckily, that didn’t happen here, so let’s go back to the game.',
+ switch:'Now let’s swap seats, so you can try guessing. You’re a red operative, so you can’t see the key any more. In a real game, you keep the same job until the game is over.',
+ first:'Your spymaster says, Farm, two. So two words have something to do with a farm. Your team touches Goat, and that’s red. So you can guess again. Tractor is red too.',
+ stop:'You have to make at least one guess every turn. After that, you can stop whenever you like.',
+ plus:'And if all your guesses are right, you can make one more than the number. So a clue for two words gives you up to three guesses.',
+ extra:'That helps you go back for a word you missed. Last time, you only found Umbrella, and that clue was for two words. So you touch Rainbow. It’s red. That was guess three of three, so your turn is over.',
+ turns:'Then it’s blue’s turn again. The teams keep taking turns. A few turns later, red only has one word left.',
+ win:'The clue is Knight, one. Your team touches Castle. That was your last word, so the red team wins.',
+ win2:'You also win if the other team touches your last word, or if they touch the assassin.',
+ again:'To play again, take the tiles off, and flip over all twenty-five cards. There are new words on the back. Then take a new key card, and choose new spymasters if you like.',
+ // Play along: the line stops for the learner, who makes the move. "Yes" lines follow the move, "no" lines a wrong pick.
+ askSpot:'Which word is the assassin? Find the black square on the key. Then tap the word in the same place on the table.',
+ yesSpot:'Yes. The assassin is Pool. You’ll want to keep your team away from that word.',
+ spotR:'That word is red on the key. Look for the black square, and try again.',
+ spotB:'That word is blue on the key. Look for the black square, and try again.',
+ spotN:'That word is a bystander on the key. Look for the black square, and try again.',
+ hintSpot:'The black square is in the fourth row, second from the left. Tap the word in the same place.',
+ askPick:'Now give your team a clue for Rainbow and Umbrella. Make sure it’s allowed, and that it won’t lead them to the assassin. Tap a good clue.',
+ yesPick:'Good. It fits both words, it’s allowed, and it stays away from Pool.',
+ noRain:'Rain is part of Rainbow, and Rainbow is still showing, so that’s not allowed. Try another.',
+ noWet:'That’s allowed, but your team might touch Pool, and that’s the assassin. Try another.',
+ hintPick:'Pick a clue that isn’t part of a word on the table, and doesn’t make you think of a pool.',
+ askCover:'Touching a word is how they guess. They touch Umbrella, and that’s red on your key. Tap your red tiles, to cover it.',
+ yesCover:'They were right, so they can guess again. But they don’t get another clue.',
+ askFirst:'Your spymaster says, Farm, two. So two words have something to do with a farm. Tap one of them.',
+ yesFirst:'It’s red, so your team can guess again. They touch the other farm word, and that’s red too.',
+ noB:'That’s a blue word. Your turn would end, and you’d help the blue team. Try again.',
+ noN:'That’s an innocent bystander, so your turn would end. Try again.',
+ noK:'That’s the assassin. Your team would lose the game. Try again.',
+ noR:'That one is red, so it would count. But your clues don’t point to it, so you’d just be lucky. Try again.',
+ noBow:'That is red, and you can guess a word from an earlier clue. But find the farm words first. Try again.',
+ hintFirst:'One is an animal, and the other is a machine that pulls a plow.',
+ askExtra:'That helps you go back for a word you missed. Last time, you only found Umbrella, and that clue was for two words. Tap the word you missed. Or stop here, if you’re not sure.',
+ yesExtra:'It’s red. That was guess three of three, so your turn is over.',
+ yesStop:'That’s fine. You keep the words you found, and your turn is over.',
+ hintExtra:'What do you sometimes see in the sky when it rains?'
+});
+/* end of narration */
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const S={view:'home',mode:'audio',hands:true,i:0,n:4,cc:true,fast:false,clue:'Weather: 2',farm:'w:6',extra:'w:1'};
+const way=()=>S.mode==='text'?'text':S.hands?'play':'auto',setWay=k=>{S.mode=k==='text'?k:'audio';if(k!=='text')S.hands=k==='play'}; // three ways to learn, two designs
+const CH=['Goal','Set up','Clue','Guess','Win'];
+
+/* ================= the example game (original words and key) ================= */
+const WORDS='TIGER RAINBOW LADDER DRUM ROCKET BUTTON GOAT SPOON CASTLE PLANET RECORD ANCHOR COAT WIZARD TUNNEL CACTUS POOL TRACTOR CANDLE SCALE TICKET UMBRELLA BRIDGE MIRROR ROBOT'.split(' ');
+const BACKS='PIRATE VIOLIN ISLAND PEPPER COMET FEATHER GARAGE SADDLE LANTERN WALRUS PILLOW MAGNET VOLCANO BASKET HAMMER PUZZLE ZEBRA CARPET WHISTLE MUSEUM PARROT BUBBLE COMPASS DRAGON TROPHY'.split(' ');
+const KEY='brnbr'+'nrbrn'+'rbnbr'+'bkrnb'+'nrbnr'; // r red, b blue, n bystander, k assassin
+const at0=w=>WORDS.indexOf(w),CLUES=['Rain: 2','Weather: 2','Wet: 2','Drizzle: 2'];
+const KIND={r:'red',b:'blue',n:'bystander',k:'assassin'};
+
+/* ================= artwork (original) ================= */
+const K='#1b1d26';
+const ic=d=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+// emblems, so nothing depends on color alone: diamond red, ring blue, cross assassin
+const mark=(k,x=0,y=0,s=20,c='#fff')=>k==='r'?`<path d="M${x+s/2} ${y+s*.08} ${x+s*.92} ${y+s/2} ${x+s/2} ${y+s*.92} ${x+s*.08} ${y+s/2}Z" fill="${c}" stroke="${K}" stroke-width="${s*.09}"/>`:k==='b'?`<circle cx="${x+s/2}" cy="${y+s/2}" r="${s*.31}" fill="none" stroke="${K}" stroke-width="${s*.36}"/><circle cx="${x+s/2}" cy="${y+s/2}" r="${s*.31}" fill="none" stroke="${c}" stroke-width="${s*.19}"/>`:k==='k'?`<path d="M${x+s*.22} ${y+s*.22} ${x+s*.78} ${y+s*.78}M${x+s*.78} ${y+s*.22} ${x+s*.22} ${y+s*.78}" stroke="${c}" stroke-width="${s*.2}" stroke-linecap="round"/>`:'';
+// four busts, 200 x 220, head around (100,86)
+const BUST={
+r:`<path d="M44 150Q26 24 100 22t56 128q-20 14-56 12t-56-12Z" fill="#3d0f0c"/><path d="M4 224Q8 172 72 160h56q64 12 68 64Z" fill="#8f1d12"/><path d="M80 134h40v34q-20 22-40 0Z" fill="#f2a184"/><path d="M62 78q0-34 38-34t38 34q0 58-38 66-38-8-38-66Z" fill="#ffc3a4"/><path d="M56 84Q58 34 100 34t44 50q-16-26-50-30-26 6-38 30Z" fill="#3d0f0c"/><path d="M60 84h36l-4 20q-14 8-26 0ZM104 84h36l-6 20q-14 8-26 0Z" fill="${K}"/><path d="M96 88h8" stroke="${K}" stroke-width="6"/><path d="M88 126q12 8 24 0" fill="none" stroke="#a3200f" stroke-width="7" stroke-linecap="round"/><path d="M72 160 100 206 128 160 150 172 118 224H82L50 172Z" fill="#b5301c" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`,
+b:`<path d="M4 224Q8 172 72 160h56q64 12 68 64Z" fill="#123f70"/><path d="M80 134h40v34q-20 22-40 0Z" fill="#6b4630"/><path d="M62 74h76v28q0 36-38 46-38-10-38-46Z" fill="#8a5c40"/><path d="M62 104q8 40 38 46 30-6 38-46l-8 6q-6 14-30 12t-30-12Z" fill="#1c1512"/><path d="M92 124h16" stroke="#8a5c40" stroke-width="5" stroke-linecap="round"/><path d="M60 82h36l-4 20q-14 8-26 0ZM104 82h36l-6 20q-14 8-26 0Z" fill="#cfeaff" stroke="${K}" stroke-width="5"/><path d="M58 66Q56 24 100 24t42 42l22 4q-10 12-64 12T36 70Z" fill="#174f8c" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M58 62q42 12 84 0" fill="none" stroke="#fff" stroke-width="8"/><path d="M72 160 100 178 128 160 132 224H68Z" fill="#fff"/><path d="M78 170l22 10 22-10v24l-22-10-22 10Z" fill="${K}"/><path d="M72 160 86 224H40ZM128 160 114 224H160Z" fill="#1b5c9f" stroke="${K}" stroke-width="5" stroke-linejoin="round"/>`,
+n:`<path d="M4 224Q8 172 72 160h56q64 12 68 64Z" fill="#a8804a"/><path d="M80 134h40v34q-20 22-40 0Z" fill="#dfae85"/><path d="M60 78q0-36 40-36t40 36q0 62-40 68-40-6-40-68Z" fill="#f3cda8"/><path d="M56 76Q52 28 100 28t44 48q-8-18-22-22-26 10-54 2-8 6-12 20Z" fill="#7a5230"/><circle cx="84" cy="92" r="5" fill="${K}"/><circle cx="116" cy="92" r="5" fill="${K}"/><path d="M82 116q18 18 36 0Z" fill="#fff" stroke="${K}" stroke-width="4"/><path d="M62 164h76v60H62Z" fill="#f6ecd2" stroke="${K}" stroke-width="5"/><path d="M150 172v52M138 168v-20M150 168v-24M162 168v-20M138 168h24" stroke="${K}" stroke-width="6" stroke-linecap="round" fill="none"/>`,
+k:`<path d="M0 224Q4 168 66 148l34 14 34-14q62 20 66 76Z" fill="#0c0d12"/><path d="M66 148 100 190 134 148 126 116H74Z" fill="#16181f"/><path d="M66 80h68v26q0 34-34 42-34-8-34-42Z" fill="#050508"/><path d="M74 98h20M106 98h20" stroke="#ffe37a" stroke-width="7" stroke-linecap="round"/><path d="M62 72Q62 16 84 20q16 8 32 0 22-4 22 52l42 10q-16 14-80 14T20 82Z" fill="#23252e" stroke="#6c7080" stroke-width="4" stroke-linejoin="round"/><path d="M63 62q37 12 74 0" stroke="#6c7080" stroke-width="7" fill="none"/>`};
+const GROUND={r:'#df4326',b:'#4d9fdd',n:'#e4c48c',k:'#4a4d5a'};
+const tileArt=k=>`<svg viewBox="0 0 160 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="104" fill="${GROUND[k]}"/><path d="M96 0h64v104H${k==='k'?30:58}Z" fill="#fff" opacity="${k==='k'?.12:.2}"/><g transform="translate(${k==='n'?24:12} 4) scale(.56)">${BUST[k]}</g>${mark(k,112,56,40)}</svg>`;
+const keyArt=()=>`<svg viewBox="0 0 150 172" aria-hidden="true"><path d="M34 138h20l-6 32H28ZM96 138h20l6 32h-20Z" fill="#8b8f9c" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><rect x="2" y="2" width="146" height="146" rx="16" fill="#c9ccd6" stroke="${K}" stroke-width="4"/>${[0,90,180,270].map(a=>`<path class="tri" d="M75 4.500 85 14H65Z" fill="#df4326" stroke="${K}" stroke-width="2.500" stroke-linejoin="round" transform="rotate(${a} 75 75)"/>`).join('')}<rect x="16" y="16" width="118" height="118" rx="7" fill="${K}"/>${[...KEY].map((k,i)=>{const x=19+i%5*22.6,y=19+(i/5|0)*22.6;return `<g class="sq" data-i="${i}"><rect x="${x}" y="${y}" width="20.600" height="20.600" rx="3.500" fill="${{r:'#df4326',b:'#4d9fdd',n:'#f0d9a8',k:'#050508'}[k]}" ${k==='k'?'stroke="#8b8f9c" stroke-width="1.500"':''}/>${mark(k,x+3.300,y+3.300,14)}<rect class="o" x="${x-1}" y="${y-1}" width="22.600" height="22.600" rx="4" fill="none" stroke="#ffe37a" stroke-width="4.500" opacity="0"/></g>`}).join('')}</svg>`;
+const keyBack=`<svg viewBox="0 0 150 172" aria-hidden="true"><path d="M34 138h20l-6 32H28ZM96 138h20l6 32h-20Z" fill="#8b8f9c" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><rect x="2" y="2" width="146" height="146" rx="16" fill="#c9ccd6" stroke="${K}" stroke-width="4"/><rect x="16" y="16" width="118" height="118" rx="9" fill="#5a5e6d" stroke="${K}" stroke-width="3"/><circle cx="75" cy="68" r="21" fill="none" stroke="#fff" stroke-width="9"/><path d="M75 89v32M75 106h15" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg>`;
+const wl=w=>w.length>7?' class="l8"':w.length>6?' class="l7"':'';
+const wordCard=(w,b,k)=>`<div class="in"><div class="fr"><s>${w}</s><em><svg viewBox="0 0 20 20">${mark(k)}</svg></em><b${wl(w)}>${w}</b></div><div class="bk"><s>${b}</s><b${wl(b)}>${b}</b></div></div>`;
+const SKIN=['#f3c49c','#8a5836','#f6d2b0','#c98f62','#e8b083','#6b432b','#f3c49c','#b87a4e'],HAIR=['#3a2418','#17110f','#b5432a','#17110f','#5b371f','#17110f','#e5b84a','#2b2b33'];
+const CUT=['M12 24Q10 6 24 7q15 0 12 17-3-9-12-9t-12 9Z','M12 21Q11 7 24 7t12 14q-12-6-24 0Z','M9 34Q6 5 24 6q18-1 15 28l-5-2q1-14-7-17-12 1-13 18Z','M12 22q-3-8 3-11 2-6 9-4 7-3 9 3 6 3 3 12-4-7-12-7t-12 7Z','M24 1a6 6 0 0 1 4 10q9 2 8 13-4-8-12-8t-12 8q-1-11 8-13a6 6 0 0 1 4-10Z','M13 18Q13 8 24 8t11 10Z','M10 30Q7 6 24 7t14 23q-4-12-8-14-10 4-16 1-2 6-4 13Z','M12 22 10 10l7 2 3-7 6 5 7-4 1 7 5 2-3 7q-12-6-24 0Z'];
+const face=p=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="${p%2?'#4d9fdd':'#df4326'}" stroke="${K}" stroke-width="3"/><path d="M13 22a11 12 0 0 0 22 0q0-10-11-10t-11 10Z" fill="${SKIN[p]}"/><path d="${CUT[p]}" fill="${HAIR[p]}"/><circle cx="20" cy="24" r="1.900" fill="${K}"/><circle cx="28" cy="24" r="1.900" fill="${K}"/><path d="M20 30q4 3 8 0" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/></svg>`;
+const handArt=c=>`<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="${K}" stroke-width="3" stroke-linejoin="round"><path d="M13 35h23v11H13Z" fill="${c}"/><path d="M20 22V6q0-4 4-4t4 4v14l7 2q4 1 3 6l-2 8H15l-5-10q1-5 6-2l4 3Z" fill="#f3c49c"/></g></svg>`;
+const HOST=`<svg class="host" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><g id="cardA"><rect x="-62" y="-40" width="124" height="80" rx="10" fill="#d9b778" stroke="${K}" stroke-width="5"/><rect x="-53" y="-7" width="106" height="38" rx="4" fill="#fff6df"/></g></defs>
+<g stroke="${K}" stroke-width="5" stroke-linejoin="round" transform="translate(-14 16) scale(1.16)">${BUST.r}</g><g stroke="${K}" stroke-width="5" stroke-linejoin="round" transform="translate(414 16) scale(-1.16 1.16)">${BUST.b}</g>
+${[['PIRATE',76,252,-7],['COMET',324,252,7],['?',200,240,0]].map(([w,x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><use href="#cardA"/><text y="22" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="${w==='?'?38:31}" fill="${K}">${w}</text></g>`).join('')}</svg>`;
+
+/* ================= the table =================
+   G is the game. Lessons change G; layout() moves every piece to where G says it is.
+   Any step can be rebuilt by replaying the ones before it. */
+stage.innerHTML=HOST+'<div id="cards"></div><div id="tags"></div><div id="list" hidden></div>';
+const mk=(tag,cls,html,tap)=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;if(tap)el.dataset.tap=tap;$('#cards').append(el);return el};
+const words=WORDS.map((w,i)=>{const e=mk('div','wc '+KEY[i],wordCard(w,BACKS[i],KEY[i]),'w:'+i);e.style.setProperty('--d',i*22+'ms');return e});
+// 25 tiles: 8 red, 8 blue, 7 bystanders, 1 assassin and the double agent (red on one side, blue on the other)
+const tiles=[...'rrrrrrrrbbbbbbbbnnnnnnnk','d'].map((k,i)=>({k,i,el:mk('div','tile',`<div class="in"><div class="fr">${tileArt(k==='d'?'b':k)}</div><div class="bk">${tileArt(k==='d'?'r':k)}</div></div>`)}));
+const keys=[0,1].map(()=>mk('div','key',`<div class="in"><div class="fr">${keyArt()}</div><div class="bk">${keyBack}</div></div>`));
+const faces=[0,1,2,3,4,5,6,7].map(p=>mk('div','face',face(p)));
+const hand=mk('div','hand',''),hit=mk('button','hit','','tiles'),clueEl=mk('div','clue','');
+const opts=[0,1,2,3].map(()=>mk('button','opt',''));
+let G,hot=[];
+const fresh=()=>{G={dealt:0,flip:false,seats:0,me:0,key:0,big:false,stock:0,dbl:0,cov:{},touch:-1,turn:'',clue:null,old:'',hits:[],xray:false,view:'',ring:[],talk:{},opts:null,mark:{},banner:null,what:false}};
+const ops=t=>[...Array(S.n).keys()].filter(p=>p%2===(t==='r'?0:1)&&p!==spy(t)),spy=t=>t==='b'?1:G.me; // you (0) and Mia (2) swap jobs halfway
+const V={ // verbs
+ deal:k=>()=>{G.dealt=k},all(){G.dealt=25;G.xray=true;G.view='all'},hide(){G.xray=false;G.view=''},
+ demo(){G.turn='r';G.clue=['Moat: 1','r']},demoHit(){G.touch=at0('CASTLE')},demoCov(){V.cover('CASTLE')()},
+ danger(){G.clue=null;G.touch=at0('POOL')},dangerCov(){V.cover('POOL')();G.banner=['That team loses','']},
+ clear(){Object.assign(G,{dealt:0,cov:{},touch:-1,clue:null,banner:null,turn:'',xray:false,view:''})},
+ seats:k=>()=>{G.seats=k},
+ key:k=>()=>{G.key=k},peek(){G.big=true;G.view='spy'},small(){G.big=false},
+ tri:b=>()=>{G.tri=b},stock:k=>()=>{G.stock=k},dbl:k=>()=>{G.dbl=k},
+ role(){G.view='spy';G.big=true;G.turn='r'},ring:f=>()=>{G.ring=typeof f==='string'?[...KEY].flatMap((k,i)=>k===f?[i]:[]):f},
+ xray(){G.xray=true;G.big=false;G.ring=[]},
+ opts:o=>()=>{G.opts=o;G.mark={}},mark:(w,t,k)=>()=>{G.mark={...G.mark,[w]:[t,k]}},
+ clue:(w,t)=>()=>{G.opts=null;G.ring=[];G.clue=[w,t];G.turn=t;G.hits=[];G.old=w==='Farm: 2'?S.clue:''},
+ talk:o=>()=>{G.talk=o},
+ touch:w=>()=>{G.talk={};G.touch=at0(w)},
+ cover:w=>()=>{const i=at0(w);if(i in G.cov)return;G.touch=-1;G.cov[i]=tiles.findLast(t=>(t.k===KEY[i])&&!Object.values(G.cov).includes(t.i))?.i??24;G.hits.push(KEY[i])},
+ banner:(t,c='')=>()=>{G.banner=t?[t,c]:null},
+ end(){G.clue=null;G.hits=[];G.banner=null;G.opts=null;G.old=''},turn:t=>()=>{V.end();G.turn=t},
+ what(){V.end();G.what=true;G.touch=at0('POOL')},whatHit(){V.cover('POOL')();G.banner=['That team loses','']},
+ unwhat(){G.what=false;G.banner=null;G.touch=-1;delete G.cov[at0('POOL')];G.hits=[]},
+ swap(){V.end();G.me=2;G.xray=false;G.view='op';G.turn='r'},
+ late:k=>()=>{LATE.slice(0,k).forEach(w=>V.cover(w)());G.hits=[]},
+ off(){Object.assign(G,{cov:{},banner:null,clue:null,turn:'',hits:[],view:'',old:''});G.xray=false},flip(){G.flip=true}
+};
+const LATE='TIGER RAINBOW LADDER ANCHOR ROCKET WIZARD PLANET ROBOT SPOON TICKET TUNNEL SCALE'.split(' ');
+const each=(t,gap,list,fn)=>list.map((x,i)=>[t+i*gap,fn(x)]);
+const dealAll=(t,gap)=>each(t,gap,Array.from({length:25},(_,i)=>i+1),V.deal);
+const VIEW={spy:'Red spymaster’s view',op:'Red operative’s view',all:'Every answer shown, just to explain'};
+
+let live=false; // false while silently replaying
+function layout(){
+ const W=stage.clientWidth,H=stage.clientHeight,tags=[];if(!W)return;
+ const cx=W/2,home=S.view==='home',side=W>=760,ppl=G.seats>2&&!home,o=G.opts,wide=Math.min(W,900),L=cx-wide/2;
+ const put=(e,x,y,s,z,op=1,r=0)=>{e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;e.style.zIndex=z;e.style.opacity=op};
+ const tag=(c,t,x,y)=>tags.push(`<div class="t ${c}" style="left:${x}px;top:${y}px">${t}</div>`);
+ // rows of the stage: operatives, words, then the spymasters' side
+ const sb=side&&G.big,gx=sb?cx-wide*.2:cx; // on a wide screen the big key sits beside the words
+ const oc=o?.length>1?(side?4:2):1,orow=o?Math.ceil(o.length/oc):0,gapB=24;
+ const top=ppl&&!G.big?90:34,low=o?orow*58+gapB+6:sb?gapB+10:G.big?Math.min(H*.45,300)+gapB:ppl?Math.max(98,Math.min(H*.25,128))+gapB:gapB+4;
+ const gap=W<500?4:8,av=H-top-low;let cw=Math.min((Math.min(W-12,sb?wide*.58:900)-4*gap)/5,((av-4*gap)/5)*1.95),ch=Math.min(cw*.66,(av-4*gap)/5);
+ const gy=top+(av-(5*ch+4*gap))/2,pos=i=>[gx+(i%5-2)*(cw+gap),gy+ch/2+(i/5|0)*(ch+gap)];
+ const st=$('#cards').style;st.setProperty('--w',cw+'px');st.setProperty('--h',ch+'px');st.setProperty('--fs',Math.min(cw*.225,ch*.46)+'px');
+ stage.classList.toggle('x',G.xray);
+ // word cards: a deck in the middle until they are dealt
+ words.forEach((e,i)=>{const on=i<G.dealt,[x,y]=pos(i),c=i in G.cov,h=hot.includes('w:'+i);
+  if(home||(!on&&G.seats<3))put(e,cx,H+120,.8,1,0);else if(!on)put(e,cx+(i%3-1),H-low/2-i*.4,.95,60+i,G.key||G.stock?0:1);else put(e,x,y,1,100+i);
+  e.classList.toggle('flip',G.flip);e.classList.toggle('ring',on&&!c&&G.ring.includes(i));e.classList.toggle('hot',h);a11y(e,h&&WORDS[i])});
+ // the spymasters' side: red tiles, bystanders, key, assassin, blue tiles
+ const B=H-gapB-(low-gapB)/2,ts=Math.min(1,58/cw,(wide*.16)/cw),sx={r:L+wide*.115,n:L+wide*.283,k:L+wide*.717,b:L+wide*.885},sy=H-low+15+ch*ts/2,deskOn=ppl&&!o&&!G.big;
+ const used=Object.values(G.cov),left={};
+ tiles.forEach(({k,i,el})=>{const w=Object.keys(G.cov).find(q=>G.cov[q]===i),stack=k==='d'?'r':k;el.classList.toggle('up',k==='d'&&G.dbl>1);
+  if(home)return put(el,cx,H+90,.5,1,0);
+  if(w!==undefined){const [x,y]=pos(+w);return put(el,x,y,1,150+ +w)}
+  const n=left[stack]=(left[stack]||0)+1,out=k==='d'?!G.dbl:!G.stock;
+  if(k==='d'&&(G.dbl===1||G.dbl===2))return put(el,cx,H-low/2-20,Math.min(1.5,104/cw),420);
+  put(el,sx[stack]+(n-1)*.7,(out?H+80:sy)-(n-1)*1.1,ts,70+n,deskOn&&!out?1:0)});
+ if(deskOn&&G.stock){const ly=sy+ch*ts/2+4,c={r:(left.r||0),b:left.b||0};
+  tag('',`${c.r} left`,sx.r,ly);tag('',`${c.b} left`,sx.b,ly);tag('','Bystanders',sx.n,ly);tag('','Assassin',sx.k,ly)}
+ // key card: only a spymaster's view shows its front
+ keys.forEach((e,i)=>{const on=G.key===i+1&&!home,s=sb?Math.min((H-60)/172,2):G.big?(low-gapB-4)/172:Math.min(side?.68:.58,(low-gapB-2)/172);
+  put(e,sb?cx+wide*.29:cx,G.key===i+1?sb?top+av/2:G.big?H-gapB-86*s:B:H+160,s,G.big?200:65,on&&ppl&&!o?1:0);e.classList.toggle('up',on&&G.view==='spy');
+  e.querySelectorAll('.sq').forEach(q=>q.lastChild.setAttribute('opacity',G.ring.includes(+q.dataset.i)?1:0));e.querySelectorAll('.tri').forEach(t=>t.setAttribute('transform',t.getAttribute('transform').replace(/ scale.*| translate.*/,'')+(G.tri?' translate(75 9) scale(1.7) translate(-75 -9)':'')))});
+ // people
+ const fs=ppl?(W<500?.66:.8):W<400&&S.n>6?.86:1,you=[];
+ faces.forEach((e,p)=>{const t=p%2?'b':'r',m=ops(t),i=m.indexOf(p),k=m.length,dx=48*fs+(ppl?-3:6);let x,y,on=p<S.n&&G.seats>0&&!home;
+  if(G.seats===1)[x,y]=[cx+(p-(S.n-1)/2)*Math.min(54,(W-30)/S.n),H*.45];
+  else if(G.seats===2){const all=[...Array(S.n).keys()].filter(q=>q%2===p%2);[x,y]=[cx+(p%2?1:-1)*Math.min(wide*.25,200)+(all.indexOf(p)-(all.length-1)/2)*Math.min(54,W*.44/all.length),H*.45]}
+  else if(i<0){[x,y]=[sx[t]-(p===0?16:0),ch*ts/2+sy+4+20+48*fs/2+1];if(G.big||o)on=false;if(!G.stock)y-=22}
+  else{const w=(k-1)*dx;[x,y]=[t==='r'?L+28+i*dx:L+wide-28-w+i*dx,47];if(G.big)on=false}
+  put(e,x,y,fs,310,on?1:0);if(!p&&on&&!(ppl&&i>=0))you.push([x,y])});
+ you.forEach(([x,y])=>tag(ppl?'':'pill','You',ppl?x+48*fs/2+17:x,ppl?y-10:y+30));
+ if(G.seats===2){tag('team on r','Red team',cx-Math.min(wide*.25,200),H*.45-62);tag('team on b','Blue team',cx+Math.min(wide*.25,200),H*.45-62)}
+ if(ppl&&!G.big){const lab=W<500?[59,W-49]:[L+72,L+wide-72];['r','b'].forEach((t,i)=>tag(`team ${t} ${G.turn===t?'on':''}`,G.me||i?i?'Operatives':ops('r').length>1?`You + ${ops('r').length-1} more`:'You':'Operatives',lab[i],65));
+  if(!G.stock&&!G.dealt&&!G.key)['r','b'].forEach(t=>tag('','Spymaster',sx[t],B+30))}
+ // the clue travels from the spymaster to the operatives' side
+ const c=G.clue,num=c&&+c[0].split(': ')[1];if(c){clueEl.className='clue '+c[1];const h=`${c[0]}${G.seats<3?'':`<div>${Array.from({length:num+1},(_,i)=>`<i class="${i===num?'p':''} ${G.hits[i]?G.hits[i]===c[1]?'d':'no':''}">${G.hits[i]&&G.hits[i]!==c[1]?'×':i===num?'+1':i+1}</i>`).join('')}</div>`}`;if(clueEl.innerHTML!==h)clueEl.innerHTML=h}
+ const cwid=clueEl.offsetWidth,chei=clueEl.offsetHeight;put(clueEl,(c?cx:sx[G.turn||'r'])-cwid/2,c?ppl?27:2:H-low+10,c?1:.4,330,c&&!home&&!G.big?1:0);
+ // the hand that touches a word
+ const tt=G.touch,ht=G.turn||'r';if(hand.dataset.c!==ht){hand.dataset.c=ht;hand.innerHTML=handArt(ht==='r'?'#df4326':'#4d9fdd')}
+ if(tt>=0){const [x,y]=pos(tt);put(hand,x+cw*.3,y-ch*.18-14,Math.max(1,ch/52),500,1,180)}else put(hand,ht==='r'?L+60:L+wide-60,40,.6,500,0,180);
+ // tiles you can take, and choices
+ const hh=hot.includes('tiles');hit.style.cssText=`width:${cw*ts+22}px;height:${ch*ts+23}px;transform:translate(${sx.r-cw*ts/2-9}px,${sy-ch*ts/2-19}px);opacity:${hh?1:0};z-index:430`;hit.classList.toggle('hot',hh);hit.disabled=!hh;hit.setAttribute('aria-label','Your red tiles');
+ opts.forEach((e,i)=>{const w=o?.[i],ow=Math.min((Math.min(W,860)-28-(oc-1)*8)/oc,side?210:260),x=cx+((i%oc)-(oc-1)/2)*(ow+8)-ow/2,y=H-gapB-orow*58+(i/oc|0)*58+2;
+  const m=G.mark[w],h=w&&hot.includes('say:'+w);e.style.cssText=`width:${ow}px;height:52px;transform:translate(${x}px,${w?y:H+20}px);opacity:${w?1:0};z-index:645`;
+  if(w){e.innerHTML=w+(m?`<small>${m[0]}</small>`:'');e.dataset.tap='say:'+w}e.classList.toggle('bad',m?.[1]==='bad');e.classList.toggle('good',m?.[1]==='good');e.classList.toggle('hot',!!h);e.disabled=!h});
+ // labels
+ for(const p in G.talk)if(+p<S.n){const q=ops('r'),i=q.indexOf(+p),x=L+28+i*(48*fs-3);tag('say',G.talk[p],Math.max(x,q.length<2||i===0?46:0)+(i>1?40:i?28:0),62+i*24)}
+ if(!home&&(G.view||G.what))tags.push(`<div class="view${G.what?' what':''}">${G.what?'What if? This didn’t happen':VIEW[G.view]}</div>`);
+ if(!home&&G.old&&G.clue)tags.push(`<div class="view old">Last clue: ${G.old}</div>`);
+ if(G.banner)tag('big '+G.banner[1],G.banner[0],cx,ppl?H-low+(o?4:18):gy+5*ch+4*gap+16);
+ const T=$('#tags'),h=home?'':tags.join('');if(T.dataset.h!==h){T.dataset.h=h;T.innerHTML=h}
+}
+const a11y=(e,l)=>{if(l){e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-label',l)}else{e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('aria-label')}};
+const still=fn=>{stage.classList.add('now');fn();layout();void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('now')))};
+
+/* run a timeline [[ms, change], ...]; resolves when its last move has landed */
+let run=0;
+const timers=new Set();
+let paused=false,voice='',retry; // voice: what is speaking now, 'clip' or 'device'
+const arm=t=>{t.at=performance.now();t.h=setTimeout(()=>{timers.delete(t);if(t.run===run)t.fn()},t.left)};
+const later=(ms,fn)=>{const t={left:ms,fn,run};timers.add(t);arm(t)};
+const halt=()=>{run++;timers.forEach(t=>clearTimeout(t.h));timers.clear();clip.pause();window.speechSynthesis?.cancel();playing=paused=false;voice=''};
+const act=(tl,done)=>{const end=Math.max(0,...tl.map(x=>x[0]));tl.forEach(([ms,f])=>later(ms,()=>{f();layout()}));if(done)later(end+650,done)};
+const all=tl=>[...tl].sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+
+/* ================= TEXT: you play the game =================
+   One short sentence at a time. You tap only where doing it teaches it. */
+const open=()=>WORDS.flatMap((_,i)=>i in G.cov?[]:['w:'+i]);
+const why=id=>id==='w:1'?'noBow':({r:'noR',b:'noB',n:'noN',k:'noK'})[KEY[+id.slice(2)]];
+// the real choices are the same in Text and Play along
+const PICK={
+ spot:{hot:open,ok:['w:16'],also:id=>'spot'+KEY[+id.slice(2)].toUpperCase(),hint:'hintSpot',help:V.ring([16]),todo:'Tap the assassin'},
+ clue:{hot:()=>CLUES.map(x=>'say:'+x),ok:['say:Weather: 2','say:Drizzle: 2'],also:id=>id==='say:Wet: 2'?'noWet':'noRain',hint:'hintPick',miss:id=>V.mark(id.slice(4),id==='say:Wet: 2'?'Too risky':'Not allowed','bad')(),save:'clue',todo:'Tap a clue'},
+ cover:{tap:'tiles',todo:'Tap your red tiles'},
+ first:{hot:open,ok:['w:6','w:17'],also:why,hint:'hintFirst',save:'farm',todo:'Tap a farm word'},
+ extra:{hot:()=>[...open(),'say:Stop here'],ok:['w:1','say:Stop here'],also:why,hint:'hintExtra',save:'extra',todo:'Tap a word, or stop'}
+};
+const farm=()=>S.farm==='w:17'?['TRACTOR','GOAT']:['GOAT','TRACTOR'],stops=()=>S.extra==='say:Stop here';
+const guess=(w,t,d=900)=>[[t,V.touch(w)],[t+d,V.cover(w)]]; // a hand touches the word, then the spymaster covers it
+const EXTRA=t=>stops()?[[t,V.opts(null)],[t+700,V.banner('Your turn ends')]]:[[t,V.opts(null)],...guess('RAINBOW',t,700),[t+1700,V.banner('Your turn ends')]];
+const lates=(t,gap)=>each(t,gap,LATE.map((_,i)=>i+1),V.late);
+const SPLIT={4:'2 against 2',5:'3 against 2',6:'3 against 3',7:'4 against 3',8:'4 against 4'};
+const SETKEY=t=>[[t,V.key(1)]];
+const TEXT=()=>[
+{c:0,t:'goal',h:'25 words, two teams',p:'Each word secretly belongs to red, to blue, or to nobody.',on:[[0,V.deal(25)],[1300,V.all]]},
+{c:0,t:'goal2',h:'Find all your team’s words first to win',p:'Only the spymasters know which is which. They give one-word clues.',on:[[0,V.hide],[500,V.demo],[1500,V.demoHit],[2300,V.demoCov]]},
+{c:0,t:'danger',h:'One word is the assassin. Pick it and you lose',on:[[300,V.danger],[1300,V.dangerCov]],btn:'Set up the game',out:[[0,V.clear]]},
+{c:1,t:'teams',h:'Split into two teams of about the same size',p:`With ${S.n===8?'8':S.n} players, that’s ${SPLIT[S.n]}.${S.n===8?' More players are fine too.':''}`,on:[[0,V.seats(1)],[900,V.seats(2)]]},
+{c:1,t:'seats',h:'Each team chooses a spymaster',p:'Spymasters sit side by side. Everyone else is an operative, and sits opposite.',on:[[300,V.seats(3)]]},
+{c:1,t:'grid',h:'Lay out 25 word cards, 5 by 5',p:'Mix them up first.',on:dealAll(400,45)},
+{c:1,t:'key',h:'Spymasters take a key card at random',p:'Slide it into the stand, any side up. Operatives must never see it.',on:SETKEY(400)},
+{c:1,t:'start',h:'The triangles on the key show who goes first',p:'This time, it’s red. They have 9 words to find. The other team has 8.',on:[[200,V.peek],[800,V.tri(true)]],out:[[0,V.tri(false)],[0,V.small]]},
+{c:1,t:'tiles',h:'Spymasters take 8 tiles each, in their color',p:'7 bystanders and 1 assassin go in between.',on:[[300,V.stock(1)]]},
+{c:1,t:'tiles ready',h:'The double agent goes to the team that starts',p:'Turn it to their color. That’s their ninth tile.',on:[[100,V.dbl(1)],[1100,V.dbl(2)],[2100,V.dbl(3)]],btn:'Give a clue'},
+{c:2,t:'role',h:'For this turn, you’re the red spymaster',p:'The key matches the table. The top left square is for the top left word.',on:[[0,V.role],[900,V.ring([0])]]},
+{c:2,t:'read',h:'Red is yours, blue is theirs, tan is a bystander',p:'Black is the assassin.',on:[[0,V.ring('r')],[1400,V.ring('b')],[2800,V.ring('n')],[4200,V.ring([])]]},
+{c:2,t:'spot',h:'Which word is the assassin?',p:'Find the black square on the key, then the word in the same place.',on:[[0,V.ring([])]],...PICK.spot,tl:[[0,V.ring([16])],[1500,()=>{}]]},
+{c:2,t:'clue',h:'Find a word that links two or more of your words',p:'Say that one word, and how many words it’s for. Nothing else.',on:[[0,V.xray],[800,V.ring([1,21])]]},
+{c:2,t:'rules',h:'Clues are about meaning, not letters or position',p:'You can’t say a word that’s still showing, or any form or part of it.'},
+{c:2,t:'pick',h:'Pick a clue for RAINBOW and UMBRELLA',p:'Is it allowed? Could it lead your team to the assassin?',on:[[0,V.ring([1,21])],[0,V.opts(CLUES)]],...PICK.clue,tl:[[0,V.clue(S.clue,'r')],[1200,()=>{}]]},
+{c:2,t:'check',h:'Not sure a clue is allowed? Quietly ask the other spymaster',p:'If they say it’s fine, it’s fine.',btn:'See the guess'},
+{c:3,t:'debate',h:'Your operatives talk it over. Keep a straight face',p:'Say nothing else, and don’t reach for a tile until they touch a word.',on:[[400,V.talk({2:'Umbrella?'})],[1600,V.talk({2:'Umbrella?',4:'Or Coat?'})]]},
+{c:3,t:'cover',h:'They touch UMBRELLA. Cover it with a red tile',p:'Touching a word is how they guess.',on:[[0,V.talk({})],[300,V.touch('UMBRELLA')]],...PICK.cover,tl:[[0,V.cover('UMBRELLA')],[1100,()=>{}]]},
+{c:3,t:'cover',h:'They were right, so they can guess again',p:'But they don’t get another clue.'},
+{c:3,t:'bystander',h:'COAT is an innocent bystander, so their turn ends',p:'They missed RAINBOW, but you can’t tell them.',on:[...guess('COAT',300),[2300,V.banner('Red’s turn ends')]]},
+{c:3,t:'other',h:'Blue’s turn. They find DRUM, then touch RECORD',p:'RECORD is red, so it gets a red tile. Their turn ends, and they’ve helped red.',on:[[0,V.turn('b')],[500,V.clue('Music: 2','b')],...guess('DRUM',1700),...guess('RECORD',3700),[5700,V.banner('Blue’s turn ends')]]},
+{c:3,t:'assassin',h:'If your team touches the assassin, you lose',p:'The game ends right there.',on:[[0,V.turn('r')],[0,V.what],[1100,V.whatHit]],out:[[0,V.unwhat]]},
+{c:3,t:'switch',h:'Now you’re a red operative, and can’t see the key',p:'In a real game, you keep the same job until the game is over.',on:[[300,V.swap]]},
+{c:3,t:'first',h:'The clue is “Farm: 2”. Tap a word that fits',on:[[0,V.clue('Farm: 2','r')]],...PICK.first,tl:[...guess(farm()[0],0,500),[1600,()=>{}]]},
+{c:3,t:'first',h:'Red, so you guess again. That one is red too',p:'You’ve found both farm words.',on:guess(farm()[1],500)},
+{c:3,t:'stop',h:'Make at least 1 guess. Then stop whenever you like',p:'You can’t pass without guessing.'},
+{c:3,t:'plus',h:'You can make one guess more than the number',p:'But only if all your guesses are right. A clue for 2 words gives you up to 3 guesses.'},
+{c:3,t:'extra',h:'Tap the word you missed last time, or stop',p:'You only found UMBRELLA, and that clue was for 2 words.',on:[[0,V.opts(['Stop here'])]],...PICK.extra,tl:[...EXTRA(0),[stops()?1700:2700,()=>{}]]},
+{c:4,t:'turns',h:'Teams keep taking turns',p:'A few turns later, red has only one word left.',on:[[0,V.turn('b')],...lates(500,200),[3200,V.turn('r')]]},
+{c:4,t:'win',h:'Cover your last word and your team wins',on:[[0,V.clue('Knight: 1','r')],...guess('CASTLE',1400),[3200,V.banner('Red wins','r')]]},
+{c:4,t:'win2',h:'You also win if the other team slips up',p:'That’s if they touch your last word, or the assassin.'},
+{c:4,t:'again',h:'To play again, flip the 25 cards for new words',p:'Take the tiles off, take a new key card, and choose new spymasters if you like.',on:[[0,V.off],[900,V.flip],[2300,V.key(2)]],btn:'Finish'}
+];
+
+/* ================= AUDIO: watch and listen =================
+   Every phrase is acted out as it is spoken: at(line, phrase) is when that phrase starts, in ms.
+   Auto never asks for a move; its one stop is for the table to set up its own game.
+   Play along (S.hands) is the same lesson, but the narrator asks the learner to make the key moves:
+   the line (s) plays, then waits for a tap, then the move (tl) runs under the reply (r). */
+const at=(k,p,add=0)=>{const s=SAY(S.n)[k],i=s.indexOf(p);if(i<0)throw Error(`"${p}" is not in ${k}`);
+ const b=s.slice(0,i),m=re=>(b.match(re)||[]).length;return Math.max(0,b.length*PACE.ch+m(/,/g)*PACE.comma+m(/[.?]/g)*PACE.stop)+add};
+const PACE={ch:50,comma:320,stop:300}; // measured from the recorded clips
+const AUDIO=()=>{const H=S.hands,or=(play,auto)=>H?play:auto;return[
+{c:0,t:'goal',s:'goal',a:[...dealAll(at('goal','There are'),40),[at('goal','to the red'),V.all]]},
+{c:0,t:'goal2',s:'goal2',a:[[0,V.hide],[at('goal2','They give'),V.demo],[at('goal2','to help'),V.demoHit],[at('goal2','find its'),V.demoCov]]},
+{c:0,t:'danger',s:'danger',a:[[at('danger','assassin',-300),V.danger],[at('danger','picks'),V.dangerCov]]},
+{c:1,t:'teams',s:'teams',a:[[0,V.clear],[0,V.seats(1)],[at('teams','split'),V.seats(2)]]},
+{c:1,t:'seats',s:'seats',a:[[at('seats','The two'),V.seats(3)]]},
+{c:1,t:'grid',s:'grid',a:dealAll(at('grid','Lay out'),75)},
+{c:1,t:'key',s:'key',a:SETKEY(at('key','take one'))},
+{c:1,t:'start',s:'start',a:[[0,V.peek],[at('start','triangles'),V.tri(true)],[at('start','The first team'),V.tri(false)],[at('start','nine words'),V.ring('r')],[at('start','The other'),V.ring('b')]]},
+{c:1,t:'tiles',s:'tiles',a:[[0,V.small],[0,V.ring([])],[at('tiles','takes'),V.stock(1)],[at('tiles','The last'),V.dbl(1)],[at('tiles','to the team'),V.dbl(2)],[at('tiles','facing'),V.dbl(3)]]},
+{c:1,t:'ready',s:'ready',wait:'Our table is ready'},
+{c:2,t:'role',s:'role',a:[[0,V.role],[at('role','The top left'),V.ring([0])]]},
+{c:2,t:'read',s:'read',a:[[0,V.ring('r')],[at('read','Blue'),V.ring('b')],[at('read','Plain'),V.ring('n')],[at('read','And the',H?0:0),H?V.ring([]):V.ring('k')]]},
+...or([{c:2,t:'spot',s:'askSpot',a:[[0,V.ring([])]],...PICK.spot,r:'yesSpot',tl:[[0,V.ring([16])]]}],
+[{c:2,t:'spot',s:'spot',a:[[0,V.ring([16])]]}]),
+{c:2,t:'clue',s:'clue',a:[[0,V.xray],[at('clue','like Rainbow'),V.ring([1,21])]]},
+{c:2,t:'rules',s:'rules'},
+...or([{c:2,t:'pick',s:'askPick',a:[[0,V.ring([1,21])],[at('askPick','Make sure'),V.opts(CLUES)]],...PICK.clue,r:'yesPick',tl:[[0,V.clue(S.clue,'r')]]}],
+[{c:2,t:'pick',s:'pick',a:[[0,V.ring([1,21])],[0,V.opts(CLUES)],[at('pick','you can’t'),V.mark('Rain: 2','Not allowed','bad')],[at('pick','Wet'),V.mark('Wet: 2','Too risky','bad')],[at('pick','touch Pool'),V.ring([1,21,16])],[at('pick','Weather is'),V.ring([1,21])],[at('pick','Weather is'),V.mark('Weather: 2','Good','good')],[at('pick','So you say'),V.clue('Weather: 2','r')]]}]),
+{c:2,t:'check',s:'check'},
+{c:3,t:'debate',s:'debate',a:[[at('debate','talk'),V.talk({2:'Umbrella?'})],[at('debate','Keep'),V.talk({2:'Umbrella?',4:'Or Coat?'})]]},
+...or([{c:3,t:'cover',s:'askCover',a:[[0,V.talk({})],[at('askCover','They touch'),V.touch('UMBRELLA')]],...PICK.cover,r:'yesCover',tl:[[0,V.cover('UMBRELLA')]]}],
+[{c:3,t:'cover',s:'cover',a:[[0,V.talk({})],[at('cover','They touch'),V.touch('UMBRELLA')],[at('cover','you cover'),V.cover('UMBRELLA')]]}]),
+{c:3,t:'bystander',s:'bystander',a:[[at('bystander','they touch'),V.touch('COAT')],[at('bystander','you cover'),V.cover('COAT')],[at('bystander','their turn'),V.banner('Red’s turn ends')],[at('bystander','They missed'),V.banner('')],[at('bystander','They missed'),V.ring([1])]]},
+{c:3,t:'other',s:'other',a:[[0,V.ring([])],[0,V.turn('b')],[at('other','Music'),V.clue('Music: 2','b')],[at('other','They touch Drum'),V.touch('DRUM')],[at('other','that’s blue'),V.cover('DRUM')],[at('other','they touch Record'),V.touch('RECORD')],[at('other','it gets'),V.cover('RECORD')],[at('other','Their turn'),V.banner('Blue’s turn ends')]]},
+{c:3,t:'assassin',s:'assassin',a:[[0,V.turn('r')],[at('assassin','touches',-500),V.what],[at('assassin','the game'),V.whatHit]]},
+{c:3,t:'assassin',s:'undo',a:[[at('undo','so let'),V.unwhat]]},
+{c:3,t:'switch',s:'switch',a:[[at('switch','swap'),V.swap]]},
+...or([{c:3,t:'first',s:'askFirst',a:[[at('askFirst','Farm'),V.clue('Farm: 2','r')]],...PICK.first,r:'yesFirst',tl:[...guess(farm()[0],0,500),[at('yesFirst','They touch'),V.touch(farm()[1])],[at('yesFirst','that’s red'),V.cover(farm()[1])]]}],
+[{c:3,t:'first',s:'first',a:[[at('first','Farm'),V.clue('Farm: 2','r')],[at('first','touches'),V.touch('GOAT')],[at('first','that’s red'),V.cover('GOAT')],[at('first','Tractor',-300),V.touch('TRACTOR')],[at('first','red too'),V.cover('TRACTOR')]]}]),
+{c:3,t:'stop',s:'stop'},
+{c:3,t:'plus',s:'plus'},
+...or([{c:3,t:'extra',s:'askExtra',a:[[at('askExtra','Or stop'),V.opts(['Stop here'])]],...PICK.extra,r:stops()?'yesStop':'yesExtra',tl:EXTRA(0)}],
+[{c:3,t:'extra',s:'extra',a:[[at('extra','you touch'),V.touch('RAINBOW')],[at('extra','It’s red'),V.cover('RAINBOW')],[at('extra','your turn is'),V.banner('Your turn ends')]]}]),
+{c:4,t:'turns',s:'turns',a:[[0,V.turn('b')],...lates(at('turns','The teams'),230),[at('turns','red only'),V.turn('r')]]},
+{c:4,t:'win',s:'win',a:[[at('win','Knight'),V.clue('Knight: 1','r')],[at('win','touches'),V.touch('CASTLE')],[at('win','That was'),V.cover('CASTLE')],[at('win','the red team'),V.banner('Red wins','r')]]},
+{c:4,t:'win2',s:'win2'},
+{c:4,t:'again',s:'again',a:[[at('again','take the'),V.off],[at('again','flip'),V.flip],[at('again','take a new'),V.key(2)]]}
+]};
+// Every flow covers the same topics (t), so switching lands on the same rule.
+const flow=()=>S.mode==='audio'?AUDIO():TEXT();
+
+/* ================= voice ================= */
+let playing=false,waiting=false,mute=false,noClips=false,ac;
+const clip=new Audio(),ahead=new Audio();ahead.preload='auto';
+const clipId=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+const clipUrl=s=>window.CLIPS?.[clipId(s)]||`audio/${clipId(s)}.mp3`;
+const readTime=s=>900+s.split(' ').length*330;
+function speak(text,fin){ // recorded clip, else the device's voice, else captions on a timer
+ const id=run,ok=()=>id===run;
+ const captions=()=>{if(!ok())return;mute=true;voice='';S.cc=true;controls();later(readTime(text),fin)};
+ const device=()=>{if(!ok())return;noClips=true;voice='device';const y=window.speechSynthesis;if(!y)return captions();
+  const u=new SpeechSynthesisUtterance(text);let on=false,over=false;const end=()=>{if(over||!ok())return;over=true;on?fin():captions()};
+  u.lang='en-US';u.rate=S.fast?1.2:1;u.onstart=()=>{on=true};u.onend=u.onerror=end;window._u=u;y.speak(u);
+  later(3500,()=>{if(!on&&!over){over=true;y.cancel();captions()}})};
+ if(mute)return captions();if(noClips)return device();
+ let bad=false;const fail=e=>{if(bad||!ok()||e?.name==='AbortError')return;bad=true;if(e?.name==='NotAllowedError'){halt();controls()}else device()};
+ voice='clip';retry=fail;clip.onended=()=>{if(ok()){voice='';fin()}};clip.onerror=fail;clip.src=clipUrl(text);clip.playbackRate=S.fast?1.2:1;clip.play().catch(fail);
+}
+
+const cap=t=>{const e=$("#cap");e.textContent=t;e.classList.toggle("long",t.length>130)}; // long lines get smaller captions
+
+/* ================= steps ================= */
+let F=[]; // current flow
+function build(i){ // the table exactly as step i finds it
+ live=false;fresh();F=flow();
+ for(const b of F.slice(0,i))if(S.mode==='audio'){all(b.a||[]);all(b.tl||[])}else{all(b.on||[]);all(b.tl||[]);all(b.out||[])}
+ live=true;
+}
+function go(i,{jump=true,auto=true}={}){
+ halt();hot=[];misses=0;waiting=false;S.i=i;S.view='learn';document.body.className=S.mode;stage.classList.remove('pick');stage.classList.add('live');$('#list').hidden=true;
+ if(jump)still(()=>build(i));
+ const b=F[i];header();
+ if(S.mode==='text'){
+  panel();$('#panel h2').focus({preventScroll:true});
+  act(b.on||[]);
+  if(b.todo)later(Math.max(0,...(b.on||[]).map(x=>x[0]))+350,()=>offer(b));
+ }else{
+  $('#panel').innerHTML='<p id="cap" aria-live="off"></p><div class="foot ctl" id="ctl"></div>';
+  cap(SAY(S.n)[b.s]);playing=auto;if(b.wait&&auto){waiting=true;checklist()}controls();if(!auto)return;
+  tell(b.a||[],SAY(S.n)[b.s],()=>{if(b.wait)playing=false;else if(b.todo){playing=false;waiting=true;offer(b);controls()}else onward()});
+  const n=F[i+1];if(n)ahead.src=clipUrl(SAY(S.n)[n.s]);
+ }
+}
+const onward=()=>later(260/(S.fast?1.2:1),next);
+// act and speak together; carries on once both are over
+// audio/pace.js pairs word times in the old voice, which the timelines were written to, with the current one. Lines not in it keep their written times
+function newTime(text,t){const p=text&&window.PACE?.[clipId(text)];if(!p)return t;
+ for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,b]=p[i-1],[c,d]=p[i];return b+(t-a)*(d-b)/(c-a)}
+ const [a,b]=p[p.length-1];return b+t-a}
+function tell(tl,text,done){let left=text?2:1;const part=()=>{if(!--left)done()};act(tl.map(([t,f])=>[newTime(text,t)/(S.fast?1.2:1),f]),part);if(text)speak(text,part)}
+// light up what can be tapped; a real choice (hot) lights up every option, so it doesn't give the answer away
+function offer(b){hot=b.hot?b.hot():[b.tap];stage.classList.toggle('pick',!b.hot);layout()}
+// Play along: the learner's move, with the narrator's reply
+function moved(b){halt();waiting=false;playing=true;hot=[];stage.classList.remove('pick');if(b.r)cap(SAY(S.n)[b.r]);controls();layout();tell(b.tl,b.r&&SAY(S.n)[b.r],onward)}
+// moving on by itself keeps the cards where they are; jumping rebuilds the table
+function next(jump=false){const b=F[S.i];if(S.i+1>=F.length)return finish();
+ const pending=timers.size>0;if(S.mode==='text'&&b.out&&!jump){all(b.out);layout()}
+ go(S.i+1,{jump:jump||pending})}
+let misses=0;
+function tapped(id){
+ if(S.view!=='learn'||!hot.includes(id))return;let b=F[S.i];const aud=S.mode==='audio';
+ if(b.ok&&!b.ok.includes(id)){ // a wrong pick: say why, then a clearer hint the second time
+  const again=misses++>0,w=SAY(S.n)[again?b.hint:b.also(id)],e=aud?$('#cap'):$('#panel p');
+  if(aud)halt();b.miss?.(id);if(again)b.help?.();layout();e.className='wrong';
+  if(!aud){e.textContent=w.replace(/,? and try again\.$/,'.').replace(/ Try (again|another)\.$/,'');return}
+  cap(w);return speak(w,()=>{})}
+ if(b.save){S[b.save]=b.save==='clue'?id.slice(4):id;F=flow();b=F[S.i]}
+ if(aud){$('#cap').className='';return moved(b)}
+ hot=[];stage.classList.remove('pick');$('.todo').textContent='';layout();act(b.tl,()=>next());
+}
+function checklist(){
+ const e=$('#list');e.hidden=false;
+ e.innerHTML=`<ol>${[`Split into two teams${S.n===8?'':` (${SPLIT[S.n]})`}. Choose a spymaster for each`,'Lay out 25 word cards, 5 by 5','Spymasters: take a key card, and hide it from the operatives','Give each spymaster 8 tiles in their color. Put the 7 bystanders and the assassin in between','Turn the double agent to the color of the team that starts, and give it to them'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+function finish(){halt();home();openGuide(true)}
+function home(){halt();S.view='home';S.i=0;hot=[];stage.classList.remove('pick');$('#list').hidden=true;document.body.className='home';still(fresh);header();
+ $('#panel').innerHTML=`<h1 tabindex="-1">Learn Codenames</h1>${counter()}<div class="modes"><button data-start="play">${ic('<path d="M6 19v10h8l11 9V10l-11 9ZM32 17q6 7 0 14M38 11q11 13 0 26" stroke-width="4"/>')}<span><span class="f">Play along</span>Listen, and make the moves yourself</span></button><button data-start="auto">${ic('<path d="M14 8v32l27-16Z" fill="currentColor"/>')}<span class="f">Auto</span>Sit back and watch</button><button data-start="text">${ic('<path d="M17 28V10q0-4 4-4t4 4v13l10 3q5 2 4 8l-2 10H20L9 31q3-6 8-1" stroke-width="4"/>')}<span class="f">Text</span>Read and tap</button></div><p class="fine">Unofficial guide. If your rulebook differs, follow your rulebook</p>`;
+ later(0,layout)}
+const counter=()=>`<div class="count" role="group" aria-label="Number of players">Players ${[4,5,6,7,8].map(k=>`<button data-n="${k}" aria-pressed="${k===S.n}">${k===8?'8+':k}</button>`).join('')}</div>`;
+const X='<path d="M10 10 38 38M38 10 10 38"/>',CARDS='<rect x="8" y="10" width="20" height="29" rx="3"/><path d="M32 12l8 3-8 24"/>';
+function header(){
+ if(S.view==='home'){$('#top').innerHTML=`<button class="ico" data-guide aria-label="Piece guide">${ic(CARDS)}</button>`;return}
+ const at=F[S.i].c;
+ $('#top').innerHTML=`<div class="bar"><button class="ico" data-home aria-label="Exit">${ic(X)}</button><div class="seg" role="group" aria-label="How to learn">${[['play','Play along'],['auto','Auto'],['text','Text']].map(([k,t])=>`<button data-mode="${k}" aria-pressed="${k===way()}">${t}</button>`).join('')}</div><button class="ico" data-guide aria-label="Piece guide">${ic(CARDS)}</button></div>
+ <nav class="chaps" aria-label="Chapters">${CH.map((t,c)=>{const ids=F.map((b,i)=>b.c===c?i:-1).filter(i=>i>=0),d=ids.filter(i=>i<=S.i).length/ids.length*100;return `<button data-ch="${ids[0]}" ${c===at?'aria-current="step"':''}><i><b style="width:${d}%"></b></i>${t}</button>`}).join('')}</nav>`}
+function panel(){const b=F[S.i];
+ $('#panel').innerHTML=`<h2 tabindex="-1">${b.h}</h2><p role="status">${b.p||''}</p><div class="foot">${S.i?`<button class="ico" data-back aria-label="Back">${ic('<path d="M30 8 14 24l16 16"/>')}</button>`:''}${b.todo?`<div class="todo">${b.todo}</div><span style="width:44px"></span>`:`<button class="go" data-next>${b.btn||'Next'}</button>`}</div>`}
+function controls(){const c=$('#ctl');if(!c)return;const b=F[S.i],ask=waiting&&!b.wait;$('#cap').style.visibility=S.cc||ask?'':'hidden';
+ const back=`<button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button>`,fwd=`<button class="ico" data-next aria-label="Skip this">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button>`;
+ if(ask){ // Play along: waiting for the learner's move
+  c.innerHTML=back+`<div class="todo" role="status">${b.todo}</div>`+fwd;return}
+ c.innerHTML=waiting?`<button class="go" data-next>${F[S.i].wait}</button>`:`<button class="txt" data-fast aria-pressed="${S.fast}" aria-label="Faster">${S.fast?'1.2x':'1x'}</button><button class="ico" data-back aria-label="Back">${ic('<path d="M38 9v30L16 24ZM11 9v30" fill="currentColor"/>')}</button><button class="ico play" data-play aria-label="${playing?'Pause':'Play'}">${ic(playing?'<path d="M16 9v30M32 9v30" stroke-width="8"/>':'<path d="M14 8v32l27-16Z" fill="currentColor"/>')}</button><button class="ico" data-next aria-label="Next">${ic('<path d="M10 9v30l22-15ZM37 9v30" fill="currentColor"/>')}</button><button class="txt" data-cc aria-pressed="${S.cc}" aria-label="Captions">CC</button>`}
+function pause(){if(!playing)return;
+ if(voice==='device')halt(); // device voices can't be held reliably, so that line starts over
+ else{timers.forEach(t=>{clearTimeout(t.h);t.left=Math.max(0,t.left-performance.now()+t.at)});clip.pause();playing=false;paused=true}
+ controls()}
+function resume(){paused=false;playing=true;timers.forEach(arm);if(voice==='clip')clip.play().catch(retry);controls()}
+function speed(){const was=playing;pause();S.fast=!S.fast;
+ if(paused){timers.forEach(t=>t.left*=S.fast?1/1.2:1.2);clip.playbackRate=S.fast?1.2:1;if(was)resume()}else if(was)go(S.i);
+ controls()}
+function openGuide(done){pause();
+ const mini=h=>`<div class="mini">${h}</div>`,tile=k=>`<div class="tile"><div class="fr">${tileArt(k)}</div></div>`;
+ $('#guide').innerHTML=`<div class="guide"><div class="hd"><h2>${done===true?'You’re ready to play':'Piece guide'}</h2><button class="pill2" data-close>Close</button></div>${done===true?'<p>Choose your spymasters, take a key card, and see who starts. The first clue can take a couple of minutes to think of. Keep this open if you need to look something up.</p>':''}
+ <div class="pieces">${[
+ [mini(`<div class="wc">${wordCard('CASTLE','LANTERN','r')}</div>`),'Word card','25 are on the table each game. There’s another word on the back for next time.'],
+ [mini(`<div class="key up"><div class="in"><div class="fr">${keyArt()}</div></div></div>`),'Key card and stand','Shows spymasters who each word belongs to. The triangles show which team starts.'],
+ [mini(tile('r')+tile('b')),'Agents','8 red and 8 blue. They cover the words that belong to each team.'],
+ [mini(`<div class="tile up"><div class="in"><div class="fr">${tileArt('b')}</div><div class="bk">${tileArt('r')}</div></div></div>`),'Double agent','Red on one side and blue on the other. It’s the ninth tile for the team that starts.'],
+ [mini(tile('n')),'Innocent bystander','7 of them. They belong to nobody. Touch one and your turn ends.'],
+ [mini(tile('k')),'Assassin','Only 1. Touch it and your team loses.']
+ ].map(([m,t,d])=>`<div class="piece">${m}<h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+ <h2>Is that clue allowed?</h2><table>${[
+ ['Yes','Anything about what the words mean, even if it’s a stretch'],
+ ['Yes','A letter or number used for its meaning, such as “Eight: 1” for SPIDER'],
+ ['Yes','One-word names, such as “Einstein”'],
+ ['No','A word still showing, or any form or part of it. With SNOWMAN showing, you can’t say snow, man, or snowy'],
+ ['No','Clues about spelling or position, such as “S: 3” or “Corner: 2”'],
+ ['No','A hint in the number, your voice or an accent, or anything extra, such as “This one’s hard”'],
+ ['No','A word from another language, unless your group uses it in English'],
+ ['Ask','Names of two or more words, abbreviations such as NASA, and words such as “traffic light”. Agree as a group'],
+ ['Ask','Words that only sound the same, such as flour for flower. Agree as a group']
+ ].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table><p>Once a word is covered, it no longer limits your clues. If the other spymaster allows a clue, it’s fine.</p>
+ <h2>Questions that come up</h2><dl>${[
+ ['How many guesses do we get?','At least 1, and up to one more than the number. A wrong guess always ends your turn.'],
+ ['Can we guess a word from an earlier clue?','Yes, at any time, even as your first guess.'],
+ ['We guessed one of our words, but not the one the spymaster meant','It still counts, and you can guess again. The spymaster should act as if they meant it.'],
+ ['Can the spymaster tell us how many we missed?','No. They can’t bring up earlier clues at all, but they can repeat one if you ask.'],
+ ['We touched a word by accident','Touching a word is the guess. While you’re still talking, we suggest pointing without touching.'],
+ ['Somebody gave a clue that isn’t allowed','Their turn ends with no guesses. The other spymaster may cover one of their own team’s words before giving the next clue, or let the clue stand. If nobody notices until later, it counted.'],
+ ['Can a clue be for just one word?','Yes. Clues for more words are how you win, though.'],
+ ['Can I spell my clue?','Yes, and you must if somebody asks. Words spelled the same count as the same word, even if they sound different.'],
+ ['What does “zero” mean?','“Don’t touch the words that fit this clue.” You can guess as many times as you like while you’re right, but you still have to guess at least once.'],
+ ['What does “unlimited” mean?','The spymaster says it instead of a number. You can keep guessing while you’re right, but you don’t know how many words the clue is for.'],
+ ['Can 2 or 3 people play?','The current rulebook needs at least 2 on each team. The 2015 one had variants: 2 play together against an imaginary team, and with 3, both spymasters share one operative.'],
+ ['Our box looks different','This guide follows the 2025 edition. Older boxes have cards instead of tiles, lights instead of triangles on the key, and a sand timer for slow players. Turns work the same way.']
+ ].map(([q,a])=>`<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')}</dl></div>`;$('#guide').showModal();$('#guide').scrollTop=0}
+
+document.addEventListener('click',e=>{
+ if(e.target===$('#guide'))return $('#guide').close();
+ const tap=e.target.closest('[data-tap]');if(tap)return tapped(tap.dataset.tap);
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if('next' in d)next(S.mode==='audio');
+ else if('back' in d)go(Math.max(0,S.i-1));
+ else if(d.start){setWay(d.start);go(0)}
+ else if(d.mode){if(d.mode===way())return; // same topic, other way of learning it
+  const t=F[S.i].t.split(' ')[0];setWay(d.mode);go(flow().findIndex(x=>x.t.split(' ').includes(t)))}
+ else if(d.ch)go(+d.ch);
+ else if(d.n){S.n=+d.n;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('home' in d)home();
+ else if('guide' in d)openGuide();
+ else if('close' in d)$('#guide').close();
+ else if('play' in d)playing?pause():paused?resume():go(S.i);
+ else if('cc' in d){S.cc=!S.cc;controls()}
+ else if('fast' in d)speed();
+});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('[role=button][data-tap]');if(t&&/^(Enter| )$/.test(e.key)){e.preventDefault();tapped(t.dataset.tap)}});
+new ResizeObserver(()=>still(()=>{})).observe(stage);
+document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+addEventListener('pagehide',halt);
+
+/* keep your place if the page is updated while open */
+const hotApi=window.claude?.hot;
+hotApi?.snapshot?.(()=>({...S}));
+const boot=d=>{fresh();if(d?.view==='learn'){Object.assign(S,d);go(S.i,{auto:false})}else home()};
+hotApi?.ready?hotApi.ready(boot):boot(hotApi?.data);
+}
+</script>
+</body>

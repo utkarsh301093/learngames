@@ -1,0 +1,10 @@
+{
+  "name": "Pandemic",
+  "aka": [],
+  "hook": "Work together to cure four diseases before they spread too far.",
+  "players": [2,3,4],
+  "minutes": 45,
+  "level": 2,
+  "kinds": ["Co-op","Board","Strategy"],
+  "added": "2026-12-23"
+}
