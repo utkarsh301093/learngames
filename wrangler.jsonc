@@ -2,5 +2,11 @@
 {
   "name": "learngames",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./" }
+  "assets": { "directory": "./" },
+  "routes": [
+    { "pattern": "learngames.app", "custom_domain": true },
+    { "pattern": "www.learngames.app", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
 }
