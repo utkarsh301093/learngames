@@ -21,7 +21,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 - `voice/`: how the narration is recorded and timed.
 - `CLAUDE.md`: how the code works, for people and for Claude Code.
 
-After changing a game, run `node make-narration.mjs` in its folder. After adding one, run `node make-home.mjs` here. Then run `node make-seo.mjs` here, which writes each page's search and sharing tags, `sitemap.xml` and `robots.txt`. Making covers needs Chrome and `ffmpeg`.
+After changing a game, run `node make-narration.mjs` in its folder. After adding one, run `node make-home.mjs` here. Then run `node make-seo.mjs` here, which writes each page's search and sharing tags, the Google Analytics tag (it only loads on learngames.app), `sitemap.xml` and `robots.txt`. Making covers needs Chrome and `ffmpeg`.
 
 The site is served by Cloudflare from the `main` branch. `wrangler.jsonc` holds the settings, and `.assetsignore` lists what stays off the site.
 

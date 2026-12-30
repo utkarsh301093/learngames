@@ -74,6 +74,21 @@ for (const g of games) {
   ].join('\n'));
 }
 
+// Google Analytics (GA4 property "learngames.app"): one tag at the top of every page's <head>,
+// including unlisted games and rules pages. It loads only on learngames.app itself, so local
+// copies, file:// tests and the cover photos taken by make-home.mjs send nothing.
+const GA_ID = 'G-F4B5BNSJYN';
+const gaTag = `<!-- ga --><script>(function(){if(location.hostname!=='learngames.app')return;`
+  + `var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';`
+  + `document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};`
+  + `gtag('js',new Date());gtag('config','${GA_ID}')})()</script><!-- /ga -->`;
+const pages = ['index.html', ...fs.readdirSync('.').flatMap(d => [`${d}/index.html`, `${d}/rules/index.html`]).filter(has)];
+for (const f of pages) {
+  let s = read(f).replace(/\n?<!-- ga -->[\s\S]*?<!-- \/ga -->/, '');
+  s = /<meta charset[^>]*>/i.test(s) ? s.replace(/<meta charset[^>]*>/i, m => `${m}\n${gaTag}`) : s.replace(/<head[^>]*>/, m => `${m}\n${gaTag}`);
+  fs.writeFileSync(f, s);
+}
+
 // sitemap.xml: home, every listed game, and any rules page a game has.
 const today = new Date().toISOString().slice(0, 10);
 const urls = [{loc: `${SITE}/`, mod: lastmod('index.html', today)}];
@@ -84,4 +99,4 @@ for (const g of games) {
 fs.writeFileSync('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + urls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${u.mod}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`${games.length} games tagged, ${urls.length} URLs in sitemap.xml`);
+console.log(`${games.length} games tagged, ${urls.length} URLs in sitemap.xml, analytics on ${pages.length} pages`);
